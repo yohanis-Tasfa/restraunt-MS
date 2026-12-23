@@ -37,3 +37,38 @@ apiClient.interceptors.response.use(
 );
 
 export default apiClient;
+
+/**
+ * Unwraps nested ApiResponse payloads returned by `apiClient`.
+ */
+export function unwrapData<T = any>(response: any): T {
+  if (response && typeof response === 'object' && 'data' in response) {
+    const inner = response.data;
+    if (inner && typeof inner === 'object' && 'data' in inner && !Array.isArray(inner) && !('pagination' in inner)) {
+      return inner.data as T;
+    }
+    return inner as T;
+  }
+  return response as T;
+}
+
+/**
+ * Unwraps array results from direct, wrapped, or `{ data, pagination }` responses.
+ */
+export function unwrapList<T = any>(response: any, nestedKey?: string): T[] {
+  const payload = response?.data ?? response;
+  if (Array.isArray(payload)) return payload;
+  if (nestedKey && Array.isArray(payload?.[nestedKey])) return payload[nestedKey];
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (nestedKey && Array.isArray(payload?.data?.[nestedKey])) return payload.data[nestedKey];
+  return [];
+}
+
+/**
+ * Uploads multipart FormData through the configured API client.
+ */
+export async function apiUpload<T = any>(url: string, formData: FormData): Promise<T> {
+  return apiClient.post(url, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  }) as unknown as Promise<T>;
+}

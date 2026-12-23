@@ -1,4 +1,4 @@
-import apiClient from './client';
+import apiClient, { unwrapData, unwrapList } from './client';
 
 export interface Supplier {
   id: string;
@@ -40,24 +40,19 @@ export const suppliersApi = {
       if (params?.isActive !== undefined) qs.append('isActive', String(params.isActive));
       if (params?.restaurantId) qs.append('restaurantId', params.restaurantId);
       qs.append('limit', '200');
-      const res: any = await apiClient.get(`/suppliers?${qs.toString()}`);
-      const payload = res?.data ?? res;
-      if (Array.isArray(payload)) return payload;
-      if (Array.isArray(payload?.data)) return payload.data;
-      return [];
+      const res = await apiClient.get(`/suppliers?${qs.toString()}`);
+      return unwrapList<Supplier>(res);
     } catch {
       return [];
     }
   },
 
   create: async (data: CreateSupplierData): Promise<Supplier> => {
-    const res: any = await apiClient.post('/suppliers', data);
-    return res?.data?.data || res?.data || res;
+    return unwrapData<Supplier>(await apiClient.post('/suppliers', data));
   },
 
   update: async (id: string, data: Partial<Omit<CreateSupplierData, 'restaurantId'>>): Promise<Supplier> => {
-    const res: any = await apiClient.put(`/suppliers/${id}`, data);
-    return res?.data?.data || res?.data || res;
+    return unwrapData<Supplier>(await apiClient.put(`/suppliers/${id}`, data));
   },
 
   delete: async (id: string): Promise<void> => {
@@ -66,4 +61,3 @@ export const suppliersApi = {
 };
 
 export default suppliersApi;
-

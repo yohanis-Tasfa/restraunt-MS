@@ -1,4 +1,4 @@
-import apiClient from './client';
+import apiClient, { unwrapData, unwrapList } from './client';
 
 export interface SettingItem {
   id: string;
@@ -26,55 +26,42 @@ export interface RestaurantProfile {
 
 export const settingsApi = {
   getAll: async (): Promise<SettingItem[]> => {
-    const response: any = await apiClient.get('/settings');
-    const data = response?.data ?? response;
-    return Array.isArray(data) ? data : [];
+    return unwrapList<SettingItem>(await apiClient.get('/settings'));
   },
 
   getAllGrouped: async (): Promise<Record<string, SettingItem[]>> => {
-    const response: any = await apiClient.get('/settings?grouped=true');
-    return (response?.data ?? response) || {};
+    return unwrapData<Record<string, SettingItem[]>>(await apiClient.get('/settings?grouped=true')) || {};
   },
 
   setSetting: async (key: string, value: any): Promise<SettingItem> => {
-    const response: any = await apiClient.post('/settings', { key, value });
-    return response?.data ?? response;
+    return unwrapData<SettingItem>(await apiClient.post('/settings', { key, value }));
   },
 
   setBulk: async (settings: Array<{ key: string; value: any }>): Promise<{ updated: number; message: string }> => {
-    const response: any = await apiClient.post('/settings/bulk', { settings });
-    return response?.data ?? response;
+    return unwrapData(await apiClient.post('/settings/bulk', { settings }));
   },
 
   initialize: async (): Promise<{ created: number; skipped: number; message: string }> => {
-    const response: any = await apiClient.post('/settings/initialize');
-    return response?.data ?? response;
+    return unwrapData(await apiClient.post('/settings/initialize'));
   },
 
   resetAll: async (): Promise<{ reset: number; message: string }> => {
-    const response: any = await apiClient.post('/settings/reset-all');
-    return response?.data ?? response;
+    return unwrapData(await apiClient.post('/settings/reset-all'));
   },
 
   getRestaurants: async (): Promise<RestaurantProfile[]> => {
-    const response: any = await apiClient.get('/restaurants');
-    const payload = response?.data ?? response;
-    if (Array.isArray(payload)) return payload;
-    if (Array.isArray(payload?.data)) return payload.data;
-    return [];
+    return unwrapList<RestaurantProfile>(await apiClient.get('/restaurants'));
   },
 
   getRestaurant: async (id: string): Promise<RestaurantProfile> => {
-    const response: any = await apiClient.get(`/restaurants/${id}`);
-    return response?.data?.data || response?.data || response;
+    return unwrapData<RestaurantProfile>(await apiClient.get(`/restaurants/${id}`));
   },
 
   updateRestaurant: async (
     id: string,
     data: Partial<Omit<RestaurantProfile, 'id'>>
   ): Promise<RestaurantProfile> => {
-    const response: any = await apiClient.put(`/restaurants/${id}`, data);
-    return response?.data?.data || response?.data || response;
+    return unwrapData<RestaurantProfile>(await apiClient.put(`/restaurants/${id}`, data));
   },
 };
 

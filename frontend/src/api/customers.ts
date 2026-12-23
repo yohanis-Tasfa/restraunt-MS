@@ -1,4 +1,4 @@
-import apiClient from './client';
+import apiClient, { unwrapData, unwrapList } from './client';
 
 export interface Customer {
   id: string;
@@ -48,7 +48,6 @@ export interface CreateCustomerData {
 }
 
 export const customersApi = {
-  // Get all customers
   getCustomers: async (params?: {
     restaurantId?: string;
     search?: string;
@@ -70,35 +69,31 @@ export const customersApi = {
     if (Array.isArray(payload)) {
       return { data: payload, pagination: {} };
     }
-    return payload || { data: [], pagination: {} };
+    return {
+      data: unwrapList<Customer>(response),
+      pagination: payload?.pagination || {},
+    };
   },
 
-  // Get customer stats
   getStats: async (restaurantId?: string): Promise<CustomerStats> => {
     const qs = restaurantId ? `?restaurantId=${restaurantId}` : '';
-    const response: any = await apiClient.get(`/customers/stats${qs}`);
-    return response?.data?.data || response?.data || response;
+    return unwrapData<CustomerStats>(await apiClient.get(`/customers/stats${qs}`));
   },
 
-  // Get single customer
   getCustomer: async (id: string): Promise<Customer> => {
-    const response: any = await apiClient.get(`/customers/${id}`);
-    return response?.data?.data || response?.data || response;
+    return unwrapData<Customer>(await apiClient.get(`/customers/${id}`));
   },
 
-  // Get customer order history
   getCustomerOrders: async (id: string, page = 1, limit = 20): Promise<{ data: any[]; pagination: any }> => {
     const response: any = await apiClient.get(`/customers/${id}/orders?page=${page}&limit=${limit}`);
     return response?.data ?? { data: [], pagination: {} };
   },
 
-  // Get customer reservations
   getCustomerReservations: async (id: string, page = 1, limit = 20): Promise<{ data: any[]; pagination: any }> => {
     const response: any = await apiClient.get(`/customers/${id}/reservations?page=${page}&limit=${limit}`);
     return response?.data ?? { data: [], pagination: {} };
   },
 
-  // Adjust loyalty points (+/-)
   manageLoyaltyPoints: async (
     id: string,
     points: number,
@@ -110,23 +105,17 @@ export const customersApi = {
     currentPoints: number;
     reason: string;
   }> => {
-    const response: any = await apiClient.post(`/customers/${id}/loyalty-points`, { points, reason });
-    return response?.data?.data || response?.data || response;
+    return unwrapData(await apiClient.post(`/customers/${id}/loyalty-points`, { points, reason }));
   },
 
-  // Create customer
   createCustomer: async (data: CreateCustomerData): Promise<Customer> => {
-    const response: any = await apiClient.post('/customers', data);
-    return response?.data?.data || response?.data || response;
+    return unwrapData<Customer>(await apiClient.post('/customers', data));
   },
 
-  // Update customer
   updateCustomer: async (id: string, data: Partial<CreateCustomerData>): Promise<Customer> => {
-    const response: any = await apiClient.put(`/customers/${id}`, data);
-    return response?.data?.data || response?.data || response;
+    return unwrapData<Customer>(await apiClient.put(`/customers/${id}`, data));
   },
 
-  // Delete customer
   deleteCustomer: async (id: string): Promise<void> => {
     await apiClient.delete(`/customers/${id}`);
   },

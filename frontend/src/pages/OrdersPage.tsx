@@ -1,6 +1,19 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getDateRangeBounds, getTimeAgo } from '../utils/dateFilters';
+import {
+  formatOrderStatusDisplay,
+  getHandoverButtonLabel,
+  getHandoverNextStatus,
+  getOrderStatusColor as getStatusColor,
+  getPaymentStatusColor,
+  hasOpenDeliveryIssue,
+  isDeliveryOverdue,
+} from '../components/orders/orderDisplayHelpers';
+import OrderDetailsModal from '../components/orders/OrderDetailsModal';
+import ThermalReceiptModal from '../components/orders/ThermalReceiptModal';
+import RefundPaymentModal from '../components/orders/RefundPaymentModal';
 import { ordersApi, OrderStatus, OrderType, type Order } from '../api/orders';
 import { paymentsApi } from '../api/payments';
 import { billRequestsApi } from '../api/billRequests';
@@ -11,14 +24,6 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
 import { Card } from '../components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '../components/ui/dialog';
 import {
   Select,
   SelectContent,
@@ -41,17 +46,9 @@ import {
   Calendar,
   Filter,
   ShieldCheck,
-  Ban,
-  MapPin,
-  Navigation,
-  Copy,
   AlertTriangle,
-  UserCheck,
-  Truck,
-  RotateCcw,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { format } from 'date-fns';
 import PaymentDialog from '../components/orders/PaymentDialog';
 
 export default function OrdersPage() {
@@ -68,9 +65,6 @@ export default function OrdersPage() {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [orderToPrint, setOrderToPrint] = useState<{ order: Order; type: 'BILL' | 'RECEIPT' } | null>(null);
   const [refundModalOrder, setRefundModalOrder] = useState<Order | null>(null);
-  const [refundPaymentId, setRefundPaymentId] = useState('');
-  const [refundAmount, setRefundAmount] = useState('');
-  const [refundReason, setRefundReason] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [paymentFilter, setPaymentFilter] = useState<string>('all');
 
@@ -99,61 +93,10 @@ export default function OrdersPage() {
   const limit = 20;
 
   // Calculate start & end ISO dates based on active date filter preset or custom date picker
-  const dateParams = useMemo(() => {
-    if (dateFilter === 'all') {
-      return { startDate: undefined, endDate: undefined };
-    }
-
-    const now = new Date();
-
-    if (dateFilter === 'today') {
-      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-      const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-      return {
-        startDate: start.toISOString(),
-        endDate: end.toISOString(),
-      };
-    }
-
-    if (dateFilter === 'week') {
-      const start = new Date(now);
-      start.setDate(now.getDate() - 6);
-      start.setHours(0, 0, 0, 0);
-      const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-      return {
-        startDate: start.toISOString(),
-        endDate: end.toISOString(),
-      };
-    }
-
-    if (dateFilter === 'month') {
-      const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-      const end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-      return {
-        startDate: start.toISOString(),
-        endDate: end.toISOString(),
-      };
-    }
-
-    if (dateFilter === 'custom' && selectedDate) {
-      const parts = selectedDate.split('-');
-      if (parts.length === 3) {
-        const y = parseInt(parts[0], 10);
-        const m = parseInt(parts[1], 10);
-        const d = parseInt(parts[2], 10);
-        if (!isNaN(y) && !isNaN(m) && !isNaN(d)) {
-          const start = new Date(y, m - 1, d, 0, 0, 0, 0);
-          const end = new Date(y, m - 1, d, 23, 59, 59, 999);
-          return {
-            startDate: start.toISOString(),
-            endDate: end.toISOString(),
-          };
-        }
-      }
-    }
-
-    return { startDate: undefined, endDate: undefined };
-  }, [dateFilter, selectedDate]);
+  const dateParams = useMemo(
+    () => getDateRangeBounds(dateFilter, selectedDate),
+    [dateFilter, selectedDate]
+  );
 
   const handlePresetChange = (preset: 'all' | 'today' | 'week' | 'month') => {
     setDateFilter(preset);
@@ -386,24 +329,12 @@ export default function OrdersPage() {
       queryClient.invalidateQueries({ queryKey: ['orders'] });
       toast.success('Payment refunded successfully');
       setRefundModalOrder(null);
-      setRefundPaymentId('');
-      setRefundAmount('');
-      setRefundReason('');
       setIsDetailsModalOpen(false);
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Failed to refund payment');
     },
   });
-
-  const openRefundModal = (order: Order) => {
-    const activePayment =
-      order.payments?.find((p: any) => p.status !== 'refunded') || order.payments?.[0];
-    setRefundModalOrder(order);
-    setRefundPaymentId(activePayment?.id || '');
-    setRefundAmount(activePayment ? String(activePayment.amount) : String(order.total));
-    setRefundReason('');
-  };
 
   // Request bill mutation
   const requestBillMutation = useMutation({
@@ -456,42 +387,7 @@ export default function OrdersPage() {
     updateStatusMutation.mutate({ id: orderId, status });
   };
 
-  const getHandoverNextStatus = (order: Order) =>
-    order.type === 'DELIVERY' || order.type === 'TAKEAWAY' || order.type === 'ONLINE'
-      ? OrderStatus.COMPLETED
-      : OrderStatus.SERVED;
-
-  const getHandoverButtonLabel = (order: Order, compact = false) => {
-    if (order.type === 'DELIVERY') {
-      return compact ? 'Delivered' : 'Mark Delivered to Customer';
-    }
-    if (order.type === 'TAKEAWAY' || order.type === 'ONLINE') {
-      return compact ? 'Picked Up' : 'Mark Picked Up';
-    }
-    return compact ? 'Served' : 'Mark Served to Table';
-  };
-
-  const formatStatusDisplay = (order: Order) => {
-    if (order.status === OrderStatus.HANDED_OVER) {
-      if (order.type === 'DELIVERY') return 'OUT FOR DELIVERY';
-      if (order.type === 'TAKEAWAY' || order.type === 'ONLINE') return 'AT COUNTER';
-      return 'WITH WAITER';
-    }
-    return order.status;
-  };
-
-  const hasOpenDeliveryIssue = (order: Order) =>
-    Boolean(order.deliveryIssue && !order.deliveryIssueResolved);
-
-  const getTransitMinutes = (order: Order) => {
-    if (!order.handedOverAt) return 0;
-    return Math.max(0, Math.floor((Date.now() - new Date(order.handedOverAt).getTime()) / 60000));
-  };
-
-  const isDeliveryOverdue = (order: Order) =>
-    order.type === 'DELIVERY' &&
-    order.status === OrderStatus.HANDED_OVER &&
-    getTransitMinutes(order) >= 35;
+  const formatStatusDisplay = formatOrderStatusDisplay;
 
   const deliveryAlertsCount = dateScopedOrders.filter(
     (o: Order) => hasOpenDeliveryIssue(o) || isDeliveryOverdue(o)
@@ -511,59 +407,6 @@ export default function OrdersPage() {
         tableId: order.tableId,
       });
     }
-  };
-
-  const getStatusColor = (status: OrderStatus) => {
-    switch (status) {
-      case OrderStatus.AWAITING_VERIFICATION:
-        return 'bg-amber-100 text-amber-800 border-amber-300';
-      case OrderStatus.PENDING:
-        return 'bg-yellow-100 text-yellow-700';
-      case OrderStatus.CONFIRMED:
-        return 'bg-blue-100 text-blue-700';
-      case OrderStatus.PREPARING:
-        return 'bg-purple-100 text-purple-700';
-      case OrderStatus.READY:
-        return 'bg-green-100 text-green-700';
-      case OrderStatus.HANDED_OVER:
-        return 'bg-cyan-100 text-cyan-800 border-cyan-300';
-      case OrderStatus.SERVED:
-        return 'bg-teal-100 text-teal-700';
-      case OrderStatus.COMPLETED:
-        return 'bg-green-100 text-green-700';
-      case OrderStatus.CANCELLED:
-        return 'bg-red-100 text-red-700';
-      case OrderStatus.REFUNDED:
-        return 'bg-rose-100 text-rose-800 border-rose-300';
-      default:
-        return 'bg-gray-100 text-gray-700';
-    }
-  };
-
-  const getPaymentStatusColor = (status: string) => {
-    switch (status) {
-      case 'PAID':
-        return 'bg-green-100 text-green-700';
-      case 'UNPAID':
-        return 'bg-red-100 text-red-700';
-      case 'PARTIAL':
-        return 'bg-yellow-100 text-yellow-700';
-      case 'REFUNDED':
-        return 'bg-rose-100 text-rose-800';
-      default:
-        return 'bg-gray-100 text-gray-700';
-    }
-  };
-
-  const getTimeAgo = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / 60000);
-
-    if (diffInMinutes < 1) return 'Just now';
-    if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
-    if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)}h ago`;
-    return `${Math.floor(diffInMinutes / 1440)}d ago`;
   };
 
   // Statistics
@@ -1254,784 +1097,33 @@ export default function OrdersPage() {
       )}
 
       {/* Order Details Modal */}
-      <Dialog open={isDetailsModalOpen} onOpenChange={setIsDetailsModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] text-gray-900 dark:text-gray-100 p-4 sm:p-6 rounded-2xl shadow-2xl">
-          <DialogHeader>
-            <DialogTitle>Order Details</DialogTitle>
-            <DialogDescription>
-              #{selectedOrder?.orderNumber} •{' '}
-              {selectedOrder && format(new Date(selectedOrder.createdAt), 'MMM dd, yyyy HH:mm')}
-            </DialogDescription>
-          </DialogHeader>
-
-          {selectedOrder && (
-            <div className="space-y-6">
-              {/* Order Info */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Order Type</p>
-                  <p className="font-medium text-gray-900 dark:text-white">{selectedOrder.type.replace('_', ' ')}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Status</p>
-                  <Badge className={getStatusColor(selectedOrder.status)}>
-                    {formatStatusDisplay(selectedOrder)}
-                  </Badge>
-                </div>
-                {selectedOrder.table && (
-                  <div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Table</p>
-                    <p className="font-medium text-gray-900 dark:text-white">Table {selectedOrder.table.number}</p>
-                  </div>
-                )}
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Payment Status</p>
-                  <Badge className={getPaymentStatusColor(selectedOrder.paymentStatus)}>
-                    {selectedOrder.paymentStatus}
-                  </Badge>
-                </div>
-                {selectedOrder.createdBy && (
-                  <div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Waiter</p>
-                    <p className="font-medium text-gray-900 dark:text-white">
-                      {selectedOrder.createdBy.firstName} {selectedOrder.createdBy.lastName}
-                    </p>
-                  </div>
-                )}
-                {(selectedOrder.customer || selectedOrder.customerName) && (
-                  <div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Customer</p>
-                    <p className="font-medium text-gray-900 dark:text-white">
-                      {selectedOrder.customer
-                        ? `${selectedOrder.customer.firstName} ${selectedOrder.customer.lastName}`
-                        : selectedOrder.customerName}
-                      {selectedOrder.customerPhone ? ` (${selectedOrder.customerPhone})` : ''}
-                    </p>
-                  </div>
-                )}
-                {(selectedOrder.deliveryAddress ||
-                  selectedOrder.deliveryMapUrl ||
-                  (selectedOrder.deliveryLatitude != null &&
-                    selectedOrder.deliveryLongitude != null)) && (() => {
-                  const hasCoords =
-                    selectedOrder.deliveryLatitude != null &&
-                    selectedOrder.deliveryLongitude != null;
-                  const navUrl =
-                    selectedOrder.deliveryMapUrl ||
-                    (hasCoords
-                      ? `https://www.google.com/maps/dir/?api=1&destination=${selectedOrder.deliveryLatitude},${selectedOrder.deliveryLongitude}`
-                      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                          selectedOrder.deliveryAddress || ''
-                        )}`);
-
-                  return (
-                    <div className="col-span-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-[#071a12] border border-emerald-200 dark:border-[#143225] space-y-2.5">
-                      <div className="flex items-start justify-between gap-2 flex-wrap">
-                        <div className="space-y-0.5">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-[#00e676] flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5" />
-                            Delivery Destination
-                          </p>
-                          {selectedOrder.deliveryAddress && (
-                            <p className="font-medium text-sm text-gray-900 dark:text-white">
-                              {selectedOrder.deliveryAddress}
-                            </p>
-                          )}
-                          {hasCoords && (
-                            <p className="text-[11px] font-mono text-gray-500 dark:text-gray-400">
-                              GPS Pin: {selectedOrder.deliveryLatitude!.toFixed(6)},{' '}
-                              {selectedOrder.deliveryLongitude!.toFixed(6)}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <a
-                            href={navUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold text-xs transition-colors"
-                          >
-                            <Navigation className="w-3.5 h-3.5" />
-                            {hasCoords || selectedOrder.deliveryMapUrl
-                              ? 'Navigate in Google Maps'
-                              : 'Open in Maps'}
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              navigator.clipboard?.writeText(navUrl);
-                              toast.success('Delivery map link copied for rider');
-                            }}
-                            title="Copy map link to send to delivery driver"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 dark:border-[#145d3e] bg-white dark:bg-[#091a13] text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#0c2219] cursor-pointer"
-                          >
-                            <Copy className="w-3.5 h-3.5" />
-                            Copy Link
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Driver & Customer Confirmation Status Strip */}
-                      <div className="pt-2 border-t border-emerald-200/80 dark:border-[#143225] flex items-center justify-between gap-2 flex-wrap text-xs">
-                        <div className="flex items-center gap-1.5 text-gray-700 dark:text-gray-300">
-                          <Truck className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
-                          <span>
-                            Rider:{' '}
-                            <strong className="text-gray-900 dark:text-white">
-                              {selectedOrder.deliveryDriverName || 'Not assigned yet'}
-                            </strong>
-                          </span>
-                          {selectedOrder.handedOverAt && (
-                            <span
-                              className={`ml-1 font-medium ${
-                                isDeliveryOverdue(selectedOrder)
-                                  ? 'text-rose-600 font-bold'
-                                  : 'text-gray-500 dark:text-gray-400'
-                              }`}
-                            >
-                              (Out {getTransitMinutes(selectedOrder)}m ago)
-                            </span>
-                          )}
-                        </div>
-
-                        {selectedOrder.customerConfirmedAt ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-[#00e676] font-bold text-[11px]">
-                            <UserCheck className="w-3.5 h-3.5" />
-                            Customer Confirmed Receipt
-                          </span>
-                        ) : selectedOrder.status === OrderStatus.COMPLETED ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-semibold text-[11px]">
-                            Staff Marked Delivered (Awaiting Customer Confirm)
-                          </span>
-                        ) : selectedOrder.status === OrderStatus.HANDED_OVER ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-100 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-semibold text-[11px]">
-                            In Transit with Rider
-                          </span>
-                        ) : null}
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                {/* Customer Reported Delivery Issue Card */}
-                {selectedOrder.deliveryIssue && (
-                  <div
-                    className={`col-span-2 p-3.5 rounded-xl border space-y-2 ${
-                      selectedOrder.deliveryIssueResolved
-                        ? 'bg-gray-50 dark:bg-[#071a12] border-gray-200 dark:border-[#143225]'
-                        : 'bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2 flex-wrap">
-                      <div className="space-y-0.5">
-                        <p
-                          className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${
-                            selectedOrder.deliveryIssueResolved
-                              ? 'text-emerald-700 dark:text-[#00e676]'
-                              : 'text-rose-700 dark:text-rose-300'
-                          }`}
-                        >
-                          <AlertTriangle className="w-4 h-4" />
-                          {selectedOrder.deliveryIssueResolved
-                            ? 'Customer Delivery Issue (Resolved)'
-                            : 'URGENT: Customer Reported Delivery Issue'}
-                        </p>
-                        <p className="text-sm font-medium text-gray-900 dark:text-white">
-                          {selectedOrder.deliveryIssue}
-                        </p>
-                        {selectedOrder.deliveryIssueAt && (
-                          <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                            Reported at {format(new Date(selectedOrder.deliveryIssueAt), 'MMM dd, HH:mm')}
-                          </p>
-                        )}
-                      </div>
-
-                      {!selectedOrder.deliveryIssueResolved && (isCashier || isManagerOrOwner) && (
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            const note =
-                              window.prompt('Resolution note (e.g., Called driver & customer confirmed):') ??
-                              undefined;
-                            resolveIssueMutation.mutate({ orderId: selectedOrder.id, note });
-                          }}
-                          disabled={resolveIssueMutation.isPending}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
-                        >
-                          Resolve Issue
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                )}
-                {selectedOrder.pickupTime && (
-                  <div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Pickup Time</p>
-                    <p className="font-medium text-gray-900 dark:text-white">{selectedOrder.pickupTime}</p>
-                  </div>
-                )}
-                {selectedOrder.trackingToken && (
-                  <div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Tracking Code</p>
-                    <p className="font-mono font-bold text-emerald-700 dark:text-[#00e676]">
-                      {selectedOrder.trackingToken}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* Online Pre-Paid Proof Review Panel */}
-              {selectedOrder.status === OrderStatus.AWAITING_VERIFICATION && (isCashier || isManagerOrOwner) && (() => {
-                const latestPayment = selectedOrder.payments?.[0];
-                const proofUrl = latestPayment?.proofImageUrl || latestPayment?.receiptUrl;
-                const txnRef = latestPayment?.transactionRef || latestPayment?.transactionId;
-                return (
-                  <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/25 border border-amber-300 dark:border-amber-700/60 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <h4 className="text-sm font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
-                          <ShieldCheck className="w-4 h-4" />
-                          Online Pre-Payment Verification Required
-                        </h4>
-                        <p className="text-xs text-amber-800 dark:text-amber-300 mt-0.5">
-                          Verify payment receipt before releasing this order to the kitchen.
-                        </p>
-                      </div>
-                      <Badge className="bg-amber-200 text-amber-950 font-bold">
-                        {selectedOrder.paymentMethod || latestPayment?.method || 'PREPAID'}
-                      </Badge>
-                    </div>
-
-                    {txnRef && (
-                      <p className="text-xs text-gray-800 dark:text-gray-200">
-                        <span className="font-semibold">Transaction Ref:</span>{' '}
-                        <span className="font-mono">{txnRef}</span>
-                      </p>
-                    )}
-
-                    {proofUrl && (
-                      <div className="rounded-lg overflow-hidden border border-amber-200 dark:border-amber-800 bg-white dark:bg-[#071a12]">
-                        <img
-                          src={proofUrl}
-                          alt="Customer payment proof"
-                          className="max-h-60 w-full object-contain"
-                        />
-                      </div>
-                    )}
-
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        onClick={() =>
-                          verifyPaymentMutation.mutate({
-                            orderId: selectedOrder.id,
-                            approved: true,
-                          })
-                        }
-                        disabled={verifyPaymentMutation.isPending}
-                        className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
-                      >
-                        <CheckCircle className="w-4 h-4 mr-1.5" />
-                        Verify & Send to Kitchen
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => {
-                          const reason = window.prompt('Reason for rejecting proof?') || 'Payment proof could not be verified';
-                          verifyPaymentMutation.mutate({
-                            orderId: selectedOrder.id,
-                            approved: false,
-                            reason,
-                          });
-                        }}
-                        disabled={verifyPaymentMutation.isPending}
-                        className="cursor-pointer"
-                      >
-                        <Ban className="w-4 h-4 mr-1.5" />
-                        Reject
-                      </Button>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Items */}
-              <div>
-                <h3 className="font-semibold mb-3 text-gray-900 dark:text-white">Order Items</h3>
-                <div className="space-y-2">
-                  {(selectedOrder.items || []).map((item: any) => (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between p-3 bg-gray-50 dark:bg-[#071a12] border border-gray-100 dark:border-[#143225] rounded-lg"
-                    >
-                      <div className="flex-1">
-                        <p className="font-medium text-gray-900 dark:text-white">
-                          {item.menuItem?.name || 'Unknown Item'}
-                          {item.variantName ? ` (${item.variantName})` : ''}
-                        </p>
-                        {Array.isArray(item.addons) && item.addons.length > 0 && (
-                          <p className="text-xs text-emerald-700 dark:text-[#00e676]">
-                            + {item.addons.map((a: any) => (typeof a === 'string' ? a : a.name)).join(', ')}
-                          </p>
-                        )}
-                        <p className="text-sm text-gray-600 dark:text-gray-400">Qty: {item.quantity}</p>
-                        {item.notes && (
-                          <p className="text-sm text-gray-500 dark:text-gray-400 italic">Note: {item.notes}</p>
-                        )}
-                      </div>
-                      <div className="text-right">
-                        <p className="font-medium text-gray-900 dark:text-white">Br {(item.subtotal || 0).toFixed(2)}</p>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">@ Br {(item.price || 0).toFixed(2)}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Totals */}
-              <div className="border-t border-gray-200 dark:border-[#143225] pt-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600 dark:text-gray-400">Subtotal</span>
-                  <span className="font-medium text-gray-900 dark:text-white">Br {selectedOrder.subtotal.toFixed(2)}</span>
-                </div>
-                {selectedOrder.tax > 0 && (
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600 dark:text-gray-400">Tax</span>
-                    <span className="font-medium text-gray-900 dark:text-white">Br {selectedOrder.tax.toFixed(2)}</span>
-                  </div>
-                )}
-                {selectedOrder.vat > 0 && (
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600 dark:text-gray-400">VAT (15%)</span>
-                    <span className="font-medium text-gray-900 dark:text-white">Br {selectedOrder.vat.toFixed(2)}</span>
-                  </div>
-                )}
-                {selectedOrder.serviceCharge > 0 && (
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600 dark:text-gray-400">Service Charge</span>
-                    <span className="font-medium text-gray-900 dark:text-white">Br {selectedOrder.serviceCharge.toFixed(2)}</span>
-                  </div>
-                )}
-                {(selectedOrder.deliveryFee ?? 0) > 0 && (
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600 dark:text-gray-400">Delivery Fee</span>
-                    <span className="font-medium text-gray-900 dark:text-white">Br {Number(selectedOrder.deliveryFee).toFixed(2)}</span>
-                  </div>
-                )}
-                {selectedOrder.discount > 0 && (
-                  <div className="flex justify-between text-sm text-red-600 dark:text-red-400">
-                    <span>Discount</span>
-                    <span className="font-medium">-Br {selectedOrder.discount.toFixed(2)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-200 dark:border-[#143225]">
-                  <span className="text-gray-900 dark:text-white">Total</span>
-                  <span className="font-extrabold text-emerald-800 dark:text-[#00e676]">
-                    Br {selectedOrder.total.toFixed(2)}
-                  </span>
-                </div>
-              </div>
-
-              {/* Notes */}
-              {(selectedOrder.notes || selectedOrder.specialInstructions) && (
-                <div>
-                  <h3 className="font-semibold mb-2 text-gray-900 dark:text-white">Notes</h3>
-                  {selectedOrder.notes && (
-                    <p className="text-sm text-gray-600 dark:text-gray-400">{selectedOrder.notes}</p>
-                  )}
-                  {selectedOrder.specialInstructions && (
-                    <p className="text-sm text-gray-600 dark:text-gray-400 italic">
-                      Special: {selectedOrder.specialInstructions}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* Actions */}
-              <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-[#143225] flex-wrap">
-                {(() => {
-                  const billRequest = getBillRequestForOrder(selectedOrder.id);
-                  const isUnpaid = selectedOrder.paymentStatus === 'UNPAID';
-
-                  // Cashier Role: Mark Delivery/Takeaway Delivered + Print Bill / Receipt
-                  if (isCashier) {
-                    const canConfirmOffPremise =
-                      selectedOrder.type !== 'DINE_IN' &&
-                      (selectedOrder.status === OrderStatus.READY ||
-                        selectedOrder.status === OrderStatus.HANDED_OVER);
-                    return (
-                      <div className="flex gap-2 w-full flex-wrap">
-                        {canConfirmOffPremise && (
-                          <Button
-                            onClick={() =>
-                              handleStatusChange(selectedOrder.id, OrderStatus.COMPLETED)
-                            }
-                            disabled={updateStatusMutation.isPending}
-                            className="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold gap-1.5"
-                          >
-                            <CheckCircle className="w-4 h-4" />
-                            {getHandoverButtonLabel(selectedOrder)}
-                          </Button>
-                        )}
-                        {isUnpaid ? (
-                          <Button
-                            onClick={() => {
-                              setIsDetailsModalOpen(false);
-                              handleOpenPrintSlip(selectedOrder, 'BILL');
-                            }}
-                            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-1.5"
-                          >
-                            <Printer className="w-4 h-4" />
-                            Print Customer Bill
-                          </Button>
-                        ) : (
-                          <Button
-                            onClick={() => {
-                              setIsDetailsModalOpen(false);
-                              handleOpenPrintSlip(selectedOrder, 'RECEIPT');
-                            }}
-                            className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold gap-1.5"
-                          >
-                            <Receipt className="w-4 h-4" />
-                            Print Payment Receipt
-                          </Button>
-                        )}
-                        <Button
-                          variant="outline"
-                          onClick={() => setIsDetailsModalOpen(false)}
-                          className="px-4"
-                        >
-                          Close
-                        </Button>
-                      </div>
-                    );
-                  }
-
-                  // Waiter & Manager Role Actions
-                  const canRequestBill =
-                    (isWaiter || isManagerOrOwner) &&
-                    ['SERVED', 'COMPLETED'].includes(selectedOrder.status) &&
-                    isUnpaid &&
-                    !billRequest;
-
-                  const billReady = billRequest?.status === 'COMPLETED' && isUnpaid;
-                  const billInProgress = billRequest && billRequest.status !== 'COMPLETED';
-
-                  return (
-                    <>
-                      {/* Show bill status message */}
-                      {billInProgress && (
-                        <div className="w-full mb-2 p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 rounded-lg">
-                          <p className="text-sm text-blue-800 dark:text-blue-300 font-medium">
-                            {billRequest.status === 'PENDING' && 'Bill request sent to cashier'}
-                            {billRequest.status === 'PROCESSING' && 'Cashier is processing bill request'}
-                          </p>
-                        </div>
-                      )}
-
-                      {billReady && (
-                        <div className="w-full mb-2 p-3 bg-green-50 dark:bg-emerald-950/30 border border-green-200 dark:border-[#143225] rounded-lg">
-                          <p className="text-sm text-green-800 dark:text-[#00e676] font-medium">
-                            Bill is ready! You can now collect payment from customer
-                          </p>
-                        </div>
-                      )}
-
-                      {/* Request Bill button - ONLY for Waiters/Managers */}
-                      {canRequestBill && (
-                        <Button
-                          onClick={() => {
-                            setIsDetailsModalOpen(false);
-                            handleRequestBill(selectedOrder);
-                          }}
-                          variant="outline"
-                          className="flex-1 border-blue-300 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40"
-                        >
-                          <FileText className="w-4 h-4 mr-2" />
-                          Request Bill
-                        </Button>
-                      )}
-
-                      {/* Collect Payment Button when bill is ready */}
-                      {billReady && (
-                        <Button
-                          onClick={() => {
-                            setIsDetailsModalOpen(false);
-                            handleProcessPayment(selectedOrder);
-                          }}
-                          className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-                        >
-                          <CreditCard className="w-4 h-4 mr-2" />
-                          Collect Payment
-                        </Button>
-                      )}
-
-                      {/* Manager/Owner fallback payment button */}
-                      {isManagerOrOwner && isUnpaid && !billRequest && !canRequestBill && (
-                        <Button
-                          onClick={() => {
-                            setIsDetailsModalOpen(false);
-                            handleProcessPayment(selectedOrder);
-                          }}
-                          className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-                        >
-                          <CreditCard className="w-4 h-4 mr-2" />
-                          Collect Payment
-                        </Button>
-                      )}
-                    </>
-                  );
-                })()}
-
-                {!isCashier &&
-                  (selectedOrder.status === OrderStatus.READY ||
-                    selectedOrder.status === OrderStatus.HANDED_OVER) && (
-                    <Button
-                      onClick={() =>
-                        handleStatusChange(
-                          selectedOrder.id,
-                          getHandoverNextStatus(selectedOrder)
-                        )
-                      }
-                      disabled={updateStatusMutation.isPending}
-                      className="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold"
-                    >
-                      <CheckCircle className="w-4 h-4 mr-2" />
-                      {getHandoverButtonLabel(selectedOrder)}
-                    </Button>
-                  )}
-
-                {!isCashier &&
-                  selectedOrder.status !== OrderStatus.CANCELLED &&
-                  selectedOrder.status !== OrderStatus.COMPLETED &&
-                  selectedOrder.paymentStatus !== 'PAID' && (
-                    <>
-                      {selectedOrder.status === OrderStatus.PENDING && (
-                        <Button
-                          onClick={() =>
-                            handleStatusChange(selectedOrder.id, OrderStatus.CONFIRMED)
-                          }
-                          className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-                        >
-                          Confirm Order
-                        </Button>
-                      )}
-                      {selectedOrder.status === OrderStatus.CONFIRMED && (
-                        <Button
-                          onClick={() =>
-                            handleStatusChange(selectedOrder.id, OrderStatus.PREPARING)
-                          }
-                          className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-                        >
-                          Start Preparing
-                        </Button>
-                      )}
-                      {selectedOrder.status === OrderStatus.PREPARING && (
-                        <Button
-                          onClick={() => handleStatusChange(selectedOrder.id, OrderStatus.READY)}
-                          className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-                        >
-                          Mark as Ready
-                        </Button>
-                      )}
-                      {selectedOrder.status === OrderStatus.SERVED && (
-                        <Button
-                          onClick={() =>
-                            handleStatusChange(selectedOrder.id, OrderStatus.COMPLETED)
-                          }
-                          className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-                        >
-                          Complete Order
-                        </Button>
-                      )}
-                      {(selectedOrder.status !== OrderStatus.CANCELLED &&
-                        selectedOrder.status !== OrderStatus.COMPLETED &&
-                        selectedOrder.paymentStatus !== 'PAID' &&
-                        (isManagerOrOwner ||
-                          (isWaiter &&
-                            (selectedOrder.status === OrderStatus.PENDING ||
-                              selectedOrder.status === OrderStatus.CONFIRMED)))) && (
-                        <Button
-                          variant="destructive"
-                          onClick={() => handleCancelOrder(selectedOrder.id)}
-                          className="bg-red-600 hover:bg-red-700 text-white"
-                        >
-                          <X className="w-4 h-4 mr-2" />
-                          Cancel Order
-                        </Button>
-                      )}
-                    </>
-                  )}
-
-                {isManagerOrOwner &&
-                  selectedOrder.paymentStatus === 'PAID' &&
-                  selectedOrder.status !== ('REFUNDED' as any) && (
-                    <Button
-                      variant="outline"
-                      onClick={() => openRefundModal(selectedOrder)}
-                      className="border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                    >
-                      <RotateCcw className="w-4 h-4 mr-2" />
-                      Refund Payment
-                    </Button>
-                  )}
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <OrderDetailsModal
+        open={isDetailsModalOpen}
+        order={selectedOrder}
+        billRequest={selectedOrder ? getBillRequestForOrder(selectedOrder.id) : null}
+        isCashier={isCashier}
+        isWaiter={isWaiter}
+        isManagerOrOwner={isManagerOrOwner}
+        isUpdatingStatus={updateStatusMutation.isPending}
+        isVerifyingPayment={verifyPaymentMutation.isPending}
+        isResolvingIssue={resolveIssueMutation.isPending}
+        onOpenChange={setIsDetailsModalOpen}
+        onStatusChange={handleStatusChange}
+        onCancelOrder={handleCancelOrder}
+        onRequestBill={handleRequestBill}
+        onProcessPayment={handleProcessPayment}
+        onOpenPrintSlip={handleOpenPrintSlip}
+        onVerifyPayment={(payload) => verifyPaymentMutation.mutate(payload)}
+        onResolveIssue={(payload) => resolveIssueMutation.mutate(payload)}
+        onOpenRefundModal={setRefundModalOrder}
+      />
 
       {/* Printable Bill / Receipt Slip Modal */}
-      <Dialog open={!!orderToPrint} onOpenChange={(open) => !open && setOrderToPrint(null)}>
-        <DialogContent className="max-w-md p-6 bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225] rounded-2xl shadow-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
-              <Printer className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              {orderToPrint?.type === 'BILL' ? 'Print Official Customer Bill' : 'Print Settled Payment Receipt'}
-            </DialogTitle>
-            <DialogDescription className="text-xs text-gray-500 dark:text-gray-400">
-              Thermal receipt slip preview for Table {orderToPrint?.order.table?.number || 'Takeaway'}
-            </DialogDescription>
-          </DialogHeader>
-
-          {orderToPrint && (
-            <div className="print-slip bg-gray-50 dark:bg-[#071a12] border border-gray-200 dark:border-[#143225] rounded-xl p-4 font-mono text-xs space-y-2.5">
-              <div className="text-center pb-2 border-b border-gray-300 dark:border-[#143225]">
-                <h4 className="font-extrabold text-sm uppercase text-gray-900 dark:text-white">
-                  {user?.branch?.name || 'Habesha Restaurant'}
-                </h4>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400">Bole, Addis Ababa, Ethiopia</p>
-                <p className="text-[11px] font-bold text-gray-800 dark:text-gray-200 mt-1">
-                  {orderToPrint.type === 'BILL' ? '*** CUSTOMER BILL ***' : '*** OFFICIAL PAYMENT RECEIPT ***'}
-                </p>
-              </div>
-
-              <div className="text-[11px] space-y-0.5 text-gray-600 dark:text-gray-400">
-                <div className="flex justify-between">
-                  <span>Order: #{orderToPrint.order.orderNumber}</span>
-                  <span className="font-bold text-gray-900 dark:text-white">
-                    {orderToPrint.order.table
-                      ? `Table ${orderToPrint.order.table.number}`
-                      : orderToPrint.order.type.replace('_', ' ')}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>
-                    {orderToPrint.order.createdBy
-                      ? `Waiter: ${orderToPrint.order.createdBy.firstName}`
-                      : `Guest: ${orderToPrint.order.customerName || 'Online'}`}
-                  </span>
-                  <span>{format(new Date(orderToPrint.order.createdAt), 'MMM dd, HH:mm')}</span>
-                </div>
-                {orderToPrint.order.customerPhone && (
-                  <div>Phone: {orderToPrint.order.customerPhone}</div>
-                )}
-                {orderToPrint.order.deliveryAddress && (
-                  <div>Deliver To: {orderToPrint.order.deliveryAddress}</div>
-                )}
-                {orderToPrint.order.deliveryLatitude != null &&
-                  orderToPrint.order.deliveryLongitude != null && (
-                    <div>
-                      Map GPS: {orderToPrint.order.deliveryLatitude.toFixed(6)},{' '}
-                      {orderToPrint.order.deliveryLongitude.toFixed(6)}
-                    </div>
-                  )}
-                {orderToPrint.type === 'RECEIPT' && (
-                  <div className="flex justify-between text-emerald-700 dark:text-[#00e676] font-semibold">
-                    <span>Payment: {orderToPrint.order.paymentMethod || 'SETTLED'}</span>
-                    <span>Status: PAID</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="border-t border-b border-dashed border-gray-300 dark:border-[#143225] py-2 space-y-1.5">
-                {(orderToPrint.order.items || []).map((item: any, idx: number) => (
-                  <div key={idx} className="flex justify-between text-gray-900 dark:text-gray-200">
-                    <span className="truncate pr-2">
-                      {item.quantity}x {item.menuItem?.name || 'Item'}
-                    </span>
-                    <span className="font-semibold shrink-0">
-                      Br {(item.subtotal || item.price * item.quantity || 0).toFixed(2)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-1 text-[11px] text-gray-600 dark:text-gray-400">
-                <div className="flex justify-between">
-                  <span>Subtotal:</span>
-                  <span>Br {orderToPrint.order.subtotal?.toFixed(2) || orderToPrint.order.total.toFixed(2)}</span>
-                </div>
-                {orderToPrint.order.tax > 0 && (
-                  <div className="flex justify-between">
-                    <span>Tax:</span>
-                    <span>Br {orderToPrint.order.tax.toFixed(2)}</span>
-                  </div>
-                )}
-                {orderToPrint.order.vat > 0 && (
-                  <div className="flex justify-between">
-                    <span>VAT (15%):</span>
-                    <span>Br {orderToPrint.order.vat.toFixed(2)}</span>
-                  </div>
-                )}
-                {orderToPrint.order.serviceCharge > 0 && (
-                  <div className="flex justify-between">
-                    <span>Service Charge:</span>
-                    <span>Br {orderToPrint.order.serviceCharge.toFixed(2)}</span>
-                  </div>
-                )}
-                {(orderToPrint.order.deliveryFee ?? 0) > 0 && (
-                  <div className="flex justify-between">
-                    <span>Delivery Fee:</span>
-                    <span>Br {Number(orderToPrint.order.deliveryFee).toFixed(2)}</span>
-                  </div>
-                )}
-                {orderToPrint.order.discount > 0 && (
-                  <div className="flex justify-between text-rose-600 dark:text-rose-400">
-                    <span>Discount:</span>
-                    <span>-Br {orderToPrint.order.discount.toFixed(2)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between text-sm font-extrabold text-gray-900 dark:text-white pt-1 border-t border-gray-300 dark:border-[#143225]">
-                  <span>TOTAL DUE:</span>
-                  <span className="text-emerald-700 dark:text-[#00e676]">Br {orderToPrint.order.total.toFixed(2)}</span>
-                </div>
-              </div>
-
-              <div className="text-center pt-2 text-[10px] text-gray-400">
-                <p>Thank you for dining with us!</p>
-                <p>Ameseginalehu</p>
-              </div>
-            </div>
-          )}
-
-          <DialogFooter className="no-print flex flex-col sm:flex-row gap-2 mt-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setOrderToPrint(null)}
-              className="flex-1 text-xs dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219]"
-            >
-              Close
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => {
-                window.print();
-                toast.success(
-                  orderToPrint?.type === 'BILL' ? 'Bill sent to printer!' : 'Receipt sent to printer!'
-                );
-              }}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs gap-1.5 font-semibold"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              Print Thermal Slip
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ThermalReceiptModal
+        orderToPrint={orderToPrint}
+        branchName={user?.branch?.name}
+        onClose={() => setOrderToPrint(null)}
+      />
 
       {/* Payment Dialog */}
       <PaymentDialog
@@ -2041,118 +1133,12 @@ export default function OrdersPage() {
       />
 
       {/* Refund Payment Dialog */}
-      <Dialog
-        open={!!refundModalOrder}
-        onOpenChange={(open) => {
-          if (!open) setRefundModalOrder(null);
-        }}
-      >
-        <DialogContent className="sm:max-w-md bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225]">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-gray-900 dark:text-white">
-              <RotateCcw className="w-5 h-5 text-rose-600 dark:text-rose-400" />
-              Refund Order #{refundModalOrder?.orderNumber}
-            </DialogTitle>
-            <DialogDescription className="text-xs text-gray-500 dark:text-gray-400">
-              Refund recorded payment and mark order as REFUNDED.
-            </DialogDescription>
-          </DialogHeader>
-
-          {refundModalOrder && (
-            <div className="space-y-4 py-2">
-              {!refundModalOrder.payments || refundModalOrder.payments.length === 0 ? (
-                <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-xs text-amber-800 dark:text-amber-300">
-                  No payment transaction record is attached to this order. Only orders settled with a recorded payment entry can be refunded through this form.
-                </div>
-              ) : (
-                <>
-                  {refundModalOrder.payments.length > 1 && (
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                        Payment Transaction
-                      </label>
-                      <Select
-                        value={refundPaymentId}
-                        onValueChange={(val) => {
-                          setRefundPaymentId(val);
-                          const p = refundModalOrder.payments?.find((x: any) => x.id === val);
-                          if (p) setRefundAmount(String(p.amount));
-                        }}
-                      >
-                        <SelectTrigger className="dark:bg-[#071a12] dark:border-[#143225]">
-                          <SelectValue placeholder="Select payment" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {refundModalOrder.payments
-                            .filter((p: any) => p.status !== 'refunded')
-                            .map((p: any) => (
-                              <SelectItem key={p.id} value={p.id}>
-                                {p.method} • Br {Number(p.amount).toFixed(2)}
-                              </SelectItem>
-                            ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                      Refund Amount (ብር)
-                    </label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      value={refundAmount}
-                      onChange={(e) => setRefundAmount(e.target.value)}
-                      className="dark:bg-[#071a12] dark:border-[#143225]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                      Refund Reason *
-                    </label>
-                    <Input
-                      value={refundReason}
-                      onChange={(e) => setRefundReason(e.target.value)}
-                      placeholder="e.g., Duplicate charge, wrong item, cancelled after pay"
-                      className="dark:bg-[#071a12] dark:border-[#143225]"
-                    />
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setRefundModalOrder(null)}>
-              Cancel
-            </Button>
-            {refundModalOrder?.payments && refundModalOrder.payments.length > 0 && (
-              <Button
-                variant="destructive"
-                disabled={
-                  refundPaymentMutation.isPending ||
-                  !refundPaymentId ||
-                  !refundReason.trim() ||
-                  !(parseFloat(refundAmount) > 0)
-                }
-                onClick={() =>
-                  refundPaymentMutation.mutate({
-                    paymentId: refundPaymentId,
-                    reason: refundReason.trim(),
-                    amount: parseFloat(refundAmount) || undefined,
-                  })
-                }
-                className="bg-rose-600 hover:bg-rose-700 text-white"
-              >
-                {refundPaymentMutation.isPending ? 'Refunding...' : 'Confirm Refund'}
-              </Button>
-            )}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <RefundPaymentModal
+        order={refundModalOrder}
+        isSubmitting={refundPaymentMutation.isPending}
+        onClose={() => setRefundModalOrder(null)}
+        onConfirm={(payload) => refundPaymentMutation.mutate(payload)}
+      />
     </div>
   );
 }

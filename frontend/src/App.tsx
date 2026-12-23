@@ -1,43 +1,55 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
 import LoginPage from './pages/LoginPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
-import DashboardPage from './pages/DashboardPage';
-import CashierDashboardPage from './pages/CashierDashboardPage';
-import WaiterDashboardPage from './pages/WaiterDashboardPage';
-import POSPage from './pages/POSPage';
-import KitchenPage from './pages/KitchenPage';
-import OrdersPage from './pages/OrdersPage';
-import TablesPage from './pages/TablesPage';
-import ReservationsPage from './pages/ReservationsPage';
-import MenuManagementPage from './pages/MenuManagementPage';
-import RecipesPage from './pages/RecipesPage';
-import InventoryPage from './pages/InventoryPage';
-import ExpensesPage from './pages/ExpensesPage';
-import ReportsPage from './pages/ReportsPage';
-import EmployeesPage from './pages/EmployeesPage';
-import UsersPage from './pages/UsersPage';
-import PayrollPage from './pages/PayrollPage';
-import ProfilePage from './pages/ProfilePage';
-import CustomerMenuPage from './pages/CustomerMenuPage';
-import WaiterCallsPage from './pages/WaiterCallsPage';
-import BillRequestQueuePage from './pages/BillRequestQueuePage';
-import WaiterTipsPage from './pages/WaiterTipsPage';
-import TipsManagementPage from './pages/TipsManagementPage';
 import PublicLandingPage from './pages/PublicLandingPage';
+import CustomerMenuPage from './pages/CustomerMenuPage';
 import PublicTrackOrderPage from './pages/PublicTrackOrderPage';
-import IngredientsPage from './pages/IngredientsPage';
-import PurchaseOrdersPage from './pages/PurchaseOrdersPage';
-import SuppliersPage from './pages/SuppliersPage';
-import CustomersPage from './pages/CustomersPage';
-import SettingsPage from './pages/SettingsPage';
 import DashboardLayout from './components/layout/DashboardLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import { useAuthStore } from './store/authStore';
 import { WebSocketProvider } from './contexts/WebSocketContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import ErrorBoundary from './components/common/ErrorBoundary';
+
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const CashierDashboardPage = lazy(() => import('./pages/CashierDashboardPage'));
+const WaiterDashboardPage = lazy(() => import('./pages/WaiterDashboardPage'));
+const POSPage = lazy(() => import('./pages/POSPage'));
+const KitchenPage = lazy(() => import('./pages/KitchenPage'));
+const OrdersPage = lazy(() => import('./pages/OrdersPage'));
+const TablesPage = lazy(() => import('./pages/TablesPage'));
+const ReservationsPage = lazy(() => import('./pages/ReservationsPage'));
+const MenuManagementPage = lazy(() => import('./pages/MenuManagementPage'));
+const RecipesPage = lazy(() => import('./pages/RecipesPage'));
+const InventoryPage = lazy(() => import('./pages/InventoryPage'));
+const ExpensesPage = lazy(() => import('./pages/ExpensesPage'));
+const ReportsPage = lazy(() => import('./pages/ReportsPage'));
+const UsersPage = lazy(() => import('./pages/UsersPage'));
+const PayrollPage = lazy(() => import('./pages/PayrollPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const WaiterCallsPage = lazy(() => import('./pages/WaiterCallsPage'));
+const BillRequestQueuePage = lazy(() => import('./pages/BillRequestQueuePage'));
+const WaiterTipsPage = lazy(() => import('./pages/WaiterTipsPage'));
+const TipsManagementPage = lazy(() => import('./pages/TipsManagementPage'));
+const IngredientsPage = lazy(() => import('./pages/IngredientsPage'));
+const PurchaseOrdersPage = lazy(() => import('./pages/PurchaseOrdersPage'));
+const SuppliersPage = lazy(() => import('./pages/SuppliersPage'));
+const CustomersPage = lazy(() => import('./pages/CustomersPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+
+function PageLoader() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="flex flex-col items-center gap-3 text-gray-500 dark:text-gray-400">
+        <div className="w-8 h-8 rounded-full border-2 border-emerald-500 border-t-transparent animate-spin" />
+        <span className="text-xs font-medium tracking-wide uppercase">Loading module...</span>
+      </div>
+    </div>
+  );
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -90,7 +102,8 @@ function App() {
         <WebSocketProvider>
           <BrowserRouter>
             <ErrorBoundary>
-              <Routes>
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
               {/* Public routes - NO authentication required */}
               <Route path="/" element={<PublicLandingPage />} />
               <Route path="/menu/table/:qrCode" element={<CustomerMenuPage />} />
@@ -330,7 +343,8 @@ function App() {
 
               {/* Catch all - redirect to home */}
               <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+                </Routes>
+              </Suspense>
             </ErrorBoundary>
           </BrowserRouter>
           <Toaster position="top-right" />

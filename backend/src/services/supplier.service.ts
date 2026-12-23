@@ -1,5 +1,6 @@
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
 
 interface CreateSupplierData {
   name: string;
@@ -24,8 +25,8 @@ interface QueryParams {
 
 export class SupplierService {
   async getAll(params: QueryParams = {}) {
-    const { page = 1, limit = 50, search, restaurantId, isActive } = params;
-    const skip = (page - 1) * limit;
+    const { page: rawPage, limit: rawLimit, search, restaurantId, isActive } = params;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 50);
 
     const where: any = {};
 
@@ -70,12 +71,7 @@ export class SupplierService {
 
     return {
       data: suppliers,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 

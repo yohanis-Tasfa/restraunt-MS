@@ -3,11 +3,13 @@ import prisma from '../config/database';
 import { CreatePaymentData, RefundPaymentData, PaymentQueryParams } from '../types/payment.types';
 import { websocketService } from './websocket.service';
 import { generateTablePin } from '../utils/tablePin';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
+import { buildDateRangeFilter } from '../utils/dateRange';
 
 export class PaymentService {
   async getAll(params: PaymentQueryParams = {}) {
-    const { page = 1, limit = 20, orderId, method, startDate, endDate } = params;
-    const skip = (page - 1) * limit;
+    const { page: rawPage, limit: rawLimit, orderId, method, startDate, endDate } = params;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 20);
 
     const where: any = {};
 
@@ -19,14 +21,9 @@ export class PaymentService {
       where.method = method;
     }
 
-    if (startDate || endDate) {
-      where.createdAt = {};
-      if (startDate) {
-        where.createdAt.gte = new Date(startDate);
-      }
-      if (endDate) {
-        where.createdAt.lte = new Date(endDate);
-      }
+    const createdAtFilter = buildDateRangeFilter(startDate, endDate);
+    if (createdAtFilter) {
+      where.createdAt = createdAtFilter;
     }
 
     const total = await prisma.payment.count({ where });
@@ -56,12 +53,7 @@ export class PaymentService {
 
     return {
       data: payments,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 

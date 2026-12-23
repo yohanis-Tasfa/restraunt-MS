@@ -1,7 +1,5 @@
-import { PrismaClient } from '@prisma/client';
 import { ApiError } from '../utils/ApiError';
-
-const prisma = new PrismaClient();
+import prisma from '../config/database';
 
 // Setting key constants
 export const SettingKeys = {

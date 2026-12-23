@@ -36,6 +36,13 @@ import {
 import { billRequestsApi, BillRequestStatus } from '../api/billRequests';
 import { paymentsApi } from '../api/payments';
 import { ordersApi } from '../api/orders';
+import {
+  CASHIER_DEMO_DRAWER_STATS,
+  CASHIER_DEMO_PAYMENT_BREAKDOWN,
+  CASHIER_DEMO_BILL_REQUESTS,
+  CASHIER_DEMO_WAITER_HANDOVERS,
+  CASHIER_DEMO_RECENT_TRANSACTIONS,
+} from '../data/demo/cashierDemoData';
 import { useBillRequestNotifications } from '../hooks/useBillRequestNotifications';
 import toast from 'react-hot-toast';
 
@@ -125,193 +132,19 @@ export default function CashierDashboardPage() {
     : 'Cashier';
 
   // Demo Cash Drawer / Till Balance Data
-  const [demoDrawerStats, setDemoDrawerStats] = useState({
-    startingFloat: 2000.0,
-    cashSales: 5370.0,
-    cashDrops: 500.0,
-    expectedInTill: 6870.0,
-  });
+  const [demoDrawerStats, setDemoDrawerStats] = useState(CASHIER_DEMO_DRAWER_STATS);
 
   // Demo Payment Breakdown
-  const demoPaymentBreakdown = {
-    telebirr: { amount: 6420.0, count: 17, percentage: 38.8 },
-    cash: { amount: 5370.0, count: 14, percentage: 32.5 },
-    cbe: { amount: 4750.0, count: 11, percentage: 28.7 },
-    totalDigital: 11170.0,
-    totalSales: 16540.0,
-    totalTransactions: 42,
-    avgTicket: 393.81,
-    salesChange: 14.2,
-  };
+  const demoPaymentBreakdown = CASHIER_DEMO_PAYMENT_BREAKDOWN;
 
   // Demo Pending Bill Requests Queue
-  const demoBillRequests = [
-    {
-      id: 'BR-1049',
-      orderId: 'ORD-10252',
-      tableNumber: '4',
-      waiterName: 'Samuel H.',
-      total: 980.0,
-      waitTime: '2m ago',
-      guestCount: 3,
-      items: [
-        { name: 'Special Beef Tibs', quantity: 2, price: 340.0 },
-        { name: 'Injera Plate', quantity: 4, price: 25.0 },
-        { name: 'St. George Beer', quantity: 2, price: 100.0 },
-      ],
-    },
-    {
-      id: 'BR-1048',
-      orderId: 'ORD-10253',
-      tableNumber: '10',
-      waiterName: 'Hellen T.',
-      total: 3810.0,
-      waitTime: '5m ago',
-      guestCount: 6,
-      items: [
-        { name: 'Kitfo Special Deluxe', quantity: 2, price: 620.0 },
-        { name: 'Shekla Tibs Premium', quantity: 2, price: 580.0 },
-        { name: 'Tej Decanter (1L)', quantity: 2, price: 350.0 },
-        { name: 'Traditional Buna Ceremony', quantity: 1, price: 250.0 },
-        { name: 'Awaze Tibs', quantity: 1, price: 460.0 },
-      ],
-    },
-    {
-      id: 'BR-1047',
-      orderId: 'ORD-10254',
-      tableNumber: '2',
-      waiterName: 'Dawit L.',
-      total: 620.0,
-      waitTime: '8m ago',
-      guestCount: 2,
-      items: [
-        { name: 'Doro Wat Deluxe', quantity: 1, price: 420.0 },
-        { name: 'Ayib & Gomen', quantity: 1, price: 120.0 },
-        { name: 'Ambo Water (0.5L)', quantity: 2, price: 40.0 },
-      ],
-    },
-  ];
+  const demoBillRequests = CASHIER_DEMO_BILL_REQUESTS;
 
   // Demo Floor Waiters Cash Handover Tracker
-  const [demoWaiterHandovers, setDemoWaiterHandovers] = useState([
-    {
-      id: 'WH-01',
-      waiterName: 'Samuel H.',
-      tablesServed: 'Tables 4, 8, 11',
-      cashOrdersCount: 5,
-      totalCashCollected: 3370.0,
-      status: 'PENDING', // PENDING or RECEIVED
-      timeLogged: '11:10 AM',
-    },
-    {
-      id: 'WH-02',
-      waiterName: 'Hellen T.',
-      tablesServed: 'Tables 2, 6, 10',
-      cashOrdersCount: 3,
-      totalCashCollected: 2000.0,
-      status: 'RECEIVED',
-      timeLogged: '10:45 AM',
-      receivedAt: '10:48 AM',
-    },
-    {
-      id: 'WH-03',
-      waiterName: 'Dawit L.',
-      tablesServed: 'Tables 1, 3',
-      cashOrdersCount: 1,
-      totalCashCollected: 620.0,
-      status: 'PENDING',
-      timeLogged: '10:55 AM',
-    },
-  ]);
+  const [demoWaiterHandovers, setDemoWaiterHandovers] = useState(CASHIER_DEMO_WAITER_HANDOVERS);
 
   // Demo Recent Completed Transactions
-  const demoRecentTransactions = [
-    {
-      id: 'REC-10251',
-      orderNumber: 'ORD-10251',
-      tableNumber: 'Table 4',
-      customerName: 'Yared Haile',
-      waiterName: 'Samuel H.',
-      amount: 980.0,
-      method: 'TELEBIRR',
-      refCode: 'TLB-89302194',
-      time: '11:08 AM',
-      date: 'Oct 30, 2026',
-      items: [
-        { name: 'Special Beef Tibs', qty: 2, price: 340.0 },
-        { name: 'Injera Plate', qty: 4, price: 25.0 },
-        { name: 'St. George Beer', qty: 2, price: 100.0 },
-      ],
-    },
-    {
-      id: 'REC-10250',
-      orderNumber: 'ORD-10250',
-      tableNumber: 'Table 2',
-      customerName: 'Hellen Tadesse',
-      waiterName: 'Dawit L.',
-      amount: 620.0,
-      method: 'CASH',
-      refCode: 'CASH-HANDOVER',
-      time: '10:52 AM',
-      date: 'Oct 30, 2026',
-      items: [
-        { name: 'Doro Wat Deluxe', qty: 1, price: 420.0 },
-        { name: 'Ayib & Gomen', qty: 1, price: 120.0 },
-        { name: 'Ambo Water', qty: 2, price: 40.0 },
-      ],
-    },
-    {
-      id: 'REC-10249',
-      orderNumber: 'ORD-10249',
-      tableNumber: 'Table 10',
-      customerName: 'Sara Mekonnen',
-      waiterName: 'Hellen T.',
-      amount: 3810.0,
-      method: 'CBE_BIRR',
-      refCode: 'CBE-49102830',
-      time: '10:35 AM',
-      date: 'Oct 30, 2026',
-      items: [
-        { name: 'Kitfo Special Deluxe', qty: 2, price: 620.0 },
-        { name: 'Shekla Tibs Premium', qty: 2, price: 580.0 },
-        { name: 'Tej Decanter (1L)', qty: 2, price: 350.0 },
-        { name: 'Traditional Buna Ceremony', qty: 1, price: 250.0 },
-        { name: 'Awaze Tibs', qty: 1, price: 460.0 },
-      ],
-    },
-    {
-      id: 'REC-10248',
-      orderNumber: 'ORD-10248',
-      tableNumber: 'Takeaway #12',
-      customerName: 'Dawit Legesse',
-      waiterName: 'Takeout Desk',
-      amount: 530.0,
-      method: 'TELEBIRR',
-      refCode: 'TLB-10398421',
-      time: '10:14 AM',
-      date: 'Oct 30, 2026',
-      items: [
-        { name: 'Awaze Tibs', qty: 1, price: 450.0 },
-        { name: 'Ambo Water', qty: 2, price: 40.0 },
-      ],
-    },
-    {
-      id: 'REC-10247',
-      orderNumber: 'ORD-10247',
-      tableNumber: 'Table 8',
-      customerName: 'Almaz Tefera',
-      waiterName: 'Samuel H.',
-      amount: 1250.0,
-      method: 'CASH',
-      refCode: 'CASH-HANDOVER',
-      time: '09:48 AM',
-      date: 'Oct 30, 2026',
-      items: [
-        { name: 'Shekla Tibs Deluxe', qty: 2, price: 550.0 },
-        { name: 'Draft Beer', qty: 3, price: 50.0 },
-      ],
-    },
-  ];
+  const demoRecentTransactions = CASHIER_DEMO_RECENT_TRANSACTIONS;
 
   // Live computations (when !isDemoMode)
   const liveBillRequests = useMemo(() => {

@@ -1,8 +1,7 @@
-import { PrismaClient, EmploymentType, EmployeeStatus, PayrollStatus } from '@prisma/client';
+import { EmploymentType, EmployeeStatus, PayrollStatus } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import emailService from './email.service';
-
-const prisma = new PrismaClient();
+import prisma from '../config/database';
 
 export const employeeService = {
   // Create a new employee
