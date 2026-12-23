@@ -18,6 +18,9 @@ export interface CreateOnlinePrepaidOrderData {
   customerName: string;
   customerPhone: string;
   deliveryAddress?: string;
+  deliveryLatitude?: number;
+  deliveryLongitude?: number;
+  deliveryMapUrl?: string;
   pickupTime?: string;
   notes?: string;
   items: OrderItemInput[];

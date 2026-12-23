@@ -314,12 +314,15 @@ model Order {
   createdById     String?
   createdBy       User?        @relation("OrderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   
-  trackingToken   String?      @unique
-  customerName    String?
-  customerPhone   String?
-  deliveryAddress String?
-  pickupTime      String?
-  deliveryFee     Float        @default(0)
+  trackingToken     String?      @unique
+  customerName      String?
+  customerPhone     String?
+  deliveryAddress   String?
+  deliveryLatitude  Float?
+  deliveryLongitude Float?
+  deliveryMapUrl    String?
+  pickupTime        String?
+  deliveryFee       Float        @default(0)
 
   subtotal        Float
   tax             Float        @default(0)

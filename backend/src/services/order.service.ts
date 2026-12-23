@@ -576,6 +576,35 @@ export class OrderService {
     const orderNumber = await this.generateOrderNumber(branch.id);
     const trackingToken = crypto.randomBytes(4).toString('hex').toUpperCase();
 
+    let validLat: number | null = null;
+    let validLng: number | null = null;
+    let resolvedMapUrl: string | null = null;
+    if (data.type === 'DELIVERY') {
+      const parsedLat =
+        data.deliveryLatitude !== undefined && data.deliveryLatitude !== null
+          ? Number(data.deliveryLatitude)
+          : NaN;
+      const parsedLng =
+        data.deliveryLongitude !== undefined && data.deliveryLongitude !== null
+          ? Number(data.deliveryLongitude)
+          : NaN;
+      if (
+        Number.isFinite(parsedLat) &&
+        Number.isFinite(parsedLng) &&
+        Math.abs(parsedLat) <= 90 &&
+        Math.abs(parsedLng) <= 180
+      ) {
+        validLat = Number(parsedLat.toFixed(6));
+        validLng = Number(parsedLng.toFixed(6));
+        resolvedMapUrl = `https://www.google.com/maps/dir/?api=1&destination=${validLat},${validLng}`;
+      } else if (
+        data.deliveryMapUrl &&
+        /^https?:\/\//i.test(data.deliveryMapUrl.trim())
+      ) {
+        resolvedMapUrl = data.deliveryMapUrl.trim();
+      }
+    }
+
     const order = await prisma.$transaction(async (tx) => {
       // Find or create customer profile by phone
       const cleanPhone = data.customerPhone.trim();
@@ -607,6 +636,9 @@ export class OrderService {
           customerName: data.customerName.trim(),
           customerPhone: cleanPhone,
           deliveryAddress: data.deliveryAddress?.trim() || null,
+          deliveryLatitude: validLat,
+          deliveryLongitude: validLng,
+          deliveryMapUrl: resolvedMapUrl,
           pickupTime: data.pickupTime?.trim() || `~${maxPrepTime + 10} mins`,
           deliveryFee,
           subtotal,
@@ -859,6 +891,9 @@ export class OrderService {
       customerName: order.customerName,
       pickupTime: order.pickupTime,
       deliveryAddress: order.deliveryAddress,
+      deliveryLatitude: order.deliveryLatitude,
+      deliveryLongitude: order.deliveryLongitude,
+      deliveryMapUrl: order.deliveryMapUrl,
       subtotal: order.subtotal,
       tax: order.tax,
       vat: order.vat,

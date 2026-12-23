@@ -48,6 +48,9 @@ export interface Order {
   customerName?: string;
   customerPhone?: string;
   deliveryAddress?: string;
+  deliveryLatitude?: number;
+  deliveryLongitude?: number;
+  deliveryMapUrl?: string;
   pickupTime?: string;
   deliveryFee?: number;
   createdById?: string;
@@ -126,6 +129,9 @@ export interface CreatePublicPrepaidOrderData {
   customerName: string;
   customerPhone: string;
   deliveryAddress?: string;
+  deliveryLatitude?: number;
+  deliveryLongitude?: number;
+  deliveryMapUrl?: string;
   pickupTime?: string;
   notes?: string;
   items: Array<{

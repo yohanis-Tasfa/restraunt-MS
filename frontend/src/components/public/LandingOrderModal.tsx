@@ -28,6 +28,7 @@ import {
 } from '../../api/customer-session';
 import { ordersApi, type PublicRestaurantConfig } from '../../api/orders';
 import { useCustomerCartStore } from '../../store/customerCartStore';
+import DeliveryLocationPicker, { type Coordinates } from './DeliveryLocationPicker';
 
 interface LandingOrderModalProps {
   open: boolean;
@@ -62,6 +63,7 @@ export default function LandingOrderModal({
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [deliveryCoords, setDeliveryCoords] = useState<Coordinates | null>(null);
   const [pickupTime, setPickupTime] = useState('ASAP (20-25 mins)');
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER'>('TELEBIRR');
@@ -226,6 +228,8 @@ export default function LandingOrderModal({
         customerName: customerName.trim(),
         customerPhone: customerPhone.trim(),
         deliveryAddress: fulfillment === 'DELIVERY' ? deliveryAddress.trim() : undefined,
+        deliveryLatitude: fulfillment === 'DELIVERY' ? deliveryCoords?.latitude : undefined,
+        deliveryLongitude: fulfillment === 'DELIVERY' ? deliveryCoords?.longitude : undefined,
         pickupTime: fulfillment === 'TAKEAWAY' ? pickupTime : undefined,
         notes: notes.trim() || undefined,
         items: cart.map((item) => ({
@@ -255,6 +259,7 @@ export default function LandingOrderModal({
 
   const resetAndClose = () => {
     setCreatedOrder(null);
+    setDeliveryCoords(null);
     setMode('CHOOSE');
     onClose();
   };
@@ -515,21 +520,28 @@ export default function LandingOrderModal({
                   </div>
                 </div>
               ) : (
-                <div>
-                  <label className="block font-semibold text-white/80 mb-1">
-                    Delivery Address &amp; Landmark *
-                  </label>
-                  <div className="relative">
-                    <MapPin className="w-3.5 h-3.5 text-white/50 absolute left-3 top-2.5" />
-                    <textarea
-                      required
-                      rows={2}
-                      placeholder="Bole area, building / street details..."
-                      value={deliveryAddress}
-                      onChange={(e) => setDeliveryAddress(e.target.value)}
-                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white focus:border-[#00e676] focus:outline-none resize-none"
-                    />
+                <div className="space-y-3">
+                  <div>
+                    <label className="block font-semibold text-white/80 mb-1">
+                      Delivery Address &amp; Landmark *
+                    </label>
+                    <div className="relative">
+                      <MapPin className="w-3.5 h-3.5 text-white/50 absolute left-3 top-2.5" />
+                      <textarea
+                        required
+                        rows={2}
+                        placeholder="Bole area, building / street details..."
+                        value={deliveryAddress}
+                        onChange={(e) => setDeliveryAddress(e.target.value)}
+                        className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white focus:border-[#00e676] focus:outline-none resize-none"
+                      />
+                    </div>
                   </div>
+
+                  <DeliveryLocationPicker
+                    value={deliveryCoords}
+                    onChange={setDeliveryCoords}
+                  />
                 </div>
               )}
 
@@ -687,6 +699,11 @@ export default function LandingOrderModal({
               <p className="text-xs text-white/70">
                 Order #{createdOrder.orderNumber} &bull; {Number(createdOrder.total || 0).toFixed(2)} ETB
               </p>
+              {createdOrder.deliveryMapUrl && (
+                <p className="text-[11px] text-[#00e676] pt-1">
+                  Delivery map pin attached for the rider
+                </p>
+              )}
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2">

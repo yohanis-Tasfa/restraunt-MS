@@ -11,6 +11,8 @@ import {
   Loader2,
   ArrowLeft,
   ShieldCheck,
+  MapPin,
+  Navigation,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 
@@ -171,6 +173,44 @@ export default function PublicTrackOrderPage() {
               <p className="text-xs text-white/80 bg-[#083a26] border border-[#145d3e] rounded-xl p-3">
                 {stepInfo.desc}
               </p>
+
+              {order.type === 'DELIVERY' &&
+                (order.deliveryAddress ||
+                  order.deliveryMapUrl ||
+                  (order.deliveryLatitude != null && order.deliveryLongitude != null)) && (
+                  <div className="bg-[#083a26] border border-[#145d3e] rounded-xl p-3 flex items-center justify-between gap-2 flex-wrap text-xs">
+                    <div className="space-y-0.5 min-w-0">
+                      <p className="font-bold text-[#00e676] flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 shrink-0" />
+                        Delivery Location
+                      </p>
+                      {order.deliveryAddress && (
+                        <p className="text-white/85 break-words">{order.deliveryAddress}</p>
+                      )}
+                      {order.deliveryLatitude != null && order.deliveryLongitude != null && (
+                        <p className="text-[11px] font-mono text-white/60">
+                          Pin: {Number(order.deliveryLatitude).toFixed(6)},{' '}
+                          {Number(order.deliveryLongitude).toFixed(6)}
+                        </p>
+                      )}
+                    </div>
+                    {(order.deliveryMapUrl ||
+                      (order.deliveryLatitude != null && order.deliveryLongitude != null)) && (
+                      <a
+                        href={
+                          order.deliveryMapUrl ||
+                          `https://www.google.com/maps/dir/?api=1&destination=${order.deliveryLatitude},${order.deliveryLongitude}`
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold shrink-0"
+                      >
+                        <Navigation className="w-3.5 h-3.5" />
+                        View Pin
+                      </a>
+                    )}
+                  </div>
+                )}
 
               {stepInfo.idx >= 0 && (
                 <div className="grid grid-cols-5 gap-1.5 text-center text-[11px]">

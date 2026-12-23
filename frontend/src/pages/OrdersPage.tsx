@@ -41,6 +41,9 @@ import {
   Filter,
   ShieldCheck,
   Ban,
+  MapPin,
+  Navigation,
+  Copy,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
@@ -1097,12 +1100,71 @@ export default function OrdersPage() {
                     </p>
                   </div>
                 )}
-                {selectedOrder.deliveryAddress && (
-                  <div className="col-span-2">
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Delivery Address</p>
-                    <p className="font-medium text-gray-900 dark:text-white">{selectedOrder.deliveryAddress}</p>
-                  </div>
-                )}
+                {(selectedOrder.deliveryAddress ||
+                  selectedOrder.deliveryMapUrl ||
+                  (selectedOrder.deliveryLatitude != null &&
+                    selectedOrder.deliveryLongitude != null)) && (() => {
+                  const hasCoords =
+                    selectedOrder.deliveryLatitude != null &&
+                    selectedOrder.deliveryLongitude != null;
+                  const navUrl =
+                    selectedOrder.deliveryMapUrl ||
+                    (hasCoords
+                      ? `https://www.google.com/maps/dir/?api=1&destination=${selectedOrder.deliveryLatitude},${selectedOrder.deliveryLongitude}`
+                      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                          selectedOrder.deliveryAddress || ''
+                        )}`);
+
+                  return (
+                    <div className="col-span-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-[#071a12] border border-emerald-200 dark:border-[#143225] space-y-2">
+                      <div className="flex items-start justify-between gap-2 flex-wrap">
+                        <div className="space-y-0.5">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-[#00e676] flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5" />
+                            Delivery Destination
+                          </p>
+                          {selectedOrder.deliveryAddress && (
+                            <p className="font-medium text-sm text-gray-900 dark:text-white">
+                              {selectedOrder.deliveryAddress}
+                            </p>
+                          )}
+                          {hasCoords && (
+                            <p className="text-[11px] font-mono text-gray-500 dark:text-gray-400">
+                              GPS Pin: {selectedOrder.deliveryLatitude!.toFixed(6)},{' '}
+                              {selectedOrder.deliveryLongitude!.toFixed(6)}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <a
+                            href={navUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold text-xs transition-colors"
+                          >
+                            <Navigation className="w-3.5 h-3.5" />
+                            {hasCoords || selectedOrder.deliveryMapUrl
+                              ? 'Navigate in Google Maps'
+                              : 'Open in Maps'}
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(navUrl);
+                              toast.success('Delivery map link copied for rider');
+                            }}
+                            title="Copy map link to send to delivery driver"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 dark:border-[#145d3e] bg-white dark:bg-[#091a13] text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#0c2219] cursor-pointer"
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                            Copy Link
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
                 {selectedOrder.pickupTime && (
                   <div>
                     <p className="text-sm text-gray-600 dark:text-gray-400">Pickup Time</p>
@@ -1122,7 +1184,8 @@ export default function OrdersPage() {
               {/* Online Pre-Paid Proof Review Panel */}
               {selectedOrder.status === OrderStatus.AWAITING_VERIFICATION && (isCashier || isManagerOrOwner) && (() => {
                 const latestPayment = selectedOrder.payments?.[0];
-                const proofUrl = latestPayment?.receiptUrl;
+                const proofUrl = latestPayment?.proofImageUrl || latestPayment?.receiptUrl;
+                const txnRef = latestPayment?.transactionRef || latestPayment?.transactionId;
                 return (
                   <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/25 border border-amber-300 dark:border-amber-700/60 space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -1140,10 +1203,10 @@ export default function OrdersPage() {
                       </Badge>
                     </div>
 
-                    {latestPayment?.transactionId && (
+                    {txnRef && (
                       <p className="text-xs text-gray-800 dark:text-gray-200">
                         <span className="font-semibold">Transaction Ref:</span>{' '}
-                        <span className="font-mono">{latestPayment.transactionId}</span>
+                        <span className="font-mono">{txnRef}</span>
                       </p>
                     )}
 
@@ -1510,13 +1573,32 @@ export default function OrdersPage() {
                 <div className="flex justify-between">
                   <span>Order: #{orderToPrint.order.orderNumber}</span>
                   <span className="font-bold text-gray-900 dark:text-white">
-                    {orderToPrint.order.table ? `Table ${orderToPrint.order.table.number}` : 'Takeaway'}
+                    {orderToPrint.order.table
+                      ? `Table ${orderToPrint.order.table.number}`
+                      : orderToPrint.order.type.replace('_', ' ')}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Waiter: {orderToPrint.order.createdBy?.firstName || 'Staff'}</span>
+                  <span>
+                    {orderToPrint.order.createdBy
+                      ? `Waiter: ${orderToPrint.order.createdBy.firstName}`
+                      : `Guest: ${orderToPrint.order.customerName || 'Online'}`}
+                  </span>
                   <span>{format(new Date(orderToPrint.order.createdAt), 'MMM dd, HH:mm')}</span>
                 </div>
+                {orderToPrint.order.customerPhone && (
+                  <div>Phone: {orderToPrint.order.customerPhone}</div>
+                )}
+                {orderToPrint.order.deliveryAddress && (
+                  <div>Deliver To: {orderToPrint.order.deliveryAddress}</div>
+                )}
+                {orderToPrint.order.deliveryLatitude != null &&
+                  orderToPrint.order.deliveryLongitude != null && (
+                    <div>
+                      Map GPS: {orderToPrint.order.deliveryLatitude.toFixed(6)},{' '}
+                      {orderToPrint.order.deliveryLongitude.toFixed(6)}
+                    </div>
+                  )}
                 {orderToPrint.type === 'RECEIPT' && (
                   <div className="flex justify-between text-emerald-700 dark:text-[#00e676] font-semibold">
                     <span>Payment: {orderToPrint.order.paymentMethod || 'SETTLED'}</span>
