@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { ChevronUp } from 'lucide-react';
+import { useSearchParams, Link } from 'react-router-dom';
+import { ChevronUp, ArrowRight } from 'lucide-react';
+import { customerSessionApi, ACTIVE_TABLE_STORAGE_KEY } from '../api/customer-session';
 import PublicNavbar from '../components/public/PublicNavbar';
 import Footer from '../components/public/Footer';
 import HeroSection from '../components/public/HeroSection';
@@ -14,6 +15,38 @@ export default function PublicLandingPage() {
   const [activeSection, setActiveSection] = useState('home');
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeTableSession, setActiveTableSession] = useState<{
+    qrCode: string;
+    tableNumber: string;
+  } | null>(null);
+
+  // Restore active table session banner if seated guest navigated to landing page
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(ACTIVE_TABLE_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed?.qrCode) return;
+
+      customerSessionApi
+        .getSessionByQRCode(parsed.qrCode)
+        .then((session) => {
+          if (session?.status === 'ACTIVE') {
+            setActiveTableSession({
+              qrCode: parsed.qrCode,
+              tableNumber: session.table.number,
+            });
+          } else {
+            localStorage.removeItem(ACTIVE_TABLE_STORAGE_KEY);
+          }
+        })
+        .catch(() => {
+          localStorage.removeItem(ACTIVE_TABLE_STORAGE_KEY);
+        });
+    } catch {
+      // Ignore invalid localStorage payload
+    }
+  }, []);
 
   // Auto-scroll to section when requested (e.g., from navbar or anchor link)
   useEffect(() => {
@@ -87,6 +120,22 @@ export default function PublicLandingPage() {
         activeSection={activeSection}
         onNavigate={handleNavigate}
       />
+
+      {/* Active Seated Table Return Bar */}
+      {activeTableSession && (
+        <div className="fixed bottom-4 left-4 z-40 max-w-sm">
+          <Link
+            to={`/menu/table/${activeTableSession.qrCode}`}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#042417]/95 hover:bg-[#083a26] border border-[#00e676]/60 text-white text-xs font-bold shadow-2xl backdrop-blur-md transition-all"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#00e676] animate-pulse" />
+            <span>Seated at Table {activeTableSession.tableNumber}</span>
+            <span className="text-[#00e676] inline-flex items-center gap-1">
+              Return to Table Menu <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </Link>
+        </div>
+      )}
 
       {/* Main Content Sections */}
       <main>

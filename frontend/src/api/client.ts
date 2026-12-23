@@ -21,12 +21,14 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response.data,
   (error) => {
-    // Only handle 401 auth errors globally
+    // Only handle 401 auth errors globally on protected admin routes
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      window.location.href = '/login';
-      toast.error('Session expired. Please login again.');
+      if (window.location.pathname.startsWith('/admin') && window.location.pathname !== '/admin/login') {
+        window.location.href = '/admin/login';
+        toast.error('Session expired. Please login again.');
+      }
     }
     // Don't show generic error toast - let mutations handle it
     

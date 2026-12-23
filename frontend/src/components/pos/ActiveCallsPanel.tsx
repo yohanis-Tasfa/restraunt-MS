@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, Clock, ShoppingCart, Receipt } from 'lucide-react';
+import { Bell, Clock, ShoppingCart, Receipt, Ban } from 'lucide-react';
 import { useActiveCalls, useWaiterCallActions } from '../../hooks/useWaiterCalls';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -22,15 +22,18 @@ const renderRequestIcon = (type: string) => {
       return <ShoppingCart className="w-5 h-5 text-blue-600 dark:text-blue-400" />;
     case 'BILL_REQUEST':
       return <Receipt className="w-5 h-5 text-emerald-600 dark:text-[#00e676]" />;
+    case 'CANCEL_REQUEST':
+      return <Ban className="w-5 h-5 text-rose-600 dark:text-rose-400" />;
     default:
       return <Bell className="w-5 h-5 text-gray-600 dark:text-gray-400" />;
   }
 };
 
-const requestTypeLabels = {
+const requestTypeLabels: Record<string, string> = {
   ASSISTANCE: 'Assistance',
   ORDER_READY: 'Ready to Order',
   BILL_REQUEST: 'Bill Request',
+  CANCEL_REQUEST: 'Cancel Order Request',
   OTHER: 'Other',
 };
 
@@ -64,6 +67,7 @@ export default function ActiveCallsPanel({ open, onOpenChange }: ActiveCallsPane
         sessionId: call.sessionId,
         tableId: call.tableId,
         tableNumber: call.table?.number,
+        existingOrderId: call.selectedItems?.existingOrderId || call.activeOrder?.id,
         items: rawItems.map((item: any, idx: number) => ({
           menuItemId: item.menuItemId || item.id || `item-pos-${idx}-${Date.now()}`,
           name: item.name || 'Selected Dish',
@@ -71,6 +75,10 @@ export default function ActiveCallsPanel({ open, onOpenChange }: ActiveCallsPane
           quantity: Number(item.quantity || 1),
           subtotal: Number(item.subtotal || Number(item.price || 0) * Number(item.quantity || 1)),
           image: item.image,
+          variantId: item.variantId,
+          variantName: item.variantName || item.variant,
+          addonIds: item.addonIds,
+          addons: item.addons,
           notes: item.notes,
         })),
         total: rawItems.reduce(
@@ -175,7 +183,9 @@ export default function ActiveCallsPanel({ open, onOpenChange }: ActiveCallsPane
                           </div>
                         </div>
                         <div className="flex gap-2 pt-1">
-                          {(Array.isArray(call.selectedItems) && call.selectedItems.length > 0) || (call.selectedItems?.items && call.selectedItems.items.length > 0) ? (
+                          {call.requestType === 'ORDER_READY' &&
+                          ((Array.isArray(call.selectedItems) && call.selectedItems.length > 0) ||
+                            (call.selectedItems?.items && call.selectedItems.items.length > 0)) ? (
                             <Button
                               size="sm"
                               onClick={() => handleProcessOrder(call)}
@@ -184,6 +194,28 @@ export default function ActiveCallsPanel({ open, onOpenChange }: ActiveCallsPane
                               <ShoppingCart className="w-4 h-4 mr-2" />
                               Process Order ({Array.isArray(call.selectedItems) ? call.selectedItems.length : call.selectedItems?.items?.length || 0} items)
                             </Button>
+                          ) : call.requestType === 'CANCEL_REQUEST' ? (
+                            <>
+                              <Button
+                                size="sm"
+                                onClick={() => acknowledge({ id: call.id })}
+                                variant="outline"
+                                className="flex-1 border-gray-300 dark:border-[#3d1820] cursor-pointer"
+                              >
+                                Checking Kitchen
+                              </Button>
+                              <Button
+                                size="sm"
+                                onClick={() => {
+                                  onOpenChange(false);
+                                  navigate('/admin/waiter-calls');
+                                }}
+                                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer"
+                              >
+                                <Ban className="w-4 h-4 mr-1.5" />
+                                Review Cancel
+                              </Button>
+                            </>
                           ) : call.requestType === 'BILL_REQUEST' ? (
                             <>
                               <Button
@@ -276,7 +308,9 @@ export default function ActiveCallsPanel({ open, onOpenChange }: ActiveCallsPane
                           </div>
                         </div>
                         <div className="flex gap-2 pt-1">
-                          {(Array.isArray(call.selectedItems) && call.selectedItems.length > 0) || (call.selectedItems?.items && call.selectedItems.items.length > 0) ? (
+                          {call.requestType === 'ORDER_READY' &&
+                          ((Array.isArray(call.selectedItems) && call.selectedItems.length > 0) ||
+                            (call.selectedItems?.items && call.selectedItems.items.length > 0)) ? (
                             <Button
                               size="sm"
                               onClick={() => handleProcessOrder(call)}
@@ -284,6 +318,18 @@ export default function ActiveCallsPanel({ open, onOpenChange }: ActiveCallsPane
                             >
                               <ShoppingCart className="w-4 h-4 mr-2" />
                               Process Order ({Array.isArray(call.selectedItems) ? call.selectedItems.length : call.selectedItems?.items?.length || 0} items)
+                            </Button>
+                          ) : call.requestType === 'CANCEL_REQUEST' ? (
+                            <Button
+                              size="sm"
+                              onClick={() => {
+                                onOpenChange(false);
+                                navigate('/admin/waiter-calls');
+                              }}
+                              className="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer"
+                            >
+                              <Ban className="w-4 h-4 mr-1.5" />
+                              Review Cancel in Waiter Calls
                             </Button>
                           ) : call.requestType === 'BILL_REQUEST' ? (
                             <Button

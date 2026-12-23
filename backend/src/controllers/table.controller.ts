@@ -92,6 +92,14 @@ export const updateStatus = asyncHandler(async (req: Request, res: Response) => 
   );
 });
 
+export const rotatePin = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const table = await tableService.rotatePin(id);
+  res.status(200).json(
+    new ApiResponse(200, table, 'Table PIN rotated successfully')
+  );
+});
+
 export const remove = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
 

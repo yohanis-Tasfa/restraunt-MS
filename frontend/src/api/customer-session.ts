@@ -21,6 +21,7 @@ export interface CustomerSession {
   status: 'ACTIVE' | 'COMPLETED' | 'ABANDONED';
   startedAt: string;
   endedAt?: string;
+  qrCodeData?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -39,7 +40,7 @@ export interface WaiterCall {
     firstName: string;
     lastName: string;
   };
-  requestType: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'OTHER';
+  requestType: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'CANCEL_REQUEST' | 'OTHER';
   selectedItems?: any;
   status: 'PENDING' | 'ACKNOWLEDGED' | 'COMPLETED' | 'TIMEOUT' | 'CANCELLED';
   priority: number;
@@ -48,6 +49,8 @@ export interface WaiterCall {
   completedAt?: string;
   notes?: string;
 }
+
+export const ACTIVE_TABLE_STORAGE_KEY = 'yoni_active_table_session';
 
 export const customerSessionApi = {
   // Create a new customer session (when customer scans QR code)
@@ -65,6 +68,25 @@ export const customerSessionApi = {
   getSessionByQRCode: async (qrCode: string): Promise<CustomerSession> => {
     // apiClient already unwraps response.data via interceptor
     return await apiClient.get(`/customer-sessions/qr/${qrCode}`);
+  },
+
+  // Join a table via 4-digit PIN (for seated guests on landing page)
+  joinByPin: async (data: {
+    tableNumber: string;
+    tablePin: string;
+    guestCount?: number;
+    customerName?: string;
+    customerPhone?: string;
+  }): Promise<CustomerSession> => {
+    return await apiClient.post('/customer-sessions/join-by-pin', data);
+  },
+
+  // Get active unpaid order + cancel request status for a table (public)
+  getActiveOrderByTable: async (tableIdentifier: string): Promise<any> => {
+    const response: any = await apiClient.get(
+      `/customer-sessions/table/${encodeURIComponent(tableIdentifier)}/active-order`
+    );
+    return response?.data ?? response ?? null;
   },
 
   // Get session by ID
@@ -104,7 +126,7 @@ export const waiterCallApi = {
   // Create a new waiter call (customer calls waiter)
   createCall: async (data: {
     sessionId: string;
-    requestType: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'OTHER';
+    requestType: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'CANCEL_REQUEST' | 'OTHER';
     selectedItems?: any;
   }): Promise<WaiterCall> => {
     // apiClient already unwraps response.data via interceptor

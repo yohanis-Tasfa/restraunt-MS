@@ -34,7 +34,8 @@ type PaymentMethod = 'CASH' | 'CARD' | 'MOBILE';
 export default function CheckoutDialog({ open, onOpenChange, prefillData, onSuccess }: CheckoutDialogProps) {
   const { user } = useAuthStore();
   const queryClient = useQueryClient();
-  const { items, getSubtotal, getTax, getTotal, clearCart } = useCartStore();
+  const { items, rates, getSubtotal, getTaxAndVat, getServiceCharge, getTotal, clearCart } =
+    useCartStore();
   
   // Log prefillData when dialog opens
   useEffect(() => {
@@ -102,22 +103,18 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
       setIsSuccess(true);
       clearCart();
       
-      // If this order was created from a waiter call, complete the call
+      // If this order was created from a waiter call, ensure call cache updates
       if (prefillData?.callId) {
-        console.log('✅ Found callId, attempting to complete waiter call:', prefillData.callId);
         try {
-          const result = await waiterCallsApi.completeCall(prefillData.callId, 'Order processed at POS');
-          console.log('✅ Waiter call completed successfully:', result);
-          queryClient.invalidateQueries({ queryKey: ['waiter-calls-active'] });
-          queryClient.invalidateQueries({ queryKey: ['waiter-calls'] });
-          toast.success('Order sent to kitchen and call completed!');
-        } catch (error) {
-          console.error('❌ Failed to complete waiter call:', error);
-          // Don't show error to user, order was successful
+          await waiterCallsApi.completeCall(prefillData.callId, 'Order processed at POS');
+        } catch {
+          // Backend order creation may already mark call completed
         }
-      } else {
-        console.log('⚠️ No callId found in prefillData');
+        queryClient.invalidateQueries({ queryKey: ['waiter-calls-active'] });
+        queryClient.invalidateQueries({ queryKey: ['waiter-calls'] });
       }
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      queryClient.invalidateQueries({ queryKey: ['tables'] });
       
       // Call onSuccess callback to clear prefill data
       if (onSuccess) {
@@ -149,12 +146,21 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
         menuItemId: item.menuItemId,
         quantity: item.quantity,
         price: item.unitPrice,
+        variantId: item.variantId,
+        variantName: item.variant?.name,
+        addonIds: item.addons?.map((a) => a.addonId).filter(Boolean),
+        addons: item.addons?.map((a) => ({
+          id: a.addonId,
+          name: a.addon.name,
+          price: a.price,
+        })),
         notes: item.specialInstructions,
       })),
       // For dine-in, create order WITHOUT payment (traditional restaurant)
-      // For takeaway/delivery, payment can be optional or required
+      // For takeaway/delivery, payment is settled immediately
       paymentMethod: orderType === OrderType.DINE_IN ? undefined : paymentMethod,
-      paymentStatus: orderType === OrderType.DINE_IN ? 'UNPAID' : undefined,
+      paymentStatus: orderType === OrderType.DINE_IN ? 'UNPAID' : 'PAID',
+      callId: prefillData?.callId,
     };
 
     createOrderMutation.mutate(orderData);
@@ -172,8 +178,9 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
   };
 
   const subtotal = getSubtotal();
-  const tax = getTax();
-  const total = getTotal();
+  const taxAndVat = getTaxAndVat();
+  const serviceCharge = getServiceCharge(orderType);
+  const total = getTotal(orderType);
 
   // Success View
   if (isSuccess) {
@@ -373,10 +380,10 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                   </div>
                   <div className="text-right shrink-0">
                     <span className="font-bold text-gray-900 dark:text-[#00e676]">
-                      {(item.unitPrice * item.quantity).toFixed(2)} ብር
+                      {item.subtotal.toFixed(2)} ብር
                     </span>
                     <p className="text-[10px] text-gray-400 dark:text-gray-500">
-                      {item.unitPrice.toFixed(2)} each
+                      {(item.subtotal / item.quantity).toFixed(2)} each
                     </p>
                   </div>
                 </div>
@@ -390,9 +397,19 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                 <span className="font-medium text-gray-900 dark:text-white">{subtotal.toFixed(2)} ብር</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400">Tax (15%)</span>
-                <span className="font-medium text-gray-900 dark:text-white">{tax.toFixed(2)} ብር</span>
+                <span className="text-gray-500 dark:text-gray-400">
+                  Tax & VAT ({rates.taxRate + rates.vatRate}%)
+                </span>
+                <span className="font-medium text-gray-900 dark:text-white">{taxAndVat.toFixed(2)} ብር</span>
               </div>
+              {serviceCharge > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-gray-500 dark:text-gray-400">
+                    Service Charge ({rates.serviceCharge}% Dine-In)
+                  </span>
+                  <span className="font-medium text-gray-900 dark:text-white">{serviceCharge.toFixed(2)} ብር</span>
+                </div>
+              )}
               <div className="flex justify-between text-base font-extrabold border-t border-gray-200/90 dark:border-[#143225] pt-2 text-gray-900 dark:text-white">
                 <span>Total Payable</span>
                 <span className="text-emerald-700 dark:text-[#00e676]">{total.toFixed(2)} ብር</span>

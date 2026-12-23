@@ -1,10 +1,20 @@
 import { Router } from 'express';
 import * as orderController from '../controllers/order.controller';
+import * as uploadController from '../controllers/upload.controller';
 import { authenticate, authorize } from '../middleware/auth';
 
 const router = Router();
 
-// All routes require authentication
+// Public routes for Landing Page Pre-Paid Takeaway / Delivery & Live Tracking
+router.post('/public/prepaid', orderController.createPublicPrepaid);
+router.get('/public/track/:trackingCode', orderController.trackPublicOrder);
+router.post(
+  '/public/upload-proof',
+  uploadController.uploadMiddleware,
+  uploadController.uploadPaymentProof
+);
+
+// All remaining routes require authentication
 router.use(authenticate);
 
 // Get all orders (any authenticated user)
@@ -40,7 +50,18 @@ router.post('/:id/items', authorize('orders.update'), orderController.addItems);
 // Remove item from order (Cashier+, Waiter)
 router.delete('/:id/items/:itemId', authorize('orders.update'), orderController.removeItem);
 
-// Cancel order (Manager+)
-router.post('/:id/cancel', authorize('orders.cancel'), orderController.cancel);
+// Verify online pre-paid payment (Cashier, Manager, Owner)
+router.post(
+  '/:id/verify-payment',
+  authorize('payments.create', 'Cashier', 'Manager', 'Owner'),
+  orderController.verifyOnlinePayment
+);
+
+// Cancel order (Waiters/Cashiers for pre-kitchen orders; Manager/Owner for preparing/ready)
+router.post(
+  '/:id/cancel',
+  authorize('orders.cancel', 'Waiter', 'Cashier', 'Manager', 'Owner'),
+  orderController.cancel
+);
 
 export default router;

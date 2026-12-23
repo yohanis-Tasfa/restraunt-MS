@@ -1,4 +1,4 @@
-import { ShoppingCart, X, Plus, Minus, PhoneCall, Utensils } from 'lucide-react';
+import { ShoppingCart, X, Plus, Minus, ArrowRight, Utensils } from 'lucide-react';
 import { useState } from 'react';
 
 export interface CartItem {
@@ -10,10 +10,12 @@ export interface CartItem {
   image?: string;
   category?: { name: string };
   variant?: {
+    id?: string;
     name: string;
     price: number;
   };
   addons?: Array<{
+    id?: string;
     name: string;
     price: number;
   }>;
@@ -27,9 +29,19 @@ export interface FloatingCartProps {
   onRemoveItem: (itemId: string) => void;
   onCallWaiter: () => void;
   tableNumber?: string;
+  actionLabel?: string;
+  helperText?: string;
 }
 
-export default function FloatingCart({ items, onUpdateQuantity, onRemoveItem, onCallWaiter, tableNumber }: FloatingCartProps) {
+export default function FloatingCart({
+  items,
+  onUpdateQuantity,
+  onRemoveItem,
+  onCallWaiter,
+  tableNumber,
+  actionLabel,
+  helperText,
+}: FloatingCartProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -44,53 +56,50 @@ export default function FloatingCart({ items, onUpdateQuantity, onRemoveItem, on
       {/* Floating Cart Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-green-600 to-green-500 text-white p-4 rounded-full shadow-2xl hover:shadow-green-600/50 transition-all duration-300 hover:scale-110 flex items-center gap-3"
+        className="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-[#00e676] to-[#00c853] text-[#032314] font-extrabold p-3.5 sm:p-4 rounded-full shadow-2xl hover:shadow-[#00e676]/40 transition-all duration-300 hover:scale-105 flex items-center gap-3 cursor-pointer"
       >
-        <ShoppingCart className="w-6 h-6" />
+        <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6" />
         {totalItems > 0 && (
-          <div className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center animate-pulse">
+          <div className="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
             {totalItems}
           </div>
         )}
-        <span className="font-semibold">{formatPrice(totalPrice)}</span>
+        <span className="font-bold text-sm">{formatPrice(totalPrice)}</span>
       </button>
 
       {/* Cart Drawer */}
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-end">
-          {/* Backdrop */}
           <div
             onClick={() => setIsOpen(false)}
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
 
-          {/* Cart Panel */}
-          <div className="relative w-full md:w-96 h-full md:h-auto md:max-h-[90vh] bg-gray-900 md:rounded-tl-2xl md:rounded-bl-2xl shadow-2xl flex flex-col">
-            {/* Header */}
-            <div className="p-4 border-b border-gray-700 flex items-center justify-between">
+          <div className="relative w-full md:w-96 h-full md:h-auto md:max-h-[90vh] bg-[#042417] border-l border-[#145d3e] md:rounded-tl-2xl md:rounded-bl-2xl shadow-2xl flex flex-col">
+            <div className="p-4 border-b border-[#145d3e] flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-bold text-white">Your Order</h2>
-                {tableNumber && (
-                  <p className="text-sm text-gray-400">Table {tableNumber}</p>
+                {tableNumber ? (
+                  <p className="text-xs text-[#00e676] font-semibold">Table {tableNumber}</p>
+                ) : (
+                  <p className="text-xs text-white/60">Dine-In (Table PIN) or Pre-Paid Takeaway</p>
                 )}
               </div>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
+                className="p-2 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
               >
-                <X className="w-6 h-6 text-white" />
+                <X className="w-5 h-5 text-white" />
               </button>
             </div>
 
-            {/* Cart Items */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-gray-800/50 backdrop-blur-sm rounded-lg p-3 border border-gray-700"
+                  className="bg-[#083a26] rounded-xl p-3 border border-[#145d3e]"
                 >
                   <div className="flex gap-3">
-                    {/* Image */}
                     {item.image ? (
                       <img
                         src={item.image}
@@ -98,32 +107,30 @@ export default function FloatingCart({ items, onUpdateQuantity, onRemoveItem, on
                         className="w-16 h-16 rounded-lg object-cover"
                       />
                     ) : (
-                      <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-green-600/20 to-yellow-600/20 flex items-center justify-center">
-                        <Utensils className="w-7 h-7 text-[#00e676]/60" />
+                      <div className="w-16 h-16 rounded-lg bg-[#042417] flex items-center justify-center">
+                        <Utensils className="w-6 h-6 text-[#00e676]/60" />
                       </div>
                     )}
 
-                    {/* Details */}
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-white text-sm">{item.name}</h3>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-white text-sm truncate">{item.name}</h3>
                       {item.variant && (
-                        <p className="text-xs text-gray-400">{item.variant.name}</p>
+                        <p className="text-xs text-[#00e676]">{item.variant.name}</p>
                       )}
                       {item.addons && item.addons.length > 0 && (
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-white/70 truncate">
                           + {item.addons.map((a) => a.name).join(', ')}
                         </p>
                       )}
                       {item.notes && (
-                        <p className="text-xs text-gray-500 italic">Note: {item.notes}</p>
+                        <p className="text-xs text-amber-300 italic mt-0.5">Note: {item.notes}</p>
                       )}
 
-                      {/* Quantity and Price */}
                       <div className="flex items-center justify-between mt-2">
-                        <div className="flex items-center gap-1 bg-gray-700 rounded p-1">
+                        <div className="flex items-center gap-1 bg-[#042417] border border-[#145d3e] rounded-lg p-1">
                           <button
                             onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-                            className="p-1 hover:bg-gray-600 rounded"
+                            className="p-1 hover:bg-white/10 rounded cursor-pointer"
                           >
                             <Minus className="w-3 h-3 text-white" />
                           </button>
@@ -132,48 +139,47 @@ export default function FloatingCart({ items, onUpdateQuantity, onRemoveItem, on
                           </span>
                           <button
                             onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-                            className="p-1 hover:bg-gray-600 rounded"
+                            className="p-1 hover:bg-white/10 rounded cursor-pointer"
                           >
                             <Plus className="w-3 h-3 text-white" />
                           </button>
                         </div>
-                        <span className="text-sm font-bold text-green-400">
+                        <span className="text-sm font-bold text-[#00e676]">
                           {formatPrice(item.subtotal)}
                         </span>
                       </div>
                     </div>
 
-                    {/* Remove Button */}
                     <button
                       onClick={() => onRemoveItem(item.id)}
-                      className="text-red-400 hover:text-red-300 transition-colors"
+                      className="text-red-400 hover:text-red-300 transition-colors cursor-pointer self-start"
                     >
-                      <X className="w-5 h-5" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Footer */}
-            <div className="p-4 border-t border-gray-700 space-y-3">
-              {/* Total */}
-              <div className="flex items-center justify-between text-lg font-bold">
-                <span className="text-white">Total</span>
-                <span className="text-green-400">{formatPrice(totalPrice)}</span>
+            <div className="p-4 border-t border-[#145d3e] bg-[#031d13] space-y-3">
+              <div className="flex items-center justify-between text-base font-bold">
+                <span className="text-white/80">Items Subtotal</span>
+                <span className="text-[#00e676] text-lg">{formatPrice(totalPrice)}</span>
               </div>
 
-              {/* Call Waiter Button */}
               <button
-                onClick={onCallWaiter}
-                className="w-full py-3 bg-gradient-to-r from-green-600 to-green-500 text-white font-semibold rounded-lg hover:shadow-xl hover:shadow-green-600/30 transition-all duration-300 flex items-center justify-center gap-2"
+                onClick={() => {
+                  setIsOpen(false);
+                  onCallWaiter();
+                }}
+                className="w-full py-3 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-extrabold rounded-xl shadow-[0_0_20px_rgba(0,230,118,0.3)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
               >
-                <PhoneCall className="w-5 h-5" />
-                <span>Call Waiter to Place Order</span>
+                <span>{actionLabel || 'Proceed to Order'}</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
 
-              <p className="text-xs text-gray-400 text-center">
-                A waiter will come to your table to confirm your order
+              <p className="text-xs text-white/60 text-center">
+                {helperText || 'Choose Table Dine-In (with Table PIN) or Pre-Paid Pickup / Delivery'}
               </p>
             </div>
           </div>

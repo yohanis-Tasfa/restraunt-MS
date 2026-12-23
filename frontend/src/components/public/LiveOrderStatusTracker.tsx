@@ -1,20 +1,21 @@
 import { useState } from 'react';
-import { 
-  CheckCircle, 
-  Clock, 
-  ChefHat, 
-  UtensilsCrossed, 
-  Receipt, 
-  Bell, 
-  ChevronUp, 
-  ChevronDown, 
+import {
+  CheckCircle,
+  Clock,
+  ChefHat,
+  UtensilsCrossed,
+  Receipt,
+  Bell,
+  ChevronUp,
+  ChevronDown,
   Sparkles,
   Loader2,
   X,
-  Trash2,
-  AlertCircle
+  Ban,
+  AlertCircle,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { waiterCallApi } from '../../api/customer-session';
 import toast from 'react-hot-toast';
 
 export interface ActiveOrderData {
@@ -25,11 +26,26 @@ export interface ActiveOrderData {
   total: number;
   subtotal?: number;
   tax?: number;
+  vat?: number;
+  serviceCharge?: number;
+  cancelRequest?: {
+    id: string;
+    status: 'PENDING' | 'ACKNOWLEDGED' | 'COMPLETED' | 'CANCELLED' | string;
+    notes?: string;
+    createdAt?: string;
+    waiter?: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    } | null;
+  } | null;
   items?: Array<{
     id?: string;
     quantity: number;
     price: number;
     subtotal?: number;
+    variantName?: string;
+    addons?: Array<any>;
     notes?: string;
     menuItem?: {
       name: string;
@@ -50,42 +66,59 @@ export interface ActiveOrderData {
 
 interface LiveOrderStatusTrackerProps {
   order: ActiveOrderData;
+  sessionId?: string;
   tableNumber: string;
   onRequestBill: () => void;
   onCallAssistance?: () => void;
   onOrderCancelled?: () => void;
+  onRefreshOrder?: () => void;
   onDismiss?: () => void;
 }
 
+const CANCEL_REASONS = [
+  'Changed my mind',
+  'Ordered wrong dish or quantity',
+  'Kitchen wait is too long',
+  'Allergy or dietary concern',
+];
+
 export default function LiveOrderStatusTracker({
   order,
+  sessionId,
   tableNumber,
   onRequestBill,
-  onOrderCancelled,
+  onRefreshOrder,
   onDismiss,
 }: LiveOrderStatusTrackerProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isCallingAssistance, setIsCallingAssistance] = useState(false);
-  const [isCancelling, setIsCancelling] = useState(false);
+  const [showCancelForm, setShowCancelForm] = useState(false);
+  const [selectedReason, setSelectedReason] = useState(CANCEL_REASONS[0]);
+  const [customReason, setCustomReason] = useState('');
+  const [isSendingCancel, setIsSendingCancel] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
 
-  // Status check: Customer can only delete if NOT sent to kitchen yet (PENDING)
-  const isNotSentToKitchen = order.status === 'PENDING';
+  const isPreKitchen = order.status === 'PENDING' || order.status === 'CONFIRMED';
+  const activeCancelRequest =
+    order.cancelRequest &&
+    (order.cancelRequest.status === 'PENDING' || order.cancelRequest.status === 'ACKNOWLEDGED')
+      ? order.cancelRequest
+      : null;
 
   // Status progression mapping:
-  // 0: Pending (Not sent to kitchen)
-  // 1: In Kitchen (Confirmed / queued)
-  // 2: Cooking (Preparing / Ready)
-  // 3: Served (Delivered)
-  // 4: Bill & Pay (Paid / settled)
+  // 0: Pending (Received / Queued)
+  // 1: Cooking (Kitchen preparing)
+  // 2: Ready (Plated / ready to serve)
+  // 3: Served (Delivered to table)
+  // 4: Bill & Pay (Completed / paid)
   const getStepIndex = (status: string, paymentStatus: string) => {
     if (paymentStatus === 'PAID') return 4;
     switch (status) {
       case 'PENDING':
-        return 0;
       case 'CONFIRMED':
-        return 1;
+        return 0;
       case 'PREPARING':
+        return 1;
       case 'READY':
         return 2;
       case 'SERVED':
@@ -100,105 +133,69 @@ export default function LiveOrderStatusTracker({
   const currentStep = getStepIndex(order.status, order.paymentStatus);
 
   const steps = [
-    { label: 'Pending', icon: Clock, desc: 'Order received • Not sent to kitchen yet' },
-    { label: 'In Kitchen', icon: CheckCircle, desc: 'Order sent to kitchen queue' },
-    { label: 'Cooking', icon: ChefHat, desc: 'Chef is preparing dishes' },
-    { label: 'Served', icon: UtensilsCrossed, desc: 'Food delivered to table' },
-    { label: 'Bill & Pay', icon: Receipt, desc: 'Ready for payment' },
+    { label: 'Pending', icon: Clock, desc: 'Order received and queued for kitchen' },
+    { label: 'Cooking', icon: ChefHat, desc: 'Chef is actively preparing your dishes' },
+    { label: 'Ready', icon: CheckCircle, desc: 'Dishes are ready to be brought to your table' },
+    { label: 'Served', icon: UtensilsCrossed, desc: 'Food delivered to your table' },
+    { label: 'Bill & Pay', icon: Receipt, desc: 'Ready for payment settlement' },
   ];
 
   const handleCallWaiterAssistance = async () => {
-    setIsCallingAssistance(true);
-    try {
-      const res = await fetch('/api/waiter-calls', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sessionId: `session-table-${tableNumber}`,
-          requestType: 'ASSISTANCE',
-          selectedItems: {
-            tableNumber,
-            orderId: order.id,
-            notes: 'Customer requested assistance at table',
-          },
-        }),
-      });
-
-      if (res.ok) {
-        toast.success(`Waiter notified! Someone is coming to Table ${tableNumber}.`);
-      } else {
-        toast.success(`Assistance requested for Table ${tableNumber}!`);
-      }
-    } catch {
-      toast.success(`Assistance requested for Table ${tableNumber}!`);
-    } finally {
-      setIsCallingAssistance(false);
-    }
-  };
-
-  // Customer self-cancel order (ONLY allowed if NOT sent to kitchen yet, i.e. PENDING)
-  const handleCancelOrder = async () => {
-    if (!isNotSentToKitchen) {
-      toast.error('This order has already been sent to the kitchen and cannot be deleted.');
+    if (!sessionId) {
+      toast.error('Active table session missing. Please refresh or scan your table QR code.');
       return;
     }
-
-    const confirmCancel = window.confirm(
-      `Cancel Order #${order.orderNumber} for Table ${tableNumber}?`
-    );
-    if (!confirmCancel) return;
-
-    setIsCancelling(true);
+    setIsCallingAssistance(true);
     try {
-      const res = await fetch(`/api/customer-sessions/table/${tableNumber}/cancel-active-order`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason: 'Customer deleted order before kitchen submission' }),
+      await waiterCallApi.createCall({
+        sessionId,
+        requestType: 'ASSISTANCE',
+        selectedItems: {
+          tableNumber,
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          notes: 'Customer requested assistance at table',
+        },
       });
-
-      const json = await res.json();
-      if (res.ok && json.success) {
-        toast.success('Order deleted successfully.');
-        if (onOrderCancelled) {
-          onOrderCancelled();
-        }
-      } else {
-        toast.error(json.message || 'Cannot delete this order. Please call your waiter for assistance.');
-      }
-    } catch {
-      toast.error('Network error. Please call your waiter for assistance.');
+      toast.success(`Waiter notified! Someone is coming to Table ${tableNumber}.`);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || `Failed to notify waiter for Table ${tableNumber}.`);
     } finally {
-      setIsCancelling(false);
+      setIsCallingAssistance(false);
     }
   };
 
-  // If order is already in kitchen, request waiter assistance to cancel
-  const handleRequestWaiterCancel = async () => {
-    setIsCallingAssistance(true);
+  const handleSendCancelRequest = async () => {
+    if (!sessionId) {
+      toast.error('Active table session missing. Please ask a waiter nearby.');
+      return;
+    }
+    const finalReason = customReason.trim() || selectedReason;
+    setIsSendingCancel(true);
     try {
-      const res = await fetch('/api/waiter-calls', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sessionId: `session-table-${tableNumber}`,
-          requestType: 'ASSISTANCE',
-          selectedItems: {
-            tableNumber,
-            orderId: order.id,
-            notes: `CUSTOMER CANCELLATION REQUEST: Table ${tableNumber} requests to cancel Order #${order.orderNumber}`,
-          },
-        }),
+      await waiterCallApi.createCall({
+        sessionId,
+        requestType: 'CANCEL_REQUEST',
+        selectedItems: {
+          tableNumber,
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          orderStatus: order.status,
+          reason: finalReason,
+          notes: `Cancel request for #${order.orderNumber}: ${finalReason}`,
+        },
       });
-
-      if (res.ok) {
-        toast.success(`Cancellation request sent to waiter for Table ${tableNumber}.`);
-      } else {
-        toast.success(`Waiter notified for Table ${tableNumber}.`);
-      }
-    } catch {
-      toast.success(`Waiter notified for Table ${tableNumber}.`);
+      setShowCancelForm(false);
+      setCustomReason('');
+      toast.success(
+        `Waiter notified for Table ${tableNumber} to check Order #${order.orderNumber} status before cancelling.`,
+        { duration: 5000 }
+      );
+      onRefreshOrder?.();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to send cancellation request.');
     } finally {
-      setIsCallingAssistance(false);
+      setIsSendingCancel(false);
     }
   };
 
@@ -235,9 +232,9 @@ export default function LiveOrderStatusTracker({
                 {currentStep === 0 ? (
                   <Clock className="w-5 h-5 text-amber-400 animate-pulse" />
                 ) : currentStep === 1 ? (
-                  <CheckCircle className="w-5 h-5 text-[#00e676]" />
-                ) : currentStep === 2 ? (
                   <ChefHat className="w-5 h-5 animate-pulse text-[#00e676]" />
+                ) : currentStep === 2 ? (
+                  <CheckCircle className="w-5 h-5 text-[#00e676]" />
                 ) : currentStep === 3 ? (
                   <UtensilsCrossed className="w-5 h-5 text-[#00e676]" />
                 ) : (
@@ -255,12 +252,14 @@ export default function LiveOrderStatusTracker({
                 <span
                   className={cn(
                     'text-[11px] px-2 py-0.5 rounded-full font-bold flex-shrink-0',
-                    isNotSentToKitchen
+                    activeCancelRequest
+                      ? 'bg-red-500/20 text-red-300 border border-red-400/50'
+                      : isPreKitchen
                       ? 'bg-amber-400 text-amber-950'
                       : 'bg-[#00e676] text-[#032314]'
                   )}
                 >
-                  {steps[currentStep].label}
+                  {activeCancelRequest ? 'Cancel Pending' : steps[currentStep].label}
                 </span>
               </div>
               <p className="text-xs text-white/70 truncate">
@@ -270,34 +269,17 @@ export default function LiveOrderStatusTracker({
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0">
-            {/* Header Action Button depending on status */}
-            {isNotSentToKitchen ? (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleCancelOrder();
-                }}
-                disabled={isCancelling}
-                className="px-2.5 py-1.5 bg-red-600/30 hover:bg-red-600/40 text-red-300 font-bold text-xs rounded-xl border border-red-500/50 transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                title="Delete order (not in kitchen)"
-              >
-                <Trash2 className="w-3 h-3" />
-                <span>Delete</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onRequestBill();
-                }}
-                className="px-3 py-1.5 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-extrabold text-xs rounded-xl shadow-sm hover:shadow-[0_0_12px_rgba(0,230,118,0.4)] transition-all flex items-center gap-1 cursor-pointer"
-              >
-                <Receipt className="w-3.5 h-3.5" />
-                <span>Bill</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRequestBill();
+              }}
+              className="px-3 py-1.5 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-extrabold text-xs rounded-xl shadow-sm hover:shadow-[0_0_12px_rgba(0,230,118,0.4)] transition-all flex items-center gap-1 cursor-pointer"
+            >
+              <Receipt className="w-3.5 h-3.5" />
+              <span>Bill</span>
+            </button>
 
             <button
               type="button"
@@ -340,7 +322,7 @@ export default function LiveOrderStatusTracker({
                       isPast
                         ? 'bg-[#00e676] text-[#032314] shadow-[0_0_8px_#00e676]'
                         : isCurrent
-                        ? isNotSentToKitchen
+                        ? isPreKitchen
                           ? 'bg-amber-400/20 border-2 border-amber-400 text-amber-400 ring-2 ring-amber-400/30 animate-pulse'
                           : 'bg-[#00e676]/20 border-2 border-[#00e676] text-[#00e676] ring-2 ring-[#00e676]/30 animate-pulse'
                         : 'bg-[#083a26] text-white/40 border border-[#145d3e]'
@@ -352,7 +334,7 @@ export default function LiveOrderStatusTracker({
                     className={cn(
                       'text-[9px] sm:text-[10px] font-bold tracking-tight leading-tight',
                       isCurrent
-                        ? isNotSentToKitchen
+                        ? isPreKitchen
                           ? 'text-amber-400'
                           : 'text-[#00e676]'
                         : isPast
@@ -395,13 +377,21 @@ export default function LiveOrderStatusTracker({
                     key={idx}
                     className="flex items-center justify-between text-xs py-1.5 border-b border-[#0e442d]/60 last:border-0"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-bold text-[#00e676] text-xs">
-                        {item.quantity}×
+                    <div className="flex items-start gap-2 min-w-0">
+                      <span className="font-bold text-[#00e676] text-xs mt-0.5">
+                        {item.quantity}x
                       </span>
-                      <span className="text-white font-medium truncate">
-                        {item.menuItem?.name || 'Dish item'}
-                      </span>
+                      <div className="min-w-0">
+                        <span className="text-white font-medium block truncate">
+                          {item.menuItem?.name || 'Dish item'}
+                          {item.variantName ? ` (${item.variantName})` : ''}
+                        </span>
+                        {Array.isArray(item.addons) && item.addons.length > 0 && (
+                          <span className="text-[11px] text-white/60 block truncate">
+                            + {item.addons.map((a: any) => (typeof a === 'string' ? a : a.name)).join(', ')}
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <span className="text-white/90 font-semibold flex-shrink-0">
                       {formatPrice(item.subtotal || item.price * item.quantity)}
@@ -411,153 +401,152 @@ export default function LiveOrderStatusTracker({
               </div>
             )}
 
-            {/* Dynamic Action Buttons Based on Status */}
-            <div className="pt-2 border-t border-[#0e442d] space-y-2">
-              {/* CASE 1: PENDING (NOT sent to kitchen yet) -> Display direct Delete Button */}
-              {isNotSentToKitchen && (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleCancelOrder}
-                      disabled={isCancelling}
-                      className="flex-1 py-2.5 px-3 bg-red-600/25 hover:bg-red-600/40 border border-red-500/60 text-red-300 hover:text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-                    >
-                      {isCancelling ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Trash2 className="w-3.5 h-3.5 text-red-400" />
-                      )}
-                      <span>Delete Order (Not in Kitchen)</span>
-                    </button>
+            {/* Active Cancel Request Status Banner */}
+            {activeCancelRequest && (
+              <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-300 flex-shrink-0 mt-0.5" />
+                <div className="text-xs">
+                  <p className="font-semibold text-amber-200">
+                    {activeCancelRequest.status === 'ACKNOWLEDGED'
+                      ? `Waiter ${activeCancelRequest.waiter ? `${activeCancelRequest.waiter.firstName} ${activeCancelRequest.waiter.lastName}` : ''} is checking kitchen status`
+                      : 'Cancellation requested — waiting for waiter'}
+                  </p>
+                  <p className="text-[11px] text-amber-200/75 mt-0.5">
+                    Your server will verify with the kitchen before confirming cancellation.
+                  </p>
+                </div>
+              </div>
+            )}
 
+            {/* Recently Reviewed Cancel Notice */}
+            {!activeCancelRequest && order.cancelRequest?.status === 'COMPLETED' && (
+              <div className="p-2.5 rounded-xl bg-[#083a26] border border-[#145d3e] text-[11px] text-white/80">
+                Waiter reviewed your cancellation request: {order.cancelRequest.notes || 'Order kept active.'}
+              </div>
+            )}
+
+            {/* Action Buttons & Waiter-Verified Cancellation Flow */}
+            <div className="pt-2 border-t border-[#0e442d] space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCallWaiterAssistance}
+                  disabled={isCallingAssistance}
+                  className="flex-1 min-w-[110px] py-2.5 px-3 bg-[#083a26] hover:bg-[#0c4d33] border border-[#145d3e] text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  {isCallingAssistance ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Bell className="w-3.5 h-3.5 text-[#00e676]" />
+                  )}
+                  <span>Call Waiter</span>
+                </button>
+
+                {order.paymentStatus !== 'PAID' && order.status !== 'COMPLETED' && !activeCancelRequest && (
+                  <button
+                    type="button"
+                    onClick={() => setShowCancelForm((prev) => !prev)}
+                    className="py-2.5 px-3 bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 hover:text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Ban className="w-3.5 h-3.5 text-red-400" />
+                    <span>Cancel via Waiter</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={onRequestBill}
+                  className="flex-1 min-w-[120px] py-2.5 px-3 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold rounded-xl text-xs shadow-[0_0_15px_rgba(0,230,118,0.25)] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Receipt className="w-3.5 h-3.5" />
+                  <span>Request Bill & Pay</span>
+                </button>
+              </div>
+
+              {showCancelForm && !activeCancelRequest && (
+                <div className="p-3 rounded-xl bg-[#042417] border border-red-500/35 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-bold text-white">
+                      Call Waiter to Cancel Order #{order.orderNumber}
+                    </p>
                     <button
                       type="button"
-                      onClick={handleCallWaiterAssistance}
-                      disabled={isCallingAssistance}
-                      className="py-2.5 px-3 bg-[#083a26] hover:bg-[#0c4d33] border border-[#145d3e] text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      onClick={() => setShowCancelForm(false)}
+                      className="text-white/50 hover:text-white p-0.5 cursor-pointer"
                     >
-                      <Bell className="w-3.5 h-3.5 text-[#00e676]" />
-                      <span>Call Waiter</span>
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <p className="text-[11px] text-amber-300/80 text-center flex items-center justify-center gap-1">
-                    <Clock className="w-3 h-3 text-amber-400 flex-shrink-0" />
-                    <span>Order has not been sent to the kitchen yet. You can delete it directly.</span>
+                  <p className="text-[11px] text-white/70 leading-relaxed">
+                    {isPreKitchen
+                      ? 'Your order has not entered active cooking yet. Your waiter can cancel it right away.'
+                      : 'Cooking is already underway in the kitchen. Your waiter will check with the chef and manager before cancelling.'}
                   </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {CANCEL_REASONS.map((reason) => (
+                      <button
+                        key={reason}
+                        type="button"
+                        onClick={() => {
+                          setSelectedReason(reason);
+                          setCustomReason('');
+                        }}
+                        className={cn(
+                          'px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer',
+                          selectedReason === reason && !customReason.trim()
+                            ? 'bg-red-500/25 border-red-400 text-white'
+                            : 'bg-[#083a26] border-[#145d3e] text-white/75 hover:text-white'
+                        )}
+                      >
+                        {reason}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="text"
+                    value={customReason}
+                    onChange={(e) => setCustomReason(e.target.value)}
+                    placeholder="Or type a specific note for your waiter..."
+                    className="w-full px-3 py-1.5 rounded-lg bg-[#031d13] border border-[#145d3e] text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-red-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSendCancelRequest}
+                    disabled={isSendingCancel}
+                    className="w-full py-2 px-3 bg-red-600 hover:bg-red-500 text-white font-bold rounded-lg text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    {isSendingCancel ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Ban className="w-3.5 h-3.5" />
+                    )}
+                    <span>Send Cancel Request to Waiter</span>
+                  </button>
                 </div>
               )}
 
-              {/* CASE 2: CONFIRMED (Sent to kitchen) -> Delete button is hidden, can request waiter */}
-              {order.status === 'CONFIRMED' && (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleCallWaiterAssistance}
-                      disabled={isCallingAssistance}
-                      className="flex-1 py-2.5 px-3 bg-[#083a26] hover:bg-[#0c4d33] border border-[#145d3e] text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-                    >
-                      {isCallingAssistance ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Bell className="w-3.5 h-3.5 text-[#00e676]" />
-                      )}
-                      <span>Call Waiter</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleRequestWaiterCancel}
-                      disabled={isCallingAssistance}
-                      className="py-2.5 px-3 bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 hover:text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-                      title="Request waiter to cancel this in-kitchen order"
-                    >
-                      <Trash2 className="w-3 h-3 text-red-400" />
-                      <span>Ask Waiter to Cancel</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={onRequestBill}
-                      className="px-3 py-2.5 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold rounded-xl text-xs transition-all flex items-center justify-center gap-1 cursor-pointer"
-                    >
-                      <Receipt className="w-3.5 h-3.5" />
-                      <span>Bill</span>
-                    </button>
-                  </div>
-
-                  <p className="text-[11px] text-amber-300/80 text-center flex items-center justify-center gap-1">
-                    <AlertCircle className="w-3 h-3 text-amber-400 flex-shrink-0" />
-                    <span>Order has been sent to kitchen. Dishes cannot be deleted directly by customer.</span>
-                  </p>
-                </div>
-              )}
-
-              {/* CASE 3: PREPARING or READY (Cooking in Kitchen) */}
-              {(order.status === 'PREPARING' || order.status === 'READY') && (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleCallWaiterAssistance}
-                      disabled={isCallingAssistance}
-                      className="flex-1 py-2.5 px-3 bg-[#083a26] hover:bg-[#0c4d33] border border-[#145d3e] text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-                    >
-                      {isCallingAssistance ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Bell className="w-3.5 h-3.5 text-[#00e676]" />
-                      )}
-                      <span>Call Waiter</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={onRequestBill}
-                      className="flex-1 py-2.5 px-3 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold rounded-xl text-xs shadow-[0_0_15px_rgba(0,230,118,0.3)] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Receipt className="w-3.5 h-3.5" />
-                      <span>Request Bill & Pay</span>
-                    </button>
-                  </div>
-
-                  <p className="text-[11px] text-white/50 text-center flex items-center justify-center gap-1">
+              <p className="text-[11px] text-white/60 text-center flex items-center justify-center gap-1">
+                {order.status === 'READY' ? (
+                  <>
+                    <CheckCircle className="w-3 h-3 text-[#00e676] flex-shrink-0" />
+                    <span>Order is ready for pickup by your server!</span>
+                  </>
+                ) : order.status === 'PREPARING' ? (
+                  <>
                     <ChefHat className="w-3 h-3 text-[#00e676] flex-shrink-0" />
-                    <span>{order.status === 'READY' ? 'Order is ready for pickup by your server!' : 'Kitchen is actively preparing your meal.'}</span>
-                  </p>
-                </div>
-              )}
-
-              {/* CASE 4: SERVED (Delivered to Table) */}
-              {order.status === 'SERVED' && (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleCallWaiterAssistance}
-                      disabled={isCallingAssistance}
-                      className="py-2.5 px-3 bg-[#083a26] hover:bg-[#0c4d33] border border-[#145d3e] text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-                    >
-                      <Bell className="w-3.5 h-3.5 text-[#00e676]" />
-                      <span>Call Waiter</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={onRequestBill}
-                      className="flex-1 py-2.5 px-4 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-black rounded-xl text-xs shadow-[0_0_20px_rgba(0,230,118,0.4)] transition-all flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <Receipt className="w-4 h-4" />
-                      <span>Request Bill & Pay</span>
-                    </button>
-                  </div>
-
-                  <p className="text-[11px] text-[#00e676] text-center font-medium">
+                    <span>Kitchen is actively preparing your meal.</span>
+                  </>
+                ) : order.status === 'SERVED' ? (
+                  <span className="text-[#00e676] font-medium">
                     Food delivered to your table. Enjoy your meal!
-                  </p>
-                </div>
-              )}
+                  </span>
+                ) : (
+                  <>
+                    <Clock className="w-3 h-3 text-amber-400 flex-shrink-0" />
+                    <span>Need changes? Ask your waiter anytime before cooking begins.</span>
+                  </>
+                )}
+              </p>
             </div>
           </div>
         )}

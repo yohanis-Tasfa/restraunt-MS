@@ -26,6 +26,46 @@ interface QueryParams {
 }
 
 export class RestaurantService {
+  async getPublicConfig() {
+    const restaurant = await prisma.restaurant.findFirst({
+      include: {
+        branches: {
+          where: { isActive: true },
+          orderBy: { createdAt: 'asc' },
+          select: {
+            id: true,
+            name: true,
+            code: true,
+            address: true,
+            phone: true,
+            openingTime: true,
+            closingTime: true,
+            isActive: true,
+          },
+        },
+      },
+    });
+
+    if (!restaurant) {
+      throw new ApiError(404, 'Restaurant configuration not found');
+    }
+
+    return {
+      id: restaurant.id,
+      name: restaurant.name,
+      phone: restaurant.phone,
+      email: restaurant.email,
+      address: restaurant.address,
+      city: restaurant.city,
+      taxRate: restaurant.taxRate,
+      vatRate: restaurant.vatRate,
+      serviceCharge: restaurant.serviceCharge,
+      currency: restaurant.currency,
+      deliveryFee: 100,
+      mainBranch: restaurant.branches[0] || null,
+    };
+  }
+
   async getAll(params: QueryParams = {}) {
     const { page = 1, limit = 10, search, city } = params;
     const skip = (page - 1) * limit;

@@ -4,7 +4,10 @@ import { authenticate, authorize } from '../middleware/auth';
 
 const router = Router();
 
-// All routes require authentication
+// Public configuration endpoint (tax rates, currency, branch hours)
+router.get('/public/config', restaurantController.getPublicConfig);
+
+// All remaining routes require authentication
 router.use(authenticate);
 
 // Get all restaurants (any authenticated user)

@@ -6,8 +6,9 @@ const router = Router();
 
 // Public routes (for customers scanning QR codes)
 
-// Create or get session by table number (for public QR ordering)
+// Create or get session by table number + 4-digit Table PIN (for seated guests on landing page)
 router.post('/by-table', customerSessionController.createOrGetSessionByTableNumber);
+router.post('/join-by-pin', customerSessionController.createOrGetSessionByTableNumber);
 
 // Create a new session (when customer scans QR code)
 router.post('/', customerSessionController.createSession);

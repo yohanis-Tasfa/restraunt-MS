@@ -17,14 +17,9 @@ export interface WaiterCall {
     lastName: string;
     email: string;
   };
-  requestType: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'OTHER';
-  selectedItems?: Array<{
-    menuItemId: string;
-    name: string;
-    quantity: number;
-    price: number;
-    subtotal: number;
-  }>;
+  requestType: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'CANCEL_REQUEST' | 'OTHER';
+  selectedItems?: any;
+  activeOrder?: any;
   status: 'PENDING' | 'ACKNOWLEDGED' | 'COMPLETED' | 'TIMEOUT' | 'CANCELLED';
   priority: number;
   createdAt: string;
@@ -35,7 +30,7 @@ export interface WaiterCall {
 
 export interface WaiterCallsQueryParams {
   status?: 'PENDING' | 'ACKNOWLEDGED' | 'COMPLETED' | 'TIMEOUT' | 'CANCELLED';
-  requestType?: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'OTHER';
+  requestType?: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'CANCEL_REQUEST' | 'OTHER';
   tableId?: string;
   waiterId?: string;
   startDate?: string;
@@ -54,6 +49,7 @@ export interface WaiterCallStats {
     ASSISTANCE: number;
     ORDER_READY: number;
     BILL_REQUEST: number;
+    CANCEL_REQUEST?: number;
     OTHER: number;
   };
 }
@@ -108,7 +104,7 @@ export const waiterCallsApi = {
   // Create a new waiter call (used by customer)
   createCall: async (data: {
     sessionId: string;
-    requestType: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'OTHER';
+    requestType: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'CANCEL_REQUEST' | 'OTHER';
     selectedItems?: any;
   }): Promise<WaiterCall> => {
     return await apiClient.post('/waiter-calls', data);

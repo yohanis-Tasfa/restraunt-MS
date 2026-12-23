@@ -1,7 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { customerSessionApi, waiterCallApi, type CustomerSession } from '../api/customer-session';
+import {
+  customerSessionApi,
+  waiterCallApi,
+  ACTIVE_TABLE_STORAGE_KEY,
+  type CustomerSession,
+} from '../api/customer-session';
 import { menuApi, type MenuItem, type MenuCategory } from '../api/menu';
 import { useCustomerCartStore } from '../store/customerCartStore';
 import { 
@@ -39,8 +44,8 @@ interface CartItem {
   id: string;
   menuItem: MenuItem;
   quantity: number;
-  variant?: { name: string; price: number };
-  addons?: Array<{ name: string; price: number }>;
+  variant?: { id?: string; name: string; price: number };
+  addons?: Array<{ id?: string; name: string; price: number }>;
   notes?: string;
   subtotal: number;
 }
@@ -93,13 +98,31 @@ export default function CustomerMenuPage() {
   // Update session state when data changes
   useEffect(() => {
     if (sessionData && !('noSession' in sessionData)) {
-      setSession(sessionData as CustomerSession);
+      const cs = sessionData as CustomerSession;
+      setSession(cs);
       setShowGuestModal(false);
+      if (qrCode) {
+        localStorage.setItem(
+          ACTIVE_TABLE_STORAGE_KEY,
+          JSON.stringify({
+            qrCode,
+            tableNumber: cs.table.number,
+            sessionId: cs.id,
+          })
+        );
+      }
     } else if (sessionData && 'noSession' in sessionData) {
       setSession(null);
       setShowGuestModal(true);
+      localStorage.removeItem(ACTIVE_TABLE_STORAGE_KEY);
     }
-  }, [sessionData]);
+  }, [sessionData, qrCode]);
+
+  useEffect(() => {
+    if (sessionError) {
+      localStorage.removeItem(ACTIVE_TABLE_STORAGE_KEY);
+    }
+  }, [sessionError]);
 
   // Create session mutation
   const createSessionMutation = useMutation({
@@ -111,6 +134,16 @@ export default function CustomerMenuPage() {
     onSuccess: (data) => {
       setSession(data);
       setShowGuestModal(false);
+      if (qrCode) {
+        localStorage.setItem(
+          ACTIVE_TABLE_STORAGE_KEY,
+          JSON.stringify({
+            qrCode,
+            tableNumber: data.table.number,
+            sessionId: data.id,
+          })
+        );
+      }
       toast.success(`Welcome to Table ${data.table.number}!`);
     },
     onError: (error: any) => {
@@ -136,20 +169,18 @@ export default function CustomerMenuPage() {
   const menuItems = Array.isArray(menuItemsData) ? menuItemsData : [];
 
   // Poll for active order for this table
+  const fetchActiveOrder = async () => {
+    if (!session?.table?.id) return;
+    try {
+      const data = await customerSessionApi.getActiveOrderByTable(session.table.id);
+      setActiveOrder(data || null);
+    } catch (err) {
+      console.error('Failed to poll active order:', err);
+    }
+  };
+
   useEffect(() => {
     if (!session?.table?.id) return;
-
-    const fetchActiveOrder = async () => {
-      try {
-        const res = await fetch(`/api/customer-sessions/table/${session.table.id}/active-order`);
-        if (res.ok) {
-          const json = await res.json();
-          setActiveOrder(json.data || null);
-        }
-      } catch (err) {
-        console.error('Failed to poll active order:', err);
-      }
-    };
 
     fetchActiveOrder();
     const interval = setInterval(fetchActiveOrder, 8000);
@@ -188,8 +219,10 @@ export default function CustomerMenuPage() {
       id: `${item.id}-${Date.now()}`,
       menuItem: item,
       quantity,
-      variant: selectedVariant ? { name: selectedVariant.name, price: selectedVariant.price } : undefined,
-      addons: selectedAddons?.map(a => ({ name: a.name, price: a.price })),
+      variant: selectedVariant
+        ? { id: selectedVariant.id, name: selectedVariant.name, price: selectedVariant.price }
+        : undefined,
+      addons: selectedAddons?.map((a) => ({ id: a.id, name: a.name, price: a.price })),
       notes,
       subtotal,
     };
@@ -254,8 +287,12 @@ export default function CustomerMenuPage() {
         quantity: ci.quantity,
         subtotal: ci.subtotal,
         image: ci.menuItem.image,
+        variantId: ci.variant?.id,
+        variantName: ci.variant?.name,
         variant: ci.variant?.name,
-        addons: ci.addons?.map(a => a.name),
+        addonIds: ci.addons?.map((a) => a.id).filter(Boolean),
+        addons: ci.addons?.map((a) => (a.id ? { id: a.id, name: a.name, price: a.price } : a.name)),
+        addonNames: ci.addons?.map((a) => a.name),
         notes: ci.notes,
       }));
 
@@ -263,6 +300,10 @@ export default function CustomerMenuPage() {
         sessionId: session.id,
         tableId: session.table.id,
         tableNumber: session.table.number,
+        existingOrderId:
+          activeOrder && activeOrder.paymentStatus !== 'PAID' ? activeOrder.id : undefined,
+        existingOrderNumber:
+          activeOrder && activeOrder.paymentStatus !== 'PAID' ? activeOrder.orderNumber : undefined,
         items: itemsPayload,
         total: cartTotal,
         totalItems: cartItemCount,
@@ -779,12 +820,14 @@ export default function CustomerMenuPage() {
       </Dialog>
 
       {/* Live Order Status Tracker */}
-      {activeOrder && (
+      {activeOrder && session && (
         <LiveOrderStatusTracker
           order={activeOrder}
+          sessionId={session.id}
           tableNumber={session.table.number}
           onRequestBill={() => setIsBillDialogOpen(true)}
           onOrderCancelled={() => setActiveOrder(null)}
+          onRefreshOrder={fetchActiveOrder}
         />
       )}
 

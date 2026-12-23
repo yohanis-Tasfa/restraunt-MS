@@ -1,6 +1,8 @@
 import prisma from '../config/database';
 import { extractTableIdFromQRCode } from '../utils/qrcode';
 import { websocketService } from './websocket.service';
+import { ApiError } from '../utils/ApiError';
+import { generateTablePin } from '../utils/tablePin';
 
 interface CreateSessionData {
   qrCodeData: string;
@@ -32,21 +34,28 @@ interface SessionStatsFilters {
 }
 
 export const customerSessionService = {
-  // Create or get active session by table number
+  // Create or verify session using Table Number + 4-digit Table PIN (for seated guests via landing page)
   async createOrGetSessionByTableNumber(data: {
     tableNumber: string;
+    tablePin?: string;
     branchId?: string;
     customerName?: string;
     customerPhone?: string;
     guestCount: number;
   }) {
-    const { tableNumber, branchId, customerName, customerPhone, guestCount } = data;
+    const { tableNumber, tablePin, branchId, customerName, customerPhone, guestCount } = data;
+    const cleaned = String(tableNumber || '').trim();
+    const numericOnly = cleaned.replace(/^t/i, '');
 
-    // Find table by number
+    // Find table by number (supports both "4" and "T4")
     const table = await prisma.table.findFirst({
       where: {
-        number: tableNumber,
         ...(branchId && { branchId }),
+        OR: [
+          { number: { equals: cleaned, mode: 'insensitive' } },
+          { number: { equals: numericOnly, mode: 'insensitive' } },
+          { number: { equals: `T${numericOnly}`, mode: 'insensitive' } },
+        ],
       },
       include: {
         assignedWaiter: {
@@ -61,7 +70,15 @@ export const customerSessionService = {
     });
 
     if (!table) {
-      throw new Error('Table not found');
+      throw new ApiError(404, `Table "${tableNumber}" not found`);
+    }
+
+    // Security guard: require valid 4-digit Table PIN so remote users cannot spoof table sessions
+    if (!tablePin || !table.tablePin || tablePin.trim() !== table.tablePin.trim()) {
+      throw new ApiError(
+        403,
+        'Invalid Table PIN. Please check the 4-digit PIN on your table card or ask your waiter.'
+      );
     }
 
     // Check if there's already an active session for this table
@@ -87,7 +104,6 @@ export const customerSessionService = {
     });
 
     if (activeSession) {
-      // Return existing active session
       return activeSession;
     }
 
@@ -97,7 +113,7 @@ export const customerSessionService = {
         tableId: table.id,
         customerName,
         customerPhone,
-        guestCount,
+        guestCount: Math.max(1, guestCount || 1),
         status: 'ACTIVE',
         startedAt: new Date(),
       },
@@ -385,70 +401,44 @@ export const customerSessionService = {
       },
     });
 
-    return order;
-  },
-
-  // Cancel active order for a table (e.g. from table QR customer request)
-  async cancelActiveOrderByTable(tableIdentifier: string, reason?: string) {
-    if (!tableIdentifier) throw new Error('Table identifier is required');
-
-    const table = await prisma.table.findFirst({
-      where: {
-        OR: [
-          { id: tableIdentifier },
-          { number: tableIdentifier },
-          { number: tableIdentifier.replace(/^t/i, '') },
-          { number: `T${tableIdentifier}` },
-        ],
-      },
-    });
-
-    if (!table) {
-      throw new Error('Table not found');
+    if (!order) {
+      return null;
     }
 
-    const order = await prisma.order.findFirst({
+    // Include any active or recently declined cancel request call for this table
+    const latestCancelCall = await prisma.waiterCall.findFirst({
       where: {
         tableId: table.id,
-        paymentStatus: 'UNPAID',
-        status: {
-          in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'],
+        requestType: 'CANCEL_REQUEST',
+        createdAt: { gte: order.createdAt },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        status: true,
+        notes: true,
+        createdAt: true,
+        waiter: {
+          select: {
+            firstName: true,
+            lastName: true,
+          },
         },
       },
-      orderBy: {
-        createdAt: 'desc',
-      },
     });
 
-    if (!order) {
-      throw new Error('No active order found for this table');
-    }
+    return {
+      ...order,
+      cancelRequest: latestCancelCall || null,
+    };
+  },
 
-    // The customer can only delete/cancel the order if it has NOT been sent to the kitchen yet ('PENDING')
-    if (order.status !== 'PENDING') {
-      throw new Error(
-        'This order has already been sent to the kitchen and cannot be deleted directly. Please call your waiter for assistance.'
-      );
-    }
-
-    const cancelled = await prisma.order.update({
-      where: { id: order.id },
-      data: {
-        status: 'CANCELLED',
-        notes: reason
-          ? `${order.notes || ''}\nCancelled by customer: ${reason}`
-          : `${order.notes || ''}\nCancelled by customer at table`,
-      },
-      include: {
-        table: true,
-      },
-    });
-
-    websocketService.cancelOrderNotifications(order.id);
-    const branchId = order.branchId || '';
-    websocketService.emitOrderStatusUpdated(cancelled, branchId);
-
-    return cancelled;
+  // Direct customer self-cancel is disabled by policy: customers call their waiter instead
+  async cancelActiveOrderByTable(_tableIdentifier: string, _reason?: string) {
+    throw new ApiError(
+      403,
+      'Direct order deletion is disabled. Please tap "Call Waiter to Cancel" so your waiter can check kitchen status and cancel for you.'
+    );
   },
 
   // Get active session for a table
@@ -537,11 +527,14 @@ export const customerSessionService = {
       },
     });
 
-    // If no other active sessions, mark table as available
+    // If no other active sessions, mark table as available and rotate Table PIN
     if (!otherActiveSessions) {
       await prisma.table.update({
         where: { id: session.tableId },
-        data: { status: 'AVAILABLE' },
+        data: {
+          status: 'AVAILABLE',
+          tablePin: generateTablePin(),
+        },
       });
     }
 

@@ -39,6 +39,8 @@ import {
   Receipt,
   Calendar,
   Filter,
+  ShieldCheck,
+  Ban,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
@@ -253,11 +255,15 @@ export default function OrdersPage() {
       order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.table?.number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.customer?.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.customer?.lastName?.toLowerCase().includes(searchTerm.toLowerCase());
+      order.customer?.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      order.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      order.customerPhone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      order.trackingToken?.toLowerCase().includes(searchTerm.toLowerCase());
 
     // Status filter
     const matchesStatus =
       statusFilter === 'all' ||
+      (statusFilter === 'awaiting_verification' && order.status === OrderStatus.AWAITING_VERIFICATION) ||
       (statusFilter === 'pending' && order.status === OrderStatus.PENDING) ||
       (statusFilter === 'ready' && order.status === OrderStatus.READY) ||
       (statusFilter === 'bill_requested' && !!getBillRequestForOrder(order.id));
@@ -293,15 +299,42 @@ export default function OrdersPage() {
 
   // Cancel order mutation
   const cancelOrderMutation = useMutation({
-    mutationFn: (id: string) => ordersApi.cancelOrder(id),
-    onSuccess: (_data, id) => {
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
+      ordersApi.cancelOrder(id, reason),
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['orders'] });
-      resolveOrderNotifications(id, { newStatus: 'CANCELLED' });
+      resolveOrderNotifications(vars.id, { newStatus: 'CANCELLED' });
       toast.success('Order cancelled');
       setIsDetailsModalOpen(false);
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Failed to cancel order');
+    },
+  });
+
+  // Verify or reject online pre-paid payment proof mutation (Cashier / Manager / Owner)
+  const verifyPaymentMutation = useMutation({
+    mutationFn: ({
+      orderId,
+      approved,
+      reason,
+    }: {
+      orderId: string;
+      approved: boolean;
+      reason?: string;
+    }) => ordersApi.verifyOnlinePayment(orderId, approved, reason),
+    onSuccess: (_data, vars) => {
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      queryClient.invalidateQueries({ queryKey: ['kitchen-orders'] });
+      toast.success(
+        vars.approved
+          ? 'Online payment verified. Order sent to kitchen!'
+          : 'Online payment rejected and order cancelled.'
+      );
+      setIsDetailsModalOpen(false);
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to verify payment');
     },
   });
 
@@ -355,8 +388,9 @@ export default function OrdersPage() {
   };
 
   const handleCancelOrder = (orderId: string) => {
-    if (window.confirm('Are you sure you want to cancel this order?')) {
-      cancelOrderMutation.mutate(orderId);
+    const reason = window.prompt('Reason for cancelling this order? (optional)') ?? undefined;
+    if (window.confirm('Confirm cancellation of this order?')) {
+      cancelOrderMutation.mutate({ id: orderId, reason });
     }
   };
 
@@ -371,6 +405,8 @@ export default function OrdersPage() {
 
   const getStatusColor = (status: OrderStatus) => {
     switch (status) {
+      case OrderStatus.AWAITING_VERIFICATION:
+        return 'bg-amber-100 text-amber-800 border-amber-300';
       case OrderStatus.PENDING:
         return 'bg-yellow-100 text-yellow-700';
       case OrderStatus.CONFIRMED:
@@ -417,6 +453,9 @@ export default function OrdersPage() {
   // Statistics
   const stats = {
     total: dateScopedOrders.length,
+    awaitingVerification: dateScopedOrders.filter(
+      (o: Order) => o.status === OrderStatus.AWAITING_VERIFICATION
+    ).length,
     pending: dateScopedOrders.filter((o: Order) => o.status === OrderStatus.PENDING).length,
     ready: dateScopedOrders.filter((o: Order) => o.status === OrderStatus.READY).length,
     cancelled: dateScopedOrders.filter((o: Order) => o.status === OrderStatus.CANCELLED).length,
@@ -593,6 +632,11 @@ export default function OrdersPage() {
                 <SelectItem value="paid" className="text-xs font-medium text-emerald-600 dark:text-[#00e676]">
                   Paid Orders ({stats.paid})
                 </SelectItem>
+                {(isCashier || isManagerOrOwner) && (
+                  <SelectItem value="awaiting_verification" className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                    Verify Online ({stats.awaitingVerification})
+                  </SelectItem>
+                )}
                 {isCashier && (
                   <SelectItem value="bill_requested" className="text-xs font-medium text-blue-600 dark:text-blue-400">
                     Bill Requested ({billRequests.filter((b: any) => b.status === 'PENDING').length})
@@ -649,6 +693,25 @@ export default function OrdersPage() {
             >
               <FileText className="w-4 h-4 mr-1.5" />
               Bill Requested ({billRequests.filter((b: any) => b.status === 'PENDING').length})
+            </Button>
+          )}
+
+          {(isCashier || isManagerOrOwner) && stats.awaitingVerification > 0 && (
+            <Button
+              variant={statusFilter === 'awaiting_verification' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => {
+                setStatusFilter('awaiting_verification');
+                setPaymentFilter('all');
+              }}
+              className={`shrink-0 whitespace-nowrap ${
+                statusFilter === 'awaiting_verification'
+                  ? 'bg-amber-600 hover:bg-amber-700 text-white font-semibold'
+                  : 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700/60 hover:bg-amber-100'
+              }`}
+            >
+              <ShieldCheck className="w-4 h-4 mr-1.5" />
+              Verify Online ({stats.awaitingVerification})
             </Button>
           )}
 
@@ -775,7 +838,19 @@ export default function OrdersPage() {
                         if (isCashier) {
                           return (
                             <div className="flex items-center gap-1">
-                              {isUnpaid ? (
+                              {order.status === OrderStatus.AWAITING_VERIFICATION ? (
+                                <Button
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleViewDetails(order);
+                                  }}
+                                  className="bg-amber-600 hover:bg-amber-700 text-white text-xs h-7 px-2.5 gap-1 font-semibold shadow-xs"
+                                >
+                                  <ShieldCheck className="w-3.5 h-3.5" />
+                                  Verify Proof
+                                </Button>
+                              ) : isUnpaid ? (
                                 <Button
                                   size="sm"
                                   onClick={(e) => {
@@ -817,6 +892,20 @@ export default function OrdersPage() {
 
                         return (
                           <div className="flex items-center gap-1 flex-wrap">
+                            {order.status === OrderStatus.AWAITING_VERIFICATION && isManagerOrOwner && (
+                              <Button
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleViewDetails(order);
+                                }}
+                                className="bg-amber-600 hover:bg-amber-700 text-white text-xs h-7 px-2 font-semibold shadow-xs"
+                              >
+                                <ShieldCheck className="w-3.5 h-3.5 mr-1" />
+                                Verify
+                              </Button>
+                            )}
+
                             {/* Mark as Served button - only for Waiter or Manager */}
                             {isReady && (isWaiter || isManagerOrOwner) && (
                               <Button
@@ -879,11 +968,14 @@ export default function OrdersPage() {
                               </span>
                             )}
 
-                            {/* Cancel / Void button - only when not completed/paid/cancelled */}
+                            {/* Cancel / Void button - pre-kitchen for Waiter, any unpaid active order for Manager/Owner */}
                             {order.status !== OrderStatus.CANCELLED &&
                               order.status !== OrderStatus.COMPLETED &&
                               order.paymentStatus !== 'PAID' &&
-                              (isWaiter || isManagerOrOwner) && (
+                              (isManagerOrOwner ||
+                                (isWaiter &&
+                                  (order.status === OrderStatus.PENDING ||
+                                    order.status === OrderStatus.CONFIRMED))) && (
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -905,9 +997,11 @@ export default function OrdersPage() {
                       #{(page - 1) * limit + index + 1}
                     </div>
 
-                    {/* 3. Table */}
-                    <div className="text-gray-800 dark:text-gray-200 font-medium">
-                      {order.table ? `T-${order.table.number}` : '-'}
+                    {/* 3. Table / Guest Channel */}
+                    <div className="text-gray-800 dark:text-gray-200 font-medium truncate">
+                      {order.table
+                        ? `T-${order.table.number}`
+                        : order.customerName || order.type.replace('_', ' ')}
                     </div>
 
                     {/* 4. Total */}
@@ -992,15 +1086,113 @@ export default function OrdersPage() {
                     </p>
                   </div>
                 )}
-                {selectedOrder.customer && (
+                {(selectedOrder.customer || selectedOrder.customerName) && (
                   <div>
                     <p className="text-sm text-gray-600 dark:text-gray-400">Customer</p>
                     <p className="font-medium text-gray-900 dark:text-white">
-                      {selectedOrder.customer.firstName} {selectedOrder.customer.lastName}
+                      {selectedOrder.customer
+                        ? `${selectedOrder.customer.firstName} ${selectedOrder.customer.lastName}`
+                        : selectedOrder.customerName}
+                      {selectedOrder.customerPhone ? ` (${selectedOrder.customerPhone})` : ''}
+                    </p>
+                  </div>
+                )}
+                {selectedOrder.deliveryAddress && (
+                  <div className="col-span-2">
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Delivery Address</p>
+                    <p className="font-medium text-gray-900 dark:text-white">{selectedOrder.deliveryAddress}</p>
+                  </div>
+                )}
+                {selectedOrder.pickupTime && (
+                  <div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Pickup Time</p>
+                    <p className="font-medium text-gray-900 dark:text-white">{selectedOrder.pickupTime}</p>
+                  </div>
+                )}
+                {selectedOrder.trackingToken && (
+                  <div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Tracking Code</p>
+                    <p className="font-mono font-bold text-emerald-700 dark:text-[#00e676]">
+                      {selectedOrder.trackingToken}
                     </p>
                   </div>
                 )}
               </div>
+
+              {/* Online Pre-Paid Proof Review Panel */}
+              {selectedOrder.status === OrderStatus.AWAITING_VERIFICATION && (isCashier || isManagerOrOwner) && (() => {
+                const latestPayment = selectedOrder.payments?.[0];
+                const proofUrl = latestPayment?.receiptUrl;
+                return (
+                  <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/25 border border-amber-300 dark:border-amber-700/60 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <h4 className="text-sm font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
+                          <ShieldCheck className="w-4 h-4" />
+                          Online Pre-Payment Verification Required
+                        </h4>
+                        <p className="text-xs text-amber-800 dark:text-amber-300 mt-0.5">
+                          Verify payment receipt before releasing this order to the kitchen.
+                        </p>
+                      </div>
+                      <Badge className="bg-amber-200 text-amber-950 font-bold">
+                        {selectedOrder.paymentMethod || latestPayment?.method || 'PREPAID'}
+                      </Badge>
+                    </div>
+
+                    {latestPayment?.transactionId && (
+                      <p className="text-xs text-gray-800 dark:text-gray-200">
+                        <span className="font-semibold">Transaction Ref:</span>{' '}
+                        <span className="font-mono">{latestPayment.transactionId}</span>
+                      </p>
+                    )}
+
+                    {proofUrl && (
+                      <div className="rounded-lg overflow-hidden border border-amber-200 dark:border-amber-800 bg-white dark:bg-[#071a12]">
+                        <img
+                          src={proofUrl}
+                          alt="Customer payment proof"
+                          className="max-h-60 w-full object-contain"
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          verifyPaymentMutation.mutate({
+                            orderId: selectedOrder.id,
+                            approved: true,
+                          })
+                        }
+                        disabled={verifyPaymentMutation.isPending}
+                        className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
+                      >
+                        <CheckCircle className="w-4 h-4 mr-1.5" />
+                        Verify & Send to Kitchen
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => {
+                          const reason = window.prompt('Reason for rejecting proof?') || 'Payment proof could not be verified';
+                          verifyPaymentMutation.mutate({
+                            orderId: selectedOrder.id,
+                            approved: false,
+                            reason,
+                          });
+                        }}
+                        disabled={verifyPaymentMutation.isPending}
+                        className="cursor-pointer"
+                      >
+                        <Ban className="w-4 h-4 mr-1.5" />
+                        Reject
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Items */}
               <div>
@@ -1012,7 +1204,15 @@ export default function OrdersPage() {
                       className="flex items-center justify-between p-3 bg-gray-50 dark:bg-[#071a12] border border-gray-100 dark:border-[#143225] rounded-lg"
                     >
                       <div className="flex-1">
-                        <p className="font-medium text-gray-900 dark:text-white">{item.menuItem?.name || 'Unknown Item'}</p>
+                        <p className="font-medium text-gray-900 dark:text-white">
+                          {item.menuItem?.name || 'Unknown Item'}
+                          {item.variantName ? ` (${item.variantName})` : ''}
+                        </p>
+                        {Array.isArray(item.addons) && item.addons.length > 0 && (
+                          <p className="text-xs text-emerald-700 dark:text-[#00e676]">
+                            + {item.addons.map((a: any) => (typeof a === 'string' ? a : a.name)).join(', ')}
+                          </p>
+                        )}
                         <p className="text-sm text-gray-600 dark:text-gray-400">Qty: {item.quantity}</p>
                         {item.notes && (
                           <p className="text-sm text-gray-500 dark:text-gray-400 italic">Note: {item.notes}</p>
@@ -1033,16 +1233,28 @@ export default function OrdersPage() {
                   <span className="text-gray-600 dark:text-gray-400">Subtotal</span>
                   <span className="font-medium text-gray-900 dark:text-white">Br {selectedOrder.subtotal.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600 dark:text-gray-400">
-                    Tax ({selectedOrder.tax > 0 ? '15%' : '0%'})
-                  </span>
-                  <span className="font-medium text-gray-900 dark:text-white">Br {selectedOrder.tax.toFixed(2)}</span>
-                </div>
+                {selectedOrder.tax > 0 && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600 dark:text-gray-400">Tax</span>
+                    <span className="font-medium text-gray-900 dark:text-white">Br {selectedOrder.tax.toFixed(2)}</span>
+                  </div>
+                )}
+                {selectedOrder.vat > 0 && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600 dark:text-gray-400">VAT (15%)</span>
+                    <span className="font-medium text-gray-900 dark:text-white">Br {selectedOrder.vat.toFixed(2)}</span>
+                  </div>
+                )}
                 {selectedOrder.serviceCharge > 0 && (
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600 dark:text-gray-400">Service Charge</span>
                     <span className="font-medium text-gray-900 dark:text-white">Br {selectedOrder.serviceCharge.toFixed(2)}</span>
+                  </div>
+                )}
+                {(selectedOrder.deliveryFee ?? 0) > 0 && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600 dark:text-gray-400">Delivery Fee</span>
+                    <span className="font-medium text-gray-900 dark:text-white">Br {Number(selectedOrder.deliveryFee).toFixed(2)}</span>
                   </div>
                 )}
                 {selectedOrder.discount > 0 && (
@@ -1245,14 +1457,22 @@ export default function OrdersPage() {
                           Complete Order
                         </Button>
                       )}
-                      <Button
-                        variant="destructive"
-                        onClick={() => handleCancelOrder(selectedOrder.id)}
-                        className="bg-red-600 hover:bg-red-700 text-white"
-                      >
-                        <X className="w-4 h-4 mr-2" />
-                        Cancel Order
-                      </Button>
+                      {(selectedOrder.status !== OrderStatus.CANCELLED &&
+                        selectedOrder.status !== OrderStatus.COMPLETED &&
+                        selectedOrder.paymentStatus !== 'PAID' &&
+                        (isManagerOrOwner ||
+                          (isWaiter &&
+                            (selectedOrder.status === OrderStatus.PENDING ||
+                              selectedOrder.status === OrderStatus.CONFIRMED)))) && (
+                        <Button
+                          variant="destructive"
+                          onClick={() => handleCancelOrder(selectedOrder.id)}
+                          className="bg-red-600 hover:bg-red-700 text-white"
+                        >
+                          <X className="w-4 h-4 mr-2" />
+                          Cancel Order
+                        </Button>
+                      )}
                     </>
                   )}
               </div>
@@ -1325,14 +1545,26 @@ export default function OrdersPage() {
                 </div>
                 {orderToPrint.order.tax > 0 && (
                   <div className="flex justify-between">
-                    <span>VAT (15%):</span>
+                    <span>Tax:</span>
                     <span>Br {orderToPrint.order.tax.toFixed(2)}</span>
+                  </div>
+                )}
+                {orderToPrint.order.vat > 0 && (
+                  <div className="flex justify-between">
+                    <span>VAT (15%):</span>
+                    <span>Br {orderToPrint.order.vat.toFixed(2)}</span>
                   </div>
                 )}
                 {orderToPrint.order.serviceCharge > 0 && (
                   <div className="flex justify-between">
                     <span>Service Charge:</span>
                     <span>Br {orderToPrint.order.serviceCharge.toFixed(2)}</span>
+                  </div>
+                )}
+                {(orderToPrint.order.deliveryFee ?? 0) > 0 && (
+                  <div className="flex justify-between">
+                    <span>Delivery Fee:</span>
+                    <span>Br {Number(orderToPrint.order.deliveryFee).toFixed(2)}</span>
                   </div>
                 )}
                 {orderToPrint.order.discount > 0 && (

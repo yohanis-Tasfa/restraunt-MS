@@ -15,6 +15,7 @@ import {
   X,
   PackagePlus,
   FileText,
+  Ban,
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useNotificationStore, type AppNotification } from '../../store/notificationStore';
@@ -73,6 +74,7 @@ export default function NotificationBellDropdown() {
         return isManagerOrAdmin;
 
       case 'WAITER_CALL':
+      case 'CANCEL_REQUEST':
         return ['Waiter', 'Manager', 'Admin', 'Owner', 'Super Admin'].includes(userRole);
 
       case 'ORDER_READY':
@@ -95,14 +97,17 @@ export default function NotificationBellDropdown() {
 
   // Tab counts
   const reqCount = visibleNotifications.filter((n) => n.type === 'INGREDIENT_REQUEST').length;
-  const callsCount = visibleNotifications.filter((n) => n.type === 'WAITER_CALL').length;
+  const callsCount = visibleNotifications.filter(
+    (n) => n.type === 'WAITER_CALL' || n.type === 'CANCEL_REQUEST'
+  ).length;
   const ordersCount = visibleNotifications.filter((n) => n.type === 'ORDER_READY' || n.type === 'BILL_REQUEST').length;
   const billsCount = visibleNotifications.filter((n) => n.type === 'BILL_REQUEST').length;
 
   // Filter based on active tab
   const filteredNotifications = visibleNotifications.filter((notif) => {
     if (activeTab === 'requests') return notif.type === 'INGREDIENT_REQUEST';
-    if (activeTab === 'calls') return notif.type === 'WAITER_CALL';
+    if (activeTab === 'calls')
+      return notif.type === 'WAITER_CALL' || notif.type === 'CANCEL_REQUEST';
     if (activeTab === 'orders') return notif.type === 'ORDER_READY' || notif.type === 'BILL_REQUEST';
     if (activeTab === 'bills') return notif.type === 'BILL_REQUEST';
     return true;
@@ -119,7 +124,7 @@ export default function NotificationBellDropdown() {
       navigate(notification.link);
     } else if (notification.type === 'INGREDIENT_REQUEST') {
       navigate('/admin/ingredient-requests');
-    } else if (notification.type === 'WAITER_CALL') {
+    } else if (notification.type === 'WAITER_CALL' || notification.type === 'CANCEL_REQUEST') {
       navigate('/admin/waiter-calls');
     } else if (notification.type === 'ORDER_READY') {
       navigate('/admin/orders');
@@ -297,6 +302,7 @@ export default function NotificationBellDropdown() {
             ) : (
               filteredNotifications.map((item) => {
                 const isIngredientRequest = item.type === 'INGREDIENT_REQUEST';
+                const isCancelRequest = item.type === 'CANCEL_REQUEST';
                 const isWaiterCall = item.type === 'WAITER_CALL';
                 const isOrderReady = item.type === 'ORDER_READY';
                 const isBillRequest = item.type === 'BILL_REQUEST';
@@ -319,6 +325,8 @@ export default function NotificationBellDropdown() {
                       className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 ${
                         isIngredientRequest
                           ? 'bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400'
+                          : isCancelRequest
+                          ? 'bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400'
                           : isWaiterCall
                           ? item.status === 'COMPLETED'
                             ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-[#00e676]'
@@ -336,6 +344,12 @@ export default function NotificationBellDropdown() {
                     >
                       {isIngredientRequest ? (
                         <PackagePlus className="w-4 h-4 text-amber-700 dark:text-amber-400" />
+                      ) : isCancelRequest ? (
+                        item.status === 'COMPLETED' ? (
+                          <CheckCheck className="w-4 h-4 text-emerald-600 dark:text-[#00e676]" />
+                        ) : (
+                          <Ban className="w-4 h-4" />
+                        )
                       ) : isWaiterCall ? (
                         item.status === 'COMPLETED' ? (
                           <CheckCheck className="w-4 h-4 text-emerald-600 dark:text-[#00e676]" />
@@ -407,6 +421,10 @@ export default function NotificationBellDropdown() {
                           <span>
                             {isIngredientRequest
                               ? 'Review Requisition'
+                              : isCancelRequest
+                              ? item.status === 'COMPLETED'
+                                ? 'View Resolution'
+                                : 'Review Cancel Request'
                               : isWaiterCall
                               ? item.status === 'COMPLETED'
                                 ? 'View Call History'

@@ -28,6 +28,9 @@ router.put('/:id', requireRole('Owner', 'Manager', 'Super Admin', 'Admin'), tabl
 // Update table status (Operational floor management: Waiter, Cashier, Manager, Owner)
 router.patch('/:id/status', authorize('tables.update'), tableController.updateStatus);
 
+// Rotate 4-digit table PIN (Waiter, Cashier, Manager, Owner)
+router.post('/:id/rotate-pin', authorize('tables.update'), tableController.rotatePin);
+
 // Merge tables (Manager/Owner only)
 router.post('/merge', requireRole('Owner', 'Manager', 'Super Admin', 'Admin'), tableController.merge);
 

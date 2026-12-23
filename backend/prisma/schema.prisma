@@ -189,6 +189,7 @@ model Table {
   assignedWaiter    User?      @relation("TableWaiter", fields: [assignedWaiterId], references: [id])
   qrCodeUrl         String?    @unique  // Cloudinary URL for QR image
   qrCodeData        String?    @unique  // Unique identifier in QR code
+  tablePin          String?               // 4-digit PIN for seated landing-page verification
   
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
@@ -310,9 +311,16 @@ model Order {
   table           Table?       @relation(fields: [tableId], references: [id])
   customerId      String?
   customer        Customer?    @relation(fields: [customerId], references: [id])
-  createdById     String
-  createdBy       User         @relation("OrderCreatedBy", fields: [createdById], references: [id])
+  createdById     String?
+  createdBy       User?        @relation("OrderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   
+  trackingToken   String?      @unique
+  customerName    String?
+  customerPhone   String?
+  deliveryAddress String?
+  pickupTime      String?
+  deliveryFee     Float        @default(0)
+
   subtotal        Float
   tax             Float        @default(0)
   vat             Float        @default(0)
@@ -352,6 +360,7 @@ enum OrderType {
 }
 
 enum OrderStatus {
+  AWAITING_VERIFICATION
   PENDING
   CONFIRMED
   PREPARING
@@ -377,6 +386,8 @@ model OrderItem {
   quantity    Int
   price       Float
   subtotal    Float
+  variantName String?
+  addons      Json?
   notes       String?
   status      OrderItemStatus @default(PENDING)
   createdAt   DateTime  @default(now())
@@ -931,10 +942,11 @@ model WaiterCall {
 }
 
 enum WaiterCallRequestType {
-  ASSISTANCE    // General help
-  ORDER_READY   // Ready to order
-  BILL_REQUEST  // Want to pay
-  OTHER         // Other requests
+  ASSISTANCE     // General help
+  ORDER_READY    // Ready to order
+  BILL_REQUEST   // Want to pay
+  CANCEL_REQUEST // Customer requested waiter check & cancel order
+  OTHER          // Other requests
 }
 
 enum WaiterCallStatus {

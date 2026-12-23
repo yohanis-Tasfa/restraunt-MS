@@ -1,14 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
-import { ArrowRight, Clock, Star, TrendingUp, ChevronLeft, ChevronRight, Receipt, Search, X, Filter, ChevronDown, Utensils } from 'lucide-react';
+import { ArrowRight, Star, TrendingUp, ChevronLeft, ChevronRight, Search, X, Filter, ChevronDown, Utensils, ExternalLink } from 'lucide-react';
 import { menuApi } from '../../api/menu';
-import { useSearchParams } from 'react-router-dom';
-import { useTheme } from '../../contexts/ThemeContext';
+import { Link } from 'react-router-dom';
 import MenuItemModal from './MenuItemModal';
 import FloatingCart, { type CartItem } from './FloatingCart';
-import OrderTypeDialog from './OrderTypeDialog';
-import BillRequestDialog from './BillRequestDialog';
+import LandingOrderModal from './LandingOrderModal';
 import toast from 'react-hot-toast';
-import apiClient from '../../api/client';
 
 // Simple UUID generator
 const generateId = () => {
@@ -47,10 +44,6 @@ interface MenuItem {
 const ITEMS_PER_PAGE = 8;
 
 export default function MenuPreviewSection() {
-  const [searchParams] = useSearchParams();
-  const tableNumber = searchParams.get('table');
-  const { theme } = useTheme();
-
   const [allItems, setAllItems] = useState<MenuItem[]>([]);
   const [filteredItems, setFilteredItems] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
@@ -68,41 +61,16 @@ export default function MenuPreviewSection() {
   const startX = useRef(0);
   const scrollLeftStart = useRef(0);
 
-  // Cart state
+  // Cart & Order Checkout state
   const [cart, setCart] = useState<CartItem[]>([]);
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  // Order type dialog state
-  const [isOrderTypeDialogOpen, setIsOrderTypeDialogOpen] = useState(false);
-
-  // Bill request state
-  const [isBillDialogOpen, setIsBillDialogOpen] = useState(false);
-  const [activeOrder, setActiveOrder] = useState<any>(null);
-  const [sessionData, setSessionData] = useState<any>(null);
-  const checkOrderIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
 
   useEffect(() => {
     fetchMenuItems();
     fetchCategories();
-
-    // Check if customer has an active order for bill requests & live tracking
-    if (tableNumber) {
-      checkForActiveOrder();
-      // Poll active order status every 8 seconds for real-time kitchen & service updates
-      const pollTimer = setInterval(() => {
-        checkForActiveOrder();
-      }, 8000);
-
-      return () => {
-        clearInterval(pollTimer);
-        if (checkOrderIntervalRef.current) {
-          clearInterval(checkOrderIntervalRef.current);
-          checkOrderIntervalRef.current = null;
-        }
-      };
-    }
-  }, [tableNumber]);
+  }, []);
 
   // Filter items based on search and category
   useEffect(() => {
@@ -132,34 +100,6 @@ export default function MenuPreviewSection() {
       setCategories(Array.isArray(cats) ? cats : []);
     } catch (error) {
       console.error('Failed to fetch categories:', error);
-    }
-  };
-
-  const checkForActiveOrder = async () => {
-    if (!tableNumber) return;
-    try {
-      // Fetch public active order status for this table (no 401 redirect)
-      const res = await fetch(`/api/customer-sessions/by-table/${encodeURIComponent(tableNumber)}/active-order`);
-      if (res.ok) {
-        const json = await res.json();
-        const order = json.data;
-
-        if (order) {
-          setActiveOrder(order);
-          // Set session data if not already set
-          if (order.table) {
-            setSessionData((prev: any) => prev || {
-              id: order.sessionId || `session-${order.table.id}`,
-              tableId: order.table.id,
-              table: order.table,
-            });
-          }
-        } else {
-          setActiveOrder(null);
-        }
-      }
-    } catch (error) {
-      console.error('Failed to check for active order:', error);
     }
   };
 
@@ -285,13 +225,16 @@ export default function MenuPreviewSection() {
       quantity,
       image: item.image,
       category: item.category,
-      variant: selectedVariant ? { name: selectedVariant.name, price: selectedVariant.price } : undefined,
-      addons: selectedAddons?.map(addon => ({ name: addon.name, price: addon.price })),
+      variant: selectedVariant
+        ? { id: selectedVariant.id, name: selectedVariant.name, price: selectedVariant.price }
+        : undefined,
+      addons: selectedAddons?.map((addon) => ({ id: addon.id, name: addon.name, price: addon.price })),
       notes,
       subtotal,
     };
 
     setCart([...cart, cartItem]);
+    toast.success(`Added ${quantity}x ${item.name} to cart`);
   };
 
   const handleUpdateQuantity = (itemId: string, quantity: number) => {
@@ -313,140 +256,12 @@ export default function MenuPreviewSection() {
     setCart(cart.filter((item) => item.id !== itemId));
   };
 
-  const handleCallWaiter = async () => {
-    if (!tableNumber) {
-      toast.error('Table number not found. Please scan the QR code from your table.');
-      return;
-    }
-
+  const handleProceedToOrder = () => {
     if (cart.length === 0) {
-      toast.error('Your cart is empty. Please add items before calling a waiter.');
+      toast.error('Your cart is empty. Please add dishes first.');
       return;
     }
-
-    // Show order type dialog
-    setIsOrderTypeDialogOpen(true);
-  };
-
-  const handleOrderTypeSelected = async (orderType: "DINE_IN" | "TAKEAWAY") => {
-    setIsOrderTypeDialogOpen(false);
-
-    try {
-      // First, create or get customer session for this table
-      const sessionResponse = await fetch('/api/customer-sessions/by-table', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tableNumber,
-          guestCount: 1,
-        }),
-      });
-
-      if (!sessionResponse.ok) {
-        throw new Error('Failed to create session');
-      }
-
-      const session = await sessionResponse.json();
-
-      // Prepare cart data for waiter
-      const cartData = {
-        items: cart.map(item => ({
-          menuItemId: item.menuItemId,
-          name: item.name,
-          price: item.price,
-          quantity: item.quantity,
-          image: item.image,
-          category: item.category,
-          variant: item.variant,
-          addons: item.addons,
-          notes: item.notes,
-          subtotal: item.subtotal,
-        })),
-        totalItems: cart.reduce((sum, item) => sum + item.quantity, 0),
-        totalAmount: cart.reduce((sum, item) => sum + item.subtotal, 0),
-        orderType,
-        tableNumber,
-      };
-
-      // Call waiter with cart data
-      const callResponse = await fetch('/api/waiter-calls', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sessionId: session.id,
-          requestType: 'ORDER_READY',
-          selectedItems: cartData,
-        }),
-      });
-
-      if (!callResponse.ok) {
-        throw new Error('Failed to notify waiter');
-      }
-
-      const call = await callResponse.json();
-
-      toast.success(
-        `Waiter has been notified! They will come to Table ${tableNumber} shortly to confirm your ${orderType === 'DINE_IN' ? 'dine-in' : 'takeaway'} order.`
-      );
-
-      // Clear cart and check for active order
-      setCart([]);
-
-      // Show a message to customer
-      toast.success(
-        `Waiter notified! Your waiter will come to Table ${tableNumber} to confirm your order. After the waiter sends your order to the kitchen, you can request your bill.`,
-        { duration: 6000 }
-      );
-
-      // Check for order after waiter has time to process (poll every 5 seconds)
-      if (checkOrderIntervalRef.current) {
-        clearInterval(checkOrderIntervalRef.current);
-      }
-      checkOrderIntervalRef.current = setInterval(() => {
-        checkForActiveOrder();
-      }, 5000);
-
-      // Stop checking after 2 minutes
-      setTimeout(() => {
-        if (checkOrderIntervalRef.current) {
-          clearInterval(checkOrderIntervalRef.current);
-          checkOrderIntervalRef.current = null;
-        }
-      }, 120000);
-    } catch (error) {
-      console.error('Failed to call waiter:', error);
-      toast.error('Failed to notify waiter. Please try again or call for assistance.');
-    }
-  };
-
-  const handleRequestBill = () => {
-    if (!activeOrder) {
-      toast.error('No active order found');
-      return;
-    }
-
-    if (!sessionData?.id) {
-      toast.error('Session not found. Please refresh the page.');
-      return;
-    }
-
-    const tableId = sessionData?.tableId || sessionData?.table?.id || activeOrder?.tableId;
-    if (!tableId) {
-      toast.error('Table information not found. Please refresh the page.');
-      return;
-    }
-
-    const waiterId =
-      sessionData?.table?.assignedWaiterId ||
-      activeOrder?.table?.assignedWaiterId ||
-      activeOrder?.createdById;
-
-    if (!waiterId) {
-      toast.error('No staff member available. Please call for assistance.');
-      return;
-    }
-
-    setIsBillDialogOpen(true);
+    setIsOrderModalOpen(true);
   };
 
   const formatPrice = (price: number) => {
@@ -499,7 +314,7 @@ export default function MenuPreviewSection() {
         </div>
 
         {/* Search and Category Filter Dropdown (Side-by-Side) */}
-        <div className="mb-6">
+        <div className="mb-6 space-y-3">
           <div className="max-w-2xl mx-auto flex flex-col sm:flex-row items-center gap-3">
             {/* Search Bar */}
             <div className="relative flex-1 w-full">
@@ -540,6 +355,17 @@ export default function MenuPreviewSection() {
               </select>
               <ChevronDown className="absolute right-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
             </div>
+          </div>
+
+          <div className="flex items-center justify-center gap-3 text-xs text-base-content/70 flex-wrap">
+            <span>Seated inside? Use your table QR or 4-digit Table PIN at checkout.</span>
+            <Link
+              to="/track"
+              className="inline-flex items-center gap-1 font-bold text-[#00c853] dark:text-[#00e676] hover:underline"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Track Pre-Paid Online Order
+            </Link>
           </div>
         </div>
 
@@ -716,38 +542,20 @@ export default function MenuPreviewSection() {
         />
       )}
 
-      {/* Order Type Dialog */}
-      <OrderTypeDialog
-        open={isOrderTypeDialogOpen}
-        onClose={() => setIsOrderTypeDialogOpen(false)}
-        onSelectType={handleOrderTypeSelected}
+      {/* Landing Checkout Router (Seated Table PIN OR Pre-Paid Pickup / Delivery) */}
+      <LandingOrderModal
+        open={isOrderModalOpen}
+        onClose={() => setIsOrderModalOpen(false)}
+        cart={cart}
+        onOrderComplete={() => setCart([])}
       />
-
-      {/* Bill Request Dialog */}
-      {activeOrder && sessionData && (
-        <BillRequestDialog
-          open={isBillDialogOpen}
-          onOpenChange={setIsBillDialogOpen}
-          order={activeOrder}
-          sessionId={sessionData.id}
-          tableNumber={tableNumber || ''}
-          tableId={sessionData.tableId || sessionData.table?.id || activeOrder.tableId}
-          waiterId={
-            sessionData.table?.assignedWaiterId ||
-            activeOrder.table?.assignedWaiterId ||
-            activeOrder.createdById ||
-            ''
-          }
-        />
-      )}
 
       {/* Floating Cart */}
       <FloatingCart
         items={cart}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
-        onCallWaiter={handleCallWaiter}
-        tableNumber={tableNumber || undefined}
+        onCallWaiter={handleProceedToOrder}
       />
     </section>
   );

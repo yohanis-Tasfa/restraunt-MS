@@ -3,8 +3,48 @@ import { websocketService } from './websocket.service';
 
 interface CreateCallData {
   sessionId: string;
-  requestType: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'OTHER';
-  selectedItems?: any; // JSON data of selected menu items
+  requestType: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'CANCEL_REQUEST' | 'OTHER';
+  selectedItems?: any; // JSON data of selected menu items or order metadata
+}
+
+async function attachActiveOrderToCalls<T extends { tableId: string; selectedItems?: any }>(calls: T[]) {
+  if (!calls || calls.length === 0) return calls;
+
+  const tableIds = [...new Set(calls.map((c) => c.tableId).filter(Boolean))];
+  const activeOrders = await prisma.order.findMany({
+    where: {
+      tableId: { in: tableIds },
+      paymentStatus: 'UNPAID',
+      status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] },
+    },
+    include: {
+      items: {
+        select: {
+          id: true,
+          quantity: true,
+          price: true,
+          subtotal: true,
+          variantName: true,
+          menuItem: {
+            select: { id: true, name: true },
+          },
+        },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  const orderByTable = new Map<string, any>();
+  for (const ord of activeOrders) {
+    if (ord.tableId && !orderByTable.has(ord.tableId)) {
+      orderByTable.set(ord.tableId, ord);
+    }
+  }
+
+  return calls.map((c) => ({
+    ...c,
+    activeOrder: orderByTable.get(c.tableId) || null,
+  }));
 }
 
 interface CallStatsFilters {
@@ -68,6 +108,15 @@ export const waiterCallService = {
     }
 
     // Create waiter call
+    const priority =
+      requestType === 'CANCEL_REQUEST'
+        ? 25
+        : requestType === 'BILL_REQUEST'
+        ? 15
+        : requestType === 'ORDER_READY'
+        ? 10
+        : 0;
+
     const call = await prisma.waiterCall.create({
       data: {
         sessionId,
@@ -75,6 +124,7 @@ export const waiterCallService = {
         waiterId,
         requestType,
         selectedItems,
+        priority,
         status: 'PENDING',
       },
       include: {
@@ -103,10 +153,12 @@ export const waiterCallService = {
       },
     });
 
+    const [enrichedCall] = await attachActiveOrderToCalls([call]);
+
     // Emit WebSocket event
     if (call.table.branchId && call.table.branch.restaurantId) {
       websocketService.emitWaiterCallCreated(
-        call,
+        enrichedCall,
         call.table.branchId,
         call.table.branch.restaurantId
       );
@@ -151,7 +203,7 @@ export const waiterCallService = {
       }
     }
 
-    return call;
+    return enrichedCall;
   },
 
   // Get call by ID
@@ -186,7 +238,9 @@ export const waiterCallService = {
       },
     });
 
-    return call;
+    if (!call) return null;
+    const [enriched] = await attachActiveOrderToCalls([call]);
+    return enriched;
   },
 
   // Get calls for a specific waiter
@@ -310,29 +364,30 @@ export const waiterCallService = {
     });
 
     // Emit WebSocket events based on status
+    const [enriched] = await attachActiveOrderToCalls([call]);
     if (call.table.branchId && call.table.branch?.restaurantId) {
       if (status === 'ACKNOWLEDGED') {
         websocketService.emitWaiterCallAcknowledged(
-          call,
+          enriched,
           call.table.branchId,
           call.table.branch.restaurantId
         );
       } else if (status === 'COMPLETED') {
         websocketService.emitWaiterCallCompleted(
-          call,
+          enriched,
           call.table.branchId,
           call.table.branch.restaurantId
         );
       } else {
         websocketService.emitWaiterCallUpdated(
-          call,
+          enriched,
           call.table.branchId,
           call.table.branch.restaurantId
         );
       }
     }
 
-    return call;
+    return enriched;
   },
 
   // Cancel call
@@ -580,8 +635,10 @@ export const waiterCallService = {
       prisma.waiterCall.count({ where }),
     ]);
 
+    const enrichedCalls = await attachActiveOrderToCalls(calls);
+
     return {
-      calls,
+      calls: enrichedCalls,
       total,
       page: Math.floor(offset / limit) + 1,
       limit,
@@ -639,7 +696,7 @@ export const waiterCallService = {
       ],
     });
 
-    return calls;
+    return await attachActiveOrderToCalls(calls);
   },
 
   // Get calls for a table

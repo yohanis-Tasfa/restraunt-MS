@@ -26,6 +26,7 @@ import BillRequestQueuePage from './pages/BillRequestQueuePage';
 import WaiterTipsPage from './pages/WaiterTipsPage';
 import TipsManagementPage from './pages/TipsManagementPage';
 import PublicLandingPage from './pages/PublicLandingPage';
+import PublicTrackOrderPage from './pages/PublicTrackOrderPage';
 import IngredientsPage from './pages/IngredientsPage';
 import PurchaseOrdersPage from './pages/PurchaseOrdersPage';
 import DashboardLayout from './components/layout/DashboardLayout';
@@ -90,6 +91,8 @@ function App() {
               {/* Public routes - NO authentication required */}
               <Route path="/" element={<PublicLandingPage />} />
               <Route path="/menu/table/:qrCode" element={<CustomerMenuPage />} />
+              <Route path="/track" element={<PublicTrackOrderPage />} />
+              <Route path="/track/:trackingCode" element={<PublicTrackOrderPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/admin/reset-password" element={<ResetPasswordPage />} />
 

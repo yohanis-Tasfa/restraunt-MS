@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, ChevronDown, ChevronUp, Clock, X, ShoppingCart, Receipt } from 'lucide-react';
+import { Bell, ChevronDown, ChevronUp, Clock, X, ShoppingCart, Receipt, Ban } from 'lucide-react';
 import { useActiveCalls, useWaiterCallActions } from '../../hooks/useWaiterCalls';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -16,15 +16,18 @@ const renderRequestIcon = (type: string) => {
       return <ShoppingCart className="w-5 h-5 text-blue-600 dark:text-blue-400" />;
     case 'BILL_REQUEST':
       return <Receipt className="w-5 h-5 text-emerald-600 dark:text-[#00e676]" />;
+    case 'CANCEL_REQUEST':
+      return <Ban className="w-5 h-5 text-rose-600 dark:text-rose-400" />;
     default:
       return <Bell className="w-5 h-5 text-gray-600 dark:text-gray-400" />;
   }
 };
 
-const requestTypeLabels = {
+const requestTypeLabels: Record<string, string> = {
   ASSISTANCE: 'Assistance',
   ORDER_READY: 'Ready to Order',
   BILL_REQUEST: 'Bill Request',
+  CANCEL_REQUEST: 'Cancel Order Request',
   OTHER: 'Other',
 };
 
@@ -52,6 +55,7 @@ export default function FloatingCallPanel() {
         sessionId: call.sessionId,
         tableId: call.tableId,
         tableNumber: call.table?.number,
+        existingOrderId: call.selectedItems?.existingOrderId || call.activeOrder?.id,
         items: rawItems.map((item: any, idx: number) => ({
           menuItemId: item.menuItemId || item.id || `item-pos-${idx}-${Date.now()}`,
           name: item.name || 'Selected Dish',
@@ -59,6 +63,10 @@ export default function FloatingCallPanel() {
           quantity: Number(item.quantity || 1),
           subtotal: Number(item.subtotal || Number(item.price || 0) * Number(item.quantity || 1)),
           image: item.image,
+          variantId: item.variantId,
+          variantName: item.variantName || item.variant,
+          addonIds: item.addonIds,
+          addons: item.addons,
           notes: item.notes,
         })),
         total: rawItems.reduce(
@@ -199,7 +207,9 @@ export default function FloatingCallPanel() {
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        {(Array.isArray(call.selectedItems) && call.selectedItems.length > 0) || (call.selectedItems?.items && call.selectedItems.items.length > 0) ? (
+                        {call.requestType === 'ORDER_READY' &&
+                        ((Array.isArray(call.selectedItems) && call.selectedItems.length > 0) ||
+                          (call.selectedItems?.items && call.selectedItems.items.length > 0)) ? (
                           // If call has cart data, show Process Order button
                           <Button
                             size="sm"
@@ -208,6 +218,15 @@ export default function FloatingCallPanel() {
                           >
                             <ShoppingCart className="w-4 h-4 mr-1" />
                             Process Order ({Array.isArray(call.selectedItems) ? call.selectedItems.length : call.selectedItems?.items?.length || 0} items)
+                          </Button>
+                        ) : call.requestType === 'CANCEL_REQUEST' ? (
+                          <Button
+                            size="sm"
+                            onClick={() => navigate('/admin/waiter-calls')}
+                            className="flex-1 bg-rose-600 hover:bg-rose-700 text-white"
+                          >
+                            <Ban className="w-4 h-4 mr-1" />
+                            Review Cancel
                           </Button>
                         ) : call.requestType === 'BILL_REQUEST' ? (
                           // If it's a bill request, show Collect Payment button
@@ -300,7 +319,9 @@ export default function FloatingCallPanel() {
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        {(Array.isArray(call.selectedItems) && call.selectedItems.length > 0) || (call.selectedItems?.items && call.selectedItems.items.length > 0) ? (
+                        {call.requestType === 'ORDER_READY' &&
+                        ((Array.isArray(call.selectedItems) && call.selectedItems.length > 0) ||
+                          (call.selectedItems?.items && call.selectedItems.items.length > 0)) ? (
                           // If call has cart data, show Process Order button
                           <Button
                             size="sm"
@@ -309,6 +330,15 @@ export default function FloatingCallPanel() {
                           >
                             <ShoppingCart className="w-4 h-4 mr-1" />
                             Process Order ({Array.isArray(call.selectedItems) ? call.selectedItems.length : call.selectedItems?.items?.length || 0} items)
+                          </Button>
+                        ) : call.requestType === 'CANCEL_REQUEST' ? (
+                          <Button
+                            size="sm"
+                            onClick={() => navigate('/admin/waiter-calls')}
+                            className="w-full bg-rose-600 hover:bg-rose-700 text-white"
+                          >
+                            <Ban className="w-4 h-4 mr-1" />
+                            Review Cancel
                           </Button>
                         ) : call.requestType === 'BILL_REQUEST' ? (
                           // If it's a bill request, show Collect Payment button

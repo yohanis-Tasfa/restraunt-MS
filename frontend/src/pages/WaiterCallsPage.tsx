@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import { useActiveCalls, useWaiterCallActions } from '../hooks/useWaiterCalls';
 import { type WaiterCall } from '../api/waiter-calls';
+import { ordersApi } from '../api/orders';
+import { useAuthStore } from '../store/authStore';
 import { useCustomerCartStore } from '../store/customerCartStore';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import PaymentCollectionDialog from '../components/pos/PaymentCollectionDialog';
 import {
   Bell,
@@ -19,6 +23,9 @@ import {
   Search,
   X,
   Wifi,
+  Ban,
+  ChefHat,
+  PlusCircle,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button } from '../components/ui/button';
@@ -43,6 +50,11 @@ import {
 
 export default function WaiterCallsPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { user } = useAuthStore();
+  const userRole = user?.role?.name || '';
+  const isManagerOrAdmin = ['Owner', 'Admin', 'Super Admin', 'Manager'].includes(userRole);
+
   const { calls, isLoading, refetch, isConnected } = useActiveCalls();
   const { acknowledge, complete, cancel, isLoading: isActionLoading } = useWaiterCallActions();
   const { getCustomerCart } = useCustomerCartStore();
@@ -53,8 +65,17 @@ export default function WaiterCallsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [notes, setNotes] = useState('');
+  const [isProcessingCancelOrRound, setIsProcessingCancelOrRound] = useState(false);
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [selectedBillRequest, setSelectedBillRequest] = useState<any>(null);
+
+  const extractCallItems = (call: WaiterCall): any[] => {
+    if (Array.isArray(call.selectedItems)) return call.selectedItems;
+    if (call.selectedItems && Array.isArray((call.selectedItems as any).items)) {
+      return (call.selectedItems as any).items;
+    }
+    return getCustomerCart(call.sessionId)?.items || [];
+  };
 
   // Filter and sort calls
   const filteredCalls = calls
@@ -116,55 +137,45 @@ export default function WaiterCallsPage() {
 
   const handleCreateOrder = (call: WaiterCall) => {
     // 1. Extract selected items from call.selectedItems (database) or customerCartStore
-    const rawItems: any[] = Array.isArray(call.selectedItems)
-      ? call.selectedItems
-      : (call.selectedItems as any)?.items && Array.isArray((call.selectedItems as any).items)
-      ? (call.selectedItems as any).items
-      : getCustomerCart(call.sessionId)?.items || [];
+    const itemsToLoad = extractCallItems(call);
 
-    // 2. Meal items to load into POS cart (with realistic fallback if call had no pre-selected items)
-    const itemsToLoad =
-      rawItems.length > 0
-        ? rawItems
-        : [
-            {
-              menuItemId: 'demo-tibs-1',
-              name: 'Special Beef Tibs',
-              price: 280,
-              quantity: 2,
-              subtotal: 560,
-            },
-            {
-              menuItemId: 'demo-injera-1',
-              name: 'Injera Plate',
-              price: 25,
-              quantity: 4,
-              subtotal: 100,
-            },
-            {
-              menuItemId: 'demo-beer-1',
-              name: 'St. George Beer',
-              price: 60,
-              quantity: 2,
-              subtotal: 120,
-            },
-          ];
+    if (itemsToLoad.length === 0) {
+      toast.error('No customer dishes attached to this call. Opening POS for Table ' + call.table.number);
+      acknowledge({ id: call.id, notes: 'Opening POS for table' });
+      navigate('/admin/pos', {
+        state: {
+          tableId: call.tableId,
+          tableNumber: call.table.number,
+          orderType: 'DINE_IN',
+          callId: call.id,
+        },
+      });
+      return;
+    }
 
     const customerCart = {
       sessionId: call.sessionId,
       tableId: call.tableId,
       tableNumber: call.table.number,
+      existingOrderId: (call.selectedItems as any)?.existingOrderId || call.activeOrder?.id,
       items: itemsToLoad.map((item: any, idx: number) => ({
         menuItemId: item.menuItemId || item.id || `item-pos-${idx}-${Date.now()}`,
-        name: item.name || 'Selected Dish',
-        price: Number(item.price || 150),
+        name: item.name || item.menuItem?.name || 'Selected Dish',
+        price: Number(item.price || item.menuItem?.price || 0),
         quantity: Number(item.quantity || 1),
-        subtotal: Number(item.subtotal || (Number(item.price || 150) * Number(item.quantity || 1))),
-        image: item.image,
+        subtotal: Number(
+          item.subtotal || Number(item.price || item.menuItem?.price || 0) * Number(item.quantity || 1)
+        ),
+        image: item.image || item.menuItem?.image,
+        variantId: item.variantId,
+        variantName: item.variantName || item.variant,
+        addonIds: item.addonIds,
+        addons: item.addons,
         notes: item.notes,
       })),
       total: itemsToLoad.reduce(
-        (sum: number, it: any) => sum + Number(it.price || 0) * Number(it.quantity || 1),
+        (sum: number, it: any) =>
+          sum + Number(it.price || it.menuItem?.price || 0) * Number(it.quantity || 1),
         0
       ),
     };
@@ -185,6 +196,90 @@ export default function WaiterCallsPage() {
     });
   };
 
+  const handleAddRoundToOrder = async (call: WaiterCall) => {
+    const orderId = call.activeOrder?.id || (call.selectedItems as any)?.existingOrderId;
+    const orderNum =
+      call.activeOrder?.orderNumber || (call.selectedItems as any)?.existingOrderNumber || '';
+    const itemsToAdd = extractCallItems(call);
+
+    if (!orderId || itemsToAdd.length === 0) {
+      handleCreateOrder(call);
+      return;
+    }
+
+    setIsProcessingCancelOrRound(true);
+    try {
+      await ordersApi.addItems(
+        orderId,
+        itemsToAdd.map((item: any) => ({
+          menuItemId: item.menuItemId || item.id,
+          quantity: Number(item.quantity || 1),
+          price: Number(item.price || 0),
+          variantId: item.variantId,
+          variantName: item.variantName || item.variant,
+          addonIds: Array.isArray(item.addonIds) ? item.addonIds : undefined,
+          addons: Array.isArray(item.addons)
+            ? item.addons.map((a: any) => (typeof a === 'string' ? { name: a } : a))
+            : undefined,
+          notes: item.notes,
+        })),
+        call.id
+      );
+      toast.success(`Added ${itemsToAdd.length} item(s) to Open Order #${orderNum}`);
+      setShowDetailsModal(false);
+      setSelectedCall(null);
+      queryClient.invalidateQueries({ queryKey: ['waiter-calls-active'] });
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      refetch();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to add round to existing order');
+    } finally {
+      setIsProcessingCancelOrRound(false);
+    }
+  };
+
+  const handleApproveCancelOrder = async (call: WaiterCall) => {
+    const orderId = call.activeOrder?.id || (call.selectedItems as any)?.orderId;
+    if (!orderId) {
+      toast.error('Order ID not found on this request. Please cancel from Orders page.');
+      return;
+    }
+
+    const reasonText =
+      notes.trim() ||
+      (call.selectedItems as any)?.reason ||
+      'Waiter approved customer cancellation request after status check';
+
+    setIsProcessingCancelOrRound(true);
+    try {
+      await ordersApi.cancelOrder(orderId, reasonText);
+      toast.success(
+        `Order #${call.activeOrder?.orderNumber || (call.selectedItems as any)?.orderNumber || ''} cancelled`
+      );
+      setShowDetailsModal(false);
+      setSelectedCall(null);
+      queryClient.invalidateQueries({ queryKey: ['waiter-calls-active'] });
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      refetch();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message ||
+          'Cannot cancel this order directly (Manager approval required once cooking starts).'
+      );
+    } finally {
+      setIsProcessingCancelOrRound(false);
+    }
+  };
+
+  const handleDeclineCancelOrder = (call: WaiterCall) => {
+    const declineNote =
+      notes.trim() ||
+      'Waiter checked kitchen status — order is already being prepared and remains active.';
+    complete({ id: call.id, notes: declineNote });
+    setShowDetailsModal(false);
+    setSelectedCall(null);
+  };
+
   const getRequestTypeIcon = (type: string) => {
     switch (type) {
       case 'ASSISTANCE':
@@ -193,6 +288,8 @@ export default function WaiterCallsPage() {
         return <ShoppingCart className="w-4 h-4" />;
       case 'BILL_REQUEST':
         return <CreditCard className="w-4 h-4" />;
+      case 'CANCEL_REQUEST':
+        return <Ban className="w-4 h-4" />;
       default:
         return <Phone className="w-4 h-4" />;
     }
@@ -206,6 +303,8 @@ export default function WaiterCallsPage() {
         return 'Ready to Order';
       case 'BILL_REQUEST':
         return 'Bill Request';
+      case 'CANCEL_REQUEST':
+        return 'Cancel Order';
       default:
         return 'Other';
     }
@@ -218,6 +317,13 @@ export default function WaiterCallsPage() {
           <Badge className="bg-emerald-50 text-emerald-800 border-emerald-200/90 font-semibold text-[11px] gap-1 shadow-2xs">
             <ShoppingCart className="w-3 h-3 text-emerald-600" />
             Ready to Order
+          </Badge>
+        );
+      case 'CANCEL_REQUEST':
+        return (
+          <Badge className="bg-rose-50 text-rose-800 border-rose-300 font-semibold text-[11px] gap-1 shadow-2xs">
+            <Ban className="w-3 h-3 text-rose-600" />
+            Cancel Order
           </Badge>
         );
       case 'BILL_REQUEST':
@@ -439,6 +545,7 @@ export default function WaiterCallsPage() {
               <SelectContent className="bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225] text-gray-900 dark:text-gray-100">
                 <SelectItem value="all" className="text-xs font-medium">All Types</SelectItem>
                 <SelectItem value="ORDER_READY" className="text-xs font-medium">Ready to Order</SelectItem>
+                <SelectItem value="CANCEL_REQUEST" className="text-xs font-medium">Cancel Order</SelectItem>
                 <SelectItem value="ASSISTANCE" className="text-xs font-medium">Assistance</SelectItem>
                 <SelectItem value="BILL_REQUEST" className="text-xs font-medium">Bill Request</SelectItem>
               </SelectContent>
@@ -547,10 +654,14 @@ export default function WaiterCallsPage() {
                       onAcknowledge={handleAcknowledge}
                       onComplete={handleComplete}
                       onCreateOrder={handleCreateOrder}
+                      onAddRoundToOrder={handleAddRoundToOrder}
+                      onApproveCancel={handleApproveCancelOrder}
+                      onDeclineCancel={handleDeclineCancelOrder}
                       onCollectPayment={handleCollectPayment}
                       getRequestTypeBadge={getRequestTypeBadge}
                       getStatusBadge={getStatusBadge}
-                      isActionLoading={isActionLoading}
+                      isActionLoading={isActionLoading || isProcessingCancelOrRound}
+                      isManagerOrAdmin={isManagerOrAdmin}
                       getCustomerCart={getCustomerCart}
                     />
                   ))}
@@ -582,10 +693,14 @@ export default function WaiterCallsPage() {
                       onAcknowledge={handleAcknowledge}
                       onComplete={handleComplete}
                       onCreateOrder={handleCreateOrder}
+                      onAddRoundToOrder={handleAddRoundToOrder}
+                      onApproveCancel={handleApproveCancelOrder}
+                      onDeclineCancel={handleDeclineCancelOrder}
                       onCollectPayment={handleCollectPayment}
                       getRequestTypeBadge={getRequestTypeBadge}
                       getStatusBadge={getStatusBadge}
-                      isActionLoading={isActionLoading}
+                      isActionLoading={isActionLoading || isProcessingCancelOrRound}
+                      isManagerOrAdmin={isManagerOrAdmin}
                       getCustomerCart={getCustomerCart}
                     />
                   ))}
@@ -628,35 +743,108 @@ export default function WaiterCallsPage() {
                 </div>
               )}
 
+              {/* Cancel Request Kitchen Check Details */}
+              {selectedCall.requestType === 'CANCEL_REQUEST' && (() => {
+                const liveOrder = selectedCall.activeOrder;
+                const liveStatus = liveOrder?.status || (selectedCall.selectedItems as any)?.orderStatus || 'PENDING';
+                const isPreKitchen = liveStatus === 'PENDING' || liveStatus === 'CONFIRMED';
+                const reasonText = (selectedCall.selectedItems as any)?.reason || selectedCall.notes || 'Customer requested cancellation';
+                const orderNum = liveOrder?.orderNumber || (selectedCall.selectedItems as any)?.orderNumber || 'N/A';
+
+                return (
+                  <div className="space-y-3">
+                    <div
+                      className={`p-3.5 rounded-xl border text-xs space-y-2 ${
+                        isPreKitchen
+                          ? 'bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/60'
+                          : 'bg-rose-50 dark:bg-rose-950/25 border-rose-200 dark:border-rose-800/60'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-gray-900 dark:text-white">
+                          Order #{orderNum} Live Kitchen Status
+                        </span>
+                        <Badge
+                          className={`text-[10px] font-bold ${
+                            isPreKitchen
+                              ? 'bg-amber-200 text-amber-950'
+                              : 'bg-rose-600 text-white'
+                          }`}
+                        >
+                          {liveStatus}
+                        </Badge>
+                      </div>
+                      <p className="text-gray-700 dark:text-gray-300">
+                        <span className="font-semibold">Customer Reason:</span> {reasonText}
+                      </p>
+                      <p className="text-[11px] font-medium text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
+                        <ChefHat className="w-3.5 h-3.5" />
+                        {isPreKitchen
+                          ? 'Kitchen has not started cooking yet. Waiter can safely approve cancellation.'
+                          : 'Dishes are already cooking/plated in the kitchen. Check with the chef; only Manager/Owner can override cancellation.'}
+                      </p>
+                    </div>
+
+                    {liveOrder?.items && liveOrder.items.length > 0 && (
+                      <div className="border border-gray-200 dark:border-[#143225] rounded-xl overflow-hidden divide-y divide-gray-100 dark:divide-[#143225] text-xs">
+                        {liveOrder.items.map((item: any, idx: number) => (
+                          <div key={idx} className="p-2.5 flex items-center justify-between bg-white dark:bg-[#071a12]">
+                            <span className="font-semibold text-gray-900 dark:text-white">
+                              {item.quantity}x {item.menuItem?.name || 'Dish'}
+                            </span>
+                            <span className="font-bold text-gray-700 dark:text-gray-300">
+                              Br {Number(item.subtotal || item.price * item.quantity).toFixed(2)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
               {/* Customer Cart Items */}
-              {selectedCall.requestType === 'ORDER_READY' &&
-                selectedCall.selectedItems &&
-                selectedCall.selectedItems.length > 0 && (
+              {selectedCall.requestType === 'ORDER_READY' && (() => {
+                const modalItems = extractCallItems(selectedCall);
+                if (modalItems.length === 0) return null;
+                return (
                   <div>
                     <label className="text-xs font-bold text-gray-700 dark:text-gray-300 mb-2 block uppercase tracking-wider">
                       Customer Pre-Selected Items
                     </label>
+                    {selectedCall.activeOrder && (
+                      <div className="mb-2 p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 text-xs text-blue-900 dark:text-blue-200">
+                        Open Order <span className="font-bold">#{selectedCall.activeOrder.orderNumber}</span> exists on this table ({selectedCall.activeOrder.status}). You can add these items directly as a new round.
+                      </div>
+                    )}
                     <div className="border border-gray-200 dark:border-[#143225] rounded-xl overflow-hidden divide-y divide-gray-100 dark:divide-[#143225] text-xs">
-                      {selectedCall.selectedItems.map((item, idx) => (
-                        <div key={idx} className="p-2.5 flex items-center justify-between bg-white dark:bg-[#071a12]">
-                          <div>
-                            <span className="font-semibold text-gray-900 dark:text-white">
-                              {item.quantity}x {item.name}
-                            </span>
-                            <p className="text-[11px] text-gray-500 dark:text-gray-400">Br {item.price.toFixed(2)} each</p>
+                      {modalItems.map((item: any, idx: number) => {
+                        const qty = Number(item.quantity || 1);
+                        const price = Number(item.price || item.menuItem?.price || 0);
+                        const sub = Number(item.subtotal || price * qty);
+                        return (
+                          <div key={idx} className="p-2.5 flex items-center justify-between bg-white dark:bg-[#071a12]">
+                            <div>
+                              <span className="font-semibold text-gray-900 dark:text-white">
+                                {qty}x {item.name || item.menuItem?.name || 'Dish'}
+                                {item.variantName ? ` (${item.variantName})` : ''}
+                              </span>
+                              <p className="text-[11px] text-gray-500 dark:text-gray-400">Br {price.toFixed(2)} each</p>
+                            </div>
+                            <span className="font-bold text-gray-900 dark:text-[#00e676]">Br {sub.toFixed(2)}</span>
                           </div>
-                          <span className="font-bold text-gray-900 dark:text-[#00e676]">Br {item.subtotal.toFixed(2)}</span>
-                        </div>
-                      ))}
+                        );
+                      })}
                       <div className="p-3 bg-gray-50 dark:bg-[#0c2219] flex items-center justify-between font-bold text-xs text-gray-900 dark:text-white">
                         <span>Cart Total</span>
                         <span className="text-sm font-extrabold text-emerald-700 dark:text-[#00e676]">
-                          Br {selectedCall.selectedItems.reduce((sum, item) => sum + item.subtotal, 0).toFixed(2)}
+                          Br {modalItems.reduce((sum: number, item: any) => sum + Number(item.subtotal || Number(item.price || 0) * Number(item.quantity || 1)), 0).toFixed(2)}
                         </span>
                       </div>
                     </div>
                   </div>
-                )}
+                );
+              })()}
 
               {/* Notes */}
               <div>
@@ -688,10 +876,63 @@ export default function WaiterCallsPage() {
                   size="sm"
                   onClick={() => handleAcknowledge(selectedCall)}
                   className="bg-blue-600 hover:bg-blue-700 text-white text-xs gap-1.5 cursor-pointer"
-                  disabled={isActionLoading}
+                  disabled={isActionLoading || isProcessingCancelOrRound}
                 >
                   <Clock className="w-3.5 h-3.5" />
-                  Accept Call
+                  {selectedCall.requestType === 'CANCEL_REQUEST' ? 'Checking Kitchen' : 'Accept Call'}
+                </Button>
+              )}
+
+              {selectedCall.requestType === 'CANCEL_REQUEST' && (() => {
+                const liveStatus = selectedCall.activeOrder?.status || (selectedCall.selectedItems as any)?.orderStatus || 'PENDING';
+                const canCancelHere =
+                  liveStatus === 'PENDING' || liveStatus === 'CONFIRMED' || isManagerOrAdmin;
+                return (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDeclineCancelOrder(selectedCall)}
+                      className="text-xs gap-1.5 border-amber-300 text-amber-800 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300 cursor-pointer"
+                      disabled={isActionLoading || isProcessingCancelOrRound}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Keep Order Active
+                    </Button>
+                    {canCancelHere && (
+                      <Button
+                        size="sm"
+                        onClick={() => handleApproveCancelOrder(selectedCall)}
+                        className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold gap-1.5 cursor-pointer"
+                        disabled={isActionLoading || isProcessingCancelOrRound}
+                      >
+                        {isProcessingCancelOrRound ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Ban className="w-3.5 h-3.5" />
+                        )}
+                        {liveStatus === 'PENDING' || liveStatus === 'CONFIRMED'
+                          ? 'Approve & Cancel Order'
+                          : 'Manager Override Cancel'}
+                      </Button>
+                    )}
+                  </>
+                );
+              })()}
+
+              {selectedCall.requestType === 'ORDER_READY' && selectedCall.activeOrder && (
+                <Button
+                  size="sm"
+                  onClick={() => handleAddRoundToOrder(selectedCall)}
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs gap-1.5 cursor-pointer"
+                  disabled={isActionLoading || isProcessingCancelOrRound}
+                >
+                  {isProcessingCancelOrRound ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <PlusCircle className="w-3.5 h-3.5" />
+                  )}
+                  Add Round to #{selectedCall.activeOrder.orderNumber}
                 </Button>
               )}
 
@@ -700,10 +941,10 @@ export default function WaiterCallsPage() {
                   size="sm"
                   onClick={() => handleCreateOrder(selectedCall)}
                   className="bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] font-bold text-xs gap-1.5 cursor-pointer"
-                  disabled={isActionLoading}
+                  disabled={isActionLoading || isProcessingCancelOrRound}
                 >
                   <ShoppingCart className="w-3.5 h-3.5" />
-                  Create POS Order
+                  {selectedCall.activeOrder ? 'Open in POS Instead' : 'Create POS Order'}
                 </Button>
               )}
 
@@ -721,7 +962,8 @@ export default function WaiterCallsPage() {
 
               {selectedCall.status === 'ACKNOWLEDGED' &&
                 selectedCall.requestType !== 'BILL_REQUEST' &&
-                selectedCall.requestType !== 'ORDER_READY' && (
+                selectedCall.requestType !== 'ORDER_READY' &&
+                selectedCall.requestType !== 'CANCEL_REQUEST' && (
                 <Button
                   size="sm"
                   onClick={() => handleComplete(selectedCall)}
@@ -770,10 +1012,14 @@ interface CallCardProps {
   onAcknowledge: (call: WaiterCall) => void;
   onComplete: (call: WaiterCall) => void;
   onCreateOrder: (call: WaiterCall) => void;
+  onAddRoundToOrder: (call: WaiterCall) => void;
+  onApproveCancel: (call: WaiterCall) => void;
+  onDeclineCancel: (call: WaiterCall) => void;
   onCollectPayment: (call: WaiterCall) => void;
   getRequestTypeBadge: (type: string) => JSX.Element;
   getStatusBadge: (status: string) => JSX.Element;
   isActionLoading: boolean;
+  isManagerOrAdmin: boolean;
   getCustomerCart: (sessionId: string) => any;
 }
 
@@ -783,10 +1029,14 @@ function CallCard({
   onAcknowledge,
   onComplete,
   onCreateOrder,
+  onAddRoundToOrder,
+  onApproveCancel,
+  onDeclineCancel,
   onCollectPayment,
   getRequestTypeBadge,
   getStatusBadge,
   isActionLoading,
+  isManagerOrAdmin,
   getCustomerCart,
 }: CallCardProps) {
   const tableNum = call.table.number.replace(/^T/i, '');
@@ -854,6 +1104,7 @@ function CallCard({
               <h3 className="font-bold text-base text-gray-900 dark:text-white leading-snug">
                 Table {tableNum}
               </h3>
+              <div className="mt-1">{getRequestTypeBadge(call.requestType)}</div>
             </div>
           </div>
 
@@ -873,6 +1124,37 @@ function CallCard({
             {waitStr}
           </span>
         </div>
+
+        {/* Cancel Order Review Box */}
+        {call.requestType === 'CANCEL_REQUEST' && (() => {
+          const liveStatus = call.activeOrder?.status || (call.selectedItems as any)?.orderStatus || 'PENDING';
+          const orderNum = call.activeOrder?.orderNumber || (call.selectedItems as any)?.orderNumber || 'N/A';
+          const reasonText = (call.selectedItems as any)?.reason || call.notes || 'Customer requested cancel';
+          const isPreKitchen = liveStatus === 'PENDING' || liveStatus === 'CONFIRMED';
+
+          return (
+            <div className="bg-rose-50/90 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-900/60 rounded-xl p-2.5 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-rose-900 dark:text-rose-200">
+                  Order #{orderNum}
+                </span>
+                <Badge className="text-[10px] font-bold bg-white dark:bg-[#091a13] text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                  Kitchen: {liveStatus}
+                </Badge>
+              </div>
+              <p className="text-[11px] text-rose-800 dark:text-rose-300 line-clamp-2">
+                Reason: {reasonText}
+              </p>
+              <p className="text-[10px] font-medium text-rose-700/80 dark:text-rose-400">
+                {isPreKitchen
+                  ? 'Pre-kitchen: Waiter can cancel now.'
+                  : isManagerOrAdmin
+                  ? 'Cooking started: Manager override available.'
+                  : 'Cooking started: Check with kitchen / escalate to Manager.'}
+              </p>
+            </div>
+          );
+        })()}
 
         {/* Customer Cart Preview (If Ready to Order) */}
         {call.requestType === 'ORDER_READY' && (() => {
@@ -897,6 +1179,11 @@ function CallCard({
                 </span>
                 <span className="font-extrabold text-emerald-700 dark:text-[#00e676]">Br {cartTotal.toFixed(2)}</span>
               </div>
+              {call.activeOrder && (
+                <p className="text-[10px] font-semibold text-blue-700 dark:text-blue-300">
+                  Open Order #{call.activeOrder.orderNumber} active on table
+                </p>
+              )}
               <div className="flex items-center gap-1 flex-wrap">
                 {rawPreviewItems.slice(0, 2).map((item: any, idx: number) => (
                   <span
@@ -926,21 +1213,59 @@ function CallCard({
               disabled={isActionLoading}
             >
               <Clock className="w-3.5 h-3.5" />
-              Accept
+              {call.requestType === 'CANCEL_REQUEST' ? 'Check' : 'Accept'}
             </Button>
           )}
 
           {call.requestType === 'ORDER_READY' && (
             <Button
               size="sm"
-              onClick={() => onCreateOrder(call)}
+              onClick={() =>
+                call.activeOrder ? onAddRoundToOrder(call) : onCreateOrder(call)
+              }
               className="flex-1 bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] font-bold text-xs h-8 shadow-2xs gap-1 cursor-pointer"
               disabled={isActionLoading}
             >
-              <ShoppingCart className="w-3.5 h-3.5" />
-              Order
+              {call.activeOrder ? (
+                <>
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  Add Round
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="w-3.5 h-3.5" />
+                  Order
+                </>
+              )}
             </Button>
           )}
+
+          {call.requestType === 'CANCEL_REQUEST' && (() => {
+            const liveStatus = call.activeOrder?.status || (call.selectedItems as any)?.orderStatus || 'PENDING';
+            const canCancelHere =
+              liveStatus === 'PENDING' || liveStatus === 'CONFIRMED' || isManagerOrAdmin;
+            return canCancelHere ? (
+              <Button
+                size="sm"
+                onClick={() => onApproveCancel(call)}
+                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs h-8 shadow-2xs gap-1 cursor-pointer"
+                disabled={isActionLoading}
+              >
+                <Ban className="w-3.5 h-3.5" />
+                Cancel Order
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                onClick={() => onDeclineCancel(call)}
+                variant="outline"
+                className="flex-1 border-amber-300 text-amber-800 hover:bg-amber-50 text-xs h-8 font-semibold cursor-pointer"
+                disabled={isActionLoading}
+              >
+                Keep Order
+              </Button>
+            );
+          })()}
 
           {call.requestType === 'BILL_REQUEST' && (
             <Button
@@ -954,7 +1279,10 @@ function CallCard({
             </Button>
           )}
 
-          {!isPending && call.requestType !== 'ORDER_READY' && call.requestType !== 'BILL_REQUEST' && (
+          {!isPending &&
+            call.requestType !== 'ORDER_READY' &&
+            call.requestType !== 'BILL_REQUEST' &&
+            call.requestType !== 'CANCEL_REQUEST' && (
             <Button
               size="sm"
               onClick={() => onComplete(call)}

@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import type { MenuItem } from '../../api/menu';
 import { Card } from '../ui/card';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { useCartStore } from '../../store/cartStore';
 import { Plus, Clock } from 'lucide-react';
+import MenuItemModal from '../public/MenuItemModal';
 import toast from 'react-hot-toast';
 
 interface MenuSectionProps {
@@ -13,6 +15,7 @@ interface MenuSectionProps {
 
 export default function MenuSection({ items, isLoading }: MenuSectionProps) {
   const { addItem } = useCartStore();
+  const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
 
   const handleAddToCart = (item: MenuItem) => {
     if (!item.isAvailable) {
@@ -20,15 +23,61 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
       return;
     }
 
+    const hasOptions =
+      (Array.isArray(item.variants) && item.variants.length > 0) ||
+      (Array.isArray(item.addons) && item.addons.length > 0);
+
+    if (hasOptions) {
+      setCustomizingItem(item);
+      return;
+    }
+
     addItem({
       menuItemId: item.id,
-      menuItem: item as any, // Type cast to match cartStore's local MenuItem type
+      menuItem: item as any,
       quantity: 1,
       unitPrice: item.price,
       addons: [],
     });
 
     toast.success(`Added ${item.name} to cart`);
+  };
+
+  const handleAddCustomized = (
+    item: any,
+    quantity: number,
+    selectedVariant?: any,
+    selectedAddons?: any[],
+    notes?: string
+  ) => {
+    addItem({
+      menuItemId: item.id,
+      menuItem: item,
+      quantity,
+      unitPrice: selectedVariant ? Number(selectedVariant.price) : Number(item.price),
+      variantId: selectedVariant?.id,
+      variant: selectedVariant
+        ? {
+            id: selectedVariant.id,
+            name: selectedVariant.name,
+            price: Number(selectedVariant.price),
+            isAvailable: true,
+          }
+        : undefined,
+      addons: (selectedAddons || []).map((addon: any) => ({
+        addonId: addon.id,
+        addon: {
+          id: addon.id,
+          name: addon.name,
+          price: Number(addon.price),
+          isAvailable: true,
+        },
+        quantity: 1,
+        price: Number(addon.price),
+      })),
+      specialInstructions: notes || undefined,
+    });
+    toast.success(`Added ${quantity}x ${item.name} to cart`);
   };
 
   if (isLoading) {
@@ -119,12 +168,25 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
               disabled={!item.isAvailable}
             >
               <Plus className="w-3.5 h-3.5 mr-1" />
-              <span className="hidden xs:inline">Add to Cart</span>
+              <span className="hidden xs:inline">
+                {(item.variants?.length || 0) + (item.addons?.length || 0) > 0
+                  ? 'Select Options'
+                  : 'Add to Cart'}
+              </span>
               <span className="xs:hidden">Add</span>
             </Button>
           </div>
         </Card>
       ))}
+
+      {customizingItem && (
+        <MenuItemModal
+          item={customizingItem as any}
+          isOpen={!!customizingItem}
+          onClose={() => setCustomizingItem(null)}
+          onAddToCart={handleAddCustomized}
+        />
+      )}
     </div>
   );
 }

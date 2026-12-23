@@ -10,6 +10,7 @@ import {
 import { Button } from '../ui/button';
 import { Receipt, CheckCircle, Loader2, Banknote, Smartphone, CreditCard, ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { waiterCallApi } from '../../api/customer-session';
 
 interface BillRequestDialogProps {
   open: boolean;
@@ -51,25 +52,11 @@ export default function BillRequestDialog({
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType>('CASH');
   const [isSuccess, setIsSuccess] = useState(false);
 
-  // Request bill mutation using public waiter call
+  // Request bill mutation using authenticated-free apiClient waiter call
   const requestBillMutation = useMutation({
     mutationFn: async () => {
-      // If we don't have a sessionId, fetch or create one for this table
-      let validSessionId = sessionId;
-      if (!validSessionId) {
-        try {
-          const sRes = await fetch('/api/customer-sessions/by-table', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ tableNumber, guestCount: 1 }),
-          });
-          if (sRes.ok) {
-            const sData = await sRes.json();
-            validSessionId = sData.id;
-          }
-        } catch (e) {
-          console.error('Session lookup error:', e);
-        }
+      if (!sessionId) {
+        throw new Error('Active table session not found. Please scan your table QR code again.');
       }
 
       const methodNames: Record<PaymentMethodType, string> = {
@@ -79,27 +66,17 @@ export default function BillRequestDialog({
         CARD: 'Card / POS',
       };
 
-      const response = await fetch('/api/waiter-calls', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sessionId: validSessionId || `session-table-${tableNumber}`,
-          requestType: 'BILL_REQUEST',
-          selectedItems: {
-            orderId: order.id,
-            orderNumber: order.orderNumber,
-            total: order.total,
-            paymentMethod: selectedMethod,
-            notes: `Customer requested bill via ${methodNames[selectedMethod]} at Table ${tableNumber}`,
-          },
-        }),
+      return await waiterCallApi.createCall({
+        sessionId,
+        requestType: 'BILL_REQUEST',
+        selectedItems: {
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          total: order.total,
+          paymentMethod: selectedMethod,
+          notes: `Customer requested bill via ${methodNames[selectedMethod]} at Table ${tableNumber}`,
+        },
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to notify staff for bill request');
-      }
-
-      return await response.json();
     },
     onSuccess: () => {
       setIsSuccess(true);

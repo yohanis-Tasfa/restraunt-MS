@@ -60,8 +60,19 @@ export const getById = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const create = asyncHandler(async (req: Request, res: Response) => {
-  const { type, branchId, tableId, customerId, items, notes, specialInstructions, discount } =
-    req.body;
+  const {
+    type,
+    branchId,
+    tableId,
+    customerId,
+    items,
+    notes,
+    specialInstructions,
+    discount,
+    paymentMethod,
+    paymentStatus,
+    callId,
+  } = req.body;
 
   if (!type || !branchId || !items || items.length === 0) {
     throw new ApiError(400, 'Type, branchId, and items are required');
@@ -77,12 +88,55 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
       notes,
       specialInstructions,
       discount: discount ? parseFloat(discount) : undefined,
+      paymentMethod,
+      paymentStatus,
+      callId,
     },
     req.user.id
   );
 
   res.status(201).json(
     new ApiResponse(201, order, 'Order created successfully')
+  );
+});
+
+export const createPublicPrepaid = asyncHandler(async (req: Request, res: Response) => {
+  const order = await orderService.createOnlinePrepaidOrder(req.body);
+
+  res.status(201).json(
+    new ApiResponse(
+      201,
+      order,
+      'Online pre-paid order submitted for payment verification'
+    )
+  );
+});
+
+export const trackPublicOrder = asyncHandler(async (req: Request, res: Response) => {
+  const trackingCode = req.params.trackingCode as string;
+  const order = await orderService.getPublicTracking(trackingCode);
+
+  res.status(200).json(
+    new ApiResponse(200, order, 'Order status fetched successfully')
+  );
+});
+
+export const verifyOnlinePayment = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.params.id as string;
+  const { approved, reason } = req.body;
+
+  if (typeof approved !== 'boolean') {
+    throw new ApiError(400, 'approved (boolean) is required');
+  }
+
+  const order = await orderService.verifyOnlinePayment(id, approved, req.user.id, reason);
+
+  res.status(200).json(
+    new ApiResponse(
+      200,
+      order,
+      approved ? 'Payment verified and sent to kitchen' : 'Online payment rejected'
+    )
   );
 });
 
@@ -125,13 +179,13 @@ export const notifyWaiter = asyncHandler(async (req: Request, res: Response) => 
 
 export const addItems = asyncHandler(async (req: Request, res: Response) => {
   const id = req.params.id as string;
-  const { items } = req.body;
+  const { items, callId } = req.body;
 
   if (!items || items.length === 0) {
     throw new ApiError(400, 'Items array is required');
   }
 
-  const order = await orderService.addItems(id, items);
+  const order = await orderService.addItems(id, items, callId);
 
   res.status(200).json(
     new ApiResponse(200, order, 'Items added to order successfully')
@@ -151,9 +205,9 @@ export const removeItem = asyncHandler(async (req: Request, res: Response) => {
 
 export const cancel = asyncHandler(async (req: Request, res: Response) => {
   const id = req.params.id as string;
-  const { reason } = req.body;
+  const { reason } = req.body || {};
 
-  const order = await orderService.cancel(id, reason);
+  const order = await orderService.cancel(id, reason, req.user);
 
   res.status(200).json(
     new ApiResponse(200, order, 'Order cancelled successfully')
@@ -232,7 +286,9 @@ export const getReceipt = asyncHandler(async (req: Request, res: Response) => {
       date: payment.createdAt,
     })),
     cashier: {
-      name: `${order.createdBy.firstName} ${order.createdBy.lastName}`,
+      name: order.createdBy
+        ? `${order.createdBy.firstName} ${order.createdBy.lastName}`
+        : order.customerName || 'Online Pre-Paid Order',
     },
   };
 

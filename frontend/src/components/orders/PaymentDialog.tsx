@@ -300,10 +300,22 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
                   <span className="font-medium text-gray-900 dark:text-white">{order.tax.toFixed(2)} ETB</span>
                 </div>
               )}
+              {order.vat > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-gray-600 dark:text-gray-400">VAT</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{order.vat.toFixed(2)} ETB</span>
+                </div>
+              )}
               {order.serviceCharge > 0 && (
                 <div className="flex justify-between">
                   <span className="text-gray-600 dark:text-gray-400">Service Charge</span>
                   <span className="font-medium text-gray-900 dark:text-white">{order.serviceCharge.toFixed(2)} ETB</span>
+                </div>
+              )}
+              {(order.deliveryFee ?? 0) > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-gray-600 dark:text-gray-400">Delivery Fee</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{Number(order.deliveryFee).toFixed(2)} ETB</span>
                 </div>
               )}
               {order.discount > 0 && (

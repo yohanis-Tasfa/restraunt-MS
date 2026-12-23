@@ -7,12 +7,33 @@ export interface CreateOrderData {
   notes?: string;
   specialInstructions?: string;
   discount?: number;
+  paymentMethod?: 'CASH' | 'CARD' | 'MOBILE' | 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER';
+  paymentStatus?: 'UNPAID' | 'PAID';
+  callId?: string;
+}
+
+export interface CreateOnlinePrepaidOrderData {
+  type: 'TAKEAWAY' | 'DELIVERY';
+  branchId?: string;
+  customerName: string;
+  customerPhone: string;
+  deliveryAddress?: string;
+  pickupTime?: string;
+  notes?: string;
+  items: OrderItemInput[];
+  paymentMethod: 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER';
+  proofImageUrl?: string;
+  transactionRef?: string;
 }
 
 export interface OrderItemInput {
   menuItemId: string;
   quantity: number;
   price?: number;
+  variantId?: string;
+  variantName?: string;
+  addonIds?: string[];
+  addons?: Array<{ id?: string; name: string; price?: number }>;
   notes?: string;
 }
 
@@ -30,6 +51,7 @@ export interface OrderCalculation {
   tax: number;
   vat: number;
   serviceCharge: number;
+  deliveryFee: number;
   discount: number;
   total: number;
 }

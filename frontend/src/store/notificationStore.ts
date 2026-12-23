@@ -4,6 +4,7 @@ import { soundManager } from '../utils/sound';
 
 export type NotificationType =
   | 'WAITER_CALL'
+  | 'CANCEL_REQUEST'
   | 'ORDER_READY'
   | 'BILL_REQUEST'
   | 'TIP'
@@ -281,18 +282,23 @@ export const useNotificationStore = create<NotificationStore>()(
           const targetStatus = (options?.newStatus || 'COMPLETED').toUpperCase();
 
           const updated = state.notifications.map((n) => {
-            if (n.callId === callId && n.type === 'WAITER_CALL') {
+            if (n.callId === callId && (n.type === 'WAITER_CALL' || n.type === 'CANCEL_REQUEST')) {
               hasChanges = true;
               const tbl = n.tableNumber || 'N/A';
+              const isCancel = n.type === 'CANCEL_REQUEST';
               return {
                 ...n,
                 isRead: true, // Clears badge
                 status: targetStatus,
                 priority: 'normal' as const,
-                title: `Table ${tbl} Call (${
-                  targetStatus === 'ACKNOWLEDGED' ? 'Acknowledged' : 'Completed'
-                })`,
-                message: options?.message || `Table ${tbl} call was resolved`,
+                title: isCancel
+                  ? `Table ${tbl} Cancel (${
+                      targetStatus === 'ACKNOWLEDGED' ? 'Checking Kitchen' : 'Resolved'
+                    })`
+                  : `Table ${tbl} Call (${
+                      targetStatus === 'ACKNOWLEDGED' ? 'Acknowledged' : 'Completed'
+                    })`,
+                message: options?.message || `Table ${tbl} request was resolved`,
                 resolvedAt: new Date().toISOString(),
               };
             }

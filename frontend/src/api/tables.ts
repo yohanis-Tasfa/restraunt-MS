@@ -18,6 +18,7 @@ export interface Table {
   branch?: any;
   qrCodeUrl?: string;
   qrCodeData?: string;
+  tablePin?: string;
   assignedWaiterId?: string;
   assignedWaiter?: {
     id: string;
@@ -98,6 +99,12 @@ export const tablesApi = {
 
   // QR Code Management
   
+  // Rotate 4-digit table PIN
+  rotatePin: async (id: string): Promise<Table> => {
+    const response = await apiClient.post(`/tables/${id}/rotate-pin`);
+    return response.data;
+  },
+
   // Generate QR code for table
   generateQRCode: async (id: string): Promise<Table> => {
     const response = await apiClient.post(`/tables/${id}/qr-code/generate`);

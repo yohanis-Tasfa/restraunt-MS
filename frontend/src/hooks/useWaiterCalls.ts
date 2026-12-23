@@ -93,17 +93,19 @@ export function useWaiterCalls(params?: WaiterCallsQueryParams, enableSound = fa
         
         // Show toast notification
         newCalls.forEach((call) => {
-          const requestTypeLabels = {
-            ASSISTANCE: '🔔 Assistance',
-            ORDER_READY: '🛒 Ready to Order',
-            BILL_REQUEST: '💳 Bill Request',
-            OTHER: '❓ Other',
+          const requestTypeLabels: Record<string, string> = {
+            ASSISTANCE: 'Assistance',
+            ORDER_READY: 'Ready to Order',
+            BILL_REQUEST: 'Bill Request',
+            CANCEL_REQUEST: 'Cancel Order Request',
+            OTHER: 'Other Request',
           };
-          
-          toast.success(
-            `New Call: Table ${call.table.number} - ${requestTypeLabels[call.requestType]}`,
+
+          const label = requestTypeLabels[call.requestType] || 'Waiter Call';
+          toast(
+            `New Call: Table ${call.table.number} - ${label}`,
             {
-              duration: 5000,
+              duration: call.requestType === 'CANCEL_REQUEST' ? 8000 : 5000,
               position: 'top-right',
             }
           );
@@ -186,17 +188,19 @@ export function useActiveCalls(enableSound = false) {
       if (enableSound && audioRef.current) {
         audioRef.current.play();
         
-        const requestTypeLabels = {
-          ASSISTANCE: '🔔 Assistance',
-          ORDER_READY: '🛒 Ready to Order',
-          BILL_REQUEST: '💳 Bill Request',
-          OTHER: '❓ Other',
+        const requestTypeLabels: Record<string, string> = {
+          ASSISTANCE: 'Assistance',
+          ORDER_READY: 'Ready to Order',
+          BILL_REQUEST: 'Bill Request',
+          CANCEL_REQUEST: 'Cancel Order Request',
+          OTHER: 'Other Request',
         };
-        
-        toast.success(
-          `New Call: Table ${call.table.number} - ${requestTypeLabels[call.requestType]}`,
+
+        const label = requestTypeLabels[call.requestType] || 'Waiter Call';
+        toast(
+          `New Call: Table ${call.table.number} - ${label}`,
           {
-            duration: 5000,
+            duration: call.requestType === 'CANCEL_REQUEST' ? 8000 : 5000,
             position: 'top-right',
           }
         );

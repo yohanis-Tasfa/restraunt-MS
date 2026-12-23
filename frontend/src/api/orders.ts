@@ -1,6 +1,7 @@
 import apiClient from './client';
 
 export enum OrderStatus {
+  AWAITING_VERIFICATION = 'AWAITING_VERIFICATION',
   PENDING = 'PENDING',
   CONFIRMED = 'CONFIRMED',
   PREPARING = 'PREPARING',
@@ -23,6 +24,8 @@ export interface OrderItem {
   menuItem?: any;
   quantity: number;
   price: number;
+  variantName?: string;
+  addons?: Array<{ id?: string; name: string; price?: number }>;
   notes?: string;
   status?: string;
   subtotal: number;
@@ -33,6 +36,7 @@ export interface OrderItem {
 export interface Order {
   id: string;
   orderNumber: string;
+  trackingToken?: string;
   type: OrderType;
   status: OrderStatus;
   branchId: string;
@@ -41,9 +45,15 @@ export interface Order {
   table?: any;
   customerId?: string;
   customer?: any;
-  createdById: string;
+  customerName?: string;
+  customerPhone?: string;
+  deliveryAddress?: string;
+  pickupTime?: string;
+  deliveryFee?: number;
+  createdById?: string;
   createdBy?: any;
   items: OrderItem[];
+  payments?: any[];
   _count?: {
     items: number;
     payments: number;
@@ -72,11 +82,64 @@ export interface CreateOrderData {
     menuItemId: string;
     quantity: number;
     price?: number;
+    variantId?: string;
+    variantName?: string;
+    addonIds?: string[];
+    addons?: Array<{ id?: string; name: string; price?: number }>;
     notes?: string;
   }>;
   notes?: string;
   specialInstructions?: string;
   discount?: number;
+  paymentMethod?: string;
+  paymentStatus?: 'UNPAID' | 'PAID';
+  callId?: string;
+}
+
+export interface PublicRestaurantConfig {
+  id: string;
+  name: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  city?: string;
+  taxRate: number;
+  vatRate: number;
+  serviceCharge: number;
+  currency: string;
+  deliveryFee: number;
+  mainBranch?: {
+    id: string;
+    name: string;
+    code: string;
+    address?: string;
+    phone?: string;
+    openingTime?: string;
+    closingTime?: string;
+    isActive: boolean;
+  } | null;
+}
+
+export interface CreatePublicPrepaidOrderData {
+  type: 'TAKEAWAY' | 'DELIVERY';
+  branchId?: string;
+  customerName: string;
+  customerPhone: string;
+  deliveryAddress?: string;
+  pickupTime?: string;
+  notes?: string;
+  items: Array<{
+    menuItemId: string;
+    quantity: number;
+    variantId?: string;
+    variantName?: string;
+    addonIds?: string[];
+    addons?: Array<{ id?: string; name: string; price?: number }>;
+    notes?: string;
+  }>;
+  paymentMethod: 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER';
+  proofImageUrl?: string;
+  transactionRef?: string;
 }
 
 export interface WaiterPeriodStats {
@@ -162,6 +225,57 @@ export const ordersApi = {
   // Cancel order
   cancelOrder: async (id: string, reason?: string): Promise<Order> => {
     const response = await apiClient.post(`/orders/${id}/cancel`, { reason });
+    return response.data;
+  },
+
+  // Add items to existing active order (new round)
+  addItems: async (
+    orderId: string,
+    items: CreateOrderData['items'],
+    callId?: string
+  ): Promise<Order> => {
+    const response = await apiClient.post(`/orders/${orderId}/items`, { items, callId });
+    return response.data;
+  },
+
+  // Public restaurant config (tax, vat, serviceCharge, branch hours)
+  getPublicConfig: async (): Promise<PublicRestaurantConfig> => {
+    const response = await apiClient.get('/restaurants/public/config');
+    return response.data;
+  },
+
+  // Upload online pre-paid payment proof publicly
+  uploadPublicProof: async (file: File): Promise<{ url: string }> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await apiClient.post('/orders/public/upload-proof', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
+  // Create online pre-paid takeaway / delivery order from landing page
+  createPublicPrepaid: async (data: CreatePublicPrepaidOrderData): Promise<Order> => {
+    const response = await apiClient.post('/orders/public/prepaid', data);
+    return response.data;
+  },
+
+  // Public tracking lookup by tracking token or order number
+  trackPublicOrder: async (trackingCode: string): Promise<any> => {
+    const response = await apiClient.get(`/orders/public/track/${encodeURIComponent(trackingCode)}`);
+    return response.data;
+  },
+
+  // Cashier / Manager verify or reject online pre-payment proof
+  verifyOnlinePayment: async (
+    orderId: string,
+    approved: boolean,
+    reason?: string
+  ): Promise<Order> => {
+    const response = await apiClient.post(`/orders/${orderId}/verify-payment`, {
+      approved,
+      reason,
+    });
     return response.data;
   },
 };

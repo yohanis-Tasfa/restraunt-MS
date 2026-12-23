@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
-import { menuApi, type MenuCategory, type MenuItem } from '../api/menu';
+import { menuApi, type MenuCategory } from '../api/menu';
+import { ordersApi } from '../api/orders';
 import { useAuthStore } from '../store/authStore';
 import { useCartStore } from '../store/cartStore';
 import { Button } from '../components/ui/button';
@@ -50,7 +51,7 @@ function ActiveCallsIndicator() {
 export default function POSPage() {
   const location = useLocation();
   const { user, logout } = useAuthStore();
-  const { items, getItemCount, addItem, clearCart, getTotal } = useCartStore();
+  const { items, getItemCount, addItem, clearCart, getTotal, setRates } = useCartStore();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
@@ -60,12 +61,28 @@ export default function POSPage() {
     callId?: string;
   } | undefined>(undefined);
 
+  // Sync live tax, VAT, and dine-in service charge rates from restaurant settings
+  useEffect(() => {
+    ordersApi
+      .getPublicConfig()
+      .then((cfg) => {
+        if (cfg) {
+          setRates({
+            taxRate: Number(cfg.taxRate ?? 2),
+            vatRate: Number(cfg.vatRate ?? 15),
+            serviceCharge: Number(cfg.serviceCharge ?? 10),
+          });
+        }
+      })
+      .catch(() => {
+        // Fallback rates are already set in store defaults (2% tax, 15% VAT, 10% service)
+      });
+  }, [setRates]);
+
   // Load customer cart when navigating from waiter calls
   useEffect(() => {
     const state = location.state as any;
     if (state?.customerCart && state.customerCart.items.length > 0) {
-      console.log('📦 Loading customer cart from state:', state);
-      
       // Clear existing cart
       clearCart();
       
@@ -75,41 +92,68 @@ export default function POSPage() {
         orderType: state.orderType || 'DINE_IN',
         callId: state.callId, // Pass the callId so we can complete the call
       };
-      console.log('🎯 Setting prefill data:', prefill);
       setCheckoutPrefillData(prefill);
       
-      // Load customer's cart items with proper structure
+      // Load customer's cart items with proper variant & addon structure
       state.customerCart.items.forEach((item: any) => {
+        const rawAddons = Array.isArray(item.addons) ? item.addons : [];
+        const normalizedAddons = rawAddons.map((addon: any, aIdx: number) => {
+          const isObj = typeof addon === 'object' && addon !== null;
+          const addonId = isObj
+            ? addon.id || item.addonIds?.[aIdx] || `addon-${aIdx}`
+            : item.addonIds?.[aIdx] || `addon-${aIdx}`;
+          const addonName = isObj ? addon.name : String(addon);
+          const addonPrice = Number(isObj ? addon.price || 0 : 0);
+          return {
+            addonId,
+            addon: {
+              id: addonId,
+              name: addonName,
+              price: addonPrice,
+              isAvailable: true,
+            },
+            quantity: 1,
+            price: addonPrice,
+          };
+        });
+
+        const addonsSum = normalizedAddons.reduce(
+          (sum: number, a: any) => sum + Number(a.price || 0) * Number(a.quantity || 1),
+          0
+        );
+        const rawUnitPrice = Number(item.price || 0);
+        const effectiveVariantPrice =
+          item.variant?.price != null
+            ? Number(item.variant.price)
+            : addonsSum > 0 && rawUnitPrice >= addonsSum
+            ? rawUnitPrice - addonsSum
+            : rawUnitPrice;
+
+        const variantId = item.variantId || item.variant?.id;
+        const variantName = item.variantName || item.variant?.name;
+
         addItem({
           menuItemId: item.menuItemId || item.id || `item-${Date.now()}`,
           menuItem: {
             id: item.menuItemId || item.id || `item-${Date.now()}`,
             name: item.name,
-            price: Number(item.price || 0),
+            price: effectiveVariantPrice,
             image: item.image,
             categoryId: item.category?.id || item.categoryId || '',
             isAvailable: true,
           },
-          unitPrice: Number(item.price || 0),
+          unitPrice: effectiveVariantPrice,
           quantity: Number(item.quantity || 1),
-          addons: item.addons?.map((addon: any) => ({
-            addonId: addon.id || `addon-${Date.now()}`,
-            addon: {
-              id: addon.id || `addon-${Date.now()}`,
-              name: addon.name,
-              price: Number(addon.price || 0),
-              isAvailable: true,
-            },
-            quantity: 1,
-            price: Number(addon.price || 0),
-          })) || [],
-          variantId: item.variant?.id,
-          variant: item.variant ? {
-            id: item.variant.id || `variant-${Date.now()}`,
-            name: item.variant.name,
-            price: Number(item.variant.price || 0),
-            isAvailable: true,
-          } : undefined,
+          addons: normalizedAddons,
+          variantId,
+          variant: variantName
+            ? {
+                id: variantId || `variant-${Date.now()}`,
+                name: variantName,
+                price: effectiveVariantPrice,
+                isAvailable: true,
+              }
+            : undefined,
           specialInstructions: item.notes || item.specialInstructions,
         });
       });

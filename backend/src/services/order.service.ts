@@ -1,12 +1,15 @@
+import crypto from 'crypto';
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import {
   CreateOrderData,
+  CreateOnlinePrepaidOrderData,
   UpdateOrderData,
   OrderQueryParams,
   OrderItemInput,
 } from '../types/order.types';
 import { websocketService } from './websocket.service';
+import { generateTablePin } from '../utils/tablePin';
 
 export class OrderService {
   async getAll(params: OrderQueryParams = {}) {
@@ -122,6 +125,8 @@ export class OrderService {
             quantity: true,
             price: true,
             subtotal: true,
+            variantName: true,
+            addons: true,
             notes: true,
             status: true,
             menuItem: {
@@ -140,6 +145,19 @@ export class OrderService {
               },
             },
           },
+        },
+        payments: {
+          select: {
+            id: true,
+            amount: true,
+            method: true,
+            status: true,
+            proofImageUrl: true,
+            transactionRef: true,
+            verifiedAt: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: 'desc' },
         },
         _count: {
           select: {
@@ -243,6 +261,123 @@ export class OrderService {
     return order;
   }
 
+  private calculateCharges(
+    subtotal: number,
+    restaurant: { taxRate: number; vatRate: number; serviceCharge: number },
+    orderType: string,
+    deliveryFee = 0,
+    discount = 0
+  ) {
+    const tax = subtotal * (restaurant.taxRate / 100);
+    const vat = subtotal * (restaurant.vatRate / 100);
+    // Service charge applies ONLY to dine-in table service
+    const serviceCharge =
+      orderType === 'DINE_IN' ? subtotal * (restaurant.serviceCharge / 100) : 0;
+    const total = Math.max(
+      0,
+      subtotal + tax + vat + serviceCharge + deliveryFee - discount
+    );
+    return { tax, vat, serviceCharge, deliveryFee, total };
+  }
+
+  private async resolveVerifiedOrderItems(items: OrderItemInput[]) {
+    if (!items || items.length === 0) {
+      throw new ApiError(400, 'At least one order item is required');
+    }
+
+    const menuItemIds = [...new Set(items.map((item) => item.menuItemId))];
+    const menuItems = await prisma.menuItem.findMany({
+      where: { id: { in: menuItemIds } },
+      include: {
+        variants: { where: { isActive: true } },
+        addons: { where: { isActive: true } },
+      },
+    });
+
+    if (menuItems.length !== menuItemIds.length) {
+      throw new ApiError(400, 'One or more menu items not found');
+    }
+
+    const unavailableItems = menuItems.filter((item) => !item.isAvailable);
+    if (unavailableItems.length > 0) {
+      throw new ApiError(
+        400,
+        `The following items are not available: ${unavailableItems.map((i) => i.name).join(', ')}`
+      );
+    }
+
+    let subtotal = 0;
+    let maxPrepTime = 15;
+    const resolvedItems: any[] = [];
+
+    for (const item of items) {
+      const menuItem = menuItems.find((mi) => mi.id === item.menuItemId);
+      if (!menuItem) continue;
+
+      const qty = Math.max(1, parseInt(String(item.quantity), 10) || 1);
+      if (menuItem.preparationTime && menuItem.preparationTime > maxPrepTime) {
+        maxPrepTime = menuItem.preparationTime;
+      }
+
+      // Resolve authoritative base price from variant (if selected) or menu item
+      let basePrice = menuItem.price;
+      let resolvedVariantName: string | undefined = item.variantName;
+
+      if (item.variantId || item.variantName) {
+        const matchedVariant = menuItem.variants.find(
+          (v) =>
+            (item.variantId && v.id === item.variantId) ||
+            (item.variantName &&
+              v.name.toLowerCase() === item.variantName.toLowerCase())
+        );
+        if (matchedVariant) {
+          basePrice = matchedVariant.price;
+          resolvedVariantName = matchedVariant.name;
+        }
+      }
+
+      // Resolve authoritative add-on prices
+      const resolvedAddons: Array<{ id: string; name: string; price: number }> = [];
+      const requestedAddonIds = item.addonIds || [];
+      const requestedAddonObjects = item.addons || [];
+
+      for (const dbAddon of menuItem.addons) {
+        const matched =
+          requestedAddonIds.includes(dbAddon.id) ||
+          requestedAddonObjects.some(
+            (a) =>
+              (a.id && a.id === dbAddon.id) ||
+              a.name.toLowerCase() === dbAddon.name.toLowerCase()
+          );
+        if (matched) {
+          resolvedAddons.push({
+            id: dbAddon.id,
+            name: dbAddon.name,
+            price: dbAddon.price,
+          });
+        }
+      }
+
+      const addonsPrice = resolvedAddons.reduce((sum, a) => sum + a.price, 0);
+      const unitPrice = basePrice + addonsPrice;
+      const itemSubtotal = unitPrice * qty;
+      subtotal += itemSubtotal;
+
+      resolvedItems.push({
+        menuItemId: item.menuItemId,
+        quantity: qty,
+        price: unitPrice,
+        subtotal: itemSubtotal,
+        variantName: resolvedVariantName || null,
+        addons: resolvedAddons.length > 0 ? resolvedAddons : undefined,
+        notes: item.notes,
+        status: 'PENDING',
+      });
+    }
+
+    return { subtotal, orderItems: resolvedItems, maxPrepTime };
+  }
+
   async create(data: CreateOrderData, userId: string) {
     // Validate branch
     const branch = await prisma.branch.findUnique({
@@ -288,118 +423,454 @@ export class OrderService {
       }
     }
 
-    // Validate menu items and get prices
-    const menuItemIds = data.items.map((item) => item.menuItemId);
-    const menuItems = await prisma.menuItem.findMany({
-      where: { id: { in: menuItemIds } },
+    const { subtotal, orderItems } = await this.resolveVerifiedOrderItems(data.items);
+    const discount = data.discount || 0;
+    const { tax, vat, serviceCharge, total } = this.calculateCharges(
+      subtotal,
+      branch.restaurant,
+      data.type,
+      0,
+      discount
+    );
+
+    const orderNumber = await this.generateOrderNumber(data.branchId);
+    const isPaidOnCreate =
+      data.type !== 'DINE_IN' &&
+      data.paymentStatus === 'PAID' &&
+      Boolean(data.paymentMethod);
+
+    const order = await prisma.$transaction(async (tx) => {
+      const created = await tx.order.create({
+        data: {
+          orderNumber,
+          type: data.type,
+          status: 'PENDING',
+          branchId: data.branchId,
+          tableId: data.tableId,
+          customerId: data.customerId,
+          createdById: userId,
+          subtotal,
+          tax,
+          vat,
+          serviceCharge,
+          discount,
+          total,
+          notes: data.notes,
+          specialInstructions: data.specialInstructions,
+          paymentStatus: isPaidOnCreate ? 'PAID' : 'UNPAID',
+          paymentMethod: data.paymentMethod || null,
+          items: {
+            create: orderItems,
+          },
+          ...(isPaidOnCreate
+            ? {
+                payments: {
+                  create: {
+                    amount: total,
+                    method: data.paymentMethod as any,
+                    status: 'completed',
+                    notes: 'Collected immediately at POS checkout',
+                  },
+                },
+              }
+            : {}),
+        },
+        include: {
+          items: {
+            include: {
+              menuItem: {
+                select: {
+                  id: true,
+                  name: true,
+                  image: true,
+                },
+              },
+            },
+          },
+          branch: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+          table: {
+            select: {
+              id: true,
+              number: true,
+            },
+          },
+          payments: true,
+        },
+      });
+
+      if (data.tableId) {
+        await tx.table.update({
+          where: { id: data.tableId },
+          data: { status: 'OCCUPIED' },
+        });
+      }
+
+      if (data.callId) {
+        await tx.waiterCall.updateMany({
+          where: { id: data.callId },
+          data: {
+            status: 'COMPLETED',
+            completedAt: new Date(),
+            notes: 'Order confirmed and sent to kitchen',
+          },
+        });
+      }
+
+      return created;
     });
 
-    if (menuItems.length !== menuItemIds.length) {
-      throw new ApiError(400, 'One or more menu items not found');
+    const restaurantId = branch?.restaurantId || '';
+    websocketService.emitOrderCreated(order, data.branchId, restaurantId);
+
+    return order;
+  }
+
+  async createOnlinePrepaidOrder(data: CreateOnlinePrepaidOrderData) {
+    if (!data.customerName?.trim() || !data.customerPhone?.trim()) {
+      throw new ApiError(400, 'Customer name and phone number are required');
     }
 
-    // Check if items are available
-    const unavailableItems = menuItems.filter((item) => !item.isAvailable);
-    if (unavailableItems.length > 0) {
+    if (data.type === 'DELIVERY' && !data.deliveryAddress?.trim()) {
+      throw new ApiError(400, 'Delivery address is required for delivery orders');
+    }
+
+    if (!data.proofImageUrl && !data.transactionRef?.trim()) {
       throw new ApiError(
         400,
-        `The following items are not available: ${unavailableItems.map((i) => i.name).join(', ')}`
+        'Please provide either a payment screenshot or transaction reference number'
       );
     }
 
-    // Calculate order totals
-    let subtotal = 0;
-    const orderItems: any[] = [];
+    const branch = data.branchId
+      ? await prisma.branch.findUnique({
+          where: { id: data.branchId },
+          include: { restaurant: true },
+        })
+      : await prisma.branch.findFirst({
+          where: { isActive: true },
+          orderBy: { createdAt: 'asc' },
+          include: { restaurant: true },
+        });
 
-    for (const item of data.items) {
-      const menuItem = menuItems.find((mi) => mi.id === item.menuItemId);
-      if (!menuItem) continue;
-
-      const price = item.price || menuItem.price;
-      const itemSubtotal = price * item.quantity;
-      subtotal += itemSubtotal;
-
-      orderItems.push({
-        menuItemId: item.menuItemId,
-        quantity: item.quantity,
-        price,
-        subtotal: itemSubtotal,
-        notes: item.notes,
-        status: 'PENDING',
-      });
+    if (!branch || !branch.isActive) {
+      throw new ApiError(400, 'Restaurant branch is currently not accepting online orders');
     }
 
-    const tax = subtotal * (branch.restaurant.taxRate / 100);
-    const vat = subtotal * (branch.restaurant.vatRate / 100);
-    const serviceCharge = subtotal * (branch.restaurant.serviceCharge / 100);
-    const discount = data.discount || 0;
-    const total = subtotal + tax + vat + serviceCharge - discount;
+    const { subtotal, orderItems, maxPrepTime } = await this.resolveVerifiedOrderItems(
+      data.items
+    );
+    const deliveryFee = data.type === 'DELIVERY' ? 100 : 0;
+    const { tax, vat, serviceCharge, total } = this.calculateCharges(
+      subtotal,
+      branch.restaurant,
+      data.type,
+      deliveryFee,
+      0
+    );
 
-    // Generate unique order number
-    const orderNumber = await this.generateOrderNumber(data.branchId);
+    const orderNumber = await this.generateOrderNumber(branch.id);
+    const trackingToken = crypto.randomBytes(4).toString('hex').toUpperCase();
 
-    // Create order with items
-    const order = await prisma.order.create({
-      data: {
-        orderNumber,
-        type: data.type,
-        status: 'PENDING',
-        branchId: data.branchId,
-        tableId: data.tableId,
-        customerId: data.customerId,
-        createdById: userId,
-        subtotal,
-        tax,
-        vat,
-        serviceCharge,
-        discount,
-        total,
-        notes: data.notes,
-        specialInstructions: data.specialInstructions,
-        paymentStatus: 'UNPAID',
-        items: {
-          create: orderItems,
+    const order = await prisma.$transaction(async (tx) => {
+      // Find or create customer profile by phone
+      const cleanPhone = data.customerPhone.trim();
+      let customer = await tx.customer.findUnique({
+        where: { phone: cleanPhone },
+      });
+
+      if (!customer) {
+        const parts = data.customerName.trim().split(/\s+/);
+        customer = await tx.customer.create({
+          data: {
+            firstName: parts[0] || 'Online',
+            lastName: parts.slice(1).join(' ') || 'Guest',
+            phone: cleanPhone,
+            address: data.deliveryAddress?.trim() || null,
+            restaurantId: branch.restaurantId,
+          },
+        });
+      }
+
+      return await tx.order.create({
+        data: {
+          orderNumber,
+          trackingToken,
+          type: data.type,
+          status: 'AWAITING_VERIFICATION',
+          branchId: branch.id,
+          customerId: customer.id,
+          customerName: data.customerName.trim(),
+          customerPhone: cleanPhone,
+          deliveryAddress: data.deliveryAddress?.trim() || null,
+          pickupTime: data.pickupTime?.trim() || `~${maxPrepTime + 10} mins`,
+          deliveryFee,
+          subtotal,
+          tax,
+          vat,
+          serviceCharge,
+          discount: 0,
+          total,
+          notes: data.notes,
+          paymentStatus: 'UNPAID',
+          paymentMethod: data.paymentMethod,
+          items: {
+            create: orderItems,
+          },
+          payments: {
+            create: {
+              amount: total,
+              method: data.paymentMethod,
+              proofImageUrl: data.proofImageUrl,
+              transactionRef: data.transactionRef?.trim(),
+              status: 'pending_verification',
+              notes: `Online pre-paid ${data.type} order (${data.customerName.trim()})`,
+            },
+          },
         },
-      },
+        include: {
+          items: {
+            include: {
+              menuItem: {
+                select: {
+                  id: true,
+                  name: true,
+                  image: true,
+                },
+              },
+            },
+          },
+          payments: true,
+          branch: {
+            select: {
+              id: true,
+              name: true,
+              restaurantId: true,
+            },
+          },
+        },
+      });
+    });
+
+    // Notify Cashiers/Managers (Kitchen does NOT receive until payment is verified)
+    websocketService.emitOrderStatusUpdated(
+      order,
+      branch.id,
+      branch.restaurantId
+    );
+
+    return {
+      ...order,
+      estimatedPrepMinutes: maxPrepTime + 10,
+    };
+  }
+
+  async verifyOnlinePayment(
+    orderId: string,
+    approved: boolean,
+    verifierId: string,
+    reason?: string
+  ) {
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
       include: {
+        payments: true,
+        branch: true,
         items: {
           include: {
             menuItem: {
+              select: { id: true, name: true, image: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!order) {
+      throw new ApiError(404, 'Order not found');
+    }
+
+    if (order.status !== 'AWAITING_VERIFICATION') {
+      throw new ApiError(
+        400,
+        `Order is already ${order.status.toLowerCase()} and does not require verification`
+      );
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      if (approved) {
+        await tx.payment.updateMany({
+          where: {
+            orderId,
+            status: 'pending_verification',
+          },
+          data: {
+            status: 'completed',
+            verifiedAt: new Date(),
+            verifiedById: verifierId,
+          },
+        });
+
+        return await tx.order.update({
+          where: { id: orderId },
+          data: {
+            status: 'PENDING',
+            paymentStatus: 'PAID',
+          },
+          include: {
+            items: {
+              include: {
+                menuItem: {
+                  select: { id: true, name: true, image: true },
+                },
+              },
+            },
+            branch: {
+              select: { id: true, name: true, restaurantId: true },
+            },
+            payments: true,
+          },
+        });
+      } else {
+        await tx.payment.updateMany({
+          where: {
+            orderId,
+            status: 'pending_verification',
+          },
+          data: {
+            status: 'rejected',
+            verifiedAt: new Date(),
+            verifiedById: verifierId,
+            notes: reason ? `Rejected: ${reason}` : 'Payment proof rejected',
+          },
+        });
+
+        return await tx.order.update({
+          where: { id: orderId },
+          data: {
+            status: 'CANCELLED',
+            paymentStatus: 'UNPAID',
+            notes: reason
+              ? `${order.notes || ''}\nPayment rejected: ${reason}`.trim()
+              : `${order.notes || ''}\nPayment rejected by cashier`.trim(),
+          },
+          include: {
+            items: {
+              include: {
+                menuItem: {
+                  select: { id: true, name: true, image: true },
+                },
+              },
+            },
+            branch: {
+              select: { id: true, name: true, restaurantId: true },
+            },
+            payments: true,
+          },
+        });
+      }
+    });
+
+    if (approved) {
+      // Now fire the verified paid order directly to Kitchen Display!
+      websocketService.emitOrderCreated(
+        updated,
+        order.branchId,
+        order.branch?.restaurantId || ''
+      );
+    }
+    websocketService.emitOrderStatusUpdated(
+      updated,
+      order.branchId,
+      order.branch?.restaurantId || ''
+    );
+
+    return updated;
+  }
+
+  async getPublicTracking(tokenOrOrderNumber: string) {
+    if (!tokenOrOrderNumber?.trim()) {
+      throw new ApiError(400, 'Tracking code is required');
+    }
+
+    const code = tokenOrOrderNumber.trim();
+    const order = await prisma.order.findFirst({
+      where: {
+        OR: [
+          { trackingToken: code.toUpperCase() },
+          { orderNumber: code },
+        ],
+      },
+      include: {
+        items: {
+          select: {
+            id: true,
+            quantity: true,
+            price: true,
+            subtotal: true,
+            variantName: true,
+            addons: true,
+            notes: true,
+            menuItem: {
               select: {
-                id: true,
                 name: true,
                 image: true,
+                preparationTime: true,
               },
             },
           },
         },
         branch: {
           select: {
-            id: true,
             name: true,
+            address: true,
+            phone: true,
           },
         },
-        table: {
+        payments: {
           select: {
-            id: true,
-            number: true,
+            method: true,
+            status: true,
+            transactionRef: true,
+            verifiedAt: true,
           },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
         },
       },
     });
 
-    // Update table status if table order
-    if (data.tableId) {
-      await prisma.table.update({
-        where: { id: data.tableId },
-        data: { status: 'OCCUPIED' },
-      });
+    if (!order) {
+      throw new ApiError(404, 'Order not found for this tracking code');
     }
 
-    const restaurantId = branch?.restaurantId || '';
-    websocketService.emitOrderCreated(order, data.branchId, restaurantId);
-
-    return order;
+    return {
+      id: order.id,
+      orderNumber: order.orderNumber,
+      trackingToken: order.trackingToken,
+      type: order.type,
+      status: order.status,
+      paymentStatus: order.paymentStatus,
+      paymentMethod: order.paymentMethod,
+      customerName: order.customerName,
+      pickupTime: order.pickupTime,
+      deliveryAddress: order.deliveryAddress,
+      subtotal: order.subtotal,
+      tax: order.tax,
+      vat: order.vat,
+      deliveryFee: order.deliveryFee,
+      total: order.total,
+      notes: order.notes,
+      branch: order.branch,
+      items: order.items,
+      latestPayment: order.payments[0] || null,
+      createdAt: order.createdAt,
+      updatedAt: order.updatedAt,
+    };
   }
 
   async update(id: string, data: UpdateOrderData) {
@@ -471,6 +942,7 @@ export class OrderService {
     }
 
     const validStatuses = [
+      'AWAITING_VERIFICATION',
       'PENDING',
       'CONFIRMED',
       'PREPARING',
@@ -489,12 +961,25 @@ export class OrderService {
     if (status === 'COMPLETED') {
       updateData.completedAt = new Date();
       
-      // Free up table if it's a table order
+      // Free up table & close session if it's a table order and no other active orders remain
       if (order.tableId) {
-        await prisma.table.update({
-          where: { id: order.tableId },
-          data: { status: 'AVAILABLE' },
+        const otherActive = await prisma.order.count({
+          where: {
+            tableId: order.tableId,
+            id: { not: id },
+            status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] },
+          },
         });
+        if (otherActive === 0) {
+          await prisma.customerSession.updateMany({
+            where: { tableId: order.tableId, status: 'ACTIVE' },
+            data: { status: 'COMPLETED', endedAt: new Date() },
+          });
+          await prisma.table.update({
+            where: { id: order.tableId },
+            data: { status: 'AVAILABLE', tablePin: generateTablePin() },
+          });
+        }
       }
     }
 
@@ -595,7 +1080,7 @@ export class OrderService {
     return { message: 'Waiter re-notified successfully' };
   }
 
-  async addItems(orderId: string, items: OrderItemInput[]) {
+  async addItems(orderId: string, items: OrderItemInput[], callId?: string) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: { branch: { include: { restaurant: true } } },
@@ -605,72 +1090,72 @@ export class OrderService {
       throw new ApiError(404, 'Order not found');
     }
 
-    if (['COMPLETED', 'CANCELLED'].includes(order.status)) {
+    if (['COMPLETED', 'CANCELLED', 'REFUNDED'].includes(order.status)) {
       throw new ApiError(400, `Cannot add items to ${order.status.toLowerCase()} orders`);
     }
 
-    // Validate menu items
-    const menuItemIds = items.map((item) => item.menuItemId);
-    const menuItems = await prisma.menuItem.findMany({
-      where: { id: { in: menuItemIds }, isAvailable: true },
-    });
-
-    if (menuItems.length !== menuItemIds.length) {
-      throw new ApiError(400, 'One or more menu items not found or unavailable');
-    }
-
-    // Calculate new items cost
-    let additionalSubtotal = 0;
-    const orderItems: any[] = [];
-
-    for (const item of items) {
-      const menuItem = menuItems.find((mi) => mi.id === item.menuItemId);
-      if (!menuItem) continue;
-
-      const price = item.price || menuItem.price;
-      const itemSubtotal = price * item.quantity;
-      additionalSubtotal += itemSubtotal;
-
-      orderItems.push({
-        orderId,
-        menuItemId: item.menuItemId,
-        quantity: item.quantity,
-        price,
-        subtotal: itemSubtotal,
-        notes: item.notes,
-        status: 'PENDING',
-      });
-    }
-
-    // Recalculate order totals
+    const { subtotal: additionalSubtotal, orderItems } = await this.resolveVerifiedOrderItems(items);
     const newSubtotal = order.subtotal + additionalSubtotal;
-    const tax = newSubtotal * (order.branch.restaurant.taxRate / 100);
-    const vat = newSubtotal * (order.branch.restaurant.vatRate / 100);
-    const serviceCharge = newSubtotal * (order.branch.restaurant.serviceCharge / 100);
-    const total = newSubtotal + tax + vat + serviceCharge - order.discount;
+    const { tax, vat, serviceCharge, total } = this.calculateCharges(
+      newSubtotal,
+      order.branch.restaurant,
+      order.type,
+      order.deliveryFee || 0,
+      order.discount
+    );
 
-    // Add items and update order
-    await prisma.orderItem.createMany({
-      data: orderItems,
-    });
+    // If the order had already passed kitchen prep, return it to PREPARING so the new items appear on KDS
+    const nextStatus = ['READY', 'SERVED'].includes(order.status) ? 'PREPARING' : order.status;
 
-    const updated = await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        subtotal: newSubtotal,
-        tax,
-        vat,
-        serviceCharge,
-        total,
-      },
-      include: {
-        items: {
-          include: {
-            menuItem: true,
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.orderItem.createMany({
+        data: orderItems.map((oi) => ({ ...oi, orderId })),
+      });
+
+      const resOrder = await tx.order.update({
+        where: { id: orderId },
+        data: {
+          subtotal: newSubtotal,
+          tax,
+          vat,
+          serviceCharge,
+          total,
+          status: nextStatus,
+        },
+        include: {
+          items: {
+            include: { menuItem: true },
+          },
+          table: {
+            select: { id: true, number: true },
           },
         },
-      },
+      });
+
+      if (callId) {
+        await tx.waiterCall.updateMany({
+          where: { id: callId },
+          data: {
+            status: 'COMPLETED',
+            completedAt: new Date(),
+            notes: 'Added items to existing table order',
+          },
+        });
+      }
+
+      return resOrder;
     });
+
+    websocketService.emitOrderStatusUpdated(
+      updated,
+      order.branchId,
+      order.branch?.restaurantId || ''
+    );
+    websocketService.emitOrderCreated(
+      updated,
+      order.branchId,
+      order.branch?.restaurantId || ''
+    );
 
     return updated;
   }
@@ -694,17 +1179,18 @@ export class OrderService {
       throw new ApiError(404, 'Order item not found');
     }
 
-    // Delete the item
     await prisma.orderItem.delete({
       where: { id: itemId },
     });
 
-    // Recalculate order totals
-    const newSubtotal = order.subtotal - item.subtotal;
-    const tax = newSubtotal * (order.branch.restaurant.taxRate / 100);
-    const vat = newSubtotal * (order.branch.restaurant.vatRate / 100);
-    const serviceCharge = newSubtotal * (order.branch.restaurant.serviceCharge / 100);
-    const total = newSubtotal + tax + vat + serviceCharge - order.discount;
+    const newSubtotal = Math.max(0, order.subtotal - item.subtotal);
+    const { tax, vat, serviceCharge, total } = this.calculateCharges(
+      newSubtotal,
+      order.branch.restaurant,
+      order.type,
+      order.deliveryFee || 0,
+      order.discount
+    );
 
     const updated = await prisma.order.update({
       where: { id: orderId },
@@ -724,12 +1210,22 @@ export class OrderService {
       },
     });
 
+    websocketService.emitOrderStatusUpdated(
+      updated,
+      order.branchId,
+      order.branch?.restaurantId || ''
+    );
+
     return updated;
   }
 
-  async cancel(id: string, reason?: string) {
+  async cancel(id: string, reason?: string, user?: any) {
     const order = await prisma.order.findUnique({
       where: { id },
+      include: {
+        branch: true,
+        table: true,
+      },
     });
 
     if (!order) {
@@ -744,22 +1240,94 @@ export class OrderService {
       throw new ApiError(400, 'Order is already cancelled');
     }
 
-    // Cancel order
-    const cancelled = await prisma.order.update({
-      where: { id },
-      data: {
-        status: 'CANCELLED',
-        notes: reason ? `${order.notes || ''}\nCancellation reason: ${reason}` : order.notes,
-      },
+    // Kitchen stage guard: once kitchen started cooking (PREPARING/READY/SERVED), only Manager/Owner can cancel
+    const userRole = user?.role?.name || '';
+    const isManagerOrOwner = ['Owner', 'Manager', 'Admin', 'Super Admin'].includes(userRole);
+    if (['PREPARING', 'READY', 'SERVED'].includes(order.status) && !isManagerOrOwner) {
+      throw new ApiError(
+        403,
+        `Order is currently ${order.status} in the kitchen. Manager approval is required to cancel an order already in preparation.`
+      );
+    }
+
+    const actorName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : 'Staff';
+    const cancelNote = reason
+      ? `Cancelled by ${actorName}: ${reason}`
+      : `Cancelled by ${actorName}`;
+
+    const cancelled = await prisma.$transaction(async (tx) => {
+      const updatedOrder = await tx.order.update({
+        where: { id },
+        data: {
+          status: 'CANCELLED',
+          notes: `${order.notes ? order.notes + '\n' : ''}${cancelNote}`,
+        },
+        include: {
+          table: { select: { id: true, number: true } },
+        },
+      });
+
+      // Mark any pending verification payment as cancelled/rejected
+      await tx.payment.updateMany({
+        where: { orderId: id, status: 'pending_verification' },
+        data: { status: 'rejected', notes: cancelNote },
+      });
+
+      // Resolve any open bill requests for this order
+      await tx.billRequest.updateMany({
+        where: { orderId: id, status: { in: ['PENDING', 'PROCESSING'] } },
+        data: { status: 'CANCELLED', notes: cancelNote },
+      });
+
+      if (order.tableId) {
+        // Resolve open CANCEL_REQUEST calls for this table
+        await tx.waiterCall.updateMany({
+          where: {
+            tableId: order.tableId,
+            requestType: 'CANCEL_REQUEST',
+            status: { in: ['PENDING', 'ACKNOWLEDGED'] },
+          },
+          data: {
+            status: 'COMPLETED',
+            completedAt: new Date(),
+            notes: cancelNote,
+          },
+        });
+
+        // Release table & session only if no other active orders exist for this table
+        const remainingOrders = await tx.order.count({
+          where: {
+            tableId: order.tableId,
+            id: { not: id },
+            status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] },
+          },
+        });
+
+        if (remainingOrders === 0) {
+          await tx.customerSession.updateMany({
+            where: { tableId: order.tableId, status: 'ACTIVE' },
+            data: { status: 'COMPLETED', endedAt: new Date() },
+          });
+
+          await tx.table.update({
+            where: { id: order.tableId },
+            data: {
+              status: 'AVAILABLE',
+              tablePin: generateTablePin(),
+            },
+          });
+        }
+      }
+
+      return updatedOrder;
     });
 
-    // Free up table if applicable
-    if (order.tableId) {
-      await prisma.table.update({
-        where: { id: order.tableId },
-        data: { status: 'AVAILABLE' },
-      });
-    }
+    websocketService.cancelOrderNotifications(id);
+    websocketService.emitOrderStatusUpdated(
+      cancelled,
+      order.branchId,
+      order.branch?.restaurantId || ''
+    );
 
     return cancelled;
   }

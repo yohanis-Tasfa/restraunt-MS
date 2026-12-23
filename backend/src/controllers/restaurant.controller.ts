@@ -6,6 +6,14 @@ import { ApiError } from '../utils/ApiError';
 
 const restaurantService = new RestaurantService();
 
+export const getPublicConfig = asyncHandler(async (_req: Request, res: Response) => {
+  const config = await restaurantService.getPublicConfig();
+
+  res.status(200).json(
+    new ApiResponse(200, config, 'Public restaurant config fetched successfully')
+  );
+});
+
 export const getAll = asyncHandler(async (req: Request, res: Response) => {
   const { page, limit, search, city } = req.query;
 

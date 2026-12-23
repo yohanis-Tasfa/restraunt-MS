@@ -2,6 +2,7 @@ import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import { CreatePaymentData, RefundPaymentData, PaymentQueryParams } from '../types/payment.types';
 import { websocketService } from './websocket.service';
+import { generateTablePin } from '../utils/tablePin';
 
 export class PaymentService {
   async getAll(params: PaymentQueryParams = {}) {
@@ -136,6 +137,94 @@ export class PaymentService {
     return userId || order?.createdById || null;
   }
 
+  /**
+   * Synchronizes order, bill requests, active customer sessions, and table availability once an order is settled.
+   */
+  private async finalizeOrderSettlement(order: any, paymentMethod: string, paymentStatus: 'UNPAID' | 'PAID') {
+    if (paymentStatus !== 'PAID') {
+      await prisma.order.update({
+        where: { id: order.id },
+        data: { paymentStatus: 'UNPAID' },
+      });
+      return;
+    }
+
+    const updatedOrder = await prisma.order.update({
+      where: { id: order.id },
+      data: {
+        paymentStatus: 'PAID',
+        paymentMethod,
+        status: 'COMPLETED',
+        completedAt: new Date(),
+      },
+      include: {
+        table: { select: { id: true, number: true } },
+      },
+    });
+
+    // Complete any open bill requests for this order
+    await prisma.billRequest.updateMany({
+      where: {
+        orderId: order.id,
+        status: { in: ['PENDING', 'PROCESSING'] },
+      },
+      data: {
+        status: 'COMPLETED',
+      },
+    });
+
+    // Close active waiter calls for this table when settled
+    if (order.tableId) {
+      await prisma.waiterCall.updateMany({
+        where: {
+          tableId: order.tableId,
+          requestType: { in: ['BILL_REQUEST', 'CANCEL_REQUEST'] },
+          status: { in: ['PENDING', 'ACKNOWLEDGED'] },
+        },
+        data: {
+          status: 'COMPLETED',
+          completedAt: new Date(),
+        },
+      });
+
+      // Only release table & close session if no other active unpaid orders exist for this table
+      const remainingOpenOrders = await prisma.order.count({
+        where: {
+          tableId: order.tableId,
+          id: { not: order.id },
+          paymentStatus: 'UNPAID',
+          status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] },
+        },
+      });
+
+      if (remainingOpenOrders === 0) {
+        await prisma.customerSession.updateMany({
+          where: {
+            tableId: order.tableId,
+            status: 'ACTIVE',
+          },
+          data: {
+            status: 'COMPLETED',
+            endedAt: new Date(),
+          },
+        });
+
+        await prisma.table.update({
+          where: { id: order.tableId },
+          data: {
+            status: 'AVAILABLE',
+            tablePin: generateTablePin(),
+          },
+        });
+      }
+    }
+
+    websocketService.cancelOrderNotifications(order.id);
+    if (order.branchId) {
+      websocketService.emitOrderStatusUpdated(updatedOrder, order.branchId);
+    }
+  }
+
   async create(data: CreatePaymentData, recordedById?: string) {
     // Validate order
     const order = await prisma.order.findUnique({
@@ -154,8 +243,10 @@ export class PaymentService {
       throw new ApiError(400, 'Cannot process payment for cancelled order');
     }
 
-    // Calculate total paid so far
-    const totalPaid = order.payments.reduce((sum, p) => sum + p.amount, 0);
+    // Calculate total paid so far (ignore pending verification or rejected attempts)
+    const totalPaid = order.payments
+      .filter((p) => p.status === 'completed')
+      .reduce((sum, p) => sum + p.amount, 0);
     const remaining = order.total - totalPaid;
 
     // Validate payment amount
@@ -181,11 +272,11 @@ export class PaymentService {
     // Amount applied to the order balance
     const paymentAmountTowardOrder = Math.min(data.amount, remaining);
 
-    // Create payment
+    // Create payment (store only order-applied amount so overpayment tips don't inflate revenue)
     const payment = await prisma.payment.create({
       data: {
         orderId: data.orderId,
-        amount: data.amount,
+        amount: paymentAmountTowardOrder,
         method: data.method,
         reference: data.reference,
         proofImageUrl: data.proofImageUrl,
@@ -208,14 +299,11 @@ export class PaymentService {
       },
     });
 
-    // Update order payment status
+    // Update order payment status & synchronize table/session lifecycle
     const newTotalPaid = totalPaid + paymentAmountTowardOrder;
-    const paymentStatus = newTotalPaid >= order.total ? 'PAID' : 'UNPAID';
+    const paymentStatus: 'UNPAID' | 'PAID' = newTotalPaid >= order.total - 0.01 ? 'PAID' : 'UNPAID';
 
-    await prisma.order.update({
-      where: { id: data.orderId },
-      data: { paymentStatus },
-    });
+    await this.finalizeOrderSettlement(order, data.method, paymentStatus);
 
     // Create Tip record if there is an overpayment (tip)
     if (tipAmount > 0) {
@@ -288,8 +376,10 @@ export class PaymentService {
       throw new ApiError(400, 'Cannot process payment for cancelled order');
     }
 
-    // Calculate total paid so far
-    const totalPaid = order.payments.reduce((sum, p) => sum + p.amount, 0);
+    // Calculate total paid so far (ignore pending verification or rejected attempts)
+    const totalPaid = order.payments
+      .filter((p) => p.status === 'completed')
+      .reduce((sum, p) => sum + p.amount, 0);
     const remaining = order.total - totalPaid;
 
     // Validate payment amount
@@ -402,35 +492,11 @@ export class PaymentService {
       }
     }
 
-    // Update order payment status
+    // Update order payment status & synchronize table/session lifecycle
     const newTotalPaid = totalPaid + paymentAmountTowardOrder; // Only count payment toward order, not tip
-    let paymentStatus: 'UNPAID' | 'PAID' = newTotalPaid >= order.total ? 'PAID' : 'UNPAID';
+    const paymentStatus: 'UNPAID' | 'PAID' = newTotalPaid >= order.total - 0.01 ? 'PAID' : 'UNPAID';
 
-    if (paymentStatus === 'PAID') {
-      // Mark order as completed and paid
-      await prisma.order.update({
-        where: { id: data.orderId },
-        data: { 
-          paymentStatus: 'PAID',
-          status: 'COMPLETED',
-          completedAt: new Date(),
-        },
-      });
-
-      // Free up the table
-      if (order.tableId) {
-        await prisma.table.update({
-          where: { id: order.tableId },
-          data: { status: 'AVAILABLE' },
-        });
-      }
-    } else {
-      // Still unpaid (partial payments not tracked)
-      await prisma.order.update({
-        where: { id: data.orderId },
-        data: { paymentStatus: 'UNPAID' },
-      });
-    }
+    await this.finalizeOrderSettlement(order, data.method, paymentStatus);
 
     return {
       payment,

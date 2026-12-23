@@ -216,6 +216,23 @@ export default function TablesPage() {
     },
   });
 
+  // Rotate 4-digit PIN mutation
+  const rotatePinMutation = useMutation({
+    mutationFn: tablesApi.rotatePin,
+    onSuccess: (updatedTable) => {
+      queryClient.invalidateQueries({ queryKey: ['tables'] });
+      setSelectedTable((prev) =>
+        prev && prev.id === updatedTable.id
+          ? { ...prev, tablePin: updatedTable.tablePin }
+          : prev
+      );
+      toast.success(`New Table ${updatedTable.number} PIN: ${updatedTable.tablePin}`);
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to rotate table PIN');
+    },
+  });
+
   // Assign waiter mutation (Manager only)
   const assignWaiterMutation = useMutation({
     mutationFn: ({ tableId, waiterId }: { tableId: string; waiterId: string }) =>
@@ -791,16 +808,30 @@ export default function TablesPage() {
                     )
                   )}
 
-                  {/* QR Active status badge */}
-                  {table.qrCodeUrl && (
-                    <div
-                      onClick={() => openQRModal(table)}
-                      className="flex items-center gap-1.5 mb-3 text-xs text-emerald-700 dark:text-[#00e676] font-medium cursor-pointer hover:underline"
-                    >
-                      <QrCode className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
-                      <span>QR Active</span>
-                    </div>
-                  )}
+                  {/* QR Active status badge + 4-digit table PIN */}
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    {table.qrCodeUrl ? (
+                      <div
+                        onClick={() => openQRModal(table)}
+                        className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-[#00e676] font-medium cursor-pointer hover:underline"
+                      >
+                        <QrCode className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
+                        <span>QR Active</span>
+                      </div>
+                    ) : (
+                      <span className="text-[11px] text-gray-400">No QR</span>
+                    )}
+
+                    {table.tablePin && (
+                      <span
+                        onClick={() => openQRModal(table)}
+                        title="4-digit PIN for seated guests ordering from landing page"
+                        className="px-2 py-0.5 rounded-md bg-emerald-100/80 dark:bg-[#0c2f21] border border-emerald-300/60 dark:border-[#145d3e] text-[11px] font-mono font-bold text-emerald-900 dark:text-[#00e676] cursor-pointer"
+                      >
+                        PIN {table.tablePin}
+                      </span>
+                    )}
+                  </div>
 
                   {/* Active Digital Session Badge if present */}
                   {hasActiveSession && (
@@ -1021,6 +1052,30 @@ export default function TablesPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
+            {/* 4-Digit Table Join PIN Card */}
+            {selectedTable && (
+              <div className="flex items-center justify-between p-3.5 rounded-xl bg-emerald-50 dark:bg-[#071a12] border border-emerald-200 dark:border-[#143225]">
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider font-semibold text-emerald-800 dark:text-[#00e676]">
+                    Seated Guest Join PIN
+                  </p>
+                  <p className="text-2xl font-mono font-extrabold tracking-widest text-gray-900 dark:text-white mt-0.5">
+                    {selectedTable.tablePin || '----'}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => rotatePinMutation.mutate(selectedTable.id)}
+                  disabled={rotatePinMutation.isPending}
+                  className="text-xs dark:border-[#143225] dark:text-gray-200 dark:hover:bg-[#0c2219] cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${rotatePinMutation.isPending ? 'animate-spin' : ''}`} />
+                  Rotate PIN
+                </Button>
+              </div>
+            )}
+
             {selectedTable?.qrCodeUrl ? (
               <>
                 <div className="flex justify-center p-6 bg-gray-50 dark:bg-white rounded-xl border border-gray-200 dark:border-[#143225]">

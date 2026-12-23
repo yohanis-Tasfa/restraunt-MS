@@ -100,6 +100,14 @@ export class MenuItemService {
             },
           },
         },
+        variants: {
+          where: { isActive: true },
+          orderBy: { price: 'asc' },
+        },
+        addons: {
+          where: { isActive: true },
+          orderBy: { name: 'asc' },
+        },
         _count: {
           select: {
             variants: true,
@@ -114,8 +122,14 @@ export class MenuItemService {
       ],
     });
 
+    const normalizedItems = items.map((item) => ({
+      ...item,
+      variants: item.variants.map((v) => ({ ...v, isAvailable: v.isActive })),
+      addons: item.addons.map((a) => ({ ...a, isAvailable: a.isActive })),
+    }));
+
     return {
-      data: items,
+      data: normalizedItems,
       pagination: {
         total,
         page,
@@ -167,7 +181,11 @@ export class MenuItemService {
       throw new ApiError(404, 'Menu item not found');
     }
 
-    return item;
+    return {
+      ...item,
+      variants: item.variants.map((v) => ({ ...v, isAvailable: v.isActive })),
+      addons: item.addons.map((a) => ({ ...a, isAvailable: a.isActive })),
+    };
   }
 
   async create(data: CreateMenuItemData) {

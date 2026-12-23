@@ -218,6 +218,7 @@ export default function KitchenPage() {
   const activeOrders = orders.filter((order: Order) => {
     const isKitchenStatus =
       order.status === OrderStatus.PENDING ||
+      order.status === OrderStatus.CONFIRMED ||
       order.status === OrderStatus.PREPARING ||
       order.status === OrderStatus.READY;
 
@@ -228,7 +229,9 @@ export default function KitchenPage() {
   });
 
   const ordersByStatus = {
-    [OrderStatus.PENDING]: activeOrders.filter((o: Order) => o.status === OrderStatus.PENDING),
+    [OrderStatus.PENDING]: activeOrders.filter(
+      (o: Order) => o.status === OrderStatus.PENDING || o.status === OrderStatus.CONFIRMED
+    ),
     [OrderStatus.PREPARING]: activeOrders.filter((o: Order) => o.status === OrderStatus.PREPARING),
     [OrderStatus.READY]: activeOrders.filter((o: Order) => o.status === OrderStatus.READY),
   };
@@ -471,12 +474,16 @@ export default function KitchenPage() {
                         const urgency = getUrgencyConfig(order.createdAt);
                         const tableText = order.table?.number
                           ? `Table ${order.table.number}`
+                          : order.type === 'DELIVERY'
+                          ? 'Delivery'
                           : order.type === 'DINE_IN'
                           ? 'Dine-In'
                           : 'Takeaway';
                         const serverName = order.createdBy
                           ? `${order.createdBy.firstName || ''} ${order.createdBy.lastName || ''}`.trim() || 'Floor Staff'
-                          : 'Floor Staff';
+                          : order.customerName
+                          ? `Online (${order.customerName})`
+                          : 'Online Pre-Paid';
                         const items = order.items || [];
                         const checkedCount = items.filter((it: any) => checkedItems[it.id]).length;
 
@@ -552,8 +559,11 @@ export default function KitchenPage() {
                                         {item.quantity}
                                       </span>
                                       <div>
-                                        <div className="font-bold flex items-center gap-1.5">
-                                          <span className="text-gray-900 dark:text-white">{item.menuItem?.name || item.name || 'Dish'}</span>
+                                        <div className="font-bold flex items-center gap-1.5 flex-wrap">
+                                          <span className="text-gray-900 dark:text-white">
+                                            {item.menuItem?.name || item.name || 'Dish'}
+                                            {item.variantName ? ` (${item.variantName})` : ''}
+                                          </span>
                                           {item.menuItem?.isSpicy && (
                                             <span className="text-[10px] px-1 bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-400 font-bold rounded">
                                               Spicy
@@ -565,6 +575,11 @@ export default function KitchenPage() {
                                             </span>
                                           )}
                                         </div>
+                                        {Array.isArray(item.addons) && item.addons.length > 0 && (
+                                          <p className="text-[11px] text-emerald-700 dark:text-[#00e676] font-medium mt-0.5">
+                                            + {item.addons.map((a: any) => (typeof a === 'string' ? a : a.name)).join(', ')}
+                                          </p>
+                                        )}
                                         {item.notes && (
                                           <p className="text-[11px] text-amber-800 dark:text-amber-300 italic mt-0.5 font-medium">
                                             Note: {item.notes}

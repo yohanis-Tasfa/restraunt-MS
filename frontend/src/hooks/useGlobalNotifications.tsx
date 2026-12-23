@@ -3,7 +3,7 @@ import { useWebSocket } from '../contexts/WebSocketContext';
 import { useAuthStore } from '../store/authStore';
 import { useNotificationStore } from '../store/notificationStore';
 import toast from 'react-hot-toast';
-import { AlertTriangle, Package, CheckCircle2, XCircle, Bell, Utensils, Receipt } from 'lucide-react';
+import { AlertTriangle, Package, CheckCircle2, XCircle, Bell, Utensils, Receipt, Ban } from 'lucide-react';
 
 export function useGlobalNotifications() {
   const { socket, isConnected } = useWebSocket();
@@ -113,33 +113,43 @@ export function useGlobalNotifications() {
       );
     };
 
-    // 3. Waiter Call Created (Customer called waiter / assistance / bill)
+    // 3. Waiter Call Created (Customer called waiter / assistance / bill / cancel request)
     // STRICT RBAC: Waiters, Managers, Admins. NEVER Cashier or Kitchen Staff!
     const handleWaiterCallCreated = (call: any) => {
       if (!['Waiter', 'Manager', 'Admin', 'Owner', 'Super Admin'].includes(userRole)) return;
 
       const tableNum = call.table?.number ? String(call.table.number).replace(/^T/i, '') : 'N/A';
       const reqType = call.requestType;
+      const isCancelRequest = reqType === 'CANCEL_REQUEST';
 
       let typeLabel = 'Customer called for assistance';
       if (reqType === 'ORDER_READY') typeLabel = 'Ready to place order';
       else if (reqType === 'BILL_REQUEST') typeLabel = 'Customer requested bill';
       else if (reqType === 'ASSISTANCE') typeLabel = 'Assistance requested';
-
-      const itemsDetail =
-        Array.isArray(call.selectedItems) && call.selectedItems.length > 0
-          ? ` (${call.selectedItems.length} items chosen)`
+      else if (isCancelRequest) {
+        const orderRef = call.selectedItems?.orderNumber
+          ? ` #${call.selectedItems.orderNumber}`
           : '';
+        const reason = call.selectedItems?.reason ? ` (${call.selectedItems.reason})` : '';
+        typeLabel = `Order cancel request${orderRef}${reason}`;
+      }
+
+      const itemList = Array.isArray(call.selectedItems)
+        ? call.selectedItems
+        : Array.isArray(call.selectedItems?.items)
+        ? call.selectedItems.items
+        : [];
+      const itemsDetail = itemList.length > 0 ? ` (${itemList.length} items chosen)` : '';
 
       addNotification({
-        type: 'WAITER_CALL',
-        title: `Table ${tableNum} Call`,
+        type: isCancelRequest ? 'CANCEL_REQUEST' : 'WAITER_CALL',
+        title: isCancelRequest ? `Table ${tableNum} Cancel Request` : `Table ${tableNum} Call`,
         message: `${typeLabel}${itemsDetail}`,
         tableNumber: tableNum,
         callId: call.id,
         link: '/admin/waiter-calls',
         targetRoles: ['Waiter', 'Manager', 'Admin', 'Owner', 'Super Admin'],
-        priority: 'high',
+        priority: isCancelRequest ? 'urgent' : 'high',
         status: 'PENDING',
       });
 
@@ -150,28 +160,44 @@ export function useGlobalNotifications() {
               toast.dismiss(t.id);
               window.location.href = '/admin/waiter-calls';
             }}
-            className={`cursor-pointer max-w-md w-full bg-white shadow-xl rounded-xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-3.5 border-l-4 border-amber-500 transition-all ${
-              t.visible ? 'animate-enter' : 'animate-leave'
-            }`}
+            className={`cursor-pointer max-w-md w-full bg-white shadow-xl rounded-xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-3.5 border-l-4 ${
+              isCancelRequest ? 'border-rose-600' : 'border-amber-500'
+            } transition-all ${t.visible ? 'animate-enter' : 'animate-leave'}`}
           >
             <div className="flex items-center gap-3">
-              <span className="p-2 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
-                <Bell className="w-5 h-5 text-amber-600" />
+              <span
+                className={`p-2 rounded-lg flex items-center justify-center shrink-0 ${
+                  isCancelRequest ? 'bg-rose-100' : 'bg-amber-100'
+                }`}
+              >
+                {isCancelRequest ? (
+                  <Ban className="w-5 h-5 text-rose-600" />
+                ) : (
+                  <Bell className="w-5 h-5 text-amber-600" />
+                )}
               </span>
               <div>
-                <p className="text-sm font-bold text-gray-900">Table {tableNum} — Waiter Call</p>
+                <p className="text-sm font-bold text-gray-900">
+                  {isCancelRequest
+                    ? `Table ${tableNum} — Cancel Request`
+                    : `Table ${tableNum} — Waiter Call`}
+                </p>
                 <p className="text-xs text-gray-600 mt-0.5">
                   {typeLabel}
                   {itemsDetail}
                 </p>
-                <p className="text-[11px] text-amber-600 font-medium mt-1">
-                  Click to open Waiter Calls →
+                <p
+                  className={`text-[11px] font-medium mt-1 ${
+                    isCancelRequest ? 'text-rose-600' : 'text-amber-600'
+                  }`}
+                >
+                  Open Waiter Calls
                 </p>
               </div>
             </div>
           </div>
         ),
-        { duration: 8000, position: 'top-right' }
+        { duration: isCancelRequest ? 10000 : 8000, position: 'top-right' }
       );
     };
 

@@ -6,16 +6,27 @@ import { ShoppingCart, Trash2, Plus, Minus, CreditCard } from 'lucide-react';
 
 interface CartSectionProps {
   onCheckout: () => void;
+  orderType?: string;
 }
 
-export default function CartSection({ onCheckout }: CartSectionProps) {
-  const { items, updateQuantity, removeItem, getItemCount, getSubtotal, getTax, getTotal } =
-    useCartStore();
+export default function CartSection({ onCheckout, orderType = 'DINE_IN' }: CartSectionProps) {
+  const {
+    items,
+    rates,
+    updateQuantity,
+    removeItem,
+    getItemCount,
+    getSubtotal,
+    getTaxAndVat,
+    getServiceCharge,
+    getTotal,
+  } = useCartStore();
 
   const itemCount = getItemCount();
   const subtotal = getSubtotal();
-  const tax = getTax();
-  const total = getTotal();
+  const taxAndVat = getTaxAndVat();
+  const serviceCharge = getServiceCharge(orderType);
+  const total = getTotal(orderType);
 
   return (
     <div className="flex flex-col h-full bg-white dark:bg-[#091a13]">
@@ -111,22 +122,34 @@ export default function CartSection({ onCheckout }: CartSectionProps) {
 
       {/* Cart Summary */}
       {items.length > 0 && (
-        <div className="border-t border-gray-200 dark:border-[#143225] p-4 space-y-3 bg-gray-50/50 dark:bg-[#07150f]">
+        <div className="border-t border-gray-200 dark:border-[#143225] p-4 space-y-2.5 bg-gray-50/50 dark:bg-[#07150f]">
           {/* Subtotal */}
           <div className="flex items-center justify-between text-sm">
             <span className="text-gray-600 dark:text-gray-400">Subtotal</span>
             <span className="font-semibold text-gray-900 dark:text-white">{subtotal.toFixed(2)} ብር</span>
           </div>
 
-          {/* Tax */}
+          {/* Tax & VAT */}
           <div className="flex items-center justify-between text-sm">
-            <span className="text-gray-600 dark:text-gray-400">Tax (15%)</span>
-            <span className="font-semibold text-gray-900 dark:text-white">{tax.toFixed(2)} ብር</span>
+            <span className="text-gray-600 dark:text-gray-400">
+              Tax & VAT ({rates.taxRate + rates.vatRate}%)
+            </span>
+            <span className="font-semibold text-gray-900 dark:text-white">{taxAndVat.toFixed(2)} ብር</span>
           </div>
+
+          {/* Dine-In Service Charge */}
+          {serviceCharge > 0 && (
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-gray-600 dark:text-gray-400">
+                Service Charge ({rates.serviceCharge}% Dine-In)
+              </span>
+              <span className="font-semibold text-gray-900 dark:text-white">{serviceCharge.toFixed(2)} ብር</span>
+            </div>
+          )}
 
           {/* Total */}
           <div className="flex items-center justify-between text-lg border-t border-gray-200 dark:border-[#143225] pt-3">
-            <span className="font-bold text-gray-900 dark:text-white">Total</span>
+            <span className="font-bold text-gray-900 dark:text-white">Est. Total</span>
             <span className="font-bold text-green-600 dark:text-[#00e676]">{total.toFixed(2)} ብር</span>
           </div>
 

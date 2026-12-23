@@ -5,6 +5,7 @@ import {
   regenerateTableQRCode,
   generateQRCodeBuffer,
 } from '../utils/qrcode';
+import { generateTablePin } from '../utils/tablePin';
 
 interface CreateTableData {
   number: string;
@@ -109,8 +110,23 @@ export class TableService {
       orderBy: [{ floorId: 'asc' }, { number: 'asc' }],
     });
 
+    // Ensure every table has a 4-digit PIN assigned
+    const tablesWithPin = await Promise.all(
+      tables.map(async (table) => {
+        if (!table.tablePin) {
+          const pin = generateTablePin();
+          await prisma.table.update({
+            where: { id: table.id },
+            data: { tablePin: pin },
+          });
+          return { ...table, tablePin: pin };
+        }
+        return table;
+      })
+    );
+
     return {
-      data: tables,
+      data: tablesWithPin,
       pagination: {
         total,
         page,
@@ -294,6 +310,7 @@ export class TableService {
       data: {
         ...data,
         status: data.status || 'AVAILABLE',
+        tablePin: generateTablePin(),
       },
       include: {
         floor: {
@@ -387,7 +404,10 @@ export class TableService {
 
     const updated = await prisma.table.update({
       where: { id },
-      data: { status },
+      data: {
+        status,
+        ...(status === 'AVAILABLE' ? { tablePin: generateTablePin() } : {}),
+      },
     });
 
     // If table is marked as AVAILABLE, also complete any lingering active customer sessions
@@ -404,6 +424,18 @@ export class TableService {
       });
     }
 
+    return updated;
+  }
+
+  async rotatePin(id: string) {
+    const table = await prisma.table.findUnique({ where: { id } });
+    if (!table) {
+      throw new ApiError(404, 'Table not found');
+    }
+    const updated = await prisma.table.update({
+      where: { id },
+      data: { tablePin: generateTablePin() },
+    });
     return updated;
   }
 

@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 
-// Local type definitions (avoiding imports to prevent cache issues)
 interface MenuItem {
   id: string;
   name: string;
@@ -34,7 +33,7 @@ export interface CartAddon {
 }
 
 export interface CartItem {
-  id: string; // Unique cart item ID (menuItemId + variantId + addons hash)
+  id: string;
   menuItemId: string;
   menuItem: MenuItem;
   quantity: number;
@@ -46,45 +45,64 @@ export interface CartItem {
   subtotal: number;
 }
 
+export interface ChargeRates {
+  taxRate: number;        // e.g. 2 (%)
+  vatRate: number;        // e.g. 15 (%)
+  serviceCharge: number;  // e.g. 10 (%) - DINE_IN only
+}
+
 interface CartStore {
   items: CartItem[];
-  
+  rates: ChargeRates;
+
   // Actions
+  setRates: (rates: Partial<ChargeRates>) => void;
   addItem: (item: Omit<CartItem, 'id' | 'subtotal'>) => void;
   removeItem: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
   updateInstructions: (itemId: string, instructions: string) => void;
   clearCart: () => void;
-  
+
   // Computed values
   getItemCount: () => number;
   getSubtotal: () => number;
+  getTaxAndVat: () => number;
+  getServiceCharge: (orderType?: string) => number;
   getTax: (taxRate?: number) => number;
-  getTotal: (taxRate?: number, discount?: number) => number;
+  getTotal: (orderTypeOrTaxRate?: string | number, discount?: number) => number;
 }
 
-// Helper to generate unique cart item ID
 const generateCartItemId = (
   menuItemId: string,
   variantId?: string,
   addons?: CartAddon[]
 ): string => {
-  const addonIds = addons?.map(a => `${a.addonId}:${a.quantity}`).sort().join(',') || '';
+  const addonIds = addons?.map((a) => `${a.addonId}:${a.quantity}`).sort().join(',') || '';
   return `${menuItemId}:${variantId || 'none'}:${addonIds}`;
 };
 
-// Helper to calculate item subtotal
 const calculateSubtotal = (
   unitPrice: number,
   quantity: number,
   addons: CartAddon[]
 ): number => {
-  const addonsTotal = addons.reduce((sum, addon) => sum + (addon.price * addon.quantity), 0);
+  const addonsTotal = addons.reduce((sum, addon) => sum + addon.price * addon.quantity, 0);
   return (unitPrice + addonsTotal) * quantity;
 };
 
 export const useCartStore = create<CartStore>((set, get) => ({
   items: [],
+  rates: {
+    taxRate: 2,
+    vatRate: 15,
+    serviceCharge: 10,
+  },
+
+  setRates: (newRates) => {
+    set((state) => ({
+      rates: { ...state.rates, ...newRates },
+    }));
+  },
 
   addItem: (newItem) => {
     const cartItemId = generateCartItemId(
@@ -100,14 +118,13 @@ export const useCartStore = create<CartStore>((set, get) => ({
     );
 
     set((state) => {
-      const existingItemIndex = state.items.findIndex(item => item.id === cartItemId);
+      const existingItemIndex = state.items.findIndex((item) => item.id === cartItemId);
 
       if (existingItemIndex >= 0) {
-        // Item exists, update quantity
         const updatedItems = [...state.items];
         const existingItem = updatedItems[existingItemIndex];
         const newQuantity = existingItem.quantity + newItem.quantity;
-        
+
         updatedItems[existingItemIndex] = {
           ...existingItem,
           quantity: newQuantity,
@@ -115,25 +132,24 @@ export const useCartStore = create<CartStore>((set, get) => ({
         };
 
         return { items: updatedItems };
-      } else {
-        // New item, add to cart
-        return {
-          items: [
-            ...state.items,
-            {
-              ...newItem,
-              id: cartItemId,
-              subtotal,
-            },
-          ],
-        };
       }
+
+      return {
+        items: [
+          ...state.items,
+          {
+            ...newItem,
+            id: cartItemId,
+            subtotal,
+          },
+        ],
+      };
     });
   },
 
   removeItem: (itemId) => {
     set((state) => ({
-      items: state.items.filter(item => item.id !== itemId),
+      items: state.items.filter((item) => item.id !== itemId),
     }));
   },
 
@@ -144,7 +160,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
     }
 
     set((state) => ({
-      items: state.items.map(item =>
+      items: state.items.map((item) =>
         item.id === itemId
           ? {
               ...item,
@@ -158,10 +174,8 @@ export const useCartStore = create<CartStore>((set, get) => ({
 
   updateInstructions: (itemId, instructions) => {
     set((state) => ({
-      items: state.items.map(item =>
-        item.id === itemId
-          ? { ...item, specialInstructions: instructions }
-          : item
+      items: state.items.map((item) =>
+        item.id === itemId ? { ...item, specialInstructions: instructions } : item
       ),
     }));
   },
@@ -178,14 +192,32 @@ export const useCartStore = create<CartStore>((set, get) => ({
     return get().items.reduce((total, item) => total + item.subtotal, 0);
   },
 
-  getTax: (taxRate = 0.15) => {
-    // Default 15% tax rate (Ethiopian VAT)
-    return get().getSubtotal() * taxRate;
+  getTaxAndVat: () => {
+    const { rates } = get();
+    const subtotal = get().getSubtotal();
+    return subtotal * ((rates.taxRate + rates.vatRate) / 100);
   },
 
-  getTotal: (taxRate = 0.15, discount = 0) => {
+  getServiceCharge: (orderType = 'DINE_IN') => {
+    if (orderType !== 'DINE_IN') return 0;
+    const { rates } = get();
+    return get().getSubtotal() * (rates.serviceCharge / 100);
+  },
+
+  getTax: (taxRate) => {
+    if (typeof taxRate === 'number') {
+      return get().getSubtotal() * taxRate;
+    }
+    return get().getTaxAndVat();
+  },
+
+  getTotal: (orderTypeOrTaxRate = 'DINE_IN', discount = 0) => {
     const subtotal = get().getSubtotal();
-    const tax = get().getTax(taxRate);
-    return subtotal + tax - discount;
+    if (typeof orderTypeOrTaxRate === 'number') {
+      return Math.max(0, subtotal + subtotal * orderTypeOrTaxRate - discount);
+    }
+    const taxAndVat = get().getTaxAndVat();
+    const serviceCharge = get().getServiceCharge(orderTypeOrTaxRate);
+    return Math.max(0, subtotal + taxAndVat + serviceCharge - discount);
   },
 }));

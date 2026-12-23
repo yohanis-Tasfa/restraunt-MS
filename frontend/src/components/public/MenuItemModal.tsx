@@ -5,14 +5,16 @@ interface MenuVariant {
   id: string;
   name: string;
   price: number;
-  isAvailable: boolean;
+  isAvailable?: boolean;
+  isActive?: boolean;
 }
 
 interface MenuAddon {
   id: string;
   name: string;
   price: number;
-  isAvailable: boolean;
+  isAvailable?: boolean;
+  isActive?: boolean;
 }
 
 interface MenuItem {
@@ -124,21 +126,24 @@ export default function MenuItemModal({ item, isOpen, onClose, onAddToCart }: Me
             <div>
               <h3 className="text-sm sm:text-base font-semibold text-white mb-2">Size Options</h3>
               <div className="grid grid-cols-2 gap-2">
-                {item.variants.map((variant) => (
+                {item.variants.map((variant) => {
+                  const available = variant.isAvailable !== false && variant.isActive !== false;
+                  return (
                   <button
                     key={variant.id}
                     onClick={() => setSelectedVariant(variant)}
-                    disabled={!variant.isAvailable}
+                    disabled={!available}
                     className={`p-2.5 sm:p-3 rounded-lg border-2 transition-all cursor-pointer ${
                       selectedVariant?.id === variant.id
                         ? 'bg-green-600 border-green-500 text-white'
                         : 'bg-gray-800 border-gray-700 text-gray-300 hover:border-green-500'
-                    } ${!variant.isAvailable ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    } ${!available ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     <div className="font-semibold text-xs sm:text-sm">{variant.name}</div>
                     <div className="text-xs text-green-300 sm:text-sm">{formatPrice(variant.price)}</div>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -148,16 +153,18 @@ export default function MenuItemModal({ item, isOpen, onClose, onAddToCart }: Me
             <div>
               <h3 className="text-sm sm:text-base font-semibold text-white mb-2">Add-ons</h3>
               <div className="space-y-1.5 sm:space-y-2">
-                {item.addons.map((addon) => (
+                {item.addons.map((addon) => {
+                  const available = addon.isAvailable !== false && addon.isActive !== false;
+                  return (
                   <button
                     key={addon.id}
                     onClick={() => toggleAddon(addon)}
-                    disabled={!addon.isAvailable}
+                    disabled={!available}
                     className={`w-full p-2.5 sm:p-3 rounded-lg border-2 transition-all flex items-center justify-between cursor-pointer ${
                       selectedAddons.find((a) => a.id === addon.id)
                         ? 'bg-green-600/20 border-green-500 text-white'
                         : 'bg-gray-800 border-gray-700 text-gray-300 hover:border-green-500'
-                    } ${!addon.isAvailable ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    } ${!available ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     <div className="flex items-center gap-2">
                       <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded border-2 flex items-center justify-center ${
@@ -171,7 +178,8 @@ export default function MenuItemModal({ item, isOpen, onClose, onAddToCart }: Me
                     </div>
                     <span className="text-green-400 text-xs sm:text-sm font-semibold">+{formatPrice(addon.price)}</span>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
