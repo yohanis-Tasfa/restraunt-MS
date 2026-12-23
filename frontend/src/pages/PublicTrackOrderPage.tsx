@@ -82,19 +82,32 @@ export default function PublicTrackOrderPage() {
       case 'READY':
         return {
           idx: 3,
-          label: order?.type === 'DELIVERY' ? 'Out for Delivery' : 'Ready for Pickup',
+          label: 'Packed at Kitchen Pass',
           desc:
             order?.type === 'DELIVERY'
-              ? 'Packed and ready for delivery rider.'
-              : 'Packed and waiting at our pickup counter.',
+              ? 'Packed and ready in the kitchen — waiting for your delivery driver to pick it up.'
+              : 'Packed and ready in the kitchen — heading to the pickup counter.',
+          icon: PackageCheck,
+        };
+      case 'HANDED_OVER':
+        return {
+          idx: 4,
+          label: order?.type === 'DELIVERY' ? 'Out for Delivery' : 'Ready at Pickup Counter',
+          desc:
+            order?.type === 'DELIVERY'
+              ? 'Kitchen handed your order to the delivery driver — on the way to you!'
+              : 'Kitchen handed your order to our front counter — ready for you to collect!',
           icon: PackageCheck,
         };
       case 'SERVED':
       case 'COMPLETED':
         return {
-          idx: 4,
-          label: 'Completed',
-          desc: 'Order handed over. Thank you for choosing Yoni Restaurant!',
+          idx: 5,
+          label: order?.type === 'DELIVERY' ? 'Delivered' : 'Picked Up',
+          desc:
+            order?.type === 'DELIVERY'
+              ? 'Delivered to you! Thank you for choosing Yoni Restaurant.'
+              : 'Picked up! Enjoy your meal from Yoni Restaurant.',
           icon: CheckCircle2,
         };
       default:
@@ -107,7 +120,10 @@ export default function PublicTrackOrderPage() {
     }
   };
 
-  const steps = ['Verify Pay', 'Queued', 'Cooking', 'Ready', 'Done'];
+  const steps =
+    order?.type === 'DELIVERY'
+      ? ['Verify', 'Queued', 'Cooking', 'Packed', 'Out for Delivery', 'Delivered']
+      : ['Verify', 'Queued', 'Cooking', 'Packed', 'At Counter', 'Picked Up'];
   const stepInfo = order ? getStepInfo(order.status) : null;
 
   return (
@@ -213,7 +229,7 @@ export default function PublicTrackOrderPage() {
                 )}
 
               {stepInfo.idx >= 0 && (
-                <div className="grid grid-cols-5 gap-1.5 text-center text-[11px]">
+                <div className="grid grid-cols-6 gap-1 text-center text-[10px] sm:text-[11px]">
                   {steps.map((lbl, idx) => (
                     <div key={lbl} className="space-y-1">
                       <div

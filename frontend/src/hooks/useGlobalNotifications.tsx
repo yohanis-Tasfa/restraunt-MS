@@ -323,12 +323,13 @@ export function useGlobalNotifications() {
         `[useGlobalNotifications] Real-time order:status_updated received: Order #${order.orderNumber} -> ${status}`
       );
 
-      if (['SERVED', 'COMPLETED', 'CANCELLED'].includes(status)) {
-        // Automatically marks notification as read (decreasing badge count) and updates status to SERVED / COMPLETED
+      if (['HANDED_OVER', 'SERVED', 'COMPLETED', 'CANCELLED'].includes(status)) {
+        // Automatically marks notification as read (decreasing badge count) when kitchen hands over or floor completes
         resolveOrderNotifications(order.id, {
-          newStatus: status,
+          newStatus: status === 'HANDED_OVER' ? 'ACKNOWLEDGED' : status,
           orderNumber: order.orderNumber ? String(order.orderNumber).slice(-6) : undefined,
           tableNumber: order.table?.number ? String(order.table.number).replace(/^T/i, '') : undefined,
+          message: status === 'HANDED_OVER' ? 'Handed over from kitchen to server / rider' : undefined,
         });
       }
     };

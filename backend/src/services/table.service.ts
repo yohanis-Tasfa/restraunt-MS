@@ -160,7 +160,7 @@ export class TableService {
         },
         orders: {
           where: {
-            status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] },
+            status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'HANDED_OVER', 'SERVED'] },
           },
           include: {
             items: {
@@ -247,7 +247,7 @@ export class TableService {
         },
         orders: {
           where: {
-            status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] },
+            status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'HANDED_OVER', 'SERVED'] },
           },
           select: {
             id: true,
@@ -460,7 +460,7 @@ export class TableService {
     const activeOrders = await prisma.order.count({
       where: {
         tableId: id,
-        status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] },
+        status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'HANDED_OVER', 'SERVED'] },
       },
     });
 
@@ -818,7 +818,7 @@ export class TableService {
         },
         orders: {
           where: {
-            status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] },
+            status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'HANDED_OVER', 'SERVED'] },
           },
           select: {
             id: true,

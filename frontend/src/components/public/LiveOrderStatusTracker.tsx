@@ -21,7 +21,14 @@ import toast from 'react-hot-toast';
 export interface ActiveOrderData {
   id: string;
   orderNumber: string;
-  status: 'PENDING' | 'CONFIRMED' | 'PREPARING' | 'READY' | 'SERVED' | 'COMPLETED';
+  status:
+    | 'PENDING'
+    | 'CONFIRMED'
+    | 'PREPARING'
+    | 'READY'
+    | 'HANDED_OVER'
+    | 'SERVED'
+    | 'COMPLETED';
   paymentStatus: 'UNPAID' | 'PAID' | 'REFUNDED';
   total: number;
   subtotal?: number;
@@ -108,8 +115,8 @@ export default function LiveOrderStatusTracker({
   // Status progression mapping:
   // 0: Pending (Received / Queued)
   // 1: Cooking (Kitchen preparing)
-  // 2: Ready (Plated / ready to serve)
-  // 3: Served (Delivered to table)
+  // 2: Ready / With Waiter (Ready at pass or picked up by waiter on way to table)
+  // 3: Served (Confirmed delivered to table by waiter)
   // 4: Bill & Pay (Completed / paid)
   const getStepIndex = (status: string, paymentStatus: string) => {
     if (paymentStatus === 'PAID') return 4;
@@ -120,6 +127,7 @@ export default function LiveOrderStatusTracker({
       case 'PREPARING':
         return 1;
       case 'READY':
+      case 'HANDED_OVER':
         return 2;
       case 'SERVED':
         return 3;
@@ -135,7 +143,14 @@ export default function LiveOrderStatusTracker({
   const steps = [
     { label: 'Pending', icon: Clock, desc: 'Order received and queued for kitchen' },
     { label: 'Cooking', icon: ChefHat, desc: 'Chef is actively preparing your dishes' },
-    { label: 'Ready', icon: CheckCircle, desc: 'Dishes are ready to be brought to your table' },
+    {
+      label: order.status === 'HANDED_OVER' ? 'With Waiter' : 'Ready',
+      icon: CheckCircle,
+      desc:
+        order.status === 'HANDED_OVER'
+          ? 'Your waiter has picked up your dishes from the kitchen and is bringing them to your table'
+          : 'Dishes are ready at the kitchen pass for your waiter',
+    },
     { label: 'Served', icon: UtensilsCrossed, desc: 'Food delivered to your table' },
     { label: 'Bill & Pay', icon: Receipt, desc: 'Ready for payment settlement' },
   ];

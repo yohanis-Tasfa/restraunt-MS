@@ -15,7 +15,7 @@ async function attachActiveOrderToCalls<T extends { tableId: string; selectedIte
     where: {
       tableId: { in: tableIds },
       paymentStatus: 'UNPAID',
-      status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] },
+      status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'HANDED_OVER', 'SERVED'] },
     },
     include: {
       items: {
@@ -174,7 +174,7 @@ export const waiterCallService = {
               where: {
                 tableId: session.tableId,
                 paymentStatus: 'UNPAID',
-                status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] },
+                status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'HANDED_OVER', 'SERVED'] },
               },
             });
 

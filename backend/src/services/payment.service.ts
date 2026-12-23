@@ -193,7 +193,7 @@ export class PaymentService {
           tableId: order.tableId,
           id: { not: order.id },
           paymentStatus: 'UNPAID',
-          status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] },
+          status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'HANDED_OVER', 'SERVED'] },
         },
       });
 

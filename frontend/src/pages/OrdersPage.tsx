@@ -268,7 +268,8 @@ export default function OrdersPage() {
       statusFilter === 'all' ||
       (statusFilter === 'awaiting_verification' && order.status === OrderStatus.AWAITING_VERIFICATION) ||
       (statusFilter === 'pending' && order.status === OrderStatus.PENDING) ||
-      (statusFilter === 'ready' && order.status === OrderStatus.READY) ||
+      (statusFilter === 'ready' &&
+        (order.status === OrderStatus.READY || order.status === OrderStatus.HANDED_OVER)) ||
       (statusFilter === 'bill_requested' && !!getBillRequestForOrder(order.id));
 
     // Payment filter
@@ -291,8 +292,14 @@ export default function OrdersPage() {
   const updateStatusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: OrderStatus }) =>
       ordersApi.updateOrderStatus(id, status),
-    onSuccess: () => {
+    onSuccess: (updatedOrder) => {
       queryClient.invalidateQueries({ queryKey: ['orders'] });
+      queryClient.invalidateQueries({ queryKey: ['kitchen-orders'] });
+      setSelectedOrder((prev) =>
+        prev && updatedOrder && prev.id === updatedOrder.id
+          ? { ...prev, status: updatedOrder.status }
+          : prev
+      );
       toast.success('Order status updated');
     },
     onError: (error: any) => {
@@ -384,10 +391,36 @@ export default function OrdersPage() {
   };
 
   const handleStatusChange = (orderId: string, status: OrderStatus) => {
-    if (['SERVED', 'COMPLETED', 'CANCELLED'].includes(status)) {
-      resolveOrderNotifications(orderId, { newStatus: status });
+    if (['HANDED_OVER', 'SERVED', 'COMPLETED', 'CANCELLED'].includes(status)) {
+      resolveOrderNotifications(orderId, {
+        newStatus: status === OrderStatus.HANDED_OVER ? 'ACKNOWLEDGED' : status,
+      });
     }
     updateStatusMutation.mutate({ id: orderId, status });
+  };
+
+  const getHandoverNextStatus = (order: Order) =>
+    order.type === 'DELIVERY' || order.type === 'TAKEAWAY' || order.type === 'ONLINE'
+      ? OrderStatus.COMPLETED
+      : OrderStatus.SERVED;
+
+  const getHandoverButtonLabel = (order: Order, compact = false) => {
+    if (order.type === 'DELIVERY') {
+      return compact ? 'Delivered' : 'Mark Delivered to Customer';
+    }
+    if (order.type === 'TAKEAWAY' || order.type === 'ONLINE') {
+      return compact ? 'Picked Up' : 'Mark Picked Up';
+    }
+    return compact ? 'Served' : 'Mark Served to Table';
+  };
+
+  const formatStatusDisplay = (order: Order) => {
+    if (order.status === OrderStatus.HANDED_OVER) {
+      if (order.type === 'DELIVERY') return 'OUT FOR DELIVERY';
+      if (order.type === 'TAKEAWAY' || order.type === 'ONLINE') return 'AT COUNTER';
+      return 'WITH WAITER';
+    }
+    return order.status;
   };
 
   const handleCancelOrder = (orderId: string) => {
@@ -418,6 +451,8 @@ export default function OrdersPage() {
         return 'bg-purple-100 text-purple-700';
       case OrderStatus.READY:
         return 'bg-green-100 text-green-700';
+      case OrderStatus.HANDED_OVER:
+        return 'bg-cyan-100 text-cyan-800 border-cyan-300';
       case OrderStatus.SERVED:
         return 'bg-teal-100 text-teal-700';
       case OrderStatus.COMPLETED:
@@ -460,7 +495,9 @@ export default function OrdersPage() {
       (o: Order) => o.status === OrderStatus.AWAITING_VERIFICATION
     ).length,
     pending: dateScopedOrders.filter((o: Order) => o.status === OrderStatus.PENDING).length,
-    ready: dateScopedOrders.filter((o: Order) => o.status === OrderStatus.READY).length,
+    ready: dateScopedOrders.filter(
+      (o: Order) => o.status === OrderStatus.READY || o.status === OrderStatus.HANDED_OVER
+    ).length,
     cancelled: dateScopedOrders.filter((o: Order) => o.status === OrderStatus.CANCELLED).length,
     completed: dateScopedOrders.filter((o: Order) => o.status === OrderStatus.COMPLETED).length,
     unpaid: dateScopedOrders.filter((o: Order) => o.paymentStatus === 'UNPAID').length,
@@ -835,12 +872,14 @@ export default function OrdersPage() {
                       {(() => {
                         const billRequest = getBillRequestForOrder(order.id);
                         const isUnpaid = order.paymentStatus === 'UNPAID';
-                        const isReady = order.status === OrderStatus.READY;
+                        const isAwaitingHandover =
+                          order.status === OrderStatus.READY ||
+                          order.status === OrderStatus.HANDED_OVER;
 
                         // Cashier Role Actions
                         if (isCashier) {
                           return (
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1 flex-wrap">
                               {order.status === OrderStatus.AWAITING_VERIFICATION ? (
                                 <Button
                                   size="sm"
@@ -853,31 +892,49 @@ export default function OrdersPage() {
                                   <ShieldCheck className="w-3.5 h-3.5" />
                                   Verify Proof
                                 </Button>
-                              ) : isUnpaid ? (
-                                <Button
-                                  size="sm"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleOpenPrintSlip(order, 'BILL');
-                                  }}
-                                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs h-7 px-2.5 gap-1 font-semibold shadow-xs"
-                                >
-                                  <Printer className="w-3.5 h-3.5" />
-                                  Print Bill
-                                </Button>
                               ) : (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleOpenPrintSlip(order, 'RECEIPT');
-                                  }}
-                                  className="border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#0c2219] text-xs h-7 px-2.5 gap-1 font-semibold"
-                                >
-                                  <Receipt className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
-                                  Receipt
-                                </Button>
+                                <>
+                                  {isAwaitingHandover && order.type !== 'DINE_IN' && (
+                                    <Button
+                                      size="sm"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleStatusChange(order.id, OrderStatus.COMPLETED);
+                                      }}
+                                      disabled={updateStatusMutation.isPending}
+                                      className="bg-green-600 hover:bg-green-700 text-white text-xs h-7 px-2 font-medium"
+                                    >
+                                      <CheckCircle className="w-3.5 h-3.5 mr-1" />
+                                      {getHandoverButtonLabel(order, true)}
+                                    </Button>
+                                  )}
+                                  {isUnpaid ? (
+                                    <Button
+                                      size="sm"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleOpenPrintSlip(order, 'BILL');
+                                      }}
+                                      className="bg-blue-600 hover:bg-blue-700 text-white text-xs h-7 px-2.5 gap-1 font-semibold shadow-xs"
+                                    >
+                                      <Printer className="w-3.5 h-3.5" />
+                                      Print Bill
+                                    </Button>
+                                  ) : (
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleOpenPrintSlip(order, 'RECEIPT');
+                                      }}
+                                      className="border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#0c2219] text-xs h-7 px-2.5 gap-1 font-semibold"
+                                    >
+                                      <Receipt className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
+                                      Receipt
+                                    </Button>
+                                  )}
+                                </>
                               )}
                             </div>
                           );
@@ -909,19 +966,26 @@ export default function OrdersPage() {
                               </Button>
                             )}
 
-                            {/* Mark as Served button - only for Waiter or Manager */}
-                            {isReady && (isWaiter || isManagerOrOwner) && (
+                            {/* Confirm delivered to customer / served to table (after kitchen READY or HANDED_OVER) */}
+                            {isAwaitingHandover && (isWaiter || isManagerOrOwner) && (
                               <Button
                                 size="sm"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  markAsServedMutation.mutate(order.id);
+                                  const nextStatus = getHandoverNextStatus(order);
+                                  if (nextStatus === OrderStatus.SERVED) {
+                                    markAsServedMutation.mutate(order.id);
+                                  } else {
+                                    handleStatusChange(order.id, nextStatus);
+                                  }
                                 }}
-                                disabled={markAsServedMutation.isPending}
+                                disabled={
+                                  markAsServedMutation.isPending || updateStatusMutation.isPending
+                                }
                                 className="bg-green-600 hover:bg-green-700 text-white text-xs h-7 px-2 font-medium"
                               >
                                 <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                                Served
+                                {getHandoverButtonLabel(order, true)}
                               </Button>
                             )}
 
@@ -1066,7 +1130,7 @@ export default function OrdersPage() {
                 <div>
                   <p className="text-sm text-gray-600 dark:text-gray-400">Status</p>
                   <Badge className={getStatusColor(selectedOrder.status)}>
-                    {selectedOrder.status}
+                    {formatStatusDisplay(selectedOrder)}
                   </Badge>
                 </div>
                 {selectedOrder.table && (
@@ -1355,10 +1419,26 @@ export default function OrdersPage() {
                   const billRequest = getBillRequestForOrder(selectedOrder.id);
                   const isUnpaid = selectedOrder.paymentStatus === 'UNPAID';
 
-                  // Cashier Role: Print Bill (if unpaid) or Print Receipt (if paid)
+                  // Cashier Role: Mark Delivery/Takeaway Delivered + Print Bill / Receipt
                   if (isCashier) {
+                    const canConfirmOffPremise =
+                      selectedOrder.type !== 'DINE_IN' &&
+                      (selectedOrder.status === OrderStatus.READY ||
+                        selectedOrder.status === OrderStatus.HANDED_OVER);
                     return (
-                      <div className="flex gap-2 w-full">
+                      <div className="flex gap-2 w-full flex-wrap">
+                        {canConfirmOffPremise && (
+                          <Button
+                            onClick={() =>
+                              handleStatusChange(selectedOrder.id, OrderStatus.COMPLETED)
+                            }
+                            disabled={updateStatusMutation.isPending}
+                            className="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold gap-1.5"
+                          >
+                            <CheckCircle className="w-4 h-4" />
+                            {getHandoverButtonLabel(selectedOrder)}
+                          </Button>
+                        )}
                         {isUnpaid ? (
                           <Button
                             onClick={() => {
@@ -1470,6 +1550,24 @@ export default function OrdersPage() {
                 })()}
 
                 {!isCashier &&
+                  (selectedOrder.status === OrderStatus.READY ||
+                    selectedOrder.status === OrderStatus.HANDED_OVER) && (
+                    <Button
+                      onClick={() =>
+                        handleStatusChange(
+                          selectedOrder.id,
+                          getHandoverNextStatus(selectedOrder)
+                        )
+                      }
+                      disabled={updateStatusMutation.isPending}
+                      className="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold"
+                    >
+                      <CheckCircle className="w-4 h-4 mr-2" />
+                      {getHandoverButtonLabel(selectedOrder)}
+                    </Button>
+                  )}
+
+                {!isCashier &&
                   selectedOrder.status !== OrderStatus.CANCELLED &&
                   selectedOrder.status !== OrderStatus.COMPLETED &&
                   selectedOrder.paymentStatus !== 'PAID' && (
@@ -1500,14 +1598,6 @@ export default function OrdersPage() {
                           className="flex-1 bg-green-600 hover:bg-green-700 text-white"
                         >
                           Mark as Ready
-                        </Button>
-                      )}
-                      {selectedOrder.status === OrderStatus.READY && (
-                        <Button
-                          onClick={() => handleStatusChange(selectedOrder.id, OrderStatus.SERVED)}
-                          className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-                        >
-                          Mark as Served
                         </Button>
                       )}
                       {selectedOrder.status === OrderStatus.SERVED && (

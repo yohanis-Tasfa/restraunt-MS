@@ -982,6 +982,7 @@ export class OrderService {
       'CONFIRMED',
       'PREPARING',
       'READY',
+      'HANDED_OVER',
       'SERVED',
       'COMPLETED',
       'CANCELLED',
@@ -1002,7 +1003,7 @@ export class OrderService {
           where: {
             tableId: order.tableId,
             id: { not: id },
-            status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] },
+            status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'HANDED_OVER', 'SERVED'] },
           },
         });
         if (otherActive === 0) {
@@ -1061,8 +1062,8 @@ export class OrderService {
       );
     }
 
-    // Cancel pending notifications when order is SERVED or COMPLETED
-    if (status === 'SERVED' || status === 'COMPLETED') {
+    // Cancel kitchen reminder notifications once handed off or settled
+    if (status === 'HANDED_OVER' || status === 'SERVED' || status === 'COMPLETED') {
       websocketService.cancelOrderNotifications(id);
     }
 
@@ -1140,7 +1141,9 @@ export class OrderService {
     );
 
     // If the order had already passed kitchen prep, return it to PREPARING so the new items appear on KDS
-    const nextStatus = ['READY', 'SERVED'].includes(order.status) ? 'PREPARING' : order.status;
+    const nextStatus = ['READY', 'HANDED_OVER', 'SERVED'].includes(order.status)
+      ? 'PREPARING'
+      : order.status;
 
     const updated = await prisma.$transaction(async (tx) => {
       await tx.orderItem.createMany({
@@ -1275,10 +1278,10 @@ export class OrderService {
       throw new ApiError(400, 'Order is already cancelled');
     }
 
-    // Kitchen stage guard: once kitchen started cooking (PREPARING/READY/SERVED), only Manager/Owner can cancel
+    // Kitchen stage guard: once kitchen started cooking (PREPARING/READY/HANDED_OVER/SERVED), only Manager/Owner can cancel
     const userRole = user?.role?.name || '';
     const isManagerOrOwner = ['Owner', 'Manager', 'Admin', 'Super Admin'].includes(userRole);
-    if (['PREPARING', 'READY', 'SERVED'].includes(order.status) && !isManagerOrOwner) {
+    if (['PREPARING', 'READY', 'HANDED_OVER', 'SERVED'].includes(order.status) && !isManagerOrOwner) {
       throw new ApiError(
         403,
         `Order is currently ${order.status} in the kitchen. Manager approval is required to cancel an order already in preparation.`
@@ -1334,7 +1337,7 @@ export class OrderService {
           where: {
             tableId: order.tableId,
             id: { not: id },
-            status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'] },
+            status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'HANDED_OVER', 'SERVED'] },
           },
         });
 

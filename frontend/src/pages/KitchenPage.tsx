@@ -132,7 +132,10 @@ export default function KitchenPage() {
 
   const orders = data?.data || [];
   const historyOrders = (historyData?.data || []).filter(
-    (o: Order) => o.status === OrderStatus.SERVED || o.status === OrderStatus.COMPLETED
+    (o: Order) =>
+      o.status === OrderStatus.HANDED_OVER ||
+      o.status === OrderStatus.SERVED ||
+      o.status === OrderStatus.COMPLETED
   );
 
   // Real-time WebSocket listeners
@@ -191,9 +194,11 @@ export default function KitchenPage() {
       queryClient.invalidateQueries({ queryKey: ['kitchen-orders'] });
       queryClient.invalidateQueries({ queryKey: ['kitchen-orders-history'] });
       if (variables.status === OrderStatus.READY) {
-        toast.success('Order marked READY! Waiter notified.');
+        toast.success('Order marked READY! Waiter / counter notified.');
+      } else if (variables.status === OrderStatus.HANDED_OVER) {
+        toast.success('Handed over from kitchen! Now with waiter / delivery rider.');
       } else if (variables.status === OrderStatus.SERVED) {
-        toast.success('Order handed over to floor server!');
+        toast.success('Order marked as served!');
       } else {
         toast.success('Order status updated');
       }
@@ -649,20 +654,32 @@ export default function KitchenPage() {
                               {/* 3. Ready Column Actions (Clearable, Re-Ring, Recall) */}
                               {status === OrderStatus.READY && (
                                 <>
-                                  {/* Mark Handed Over / Served: Clears the ticket! */}
+                                  {/* Kitchen Handover: gives order to Waiter / Delivery Rider / Counter (NOT customer-delivered yet) */}
                                   <Button
                                     className="flex-1 h-9 text-xs font-extrabold bg-green-700 hover:bg-green-800 text-white shadow-2xs gap-1.5 cursor-pointer"
                                     onClick={() =>
                                       updateStatusMutation.mutate({
                                         orderId: order.id,
-                                        status: OrderStatus.SERVED,
+                                        status: OrderStatus.HANDED_OVER,
                                       })
                                     }
                                     disabled={updateStatusMutation.isPending}
-                                    title="Food picked up by server: Clear ticket from screen"
+                                    title={
+                                      order.type === 'DELIVERY'
+                                        ? 'Hand packed bag to delivery rider (clears from KDS pass)'
+                                        : order.type === 'TAKEAWAY' || order.type === 'ONLINE'
+                                        ? 'Hand packed order to front counter'
+                                        : 'Hand plated food to waiter (waiter confirms delivered to table)'
+                                    }
                                   >
                                     <CheckCircle2 className="w-4 h-4" />
-                                    <span>Handed Over (Clear)</span>
+                                    <span>
+                                      {order.type === 'DELIVERY'
+                                        ? 'Hand to Delivery'
+                                        : order.type === 'TAKEAWAY' || order.type === 'ONLINE'
+                                        ? 'Hand to Counter'
+                                        : 'Hand to Waiter'}
+                                    </span>
                                   </Button>
 
                                   {/* Re-ring waiter */}

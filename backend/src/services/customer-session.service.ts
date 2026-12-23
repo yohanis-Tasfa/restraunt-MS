@@ -360,7 +360,7 @@ export const customerSessionService = {
         tableId: table.id,
         paymentStatus: 'UNPAID',
         status: {
-          in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'],
+          in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'HANDED_OVER', 'SERVED'],
         },
       },
       include: {

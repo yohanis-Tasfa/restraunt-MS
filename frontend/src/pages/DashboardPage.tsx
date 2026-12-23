@@ -486,6 +486,8 @@ export default function DashboardPage() {
         ? 'Paid'
         : o.status === 'PREPARING'
         ? 'Preparing'
+        : o.status === 'HANDED_OVER'
+        ? 'Pending'
         : o.status === 'SERVED'
         ? 'Served'
         : o.status === 'CANCELLED'
