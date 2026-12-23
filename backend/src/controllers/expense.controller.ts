@@ -3,6 +3,7 @@ import { expenseService } from '../services/expense.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 export const expenseController = {
   getAll: asyncHandler(async (req: Request, res: Response) => {
@@ -22,7 +23,7 @@ export const expenseController = {
   }),
 
   getById: asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = getParam(req, 'id');
 
     const expense = await expenseService.getById(id);
 
@@ -51,7 +52,7 @@ export const expenseController = {
   }),
 
   update: asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = getParam(req, 'id');
     const { category, amount, description, reference, attachment, date, status } = req.body;
 
     const expense = await expenseService.update(id, {
@@ -68,7 +69,7 @@ export const expenseController = {
   }),
 
   delete: asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = getParam(req, 'id');
 
     await expenseService.delete(id);
 
@@ -86,7 +87,7 @@ export const expenseController = {
     res.status(200).json(new ApiResponse(200, stats, 'Expense stats fetched successfully'));
   }),
 
-  getCategories: asyncHandler(async (req: Request, res: Response) => {
+  getCategories: asyncHandler(async (_req: Request, res: Response) => {
     const categories = await expenseService.getCategories();
 
     res.status(200).json(new ApiResponse(200, categories, 'Categories fetched successfully'));

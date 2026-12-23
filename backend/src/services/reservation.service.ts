@@ -1,3 +1,4 @@
+import { ReservationStatus } from '@prisma/client';
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 
@@ -423,7 +424,7 @@ export class ReservationService {
 
     const updated = await prisma.reservation.update({
       where: { id },
-      data: { status },
+      data: { status: status as ReservationStatus },
     });
 
     // Get all table IDs for this reservation

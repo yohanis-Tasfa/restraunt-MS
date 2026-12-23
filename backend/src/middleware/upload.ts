@@ -31,7 +31,7 @@ export const upload = multer({
   limits: {
     fileSize: 5 * 1024 * 1024, // 5MB limit
   },
-  fileFilter: (req, file, cb) => {
+  fileFilter: (_req, file, cb) => {
     // Check file type
     if (file.mimetype.startsWith('image/')) {
       cb(null, true);
@@ -47,7 +47,7 @@ export const profileUpload = multer({
   limits: {
     fileSize: 5 * 1024 * 1024, // 5MB limit
   },
-  fileFilter: (req, file, cb) => {
+  fileFilter: (_req, file, cb) => {
     // Check file type
     if (file.mimetype.startsWith('image/')) {
       cb(null, true);

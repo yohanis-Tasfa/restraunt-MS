@@ -39,9 +39,9 @@ export const profileController = {
       }
 
       await profileService.changePassword(userId, currentPassword, newPassword);
-      res.json({ message: 'Password changed successfully' });
+      return res.json({ message: 'Password changed successfully' });
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      return res.status(400).json({ error: error.message });
     }
   },
 
@@ -55,9 +55,9 @@ export const profileController = {
       }
 
       const profile = await profileService.uploadProfilePicture(userId, req.file);
-      res.json(profile);
+      return res.json(profile);
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      return res.status(400).json({ error: error.message });
     }
   },
 

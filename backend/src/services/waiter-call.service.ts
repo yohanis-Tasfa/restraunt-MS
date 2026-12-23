@@ -313,7 +313,7 @@ export const waiterCallService = {
   async updateCallStatus(
     id: string,
     status: 'PENDING' | 'ACKNOWLEDGED' | 'COMPLETED' | 'CANCELLED',
-    waiterId?: string,
+    _waiterId?: string,
     notes?: string
   ) {
     const updateData: any = { status };
@@ -507,7 +507,7 @@ export const waiterCallService = {
       acknowledgedCalls,
       completedCalls,
       cancelledCalls,
-      averageResponseTime,
+      acknowledgedCallRecords,
     ] = await Promise.all([
       // Total calls
       prisma.waiterCall.count({ where }),
@@ -532,17 +532,26 @@ export const waiterCallService = {
         where: { ...where, status: 'CANCELLED' },
       }),
 
-      // Average response time (time between creation and acknowledgment)
-      prisma.$queryRaw`
-        SELECT AVG(EXTRACT(EPOCH FROM ("acknowledgedAt" - "createdAt")) / 60) as avg_response_minutes
-        FROM "WaiterCall"
-        WHERE "acknowledgedAt" IS NOT NULL
-        ${waiterId ? prisma.$queryRawUnsafe(`AND "waiterId" = '${waiterId}'`) : prisma.$queryRawUnsafe('')}
-        ${branchId ? prisma.$queryRawUnsafe(`AND "tableId" IN (SELECT id FROM "Table" WHERE "branchId" = '${branchId}')`) : prisma.$queryRawUnsafe('')}
-        ${startDate ? prisma.$queryRawUnsafe(`AND "createdAt" >= '${startDate}'`) : prisma.$queryRawUnsafe('')}
-        ${endDate ? prisma.$queryRawUnsafe(`AND "createdAt" <= '${endDate}'`) : prisma.$queryRawUnsafe('')}
-      `,
+      // Response times (for acknowledged calls)
+      prisma.waiterCall.findMany({
+        where: {
+          ...where,
+          acknowledgedAt: { not: null },
+        },
+        select: {
+          createdAt: true,
+          acknowledgedAt: true,
+        },
+      }),
     ]);
+
+    const averageResponseMinutes =
+      acknowledgedCallRecords.length > 0
+        ? acknowledgedCallRecords.reduce((sum, item) => {
+            if (!item.acknowledgedAt) return sum;
+            return sum + (item.acknowledgedAt.getTime() - item.createdAt.getTime()) / 60000;
+          }, 0) / acknowledgedCallRecords.length
+        : 0;
 
     // Get calls by request type
     const callsByType = await prisma.waiterCall.groupBy({
@@ -557,7 +566,7 @@ export const waiterCallService = {
       acknowledgedCalls,
       completedCalls,
       cancelledCalls,
-      averageResponseMinutes: averageResponseTime?.[0]?.avg_response_minutes || 0,
+      averageResponseMinutes,
       callsByType: callsByType.map((item) => ({
         type: item.requestType,
         count: item._count,

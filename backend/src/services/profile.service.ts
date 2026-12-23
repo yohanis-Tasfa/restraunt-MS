@@ -1,6 +1,5 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
-import { uploadToCloudinary } from '../config/cloudinary';
 
 const prisma = new PrismaClient();
 

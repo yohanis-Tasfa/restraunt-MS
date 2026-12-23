@@ -16,7 +16,7 @@ class WebSocketService {
   initialize(httpServer: HTTPServer) {
     this.io = new Server(httpServer, {
       cors: {
-        origin: (origin, callback) => callback(null, true),
+        origin: (_origin, callback) => callback(null, true),
         credentials: true,
       },
     });
@@ -233,7 +233,7 @@ class WebSocketService {
   }
 
   // Tip notification events
-  emitTipReceived(tip: any, waiterId: string, branchId: string, restaurantId: string) {
+  emitTipReceived(tip: any, waiterId: string, branchId: string, _restaurantId: string) {
     if (!this.io) return;
 
     const data = {
@@ -251,7 +251,7 @@ class WebSocketService {
     console.log(`Emitted tip:received to user:${waiterId} - Amount: ${tip.amount} ETB`);
   }
 
-  emitTipPaid(tip: any, waiterId: string, branchId: string, restaurantId: string) {
+  emitTipPaid(tip: any, waiterId: string, _branchId: string, _restaurantId: string) {
     if (!this.io) return;
 
     const data = {

@@ -509,7 +509,8 @@ export class UserService {
             },
           });
         } else if (data.bankAccount || data.salary) {
-          const userRole = await prisma.role.findUnique({ where: { id: user.roleId || existingUser.roleId } });
+          const roleIdToUse = user.role?.id || existingUser.roleId;
+          const userRole = await prisma.role.findUnique({ where: { id: roleIdToUse } });
           await prisma.employee.create({
             data: {
               userId: id,

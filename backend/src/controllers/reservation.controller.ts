@@ -3,6 +3,7 @@ import { ReservationService } from '../services/reservation.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 const reservationService = new ReservationService();
 
@@ -25,7 +26,7 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getById = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const reservation = await reservationService.getById(id);
 
@@ -57,7 +58,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const update = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const data = { ...req.body };
 
   if (data.reservationDate) data.reservationDate = new Date(data.reservationDate);
@@ -71,7 +72,7 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const updateStatus = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { status } = req.body;
 
   if (!status) {
@@ -86,7 +87,7 @@ export const updateStatus = asyncHandler(async (req: Request, res: Response) => 
 });
 
 export const cancel = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { reason } = req.body;
 
   const reservation = await reservationService.cancel(id, reason);
@@ -97,7 +98,7 @@ export const cancel = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const deleteReservation = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const result = await reservationService.delete(id);
 

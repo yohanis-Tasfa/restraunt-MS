@@ -3,6 +3,7 @@ import { MenuVariantService } from '../services/menu-variant.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 const variantService = new MenuVariantService();
 
@@ -17,7 +18,7 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getById = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const variant = await variantService.getById(id);
 
@@ -46,7 +47,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const update = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const data = { ...req.body };
 
   if (data.price) data.price = parseFloat(data.price);
@@ -59,7 +60,7 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const remove = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const result = await variantService.delete(id);
 

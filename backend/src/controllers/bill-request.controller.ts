@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { BillRequestService } from '../services/bill-request.service';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 import { BillRequestQueryParams, CreateBillRequestData, ProcessBillRequestData } from '../types/bill-request.types';
 
 const billRequestService = new BillRequestService();
@@ -35,7 +36,7 @@ export const getBillRequests = asyncHandler(async (req: Request, res: Response) 
 });
 
 export const getBillRequest = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const billRequest = await billRequestService.getById(id);
 
@@ -64,7 +65,7 @@ export const createBillRequest = asyncHandler(async (req: Request, res: Response
 });
 
 export const processBillRequest = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const data: ProcessBillRequestData = req.body;
   const user = req.user!;
 
@@ -83,7 +84,7 @@ export const processBillRequest = asyncHandler(async (req: Request, res: Respons
 });
 
 export const completeBillRequest = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { billId } = req.body;
   const user = req.user!;
 
@@ -102,7 +103,7 @@ export const completeBillRequest = asyncHandler(async (req: Request, res: Respon
 });
 
 export const cancelBillRequest = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { reason } = req.body;
 
   const billRequest = await billRequestService.cancel(id, reason);

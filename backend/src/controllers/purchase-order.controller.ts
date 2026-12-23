@@ -3,6 +3,7 @@ import { PurchaseOrderService } from '../services/purchase-order.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 const purchaseOrderService = new PurchaseOrderService();
 
@@ -24,7 +25,7 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getById = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const order = await purchaseOrderService.getById(id);
 
@@ -53,7 +54,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const update = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const order = await purchaseOrderService.update(id, req.body);
 
@@ -63,7 +64,7 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const updateStatus = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { status } = req.body;
 
   if (!status) {
@@ -78,7 +79,7 @@ export const updateStatus = asyncHandler(async (req: Request, res: Response) => 
 });
 
 export const receiveGoods = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { items } = req.body;
 
   if (!items || items.length === 0) {
@@ -93,7 +94,7 @@ export const receiveGoods = asyncHandler(async (req: Request, res: Response) => 
 });
 
 export const cancel = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { reason } = req.body;
 
   const order = await purchaseOrderService.cancel(id, reason);

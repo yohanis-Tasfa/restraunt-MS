@@ -3,6 +3,7 @@ import { MenuItemService } from '../services/menu-item.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 const itemService = new MenuItemService();
 
@@ -37,7 +38,7 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getById = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const item = await itemService.getById(id);
 
@@ -95,7 +96,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const update = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const data = { ...req.body };
 
   // Convert numeric strings to numbers
@@ -111,7 +112,7 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const toggleAvailability = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { isAvailable } = req.body;
 
   if (isAvailable === undefined) {
@@ -130,7 +131,7 @@ export const toggleAvailability = asyncHandler(async (req: Request, res: Respons
 });
 
 export const remove = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const result = await itemService.delete(id);
 
@@ -140,7 +141,7 @@ export const remove = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getVariants = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const variants = await itemService.getVariants(id);
 
@@ -150,7 +151,7 @@ export const getVariants = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getAddons = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const addons = await itemService.getAddons(id);
 

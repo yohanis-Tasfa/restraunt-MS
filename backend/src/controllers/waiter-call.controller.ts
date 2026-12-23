@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { waiterCallService } from '../services/waiter-call.service';
+import { getParam } from '../utils/request';
 
 export const waiterCallController = {
   // Create a new waiter call (customer calls waiter)
@@ -17,32 +18,32 @@ export const waiterCallController = {
         selectedItems,
       });
 
-      res.status(201).json(call);
+      return res.status(201).json(call);
     } catch (error) {
-      next(error);
+      return next(error);
     }
   },
 
   // Get call by ID
   async getCall(req: Request, res: Response, next: NextFunction) {
     try {
-      const { id } = req.params;
+      const id = getParam(req, 'id');
       const call = await waiterCallService.getCallById(id);
 
       if (!call) {
         return res.status(404).json({ message: 'Waiter call not found' });
       }
 
-      res.json(call);
+      return res.json(call);
     } catch (error) {
-      next(error);
+      return next(error);
     }
   },
 
   // Get calls for a waiter
   async getCallsForWaiter(req: Request, res: Response, next: NextFunction) {
     try {
-      const { waiterId } = req.params;
+      const waiterId = getParam(req, 'waiterId');
       const { status } = req.query;
 
       const calls = await waiterCallService.getCallsForWaiter(
@@ -59,7 +60,7 @@ export const waiterCallController = {
   // Get calls for a session
   async getCallsForSession(req: Request, res: Response, next: NextFunction) {
     try {
-      const { sessionId } = req.params;
+      const sessionId = getParam(req, 'sessionId');
       const calls = await waiterCallService.getCallsForSession(sessionId);
 
       res.json(calls);
@@ -71,7 +72,7 @@ export const waiterCallController = {
   // Update call status (waiter acknowledges or completes)
   async updateCallStatus(req: Request, res: Response, next: NextFunction) {
     try {
-      const { id } = req.params;
+      const id = getParam(req, 'id');
       const { status, notes } = req.body;
       const waiterId = req.user?.id;
 
@@ -81,16 +82,16 @@ export const waiterCallController = {
 
       const call = await waiterCallService.updateCallStatus(id, status, waiterId, notes);
 
-      res.json(call);
+      return res.json(call);
     } catch (error) {
-      next(error);
+      return next(error);
     }
   },
 
   // Cancel call
   async cancelCall(req: Request, res: Response, next: NextFunction) {
     try {
-      const { id } = req.params;
+      const id = getParam(req, 'id');
       const { reason } = req.body;
 
       const call = await waiterCallService.cancelCall(id, reason);
@@ -104,7 +105,7 @@ export const waiterCallController = {
   // Get pending calls for a branch
   async getPendingCallsByBranch(req: Request, res: Response, next: NextFunction) {
     try {
-      const { branchId } = req.params;
+      const branchId = getParam(req, 'branchId');
       const calls = await waiterCallService.getPendingCallsByBranch(branchId);
 
       res.json(calls);
@@ -170,7 +171,7 @@ export const waiterCallController = {
   // Get calls for a table
   async getCallsForTable(req: Request, res: Response, next: NextFunction) {
     try {
-      const { tableId } = req.params;
+      const tableId = getParam(req, 'tableId');
       const calls = await waiterCallService.getCallsForTable(tableId);
 
       res.json(calls);
@@ -182,7 +183,7 @@ export const waiterCallController = {
   // Acknowledge call
   async acknowledgeCall(req: Request, res: Response, next: NextFunction) {
     try {
-      const { id } = req.params;
+      const id = getParam(req, 'id');
       const { notes } = req.body;
       const waiterId = req.user?.id;
 
@@ -197,7 +198,7 @@ export const waiterCallController = {
   // Complete call
   async completeCall(req: Request, res: Response, next: NextFunction) {
     try {
-      const { id } = req.params;
+      const id = getParam(req, 'id');
       const { notes } = req.body;
       const waiterId = req.user?.id;
 
@@ -212,7 +213,7 @@ export const waiterCallController = {
   // Update call notes
   async updateNotes(req: Request, res: Response, next: NextFunction) {
     try {
-      const { id } = req.params;
+      const id = getParam(req, 'id');
       const { notes } = req.body;
 
       const call = await waiterCallService.updateNotes(id, notes);

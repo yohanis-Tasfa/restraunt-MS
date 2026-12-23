@@ -3,6 +3,7 @@ import { InventoryService } from '../services/inventory.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 const inventoryService = new InventoryService();
 
@@ -24,7 +25,7 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getById = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const item = await inventoryService.getById(id);
 
@@ -74,7 +75,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const update = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const data = { ...req.body };
 
   // Convert numeric strings
@@ -91,7 +92,7 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const remove = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const result = await inventoryService.delete(id);
 
@@ -101,7 +102,7 @@ export const remove = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const addMovement = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { 
     type, 
     quantity, 
@@ -159,7 +160,7 @@ export const getExpiring = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getMovements = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { page, limit } = req.query;
 
   const result = await inventoryService.getMovements(id, {

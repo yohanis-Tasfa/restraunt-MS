@@ -1,6 +1,5 @@
 import prisma from '../config/database';
 import { extractTableIdFromQRCode } from '../utils/qrcode';
-import { websocketService } from './websocket.service';
 import { ApiError } from '../utils/ApiError';
 import { generateTablePin } from '../utils/tablePin';
 
@@ -644,7 +643,7 @@ export const customerSessionService = {
       completedSessions,
       abandonedSessions,
       averageGuestCount,
-      averageDuration,
+      completedSessionDurations,
     ] = await Promise.all([
       // Total sessions
       prisma.customerSession.count({ where }),
@@ -672,16 +671,27 @@ export const customerSessionService = {
         },
       }),
 
-      // Average session duration (for completed sessions only)
-      prisma.$queryRaw`
-        SELECT AVG(EXTRACT(EPOCH FROM ("endedAt" - "startedAt")) / 60) as avg_duration_minutes
-        FROM "CustomerSession"
-        WHERE status = 'COMPLETED'
-        ${branchId ? prisma.$queryRawUnsafe(`AND "tableId" IN (SELECT id FROM "Table" WHERE "branchId" = '${branchId}')`) : prisma.$queryRawUnsafe('')}
-        ${startDate ? prisma.$queryRawUnsafe(`AND "startedAt" >= '${startDate}'`) : prisma.$queryRawUnsafe('')}
-        ${endDate ? prisma.$queryRawUnsafe(`AND "startedAt" <= '${endDate}'`) : prisma.$queryRawUnsafe('')}
-      `,
+      // Session durations (for completed sessions with endedAt)
+      prisma.customerSession.findMany({
+        where: {
+          ...where,
+          status: 'COMPLETED',
+          endedAt: { not: null },
+        },
+        select: {
+          startedAt: true,
+          endedAt: true,
+        },
+      }),
     ]);
+
+    const averageDurationMinutes =
+      completedSessionDurations.length > 0
+        ? completedSessionDurations.reduce((sum, s) => {
+            if (!s.endedAt) return sum;
+            return sum + (s.endedAt.getTime() - s.startedAt.getTime()) / 60000;
+          }, 0) / completedSessionDurations.length
+        : 0;
 
     return {
       totalSessions,
@@ -689,7 +699,7 @@ export const customerSessionService = {
       completedSessions,
       abandonedSessions,
       averageGuestCount: averageGuestCount._avg.guestCount || 0,
-      averageDurationMinutes: averageDuration?.[0]?.avg_duration_minutes || 0,
+      averageDurationMinutes,
     };
   },
 };

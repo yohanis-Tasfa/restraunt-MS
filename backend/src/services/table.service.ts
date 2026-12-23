@@ -542,7 +542,7 @@ export class TableService {
     };
   }
 
-  async unmerge(id: string) {
+  async unmerge(_id: string) {
     // This would require additional schema changes to track merged tables
     // For now, just return an error
     throw new ApiError(400, 'Table unmerging requires additional implementation');

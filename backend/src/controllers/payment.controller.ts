@@ -3,6 +3,7 @@ import { PaymentService } from '../services/payment.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 const paymentService = new PaymentService();
 
@@ -24,7 +25,7 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getById = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const payment = await paymentService.getById(id);
 
@@ -59,7 +60,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const refund = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { reason, amount } = req.body;
 
   if (!reason) {

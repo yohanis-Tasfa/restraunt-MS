@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { TipService } from '../services/tip.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
-import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 const tipService = new TipService();
 
@@ -25,7 +25,7 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getById = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const tip = await tipService.getById(id);
 
@@ -82,7 +82,7 @@ export const getMyTipSummary = asyncHandler(async (req: Request, res: Response) 
 });
 
 export const markAsPaid = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { notes } = req.body;
   const paidById = req.user.id; // Manager/Cashier who is paying
 

@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { customerSessionService } from '../services/customer-session.service';
+import { getParam } from '../utils/request';
 
 export const customerSessionController = {
   // Create or get session by table number + 4-digit Table PIN (for seated guests via landing page)
@@ -19,9 +20,9 @@ export const customerSessionController = {
         guestCount: guestCount || 1,
       });
 
-      res.status(200).json(session);
+      return res.status(200).json(session);
     } catch (error) {
-      next(error);
+      return next(error);
     }
   },
 
@@ -41,41 +42,41 @@ export const customerSessionController = {
         guestCount: guestCount || 1,
       });
 
-      res.status(201).json(session);
+      return res.status(201).json(session);
     } catch (error) {
-      next(error);
+      return next(error);
     }
   },
 
   // Get session by ID
   async getSession(req: Request, res: Response, next: NextFunction) {
     try {
-      const { id } = req.params;
+      const id = getParam(req, 'id');
       const session = await customerSessionService.getSessionById(id);
 
       if (!session) {
         return res.status(404).json({ message: 'Session not found' });
       }
 
-      res.json(session);
+      return res.json(session);
     } catch (error) {
-      next(error);
+      return next(error);
     }
   },
 
   // Get session by QR code
   async getSessionByQRCode(req: Request, res: Response, next: NextFunction) {
     try {
-      const { qrCode } = req.params;
+      const qrCode = getParam(req, 'qrCode');
       const session = await customerSessionService.getSessionByQRCode(qrCode);
 
       if (!session) {
         return res.status(404).json({ message: 'Session not found' });
       }
 
-      res.json(session);
+      return res.json(session);
     } catch (error) {
-      next(error);
+      return next(error);
     }
   },
 
@@ -117,23 +118,23 @@ export const customerSessionController = {
   // Get active session for a table
   async getActiveSessionByTable(req: Request, res: Response, next: NextFunction) {
     try {
-      const { tableId } = req.params;
+      const tableId = getParam(req, 'tableId');
       const session = await customerSessionService.getActiveSessionByTable(tableId);
 
       if (!session) {
         return res.status(404).json({ message: 'No active session found for this table' });
       }
 
-      res.json(session);
+      return res.json(session);
     } catch (error) {
-      next(error);
+      return next(error);
     }
   },
 
   // Update session (add items, update guest count, etc.)
   async updateSession(req: Request, res: Response, next: NextFunction) {
     try {
-      const { id } = req.params;
+      const id = getParam(req, 'id');
       const updateData = req.body;
 
       const session = await customerSessionService.updateSession(id, updateData);
@@ -147,7 +148,7 @@ export const customerSessionController = {
   // End session (when order is completed or customer leaves)
   async endSession(req: Request, res: Response, next: NextFunction) {
     try {
-      const { id } = req.params;
+      const id = getParam(req, 'id');
       const session = await customerSessionService.endSession(id);
 
       res.json(session);

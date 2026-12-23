@@ -18,7 +18,7 @@ declare global {
   }
 }
 
-export const authenticate = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+export const authenticate = asyncHandler(async (req: Request, _res: Response, next: NextFunction) => {
   const token = req.headers.authorization?.replace('Bearer ', '');
 
   if (!token) {
@@ -72,7 +72,7 @@ export const verifyToken = (token: string) => {
 };
 
 export const authorize = (...permissionsOrRoles: (string | string[])[]) => {
-  return (req: Request, res: Response, next: NextFunction) => {
+  return (req: Request, _res: Response, next: NextFunction) => {
     if (!req.user) {
       throw new ApiError(401, 'Unauthorized');
     }
@@ -113,7 +113,7 @@ export const authorize = (...permissionsOrRoles: (string | string[])[]) => {
 };
 
 export const requireRole = (...allowedRoles: (string | string[])[]) => {
-  return (req: Request, res: Response, next: NextFunction) => {
+  return (req: Request, _res: Response, next: NextFunction) => {
     if (!req.user) {
       throw new ApiError(401, 'Unauthorized');
     }

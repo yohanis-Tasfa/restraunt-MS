@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { employeeService } from '../services/employee.service';
+import { getParam } from '../utils/request';
 
 export const employeeController = {
   // Create employee
@@ -43,7 +44,7 @@ export const employeeController = {
   // Get employee by ID
   async getEmployeeById(req: Request, res: Response) {
     try {
-      const employee = await employeeService.getEmployeeById(req.params.id);
+      const employee = await employeeService.getEmployeeById(getParam(req, 'id'));
       res.json(employee);
     } catch (error: any) {
       res.status(404).json({ error: error.message });
@@ -53,7 +54,7 @@ export const employeeController = {
   // Update employee
   async updateEmployee(req: Request, res: Response) {
     try {
-      const employee = await employeeService.updateEmployee(req.params.id, req.body);
+      const employee = await employeeService.updateEmployee(getParam(req, 'id'), req.body);
       res.json(employee);
     } catch (error: any) {
       res.status(400).json({ error: error.message });
@@ -63,7 +64,7 @@ export const employeeController = {
   // Delete employee
   async deleteEmployee(req: Request, res: Response) {
     try {
-      const result = await employeeService.deleteEmployee(req.params.id);
+      const result = await employeeService.deleteEmployee(getParam(req, 'id'));
       res.json(result);
     } catch (error: any) {
       res.status(404).json({ error: error.message });
@@ -71,7 +72,7 @@ export const employeeController = {
   },
 
   // Get employee statistics
-  async getEmployeeStats(req: Request, res: Response) {
+  async getEmployeeStats(_req: Request, res: Response) {
     try {
       const stats = await employeeService.getEmployeeStats();
       res.json(stats);
@@ -111,7 +112,7 @@ export const employeeController = {
   async updatePayrollStatus(req: Request, res: Response) {
     try {
       const { status } = req.body;
-      const payroll = await employeeService.updatePayrollStatus(req.params.id, status, req.user?.id);
+      const payroll = await employeeService.updatePayrollStatus(getParam(req, 'id'), status, req.user?.id);
       res.json(payroll);
     } catch (error: any) {
       res.status(400).json({ error: error.message });

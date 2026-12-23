@@ -3,6 +3,7 @@ import { CustomerService } from '../services/customer.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 const customerService = new CustomerService();
 
@@ -23,7 +24,7 @@ export const getAllCustomers = asyncHandler(async (req: Request, res: Response) 
 });
 
 export const getCustomerById = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const customer = await customerService.getById(id);
   res.json(new ApiResponse(200, customer, 'Customer retrieved successfully'));
 });
@@ -44,7 +45,7 @@ export const createCustomer = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const updateCustomer = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const data = req.body;
 
   const customer = await customerService.update(id, data);
@@ -52,13 +53,13 @@ export const updateCustomer = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const deleteCustomer = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const result = await customerService.delete(id);
   res.json(new ApiResponse(200, result, result.message));
 });
 
 export const getCustomerOrders = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { page, limit } = req.query;
 
   const params = {
@@ -71,7 +72,7 @@ export const getCustomerOrders = asyncHandler(async (req: Request, res: Response
 });
 
 export const getCustomerReservations = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { page, limit } = req.query;
 
   const params = {
@@ -84,7 +85,7 @@ export const getCustomerReservations = asyncHandler(async (req: Request, res: Re
 });
 
 export const manageLoyaltyPoints = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { points, reason } = req.body;
 
   if (typeof points !== 'number') {

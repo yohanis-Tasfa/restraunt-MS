@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "nodemon --exec tsx src/server.ts",
     "build": "prisma generate",
+    "typecheck": "tsc --noEmit",
     "start": "tsx src/server.ts",
     "seed": "tsx prisma/seed.ts",
     "fix-waiter": "tsx prisma/update-waiter-permissions.ts",

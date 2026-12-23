@@ -3,6 +3,7 @@ import { BranchService } from '../services/branch.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 const branchService = new BranchService();
 
@@ -23,7 +24,7 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getById = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const branch = await branchService.getById(id);
 
@@ -56,7 +57,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const update = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const branch = await branchService.update(id, req.body);
 
@@ -66,7 +67,7 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const remove = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const result = await branchService.delete(id);
 
@@ -76,7 +77,7 @@ export const remove = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const toggleActive = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { isActive } = req.body;
 
   if (isActive === undefined) {

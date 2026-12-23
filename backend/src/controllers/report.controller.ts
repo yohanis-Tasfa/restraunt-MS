@@ -2,7 +2,6 @@ import { Request, Response } from 'express';
 import { ReportService } from '../services/report.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
-import { ApiError } from '../utils/ApiError';
 
 const reportService = new ReportService();
 

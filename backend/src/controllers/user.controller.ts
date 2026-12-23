@@ -4,6 +4,7 @@ import { UserService } from '../services/user.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 import emailService from '../services/email.service';
 export const VALID_USER_STATUSES = ['ACTIVE', 'INACTIVE', 'LOCKED'] as const;
 export type UserStatus = typeof VALID_USER_STATUSES[number];
@@ -29,7 +30,7 @@ export const getAllUsers = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getUserById = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const user = await userService.getById(id);
   res.json(new ApiResponse(200, user, 'User retrieved successfully'));
 });
@@ -87,7 +88,7 @@ export const createUser = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const updateUser = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const data = req.body;
 
   const user = await userService.update(id, data);
@@ -95,13 +96,13 @@ export const updateUser = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const deleteUser = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const result = await userService.delete(id);
   res.json(new ApiResponse(200, result, result.message));
 });
 
 export const changePassword = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { currentPassword, newPassword } = req.body;
 
   if (!currentPassword || !newPassword) {
@@ -117,7 +118,7 @@ export const changePassword = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const resetPassword = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { newPassword, sendEmail } = req.body;
 
   if (newPassword && newPassword.length < 6) {
@@ -129,7 +130,7 @@ export const resetPassword = asyncHandler(async (req: Request, res: Response) =>
 });
 
 export const resendCredentials = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { tempPassword } = req.body || {};
 
   const result = await userService.resendCredentials(id, tempPassword);
@@ -137,7 +138,7 @@ export const resendCredentials = asyncHandler(async (req: Request, res: Response
 });
 
 export const updateUserStatus = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { status } = req.body;
 
   if (!status) {
@@ -159,13 +160,13 @@ export const getUserStats = asyncHandler(async (req: Request, res: Response) => 
 });
 
 // Role Controllers
-export const getAllRoles = asyncHandler(async (req: Request, res: Response) => {
+export const getAllRoles = asyncHandler(async (_req: Request, res: Response) => {
   const roles = await userService.getAllRoles();
   res.json(new ApiResponse(200, roles, 'Roles retrieved successfully'));
 });
 
 export const getRoleById = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const role = await userService.getRoleById(id);
   res.json(new ApiResponse(200, role, 'Role retrieved successfully'));
 });
@@ -182,7 +183,7 @@ export const createRole = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const updateRole = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { name, description, permissions } = req.body;
 
   const role = await userService.updateRole(id, { name, description, permissions });
@@ -190,7 +191,7 @@ export const updateRole = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const deleteRole = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const result = await userService.deleteRole(id);
   res.json(new ApiResponse(200, result, result.message));
 });

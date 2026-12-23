@@ -3,6 +3,7 @@ import { RecipeService } from '../services/recipe.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 const recipeService = new RecipeService();
 
@@ -23,7 +24,7 @@ export const recipeController = {
 
   // Get recipe for a specific menu item
   getByMenuItemId: asyncHandler(async (req: Request, res: Response) => {
-    const { menuItemId } = req.params;
+    const menuItemId = getParam(req, 'menuItemId');
 
     const recipe = await recipeService.getByMenuItemId(menuItemId);
 
@@ -54,7 +55,7 @@ export const recipeController = {
 
   // Update a recipe item
   updateRecipeItem: asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = getParam(req, 'id');
     const { quantity, unit } = req.body;
 
     const recipeItem = await recipeService.updateRecipeItem(id, {
@@ -69,7 +70,7 @@ export const recipeController = {
 
   // Delete a recipe item
   deleteRecipeItem: asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = getParam(req, 'id');
 
     await recipeService.deleteRecipeItem(id);
 

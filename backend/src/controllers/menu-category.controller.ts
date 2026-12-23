@@ -3,6 +3,7 @@ import { MenuCategoryService } from '../services/menu-category.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 const categoryService = new MenuCategoryService();
 
@@ -38,7 +39,7 @@ export const getTree = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getById = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const category = await categoryService.getById(id);
 
@@ -48,7 +49,7 @@ export const getById = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getCategoryItems = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { page, limit, search, isActive } = req.query;
 
   const result = await categoryService.getCategoryItems(id, {
@@ -85,7 +86,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const update = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const category = await categoryService.update(id, req.body);
 
@@ -95,7 +96,7 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const remove = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const result = await categoryService.delete(id);
 

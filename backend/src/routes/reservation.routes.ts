@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import * as reservationController from '../controllers/reservation.controller';
-import { authenticate, authorize, requireRole } from '../middleware/auth';
+import { authenticate, authorize } from '../middleware/auth';
 
 const router = Router();
 

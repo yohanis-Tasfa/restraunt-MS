@@ -163,7 +163,7 @@ export class AuthService {
   async refreshToken(token: string) {
     try {
       // Verify refresh token
-      const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET!) as { userId: string };
+      jwt.verify(token, process.env.JWT_REFRESH_SECRET!);
 
       // Check if token exists in database
       const refreshToken = await prisma.refreshToken.findUnique({
@@ -309,13 +309,13 @@ export class AuthService {
 
   private generateAccessToken(userId: string, email: string, roleId: string): string {
     return jwt.sign({ userId, email, roleId }, process.env.JWT_SECRET!, {
-      expiresIn: process.env.JWT_EXPIRES_IN || '1h',
+      expiresIn: (process.env.JWT_EXPIRES_IN || '1h') as jwt.SignOptions['expiresIn'],
     });
   }
 
   private generateRefreshToken(userId: string): string {
     return jwt.sign({ userId }, process.env.JWT_REFRESH_SECRET!, {
-      expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
+      expiresIn: (process.env.JWT_REFRESH_EXPIRES_IN || '7d') as jwt.SignOptions['expiresIn'],
     });
   }
 }

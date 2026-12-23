@@ -3,6 +3,7 @@ import { TableService } from '../services/table.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 const tableService = new TableService();
 
@@ -25,7 +26,7 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getById = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const table = await tableService.getById(id);
 
@@ -35,7 +36,7 @@ export const getById = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getByBranch = asyncHandler(async (req: Request, res: Response) => {
-  const { branchId } = req.params;
+  const branchId = getParam(req, 'branchId');
 
   const tables = await tableService.getByBranch(branchId, req.user);
 
@@ -65,7 +66,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const update = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const data = { ...req.body };
 
   if (data.capacity) data.capacity = parseInt(data.capacity);
@@ -78,7 +79,7 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const updateStatus = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { status } = req.body;
 
   if (!status) {
@@ -93,7 +94,7 @@ export const updateStatus = asyncHandler(async (req: Request, res: Response) => 
 });
 
 export const rotatePin = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const table = await tableService.rotatePin(id);
   res.status(200).json(
     new ApiResponse(200, table, 'Table PIN rotated successfully')
@@ -101,7 +102,7 @@ export const rotatePin = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const remove = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const result = await tableService.delete(id);
 
@@ -129,7 +130,7 @@ export const merge = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const unmerge = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const result = await tableService.unmerge(id);
 
@@ -155,7 +156,7 @@ export const getAvailability = asyncHandler(async (req: Request, res: Response) 
 // QR Code Ordering Endpoints
 
 export const generateQRCode = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const result = await tableService.generateQRCode(id);
 
@@ -165,7 +166,7 @@ export const generateQRCode = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const regenerateQRCode = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const result = await tableService.regenerateQRCode(id);
 
@@ -175,7 +176,7 @@ export const regenerateQRCode = asyncHandler(async (req: Request, res: Response)
 });
 
 export const downloadQRCode = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const { buffer, filename } = await tableService.downloadQRCode(id);
 
@@ -185,7 +186,7 @@ export const downloadQRCode = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const assignWaiter = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
   const { waiterId } = req.body;
 
   if (!waiterId) {
@@ -200,7 +201,7 @@ export const assignWaiter = asyncHandler(async (req: Request, res: Response) => 
 });
 
 export const unassignWaiter = asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = getParam(req, 'id');
 
   const result = await tableService.unassignWaiter(id);
 
@@ -210,7 +211,7 @@ export const unassignWaiter = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const getAssignedTables = asyncHandler(async (req: Request, res: Response) => {
-  const { waiterId } = req.params;
+  const waiterId = getParam(req, 'waiterId');
 
   const tables = await tableService.getAssignedTables(waiterId);
 

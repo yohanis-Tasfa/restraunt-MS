@@ -3,6 +3,7 @@ import { SettingService } from '../services/setting.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
+import { getParam } from '../utils/request';
 
 const settingService = new SettingService();
 
@@ -22,13 +23,13 @@ export const getAllSettings = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const getSettingByKey = asyncHandler(async (req: Request, res: Response) => {
-  const { key } = req.params;
+  const key = getParam(req, 'key');
   const setting = await settingService.getByKey(key);
   res.json(new ApiResponse(200, setting, 'Setting retrieved successfully'));
 });
 
 export const getSettingsByCategory = asyncHandler(async (req: Request, res: Response) => {
-  const { category } = req.params;
+  const category = getParam(req, 'category');
   const settings = await settingService.getByCategory(category);
   res.json(new ApiResponse(200, settings, `${category} settings retrieved successfully`));
 });
@@ -71,75 +72,75 @@ export const setMultipleSettings = asyncHandler(async (req: Request, res: Respon
 });
 
 export const deleteSetting = asyncHandler(async (req: Request, res: Response) => {
-  const { key } = req.params;
+  const key = getParam(req, 'key');
   const result = await settingService.delete(key);
   res.json(new ApiResponse(200, result, result.message));
 });
 
 export const resetSetting = asyncHandler(async (req: Request, res: Response) => {
-  const { key } = req.params;
+  const key = getParam(req, 'key');
   const setting = await settingService.reset(key);
   res.json(new ApiResponse(200, setting, `Setting '${key}' reset to default value`));
 });
 
-export const resetAllSettings = asyncHandler(async (req: Request, res: Response) => {
+export const resetAllSettings = asyncHandler(async (_req: Request, res: Response) => {
   const result = await settingService.resetAll();
   res.json(new ApiResponse(200, result, result.message));
 });
 
-export const initializeSettings = asyncHandler(async (req: Request, res: Response) => {
+export const initializeSettings = asyncHandler(async (_req: Request, res: Response) => {
   const result = await settingService.initialize();
   res.json(new ApiResponse(200, result, result.message));
 });
 
 // ============ CATEGORY-SPECIFIC SETTINGS ============
 
-export const getRestaurantSettings = asyncHandler(async (req: Request, res: Response) => {
+export const getRestaurantSettings = asyncHandler(async (_req: Request, res: Response) => {
   const settings = await settingService.getRestaurantSettings();
   res.json(new ApiResponse(200, settings, 'Restaurant settings retrieved successfully'));
 });
 
-export const getTaxSettings = asyncHandler(async (req: Request, res: Response) => {
+export const getTaxSettings = asyncHandler(async (_req: Request, res: Response) => {
   const settings = await settingService.getTaxSettings();
   res.json(new ApiResponse(200, settings, 'Tax settings retrieved successfully'));
 });
 
-export const getBusinessHours = asyncHandler(async (req: Request, res: Response) => {
+export const getBusinessHours = asyncHandler(async (_req: Request, res: Response) => {
   const hours = await settingService.getBusinessHours();
   res.json(new ApiResponse(200, hours, 'Business hours retrieved successfully'));
 });
 
-export const getOrderSettings = asyncHandler(async (req: Request, res: Response) => {
+export const getOrderSettings = asyncHandler(async (_req: Request, res: Response) => {
   const settings = await settingService.getOrderSettings();
   res.json(new ApiResponse(200, settings, 'Order settings retrieved successfully'));
 });
 
-export const getPaymentSettings = asyncHandler(async (req: Request, res: Response) => {
+export const getPaymentSettings = asyncHandler(async (_req: Request, res: Response) => {
   const settings = await settingService.getPaymentSettings();
   res.json(new ApiResponse(200, settings, 'Payment settings retrieved successfully'));
 });
 
-export const getLoyaltySettings = asyncHandler(async (req: Request, res: Response) => {
+export const getLoyaltySettings = asyncHandler(async (_req: Request, res: Response) => {
   const settings = await settingService.getLoyaltySettings();
   res.json(new ApiResponse(200, settings, 'Loyalty settings retrieved successfully'));
 });
 
-export const getInventorySettings = asyncHandler(async (req: Request, res: Response) => {
+export const getInventorySettings = asyncHandler(async (_req: Request, res: Response) => {
   const settings = await settingService.getInventorySettings();
   res.json(new ApiResponse(200, settings, 'Inventory settings retrieved successfully'));
 });
 
-export const getNotificationSettings = asyncHandler(async (req: Request, res: Response) => {
+export const getNotificationSettings = asyncHandler(async (_req: Request, res: Response) => {
   const settings = await settingService.getNotificationSettings();
   res.json(new ApiResponse(200, settings, 'Notification settings retrieved successfully'));
 });
 
-export const getReceiptSettings = asyncHandler(async (req: Request, res: Response) => {
+export const getReceiptSettings = asyncHandler(async (_req: Request, res: Response) => {
   const settings = await settingService.getReceiptSettings();
   res.json(new ApiResponse(200, settings, 'Receipt settings retrieved successfully'));
 });
 
-export const getSystemSettings = asyncHandler(async (req: Request, res: Response) => {
+export const getSystemSettings = asyncHandler(async (_req: Request, res: Response) => {
   const settings = await settingService.getSystemSettings();
   res.json(new ApiResponse(200, settings, 'System settings retrieved successfully'));
 });
