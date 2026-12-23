@@ -427,12 +427,13 @@ export class OrderService {
     }
 
     const { subtotal, orderItems } = await this.resolveVerifiedOrderItems(data.items);
-    const discount = data.discount || 0;
+    const discount = data.discount && data.discount > 0 ? data.discount : 0;
+    const deliveryFee = data.type === 'DELIVERY' && data.deliveryFee && data.deliveryFee > 0 ? data.deliveryFee : 0;
     const { tax, vat, serviceCharge, total } = this.calculateCharges(
       subtotal,
       branch.restaurant,
       data.type,
-      0,
+      deliveryFee,
       discount
     );
 
@@ -451,6 +452,11 @@ export class OrderService {
           branchId: data.branchId,
           tableId: data.tableId,
           customerId: data.customerId,
+          customerName: data.customerName,
+          customerPhone: data.customerPhone,
+          deliveryAddress: data.deliveryAddress,
+          pickupTime: data.pickupTime,
+          deliveryFee,
           createdById: userId,
           subtotal,
           tax,

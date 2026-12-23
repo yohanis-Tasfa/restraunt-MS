@@ -23,6 +23,6 @@ router.post('/', authorize('payments.create'), paymentController.create);
 router.post('/collect', authorize('payments.create'), paymentController.collectPayment);
 
 // Refund payment (Manager+)
-router.post('/:id/refund', authorize('orders.cancel'), paymentController.refund);
+router.post('/:id/refund', authorize('orders.cancel', 'Manager', 'Admin', 'Owner'), paymentController.refund);
 
 export default router;

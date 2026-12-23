@@ -29,6 +29,9 @@ import PublicLandingPage from './pages/PublicLandingPage';
 import PublicTrackOrderPage from './pages/PublicTrackOrderPage';
 import IngredientsPage from './pages/IngredientsPage';
 import PurchaseOrdersPage from './pages/PurchaseOrdersPage';
+import SuppliersPage from './pages/SuppliersPage';
+import CustomersPage from './pages/CustomersPage';
+import SettingsPage from './pages/SettingsPage';
 import DashboardLayout from './components/layout/DashboardLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import { useAuthStore } from './store/authStore';
@@ -230,6 +233,30 @@ function App() {
                   element={
                     <ProtectedRoute allowedRoles={['Owner', 'Manager']}>
                       <PurchaseOrdersPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="suppliers"
+                  element={
+                    <ProtectedRoute allowedRoles={['Owner', 'Manager', 'Super Admin', 'Admin']}>
+                      <SuppliersPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="customers"
+                  element={
+                    <ProtectedRoute allowedRoles={['Owner', 'Manager', 'Super Admin', 'Admin']}>
+                      <CustomersPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="settings"
+                  element={
+                    <ProtectedRoute allowedRoles={['Owner', 'Manager', 'Super Admin', 'Admin']}>
+                      <SettingsPage />
                     </ProtectedRoute>
                   }
                 />

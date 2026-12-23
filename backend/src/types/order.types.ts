@@ -3,6 +3,11 @@ export interface CreateOrderData {
   branchId: string;
   tableId?: string;
   customerId?: string;
+  customerName?: string;
+  customerPhone?: string;
+  deliveryAddress?: string;
+  pickupTime?: string;
+  deliveryFee?: number;
   items: OrderItemInput[];
   notes?: string;
   specialInstructions?: string;

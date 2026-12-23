@@ -10,6 +10,7 @@ export enum OrderStatus {
   SERVED = 'SERVED',
   COMPLETED = 'COMPLETED',
   CANCELLED = 'CANCELLED',
+  REFUNDED = 'REFUNDED',
 }
 
 export enum OrderType {
@@ -88,6 +89,11 @@ export interface CreateOrderData {
   branchId: string;
   tableId?: string;
   customerId?: string;
+  customerName?: string;
+  customerPhone?: string;
+  deliveryAddress?: string;
+  pickupTime?: string;
+  deliveryFee?: number;
   items: Array<{
     menuItemId: string;
     quantity: number;

@@ -30,6 +30,9 @@ import {
   PackagePlus,
   Truck,
   Banknote,
+  Building2,
+  UserCheck,
+  Settings,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -218,15 +221,18 @@ export default function Sidebar({ isOpen, onClose, isCollapsed = false }: Sideba
     },
     { label: 'Inventory', icon: Package, path: '/admin/inventory', roles: ['Owner', 'Manager'] },
     { label: 'Purchase Orders', icon: Truck, path: '/admin/purchases', roles: ['Owner', 'Manager'] },
+    { label: 'Suppliers', icon: Building2, path: '/admin/suppliers', roles: ['Owner', 'Manager', 'Super Admin', 'Admin'] },
   ];
 
   // Business Section Items
   const businessItems: NavItem[] = [
+    { label: 'Customers', icon: UserCheck, path: '/admin/customers', roles: ['Owner', 'Manager', 'Super Admin', 'Admin'] },
     { label: 'Users & Staff', icon: Users, path: '/admin/users', roles: ['Owner', 'Manager', 'Super Admin', 'Admin'] },
     { label: 'Payroll', icon: Banknote, path: '/admin/payroll', roles: ['Owner', 'Manager', 'Super Admin', 'Admin'] },
     { label: 'Expenses', icon: Wallet, path: '/admin/expenses', roles: ['Owner', 'Manager'] },
     { label: 'Tips Management', icon: DollarSign, path: '/admin/tips-management', roles: ['Owner', 'Manager'] },
     { label: 'Reports', icon: BarChart3, path: '/admin/reports', roles: ['Owner', 'Manager'] },
+    { label: 'Settings', icon: Settings, path: '/admin/settings', roles: ['Owner', 'Manager', 'Super Admin', 'Admin'] },
   ];
 
   const isActive = (path: string) => location.pathname === path;

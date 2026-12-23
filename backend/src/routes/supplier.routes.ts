@@ -8,18 +8,18 @@ const router = Router();
 router.use(authenticate);
 
 // Get all suppliers (Inventory Manager+)
-router.get('/', authorize('suppliers.read'), supplierController.getAll);
+router.get('/', authorize('suppliers.read', 'Owner', 'Manager', 'Admin', 'Inventory Manager'), supplierController.getAll);
 
 // Get single supplier (Inventory Manager+)
-router.get('/:id', authorize('suppliers.read'), supplierController.getById);
+router.get('/:id', authorize('suppliers.read', 'Owner', 'Manager', 'Admin', 'Inventory Manager'), supplierController.getById);
 
 // Create supplier (Inventory Manager+)
-router.post('/', authorize('suppliers.create'), supplierController.create);
+router.post('/', authorize('suppliers.create', 'Owner', 'Manager', 'Admin', 'Inventory Manager'), supplierController.create);
 
 // Update supplier (Inventory Manager+)
-router.put('/:id', authorize('suppliers.update'), supplierController.update);
+router.put('/:id', authorize('suppliers.update', 'Owner', 'Manager', 'Admin', 'Inventory Manager'), supplierController.update);
 
-// Delete supplier (Admin only)
-router.delete('/:id', authorize('suppliers.update'), supplierController.remove);
+// Delete supplier (Admin/Manager+)
+router.delete('/:id', authorize('suppliers.update', 'Owner', 'Manager', 'Admin'), supplierController.remove);
 
 export default router;

@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ordersApi, OrderStatus, OrderType, type Order } from '../api/orders';
+import { paymentsApi } from '../api/payments';
 import { billRequestsApi } from '../api/billRequests';
 import { useAuthStore } from '../store/authStore';
 import { useNotificationStore } from '../store/notificationStore';
@@ -47,6 +48,7 @@ import {
   AlertTriangle,
   UserCheck,
   Truck,
+  RotateCcw,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
@@ -65,6 +67,10 @@ export default function OrdersPage() {
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [orderToPrint, setOrderToPrint] = useState<{ order: Order; type: 'BILL' | 'RECEIPT' } | null>(null);
+  const [refundModalOrder, setRefundModalOrder] = useState<Order | null>(null);
+  const [refundPaymentId, setRefundPaymentId] = useState('');
+  const [refundAmount, setRefundAmount] = useState('');
+  const [refundReason, setRefundReason] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [paymentFilter, setPaymentFilter] = useState<string>('all');
 
@@ -372,6 +378,33 @@ export default function OrdersPage() {
     },
   });
 
+  // Refund payment mutation (Manager / Owner)
+  const refundPaymentMutation = useMutation({
+    mutationFn: ({ paymentId, reason, amount }: { paymentId: string; reason: string; amount?: number }) =>
+      paymentsApi.refundPayment(paymentId, reason, amount),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      toast.success('Payment refunded successfully');
+      setRefundModalOrder(null);
+      setRefundPaymentId('');
+      setRefundAmount('');
+      setRefundReason('');
+      setIsDetailsModalOpen(false);
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to refund payment');
+    },
+  });
+
+  const openRefundModal = (order: Order) => {
+    const activePayment =
+      order.payments?.find((p: any) => p.status !== 'refunded') || order.payments?.[0];
+    setRefundModalOrder(order);
+    setRefundPaymentId(activePayment?.id || '');
+    setRefundAmount(activePayment ? String(activePayment.amount) : String(order.total));
+    setRefundReason('');
+  };
+
   // Request bill mutation
   const requestBillMutation = useMutation({
     mutationFn: ({ orderId, tableId, notes }: { orderId: string; tableId?: string; notes?: string }) =>
@@ -500,6 +533,8 @@ export default function OrdersPage() {
         return 'bg-green-100 text-green-700';
       case OrderStatus.CANCELLED:
         return 'bg-red-100 text-red-700';
+      case OrderStatus.REFUNDED:
+        return 'bg-rose-100 text-rose-800 border-rose-300';
       default:
         return 'bg-gray-100 text-gray-700';
     }
@@ -513,6 +548,8 @@ export default function OrdersPage() {
         return 'bg-red-100 text-red-700';
       case 'PARTIAL':
         return 'bg-yellow-100 text-yellow-700';
+      case 'REFUNDED':
+        return 'bg-rose-100 text-rose-800';
       default:
         return 'bg-gray-100 text-gray-700';
     }
@@ -1827,6 +1864,19 @@ export default function OrdersPage() {
                       )}
                     </>
                   )}
+
+                {isManagerOrOwner &&
+                  selectedOrder.paymentStatus === 'PAID' &&
+                  selectedOrder.status !== ('REFUNDED' as any) && (
+                    <Button
+                      variant="outline"
+                      onClick={() => openRefundModal(selectedOrder)}
+                      className="border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                    >
+                      <RotateCcw className="w-4 h-4 mr-2" />
+                      Refund Payment
+                    </Button>
+                  )}
               </div>
             </div>
           )}
@@ -1989,6 +2039,120 @@ export default function OrdersPage() {
         onOpenChange={setIsPaymentModalOpen}
         order={selectedOrder}
       />
+
+      {/* Refund Payment Dialog */}
+      <Dialog
+        open={!!refundModalOrder}
+        onOpenChange={(open) => {
+          if (!open) setRefundModalOrder(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-gray-900 dark:text-white">
+              <RotateCcw className="w-5 h-5 text-rose-600 dark:text-rose-400" />
+              Refund Order #{refundModalOrder?.orderNumber}
+            </DialogTitle>
+            <DialogDescription className="text-xs text-gray-500 dark:text-gray-400">
+              Refund recorded payment and mark order as REFUNDED.
+            </DialogDescription>
+          </DialogHeader>
+
+          {refundModalOrder && (
+            <div className="space-y-4 py-2">
+              {!refundModalOrder.payments || refundModalOrder.payments.length === 0 ? (
+                <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-xs text-amber-800 dark:text-amber-300">
+                  No payment transaction record is attached to this order. Only orders settled with a recorded payment entry can be refunded through this form.
+                </div>
+              ) : (
+                <>
+                  {refundModalOrder.payments.length > 1 && (
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                        Payment Transaction
+                      </label>
+                      <Select
+                        value={refundPaymentId}
+                        onValueChange={(val) => {
+                          setRefundPaymentId(val);
+                          const p = refundModalOrder.payments?.find((x: any) => x.id === val);
+                          if (p) setRefundAmount(String(p.amount));
+                        }}
+                      >
+                        <SelectTrigger className="dark:bg-[#071a12] dark:border-[#143225]">
+                          <SelectValue placeholder="Select payment" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {refundModalOrder.payments
+                            .filter((p: any) => p.status !== 'refunded')
+                            .map((p: any) => (
+                              <SelectItem key={p.id} value={p.id}>
+                                {p.method} • Br {Number(p.amount).toFixed(2)}
+                              </SelectItem>
+                            ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                      Refund Amount (ብር)
+                    </label>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      value={refundAmount}
+                      onChange={(e) => setRefundAmount(e.target.value)}
+                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                      Refund Reason *
+                    </label>
+                    <Input
+                      value={refundReason}
+                      onChange={(e) => setRefundReason(e.target.value)}
+                      placeholder="e.g., Duplicate charge, wrong item, cancelled after pay"
+                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setRefundModalOrder(null)}>
+              Cancel
+            </Button>
+            {refundModalOrder?.payments && refundModalOrder.payments.length > 0 && (
+              <Button
+                variant="destructive"
+                disabled={
+                  refundPaymentMutation.isPending ||
+                  !refundPaymentId ||
+                  !refundReason.trim() ||
+                  !(parseFloat(refundAmount) > 0)
+                }
+                onClick={() =>
+                  refundPaymentMutation.mutate({
+                    paymentId: refundPaymentId,
+                    reason: refundReason.trim(),
+                    amount: parseFloat(refundAmount) || undefined,
+                  })
+                }
+                className="bg-rose-600 hover:bg-rose-700 text-white"
+              >
+                {refundPaymentMutation.isPending ? 'Refunding...' : 'Confirm Refund'}
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

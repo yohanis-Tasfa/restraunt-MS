@@ -13,14 +13,18 @@ import {
   X,
   ChevronUp,
   ChevronDown,
-  Utensils
+  Utensils,
+  Layers
 } from 'lucide-react';
 import { menuApi } from '../api/menu';
+import apiClient from '../api/client';
 import inventoryApi from '../api/inventory';
 import { useDemoModeStore } from '../store/demoModeStore';
 import type { 
   MenuCategory, 
   MenuItem, 
+  MenuVariant,
+  MenuAddon,
   CreateMenuItemInput, 
   UpdateMenuItemInput 
 } from '../api/menu';
@@ -34,6 +38,7 @@ export default function MenuManagementPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+  const [managingOptionsItem, setManagingOptionsItem] = useState<MenuItem | null>(null);
   const [isCreatingCategories, setIsCreatingCategories] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
@@ -656,6 +661,7 @@ export default function MenuManagementPage() {
               isBulkMode={isBulkMode}
               onSelect={() => toggleSelectItem(item.id)}
               onEdit={() => setEditingItem(item)}
+              onManageOptions={() => setManagingOptionsItem(item)}
               onDelete={() => handleDelete(item.id, item.name)}
               onDuplicate={() => handleDuplicate(item)}
               onToggleAvailability={() =>
@@ -693,6 +699,14 @@ export default function MenuManagementPage() {
           }
         />
       )}
+
+      {/* Variants & Addons Modal */}
+      {managingOptionsItem && (
+        <VariantsAddonsModal
+          item={managingOptionsItem}
+          onClose={() => setManagingOptionsItem(null)}
+        />
+      )}
     </div>
   );
 }
@@ -704,6 +718,7 @@ function MenuItemCard({
   isBulkMode,
   onSelect,
   onEdit,
+  onManageOptions,
   onDelete,
   onDuplicate,
   onToggleAvailability,
@@ -717,6 +732,7 @@ function MenuItemCard({
   isBulkMode: boolean;
   onSelect: () => void;
   onEdit: () => void;
+  onManageOptions: () => void;
   onDelete: () => void;
   onDuplicate: () => void;
   onToggleAvailability: () => void;
@@ -825,6 +841,16 @@ function MenuItemCard({
                   </button>
                   <button
                     onClick={() => {
+                      onManageOptions();
+                      setShowMenu(false);
+                    }}
+                    className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#123627] flex items-center gap-2 cursor-pointer"
+                  >
+                    <Layers className="w-4 h-4" />
+                    Variants & Addons
+                  </button>
+                  <button
+                    onClick={() => {
                       onToggleAvailability();
                       setShowMenu(false);
                     }}
@@ -904,13 +930,23 @@ function MenuItemCard({
           </p>
         )}
 
-        {/* Category Tag */}
-        <div className="mb-3">
+        {/* Category Tag & Options Badge */}
+        <div className="mb-3 flex items-center justify-between gap-2 flex-wrap">
           {item.category && (
             <span className="inline-block px-2 py-1 text-xs bg-gray-100 dark:bg-[#0c2219] text-gray-700 dark:text-gray-300 rounded border border-transparent dark:border-[#143225]">
               {item.category.name}
             </span>
           )}
+          <button
+            type="button"
+            onClick={onManageOptions}
+            className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded bg-emerald-50 dark:bg-[#123627] text-emerald-700 dark:text-[#00e676] hover:bg-emerald-100 dark:hover:bg-[#1a4a35] transition-colors cursor-pointer"
+          >
+            <Layers className="w-3 h-3" />
+            {(item.variants?.length || 0) + (item.addons?.length || 0) > 0
+              ? `${item.variants?.length || 0}V / ${item.addons?.length || 0}A`
+              : 'Options'}
+          </button>
         </div>
 
         {/* Price */}
@@ -1046,34 +1082,29 @@ function MenuItemModal({
     };
     reader.readAsDataURL(file);
 
-    // Upload to Cloudinary
+    // Upload to Cloudinary via configured API client
     setIsUploading(true);
     const uploadFormData = new FormData(); // Renamed to avoid shadowing
     uploadFormData.append('image', file);
 
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:3000/api/upload/image', {
-        method: 'POST',
+      const result: any = await apiClient.post('/upload/image', uploadFormData, {
         headers: {
-          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data',
         },
-        body: uploadFormData,
       });
 
-      const result = await response.json();
-      
-      if (result.success) {
+      if (result?.success && result?.data?.url) {
         setFormData(prev => ({ ...prev, image: result.data.url }));
         toast.success('Image uploaded successfully!');
       } else {
-        toast.error(result.message || 'Failed to upload image');
+        toast.error(result?.message || 'Failed to upload image');
         setImageFile(null);
         setImagePreview('');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Upload error:', error);
-      toast.error('Failed to upload image');
+      toast.error(error?.response?.data?.message || 'Failed to upload image');
       setImageFile(null);
       setImagePreview('');
     } finally {
@@ -1514,6 +1545,292 @@ function MenuItemModal({
             </div>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+// Variants & Addons Management Modal
+function VariantsAddonsModal({
+  item,
+  onClose,
+}: {
+  item: MenuItem;
+  onClose: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = useState<'variants' | 'addons'>('variants');
+  const [newName, setNewName] = useState('');
+  const [newPrice, setNewPrice] = useState('');
+
+  const { data: variants = [], isLoading: loadingVariants } = useQuery({
+    queryKey: ['menuVariants', item.id],
+    queryFn: () => menuApi.getVariants(item.id),
+  });
+
+  const { data: addons = [], isLoading: loadingAddons } = useQuery({
+    queryKey: ['menuAddons', item.id],
+    queryFn: () => menuApi.getAddons(item.id),
+  });
+
+  const invalidateAll = () => {
+    queryClient.invalidateQueries({ queryKey: ['menuVariants', item.id] });
+    queryClient.invalidateQueries({ queryKey: ['menuAddons', item.id] });
+    queryClient.invalidateQueries({ queryKey: ['menuItems'] });
+  };
+
+  const createVariantMutation = useMutation({
+    mutationFn: (data: { name: string; price: number; menuItemId: string }) =>
+      menuApi.createVariant(data),
+    onSuccess: () => {
+      invalidateAll();
+      setNewName('');
+      setNewPrice('');
+      toast.success('Variant added');
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to add variant');
+    },
+  });
+
+  const toggleVariantMutation = useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      menuApi.updateVariant(id, { isActive }),
+    onSuccess: () => {
+      invalidateAll();
+      toast.success('Variant updated');
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to update variant');
+    },
+  });
+
+  const deleteVariantMutation = useMutation({
+    mutationFn: (id: string) => menuApi.deleteVariant(id),
+    onSuccess: () => {
+      invalidateAll();
+      toast.success('Variant deleted');
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to delete variant');
+    },
+  });
+
+  const createAddonMutation = useMutation({
+    mutationFn: (data: { name: string; price: number; menuItemId: string }) =>
+      menuApi.createAddon(data),
+    onSuccess: () => {
+      invalidateAll();
+      setNewName('');
+      setNewPrice('');
+      toast.success('Addon added');
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to add addon');
+    },
+  });
+
+  const toggleAddonMutation = useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      menuApi.updateAddon(id, { isActive }),
+    onSuccess: () => {
+      invalidateAll();
+      toast.success('Addon updated');
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to update addon');
+    },
+  });
+
+  const deleteAddonMutation = useMutation({
+    mutationFn: (id: string) => menuApi.deleteAddon(id),
+    onSuccess: () => {
+      invalidateAll();
+      toast.success('Addon deleted');
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to delete addon');
+    },
+  });
+
+  const handleAddOption = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsedPrice = parseFloat(newPrice);
+    if (!newName.trim() || Number.isNaN(parsedPrice) || parsedPrice < 0) {
+      toast.error('Please enter a valid name and price');
+      return;
+    }
+
+    if (activeTab === 'variants') {
+      createVariantMutation.mutate({
+        name: newName.trim(),
+        price: parsedPrice,
+        menuItemId: item.id,
+      });
+    } else {
+      createAddonMutation.mutate({
+        name: newName.trim(),
+        price: parsedPrice,
+        menuItemId: item.id,
+      });
+    }
+  };
+
+  const list: Array<MenuVariant | MenuAddon> = activeTab === 'variants' ? variants : addons;
+  const isLoading = activeTab === 'variants' ? loadingVariants : loadingAddons;
+  const isSubmitting = createVariantMutation.isPending || createAddonMutation.isPending;
+
+  return (
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+      <div className="bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#143225]">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <Layers className="w-5 h-5 text-emerald-600 dark:text-[#00e676]" />
+              Variants & Addons
+            </h2>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              {item.name} • Base price: Br {item.price.toFixed(2)}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600 dark:hover:text-white cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="p-5 space-y-4">
+          {/* Tabs */}
+          <div className="flex gap-2 bg-gray-100 dark:bg-[#071a12] p-1 rounded-lg border border-gray-200 dark:border-[#143225]">
+            <button
+              type="button"
+              onClick={() => setActiveTab('variants')}
+              className={`flex-1 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                activeTab === 'variants'
+                  ? 'bg-white dark:bg-[#123627] text-emerald-700 dark:text-[#00e676] shadow-xs'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+              }`}
+            >
+              Sizes / Variants ({variants.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('addons')}
+              className={`flex-1 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                activeTab === 'addons'
+                  ? 'bg-white dark:bg-[#123627] text-emerald-700 dark:text-[#00e676] shadow-xs'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+              }`}
+            >
+              Extras / Addons ({addons.length})
+            </button>
+          </div>
+
+          {/* Add New Form */}
+          <form onSubmit={handleAddOption} className="grid grid-cols-12 gap-2">
+            <input
+              type="text"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder={activeTab === 'variants' ? 'e.g., Large, Regular' : 'e.g., Extra Cheese'}
+              className="col-span-6 px-3 py-2 text-sm border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#071a12] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+            />
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={newPrice}
+              onChange={(e) => setNewPrice(e.target.value)}
+              placeholder={activeTab === 'variants' ? 'Full price' : 'Add price'}
+              className="col-span-3 px-3 py-2 text-sm border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#071a12] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+            />
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="col-span-3 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1"
+            >
+              <Plus className="w-4 h-4" />
+              Add
+            </button>
+          </form>
+
+          {/* Items List */}
+          <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+            {isLoading ? (
+              <div className="text-center py-6 text-xs text-gray-500 dark:text-gray-400">
+                Loading {activeTab}...
+              </div>
+            ) : list.length === 0 ? (
+              <div className="text-center py-8 text-xs text-gray-500 dark:text-gray-400 border border-dashed border-gray-200 dark:border-[#143225] rounded-lg">
+                No {activeTab} configured yet. Add one above.
+              </div>
+            ) : (
+              list.map((option) => {
+                const isActive = option.isActive ?? option.isAvailable ?? true;
+                return (
+                  <div
+                    key={option.id}
+                    className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-[#071a12] border border-gray-200 dark:border-[#143225]"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-sm text-gray-900 dark:text-white">
+                          {option.name}
+                        </span>
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                            isActive
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-[#00e676]'
+                              : 'bg-gray-200 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                          }`}
+                        >
+                          {isActive ? 'Active' : 'Disabled'}
+                        </span>
+                      </div>
+                      <p className="text-xs font-medium text-emerald-600 dark:text-[#00e676] mt-0.5">
+                        {activeTab === 'variants'
+                          ? `Br ${Number(option.price).toFixed(2)}`
+                          : `+Br ${Number(option.price).toFixed(2)}`}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (activeTab === 'variants') {
+                            toggleVariantMutation.mutate({ id: option.id, isActive: !isActive });
+                          } else {
+                            toggleAddonMutation.mutate({ id: option.id, isActive: !isActive });
+                          }
+                        }}
+                        className="p-1.5 rounded-md border border-gray-200 dark:border-[#143225] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#12281d] cursor-pointer"
+                        title={isActive ? 'Disable' : 'Enable'}
+                      >
+                        {isActive ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (activeTab === 'variants') {
+                            deleteVariantMutation.mutate(option.id);
+                          } else {
+                            deleteAddonMutation.mutate(option.id);
+                          }
+                        }}
+                        className="p-1.5 rounded-md border border-red-200 dark:border-red-900/40 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

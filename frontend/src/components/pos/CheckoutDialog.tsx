@@ -47,6 +47,13 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
   const [orderType, setOrderType] = useState<OrderType>(prefillData?.orderType || OrderType.DINE_IN);
   const [selectedTable, setSelectedTable] = useState<string>('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH');
+  const [customerName, setCustomerName] = useState<string>('');
+  const [customerPhone, setCustomerPhone] = useState<string>('');
+  const [deliveryAddress, setDeliveryAddress] = useState<string>('');
+  const [pickupTime, setPickupTime] = useState<string>('');
+  const [deliveryFeeInput, setDeliveryFeeInput] = useState<string>('100');
+  const [discountInput, setDiscountInput] = useState<string>('');
+  const [orderNotes, setOrderNotes] = useState<string>('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderNumber, setOrderNumber] = useState<string>('');
   const [createdOrderType, setCreatedOrderType] = useState<OrderType>(OrderType.DINE_IN);
@@ -132,16 +139,34 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
     },
   });
 
+  const parsedDiscount = Math.max(0, parseFloat(discountInput) || 0);
+  const parsedDeliveryFee =
+    orderType === OrderType.DELIVERY ? Math.max(0, parseFloat(deliveryFeeInput) || 0) : 0;
+
   const handlePlaceOrder = () => {
     if (orderType === OrderType.DINE_IN && !selectedTable) {
       toast.error('Please select a table');
       return;
     }
 
+    if (orderType === OrderType.DELIVERY) {
+      if (!customerName.trim() || !customerPhone.trim() || !deliveryAddress.trim()) {
+        toast.error('Please fill customer name, phone, and delivery address');
+        return;
+      }
+    }
+
     const orderData: CreateOrderData = {
       type: orderType,
       branchId: user?.branch?.id || '',
       tableId: orderType === OrderType.DINE_IN ? selectedTable : undefined,
+      customerName: orderType !== OrderType.DINE_IN && customerName.trim() ? customerName.trim() : undefined,
+      customerPhone: orderType !== OrderType.DINE_IN && customerPhone.trim() ? customerPhone.trim() : undefined,
+      deliveryAddress: orderType === OrderType.DELIVERY && deliveryAddress.trim() ? deliveryAddress.trim() : undefined,
+      pickupTime: orderType === OrderType.TAKEAWAY && pickupTime.trim() ? pickupTime.trim() : undefined,
+      deliveryFee: parsedDeliveryFee > 0 ? parsedDeliveryFee : undefined,
+      discount: parsedDiscount > 0 ? parsedDiscount : undefined,
+      notes: orderNotes.trim() || undefined,
       items: items.map((item) => ({
         menuItemId: item.menuItemId,
         quantity: item.quantity,
@@ -173,6 +198,13 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
       setSelectedTable('');
       setOrderType(OrderType.DINE_IN);
       setPaymentMethod('CASH');
+      setCustomerName('');
+      setCustomerPhone('');
+      setDeliveryAddress('');
+      setPickupTime('');
+      setDeliveryFeeInput('100');
+      setDiscountInput('');
+      setOrderNotes('');
     }
     onOpenChange(false);
   };
@@ -180,7 +212,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
   const subtotal = getSubtotal();
   const taxAndVat = getTaxAndVat();
   const serviceCharge = getServiceCharge(orderType);
-  const total = getTotal(orderType);
+  const total = Math.max(0, getTotal(orderType, parsedDiscount) + parsedDeliveryFee);
 
   // Success View
   if (isSuccess) {
@@ -297,6 +329,114 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
             </div>
           )}
 
+          {/* Takeaway / Delivery Details */}
+          {orderType !== OrderType.DINE_IN && (
+            <div className="space-y-3 p-3 rounded-lg bg-gray-50 dark:bg-[#071a12] border border-gray-200 dark:border-[#143225]">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                {orderType === OrderType.DELIVERY ? 'Delivery Details' : 'Pickup Details (Optional)'}
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Customer Name {orderType === OrderType.DELIVERY ? '*' : ''}
+                  </label>
+                  <input
+                    type="text"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="Full name"
+                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#091a13] text-gray-900 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Phone {orderType === OrderType.DELIVERY ? '*' : ''}
+                  </label>
+                  <input
+                    type="tel"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="09..."
+                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#091a13] text-gray-900 dark:text-white"
+                  />
+                </div>
+              </div>
+              {orderType === OrderType.DELIVERY && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Delivery Address *
+                    </label>
+                    <input
+                      type="text"
+                      value={deliveryAddress}
+                      onChange={(e) => setDeliveryAddress(e.target.value)}
+                      placeholder="Sub-city, street, house/building..."
+                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#091a13] text-gray-900 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Delivery Fee (ብር)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={deliveryFeeInput}
+                      onChange={(e) => setDeliveryFeeInput(e.target.value)}
+                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#091a13] text-gray-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+              )}
+              {orderType === OrderType.TAKEAWAY && (
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Pickup Time (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={pickupTime}
+                    onChange={(e) => setPickupTime(e.target.value)}
+                    placeholder="e.g., 20 mins or 6:30 PM"
+                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#091a13] text-gray-900 dark:text-white"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Optional Discount & Order Note */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                Discount (ብር)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                value={discountInput}
+                onChange={(e) => setDiscountInput(e.target.value)}
+                placeholder="0.00"
+                className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#071a12] text-gray-900 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                Kitchen / Order Note
+              </label>
+              <input
+                type="text"
+                value={orderNotes}
+                onChange={(e) => setOrderNotes(e.target.value)}
+                placeholder="Optional note..."
+                className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#071a12] text-gray-900 dark:text-white"
+              />
+            </div>
+          </div>
+
           {/* Payment Method - Only for TAKEAWAY and DELIVERY */}
           {orderType !== OrderType.DINE_IN && (
             <div>
@@ -408,6 +548,18 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     Service Charge ({rates.serviceCharge}% Dine-In)
                   </span>
                   <span className="font-medium text-gray-900 dark:text-white">{serviceCharge.toFixed(2)} ብር</span>
+                </div>
+              )}
+              {parsedDeliveryFee > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-gray-500 dark:text-gray-400">Delivery Fee</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{parsedDeliveryFee.toFixed(2)} ብር</span>
+                </div>
+              )}
+              {parsedDiscount > 0 && (
+                <div className="flex justify-between text-rose-600 dark:text-rose-400">
+                  <span>Discount</span>
+                  <span className="font-medium">-{parsedDiscount.toFixed(2)} ብር</span>
                 </div>
               )}
               <div className="flex justify-between text-base font-extrabold border-t border-gray-200/90 dark:border-[#143225] pt-2 text-gray-900 dark:text-white">

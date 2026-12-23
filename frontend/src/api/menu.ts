@@ -13,14 +13,18 @@ export interface MenuVariant {
   id: string;
   name: string;
   price: number;
-  isAvailable: boolean;
+  menuItemId?: string;
+  isActive?: boolean;
+  isAvailable?: boolean;
 }
 
 export interface MenuAddon {
   id: string;
   name: string;
   price: number;
-  isAvailable: boolean;
+  menuItemId?: string;
+  isActive?: boolean;
+  isAvailable?: boolean;
 }
 
 export interface MenuItem {
@@ -105,8 +109,6 @@ export const menuApi = {
 
   createCategory: async (data: CreateCategoryInput): Promise<MenuCategory> => {
     const response = await apiClient.post('/menu/categories', data);
-    // Interceptor returns response.data which is {statusCode, data: category, message, success}
-    // We need to extract the category from response.data
     return response.data;
   },
 
@@ -131,7 +133,7 @@ export const menuApi = {
     if (filters?.restaurantId) params.append('restaurantId', filters.restaurantId);
     if (filters?.branchId) params.append('branchId', filters.branchId);
     if (filters?.isAvailable !== undefined) params.append('isAvailable', String(filters.isAvailable));
-    
+
     const response = await apiClient.get(`/menu/items?${params.toString()}`);
     const res: any = response?.data?.data || response?.data || response;
     return Array.isArray(res) ? res : (res?.menuItems || res?.data || []);
@@ -164,12 +166,58 @@ export const menuApi = {
   // Variants
   getVariants: async (menuItemId: string): Promise<MenuVariant[]> => {
     const response = await apiClient.get(`/menu/variants?menuItemId=${menuItemId}`);
-    return response.data.data?.variants || response.data.data || [];
+    const payload: any = (response as any)?.data ?? response;
+    return Array.isArray(payload) ? payload : (payload?.variants || payload?.data || []);
+  },
+
+  createVariant: async (data: {
+    name: string;
+    price: number;
+    menuItemId: string;
+    isActive?: boolean;
+  }): Promise<MenuVariant> => {
+    const response = await apiClient.post('/menu/variants', data);
+    return (response as any)?.data?.data || (response as any)?.data || response;
+  },
+
+  updateVariant: async (
+    id: string,
+    data: { name?: string; price?: number; isActive?: boolean }
+  ): Promise<MenuVariant> => {
+    const response = await apiClient.put(`/menu/variants/${id}`, data);
+    return (response as any)?.data?.data || (response as any)?.data || response;
+  },
+
+  deleteVariant: async (id: string): Promise<void> => {
+    await apiClient.delete(`/menu/variants/${id}`);
   },
 
   // Addons
   getAddons: async (menuItemId: string): Promise<MenuAddon[]> => {
     const response = await apiClient.get(`/menu/addons?menuItemId=${menuItemId}`);
-    return response.data.data?.addons || response.data.data || [];
+    const payload: any = (response as any)?.data ?? response;
+    return Array.isArray(payload) ? payload : (payload?.addons || payload?.data || []);
+  },
+
+  createAddon: async (data: {
+    name: string;
+    price: number;
+    menuItemId: string;
+    isActive?: boolean;
+  }): Promise<MenuAddon> => {
+    const response = await apiClient.post('/menu/addons', data);
+    return (response as any)?.data?.data || (response as any)?.data || response;
+  },
+
+  updateAddon: async (
+    id: string,
+    data: { name?: string; price?: number; isActive?: boolean }
+  ): Promise<MenuAddon> => {
+    const response = await apiClient.put(`/menu/addons/${id}`, data);
+    return (response as any)?.data?.data || (response as any)?.data || response;
+  },
+
+  deleteAddon: async (id: string): Promise<void> => {
+    await apiClient.delete(`/menu/addons/${id}`);
   },
 };

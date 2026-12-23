@@ -94,9 +94,12 @@ export const paymentsApi = {
   },
 
   // Refund payment
-  refundPayment: async (id: string, reason?: string): Promise<Payment> => {
-    const response = await apiClient.post(`/payments/${id}/refund`, { reason });
-    return response.data;
+  refundPayment: async (id: string, reason: string, amount?: number): Promise<any> => {
+    const response = await apiClient.post(`/payments/${id}/refund`, {
+      reason,
+      ...(amount !== undefined ? { amount } : {}),
+    });
+    return (response as any)?.data ?? response;
   },
 
   // Collect payment from customer (for waiters)

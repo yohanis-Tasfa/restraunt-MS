@@ -20,10 +20,10 @@ router.get('/:id', restaurantController.getById);
 router.get('/:id/branches', restaurantController.getBranches);
 
 // Create restaurant (Admin only)
-router.post('/', authorize('restaurants.create'), restaurantController.create);
+router.post('/', authorize('restaurants.create', 'Owner', 'Admin'), restaurantController.create);
 
-// Update restaurant (Admin only)
-router.put('/:id', authorize('restaurants.update'), restaurantController.update);
+// Update restaurant (Manager/Admin/Owner)
+router.put('/:id', authorize('restaurants.update', 'Owner', 'Manager', 'Admin'), restaurantController.update);
 
 // Delete restaurant (Super Admin only)
 router.delete('/:id', authorize('restaurants.delete'), restaurantController.remove);

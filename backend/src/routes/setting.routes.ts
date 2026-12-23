@@ -27,17 +27,17 @@ const router = Router();
 // All routes require authentication
 router.use(authenticate);
 
-// Only Super Admin and Admin can manage settings
-const adminRoles = ['Super Admin', 'Admin'];
-const managerRoles = ['Super Admin', 'Admin', 'Manager'];
+// Admin and Manager roles can manage restaurant settings
+const adminRoles = ['Super Admin', 'Owner', 'Admin', 'Manager'];
+const managerRoles = ['Super Admin', 'Owner', 'Admin', 'Manager'];
 
 // ============ GENERAL SETTINGS ============
 
 // POST /api/settings/initialize - Initialize default settings
-router.post('/initialize', authorize(['Super Admin']), initializeSettings);
+router.post('/initialize', authorize(adminRoles), initializeSettings);
 
 // POST /api/settings/reset-all - Reset all settings to defaults
-router.post('/reset-all', authorize(['Super Admin']), resetAllSettings);
+router.post('/reset-all', authorize(adminRoles), resetAllSettings);
 
 // POST /api/settings/reset/:key - Reset specific setting to default
 router.post('/reset/:key', authorize(adminRoles), resetSetting);
