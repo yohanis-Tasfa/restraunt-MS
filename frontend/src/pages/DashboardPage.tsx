@@ -2,7 +2,12 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '../store/authStore';
+import { useDemoModeStore } from '../store/demoModeStore';
 import { ordersApi, OrderStatus } from '../api/orders';
+import expensesApi from '../api/expenses';
+import inventoryApi from '../api/inventory';
+import { reservationsApi } from '../api/reservations';
+import employeesApi from '../api/employees';
 import { format } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
@@ -50,6 +55,7 @@ interface RecentOrder {
 export default function DashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
+  const { isDemoMode } = useDemoModeStore();
   const [dateFilter, setDateFilter] = useState<'today' | 'week' | 'month' | 'all' | 'custom'>('today');
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [timeframe, setTimeframe] = useState<'1d' | '7d' | '30d' | '90d'>('1d');
@@ -190,12 +196,66 @@ export default function DashboardPage() {
         branchId: user?.branch?.id,
         startDate: dateParams.startDate,
         endDate: dateParams.endDate,
+        limit: 200,
+      }),
+    enabled: !!user?.branch?.id && !isDemoMode,
+  });
+
+  const { data: liveExpensesRes } = useQuery({
+    queryKey: ['dashboard-expenses', dateParams.startDate, dateParams.endDate],
+    queryFn: () =>
+      expensesApi.getAll({
+        startDate: dateParams.startDate,
+        endDate: dateParams.endDate,
+        limit: 200,
+      }),
+    enabled: !isDemoMode,
+  });
+
+  const { data: liveLowStockRes } = useQuery({
+    queryKey: ['dashboard-low-stock', user?.branch?.id],
+    queryFn: () =>
+      inventoryApi.getAll({
+        branchId: user?.branch?.id,
+        lowStock: true,
+        limit: 50,
+      }),
+    enabled: !!user?.branch?.id && !isDemoMode,
+  });
+
+  const todayDateBounds = useMemo(() => {
+    const now = new Date();
+    return {
+      startDate: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).toISOString(),
+      endDate: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).toISOString(),
+    };
+  }, []);
+
+  const { data: liveReservationsRes } = useQuery({
+    queryKey: ['dashboard-today-reservations', user?.branch?.id, todayDateBounds.startDate],
+    queryFn: () =>
+      reservationsApi.getReservations({
+        branchId: user?.branch?.id,
+        startDate: todayDateBounds.startDate,
+        endDate: todayDateBounds.endDate,
         limit: 100,
       }),
-    enabled: !!user?.branch?.id,
+    enabled: !!user?.branch?.id && !isDemoMode,
+  });
+
+  const { data: liveEmployeesRes } = useQuery({
+    queryKey: ['dashboard-employees'],
+    queryFn: () => employeesApi.getEmployees({ limit: 100 }),
+    enabled: !isDemoMode,
   });
 
   const realOrders = ordersResponse?.data || [];
+  const realExpenses = useMemo(() => {
+    const raw: any = liveExpensesRes;
+    if (Array.isArray(raw?.data)) return raw.data;
+    if (Array.isArray(raw)) return raw;
+    return [];
+  }, [liveExpensesRes]);
 
   // Dynamic timeframe data
   const timeframeData = {
@@ -282,7 +342,97 @@ export default function DashboardPage() {
     },
   };
 
-  const currentStats = timeframeData[timeframe];
+  // Active Overview Chart dataset: Demo mode shows showcase curve, Live mode plots real Orders & Expenses
+  const currentStats = useMemo(() => {
+    if (isDemoMode) {
+      return timeframeData[timeframe];
+    }
+
+    const slots: Array<{ label: string; revenue: number; expense: number }> = [];
+    const now = new Date();
+
+    if (timeframe === '1d') {
+      const hours = [10, 12, 14, 16, 18, 20, 22];
+      hours.forEach((h, idx) => {
+        const nextH = idx < hours.length - 1 ? hours[idx + 1] : 24;
+        const label = h === 12 ? '12 PM' : h > 12 ? `${h - 12} PM` : `${h} AM`;
+        const rev = realOrders
+          .filter((o: any) => o.status !== OrderStatus.CANCELLED && o.createdAt)
+          .filter((o: any) => {
+            const oh = new Date(o.createdAt).getHours();
+            return idx === 0 ? oh < nextH : oh >= h && oh < nextH;
+          })
+          .reduce((s: number, o: any) => s + Number(o.total || 0), 0);
+        const exp = realExpenses
+          .filter((e: any) => e.date)
+          .filter((e: any) => {
+            const eh = new Date(e.date).getHours();
+            return idx === 0 ? eh < nextH : eh >= h && eh < nextH;
+          })
+          .reduce((s: number, e: any) => s + Number(e.amount || 0), 0);
+        slots.push({ label, revenue: rev, expense: exp });
+      });
+    } else if (timeframe === '7d') {
+      for (let i = 6; i >= 0; i--) {
+        const day = new Date(now);
+        day.setDate(now.getDate() - i);
+        const key = day.toDateString();
+        const rev = realOrders
+          .filter((o: any) => o.status !== OrderStatus.CANCELLED && o.createdAt && new Date(o.createdAt).toDateString() === key)
+          .reduce((s: number, o: any) => s + Number(o.total || 0), 0);
+        const exp = realExpenses
+          .filter((e: any) => e.date && new Date(e.date).toDateString() === key)
+          .reduce((s: number, e: any) => s + Number(e.amount || 0), 0);
+        slots.push({ label: format(day, 'EEE'), revenue: rev, expense: exp });
+      }
+    } else {
+      const bucketCount = timeframe === '30d' ? 4 : 3;
+      const daysPerBucket = timeframe === '30d' ? 7 : 30;
+      for (let i = bucketCount - 1; i >= 0; i--) {
+        const bucketEnd = now.getTime() - i * daysPerBucket * 24 * 60 * 60 * 1000;
+        const bucketStart = bucketEnd - daysPerBucket * 24 * 60 * 60 * 1000;
+        const rev = realOrders
+          .filter((o: any) => {
+            if (o.status === OrderStatus.CANCELLED || !o.createdAt) return false;
+            const ts = new Date(o.createdAt).getTime();
+            return ts >= bucketStart && ts <= bucketEnd;
+          })
+          .reduce((s: number, o: any) => s + Number(o.total || 0), 0);
+        const exp = realExpenses
+          .filter((e: any) => {
+            if (!e.date) return false;
+            const ts = new Date(e.date).getTime();
+            return ts >= bucketStart && ts <= bucketEnd;
+          })
+          .reduce((s: number, e: any) => s + Number(e.amount || 0), 0);
+        slots.push({
+          label: `${timeframe === '30d' ? 'Week' : 'Month'} ${bucketCount - i}`,
+          revenue: rev,
+          expense: exp,
+        });
+      }
+    }
+
+    const maxVal = Math.max(...slots.map((s) => Math.max(s.revenue, s.expense)), 100);
+    const stepX = slots.length > 1 ? 600 / (slots.length - 1) : 600;
+    const chartPoints = slots.map((s, idx) => {
+      const x = Math.round(idx * stepX);
+      const yRev = Math.round(185 - (s.revenue / maxVal) * 155);
+      const yExp = Math.round(185 - (s.expense / maxVal) * 155);
+      return { x, yRev, yExp, label: s.label, revenue: s.revenue, expense: s.expense };
+    });
+
+    const revLine = chartPoints.map((p) => `${p.x},${p.yRev}`).join(' ');
+    const expLine = chartPoints.map((p) => `${p.x},${p.yExp}`).join(' ');
+
+    return {
+      chartPoints,
+      revLine,
+      expLine,
+      revPoly: `${revLine} 600,200 0,200`,
+      expPoly: `${expLine} 600,200 0,200`,
+    };
+  }, [isDemoMode, timeframe, realOrders, realExpenses]);
 
   // Authentic Ethiopian restaurant recent orders
   const recentOrders: RecentOrder[] = [
@@ -399,10 +549,8 @@ export default function DashboardPage() {
     },
   ];
 
-  // Dynamic stats based on dateFilter and real orders
+  // Dynamic stats strictly separated between Demo Mode and Live DB
   const statsSummary = useMemo(() => {
-    const hasRealOrders = realOrders.length > 0;
-
     let baseSales = 48250.0;
     let baseOrders = 184;
     let baseProfit = 16887.5;
@@ -435,30 +583,34 @@ export default function DashboardPage() {
       growth = '+5.1%';
     }
 
-    if (hasRealOrders) {
-      const realSales = realOrders
-        .filter((o: any) => o.status !== OrderStatus.CANCELLED)
-        .reduce((sum: number, o: any) => sum + (o.total || 0), 0);
-      const realOrderCount = realOrders.length;
-      const realProfit = realSales * 0.35; // 35% margin
-
+    if (isDemoMode) {
       return {
-        sales: realSales,
-        orders: realOrderCount,
-        profit: realProfit,
-        growth: '+10.5%',
-        isLive: true,
+        sales: baseSales,
+        orders: baseOrders,
+        profit: baseProfit,
+        growth,
+        ordersGrowth: '+8.5%',
+        profitGrowth: '+12.4%',
+        isLive: false,
       };
     }
 
+    const activeOrders = realOrders.filter((o: any) => o.status !== OrderStatus.CANCELLED);
+    const realSales = activeOrders.reduce((sum: number, o: any) => sum + Number(o.total || 0), 0);
+    const realExpensesTotal = realExpenses.reduce((sum: number, e: any) => sum + Number(e.amount || 0), 0);
+    const realProfit = realSales - realExpensesTotal;
+    const marginLabel = realSales > 0 ? `${((realProfit / realSales) * 100).toFixed(1)}%` : '0%';
+
     return {
-      sales: baseSales,
-      orders: baseOrders,
-      profit: baseProfit,
-      growth,
-      isLive: false,
+      sales: realSales,
+      orders: realOrders.length,
+      profit: realProfit,
+      growth: 'Live DB',
+      ordersGrowth: `${activeOrders.length} active`,
+      profitGrowth: marginLabel,
+      isLive: true,
     };
-  }, [realOrders, dateFilter]);
+  }, [isDemoMode, realOrders, realExpenses, dateFilter]);
 
   // Map real backend orders to RecentOrder shape
   const mappedRealOrders: RecentOrder[] = useMemo(() => {
@@ -499,9 +651,9 @@ export default function DashboardPage() {
   }, [realOrders]);
 
   const displayOrders = useMemo(() => {
-    if (mappedRealOrders.length > 0) return mappedRealOrders;
+    if (!isDemoMode) return mappedRealOrders;
     return dateFilter === 'today' || dateFilter === 'all' ? recentOrders : [];
-  }, [mappedRealOrders, dateFilter, recentOrders]);
+  }, [isDemoMode, mappedRealOrders, dateFilter, recentOrders]);
 
   const filteredOrders = useMemo(() => {
     return displayOrders.filter((order) => {
@@ -510,8 +662,8 @@ export default function DashboardPage() {
     });
   }, [displayOrders, orderChannelFilter]);
 
-  // Authentic low stock inventory items
-  const lowStockItems = [
+  // Low stock items: strictly real inventory in Live DB mode, curated sample in Demo mode
+  const demoLowStockItems = [
     { name: 'Berbere Spice Blend', current: 1.2, threshold: 3.0, unit: 'kg', urgency: 'URGENT' },
     { name: 'Teff Flour Grade-1', current: 8.0, threshold: 20.0, unit: 'kg', urgency: 'LOW' },
     { name: 'Sidama Coffee Beans', current: 2.4, threshold: 5.0, unit: 'kg', urgency: 'WARNING' },
@@ -519,7 +671,20 @@ export default function DashboardPage() {
     { name: 'Cooking Oil (Sunflower)', current: 4.0, threshold: 10.0, unit: 'L', urgency: 'LOW' },
   ];
 
-  // Authentic Ethiopian popular dishes
+  const lowStockItems = useMemo(() => {
+    if (isDemoMode) return demoLowStockItems;
+    return (liveLowStockRes?.items || []).map((it: any) => ({
+      name: it.name,
+      current: Number(it.quantity || 0),
+      threshold: Number(it.minQuantity || 0),
+      unit: it.unit || 'unit',
+      urgency: Number(it.quantity || 0) <= 0 || Number(it.quantity || 0) <= Number(it.minQuantity || 0) * 0.4 ? 'URGENT' : 'LOW',
+    }));
+  }, [isDemoMode, liveLowStockRes]);
+
+  const urgentLowStockCount = lowStockItems.filter((i) => i.urgency === 'URGENT').length;
+
+  // Authentic Ethiopian popular dishes (Demo Mode only)
   const popularFoods = [
     { name: 'Special Doro Wat', percentage: 32, orders: 142, revenue: 45440, color: 'bg-emerald-500' },
     { name: 'Shekla Tibs Sizzling', percentage: 24, orders: 116, revenue: 34800, color: 'bg-amber-500' },
@@ -528,20 +693,24 @@ export default function DashboardPage() {
     { name: 'Beyaynetu Veggie Platter', percentage: 11, orders: 54, revenue: 9720, color: 'bg-purple-500' },
   ];
 
-  // Dynamically calculate popular dishes from real orders or fallback
+  // Dynamically calculate popular dishes strictly from real orders in Live Mode
   const dynamicPopularDishes = useMemo(() => {
+    if (isDemoMode) return popularFoods;
+
     const counts: Record<string, { name: string; count: number; revenue: number }> = {};
-    realOrders.forEach((o: any) => {
-      o.items?.forEach((it: any) => {
-        const name = it.menuItem?.name || 'Special Dish';
-        if (!counts[name]) counts[name] = { name, count: 0, revenue: 0 };
-        counts[name].count += it.quantity || 1;
-        counts[name].revenue += (it.price || 0) * (it.quantity || 1);
+    realOrders
+      .filter((o: any) => o.status !== OrderStatus.CANCELLED)
+      .forEach((o: any) => {
+        o.items?.forEach((it: any) => {
+          const name = it.menuItem?.name || 'Special Dish';
+          if (!counts[name]) counts[name] = { name, count: 0, revenue: 0 };
+          counts[name].count += it.quantity || 1;
+          counts[name].revenue += Number(it.subtotal || (it.price || 0) * (it.quantity || 1));
+        });
       });
-    });
 
     const items = Object.values(counts).sort((a, b) => b.revenue - a.revenue);
-    if (items.length === 0) return popularFoods;
+    if (items.length === 0) return [];
 
     const totalRevenue = items.reduce((sum, item) => sum + item.revenue, 0) || 1;
     const colors = ['bg-emerald-500', 'bg-amber-500', 'bg-blue-500', 'bg-yellow-500', 'bg-purple-500'];
@@ -553,14 +722,34 @@ export default function DashboardPage() {
       revenue: item.revenue,
       color: colors[idx % colors.length],
     }));
-  }, [realOrders, popularFoods]);
+  }, [isDemoMode, realOrders]);
 
   const totalDishesSold = useMemo(() => {
     return dynamicPopularDishes.reduce((sum, d) => sum + d.orders, 0);
   }, [dynamicPopularDishes]);
 
-  // Dynamic breakdown for the middle sales trend card based on dateFilter
+  // Dynamic breakdown for middle sales trend card
   const salesTrendData = useMemo(() => {
+    if (!isDemoMode) {
+      const pts = currentStats.chartPoints;
+      const maxSales = Math.max(...pts.map((p) => p.revenue), 100);
+      const stepX = pts.length > 1 ? 270 / (pts.length - 1) : 270;
+      const mapped = pts.map((p, idx) => ({
+        x: Math.round(idx * stepX),
+        y: Math.round(130 - (p.revenue / maxSales) * 105),
+        label: p.label,
+        sales: p.revenue,
+      }));
+      const formatK = (v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : `${Math.round(v)}`);
+      return {
+        title: `Sales Breakdown (${periodLabel})`,
+        subtitle: `Live revenue progression - ${periodLabel}`,
+        yLabels: [formatK(maxSales), formatK(maxSales * 0.66), formatK(maxSales * 0.33), '0'],
+        points: mapped,
+        polyline: mapped.map((p) => `${p.x},${p.y}`).join(' '),
+      };
+    }
+
     if (dateFilter === 'today' || dateFilter === 'custom') {
       return {
         title: `Sales Breakdown (${periodLabel})`,
@@ -623,8 +812,35 @@ export default function DashboardPage() {
     };
   }, [dateFilter, periodLabel]);
 
-  // Dynamic peak hours scaling based on the filtered orders volume
+  // Peak hours: Demo preview vs real order hourly distribution in Live Mode
   const peakHoursData = useMemo(() => {
+    if (!isDemoMode) {
+      const hourLabels = [
+        { h: 11, label: '11a', isRush: false },
+        { h: 12, label: '12p', isRush: true },
+        { h: 13, label: '1p', isRush: true },
+        { h: 14, label: '2p', isRush: false },
+        { h: 15, label: '3p', isRush: false },
+        { h: 16, label: '4p', isRush: false },
+        { h: 17, label: '5p', isRush: false },
+        { h: 18, label: '6p', isRush: true },
+        { h: 19, label: '7p', isRush: true },
+        { h: 20, label: '8p', isRush: true },
+        { h: 21, label: '9p', isRush: false },
+      ];
+      const byHour: Record<number, number> = {};
+      realOrders.forEach((o: any) => {
+        if (!o.createdAt) return;
+        const hr = new Date(o.createdAt).getHours();
+        byHour[hr] = (byHour[hr] || 0) + 1;
+      });
+      return hourLabels.map((slot) => ({
+        hour: slot.label,
+        orders: byHour[slot.h] || 0,
+        isRush: slot.isRush,
+      }));
+    }
+
     const factor = Math.max(0.2, statsSummary.orders / 184);
 
     return [
@@ -640,7 +856,51 @@ export default function DashboardPage() {
       { hour: '8p', orders: Math.round(82 * factor), isRush: true },
       { hour: '9p', orders: Math.round(52 * factor), isRush: false },
     ];
-  }, [statsSummary.orders]);
+  }, [isDemoMode, realOrders, statsSummary.orders]);
+
+  // Live branch operations metrics (when !isDemoMode)
+  const operationsMetrics = useMemo(() => {
+    if (isDemoMode) {
+      return {
+        staffActive: 11,
+        staffTotal: 14,
+        staffPct: 78,
+        kitchenTickets: 5,
+        kitchenPct: 60,
+        reservationsCount: 8,
+        reservationsGuests: 34,
+      };
+    }
+
+    const employeesList = liveEmployeesRes?.employees || [];
+    const staffTotal = employeesList.length;
+    const staffActive = employeesList.filter((e: any) => e.status === 'ACTIVE').length;
+    const staffPct = staffTotal > 0 ? Math.round((staffActive / staffTotal) * 100) : 0;
+
+    const kitchenTickets = realOrders.filter((o: any) =>
+      ['PENDING', 'CONFIRMED', 'PREPARING'].includes(o.status)
+    ).length;
+    const kitchenPct = kitchenTickets > 0 ? Math.min(100, kitchenTickets * 15) : 0;
+
+    const activeReservations = (liveReservationsRes?.data || []).filter(
+      (r: any) => !['CANCELLED', 'NO_SHOW'].includes(r.status)
+    );
+    const reservationsCount = activeReservations.length;
+    const reservationsGuests = activeReservations.reduce(
+      (sum: number, r: any) => sum + Number(r.guests || 0),
+      0
+    );
+
+    return {
+      staffActive,
+      staffTotal,
+      staffPct,
+      kitchenTickets,
+      kitchenPct,
+      reservationsCount,
+      reservationsGuests,
+    };
+  }, [isDemoMode, liveEmployeesRes, realOrders, liveReservationsRes]);
 
   const maxPeakOrders = useMemo(() => {
     return Math.max(...peakHoursData.map((h) => h.orders), 1);
@@ -781,7 +1041,7 @@ export default function DashboardPage() {
               </span>
               <span className="text-[10px] sm:text-xs font-bold text-green-700 dark:text-[#00e676] bg-green-50 dark:bg-green-950/40 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-green-200 dark:border-green-800/60 flex items-center gap-0.5 sm:gap-1 shrink-0">
                 <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
-                +8.5%
+                {statsSummary.ordersGrowth}
               </span>
             </div>
             <h3 className="text-base sm:text-2xl md:text-3xl font-black text-gray-900 dark:text-white tracking-tight truncate">
@@ -795,11 +1055,11 @@ export default function DashboardPage() {
           <CardContent className="p-3.5 sm:p-5 md:p-6">
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
               <span className="text-[11px] sm:text-xs md:text-sm text-gray-500 dark:text-gray-400 font-medium truncate">
-                Est. Profit ({periodLabel})
+                {isDemoMode ? `Est. Profit (${periodLabel})` : `Net Revenue (${periodLabel})`}
               </span>
               <span className="text-[10px] sm:text-xs font-bold text-green-700 dark:text-[#00e676] bg-green-50 dark:bg-green-950/40 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-green-200 dark:border-green-800/60 flex items-center gap-0.5 sm:gap-1 shrink-0">
                 <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
-                +12.4%
+                {statsSummary.profitGrowth}
               </span>
             </div>
             <h3 className="text-base sm:text-2xl md:text-3xl font-black text-gray-900 dark:text-white tracking-tight truncate">
@@ -815,9 +1075,13 @@ export default function DashboardPage() {
               <span className="text-[11px] sm:text-xs md:text-sm text-gray-500 dark:text-gray-400 font-medium truncate">
                 Inventory alerts
               </span>
-              <span className="text-[10px] sm:text-xs font-bold text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/40 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-red-200 dark:border-red-800/60 flex items-center gap-0.5 sm:gap-1 shrink-0">
+              <span className={`text-[10px] sm:text-xs font-bold px-1.5 sm:px-2.5 py-0.5 rounded-full border flex items-center gap-0.5 sm:gap-1 shrink-0 ${
+                urgentLowStockCount > 0
+                  ? 'text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60'
+                  : 'text-emerald-700 dark:text-[#00e676] bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60'
+              }`}>
                 <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
-                2 urgent
+                {urgentLowStockCount} urgent
               </span>
             </div>
             <h3 className="text-base sm:text-2xl md:text-3xl font-black text-gray-900 dark:text-white tracking-tight truncate">
@@ -986,61 +1250,28 @@ export default function DashboardPage() {
             <div className="flex items-center justify-center my-4">
               <div className="relative w-48 h-48 sm:w-52 sm:h-52">
                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                  {/* Doro Wat - 32% */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="none"
-                    stroke="#10b981"
-                    strokeWidth="15"
-                    strokeDasharray={`${(dynamicPopularDishes[0]?.percentage || 32) * 2.51} ${100 * 2.51}`}
-                    strokeDashoffset="0"
-                  />
-                  {/* Tibs - 24% */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="none"
-                    stroke="#f59e0b"
-                    strokeWidth="15"
-                    strokeDasharray={`${(dynamicPopularDishes[1]?.percentage || 24) * 2.51} ${100 * 2.51}`}
-                    strokeDashoffset={`-${(dynamicPopularDishes[0]?.percentage || 32) * 2.51}`}
-                  />
-                  {/* Kitfo - 18% */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="none"
-                    stroke="#3b82f6"
-                    strokeWidth="15"
-                    strokeDasharray={`${(dynamicPopularDishes[2]?.percentage || 18) * 2.51} ${100 * 2.51}`}
-                    strokeDashoffset={`-${((dynamicPopularDishes[0]?.percentage || 32) + (dynamicPopularDishes[1]?.percentage || 24)) * 2.51}`}
-                  />
-                  {/* Shiro - 15% */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="none"
-                    stroke="#eab308"
-                    strokeWidth="15"
-                    strokeDasharray={`${(dynamicPopularDishes[3]?.percentage || 15) * 2.51} ${100 * 2.51}`}
-                    strokeDashoffset={`-${((dynamicPopularDishes[0]?.percentage || 32) + (dynamicPopularDishes[1]?.percentage || 24) + (dynamicPopularDishes[2]?.percentage || 18)) * 2.51}`}
-                  />
-                  {/* Beyaynetu - 11% */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="none"
-                    stroke="#a855f7"
-                    strokeWidth="15"
-                    strokeDasharray={`${(dynamicPopularDishes[4]?.percentage || 11) * 2.51} ${100 * 2.51}`}
-                    strokeDashoffset={`-${((dynamicPopularDishes[0]?.percentage || 32) + (dynamicPopularDishes[1]?.percentage || 24) + (dynamicPopularDishes[2]?.percentage || 18) + (dynamicPopularDishes[3]?.percentage || 15)) * 2.51}`}
-                  />
+                  {dynamicPopularDishes.length === 0 && (
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" className="text-gray-200 dark:text-[#143225]" strokeWidth="15" />
+                  )}
+                  {dynamicPopularDishes.map((dish, idx) => {
+                    const palette = ['#10b981', '#f59e0b', '#3b82f6', '#eab308', '#a855f7'];
+                    const prevPct = dynamicPopularDishes
+                      .slice(0, idx)
+                      .reduce((s, d) => s + d.percentage, 0);
+                    return (
+                      <circle
+                        key={dish.name}
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        fill="none"
+                        stroke={palette[idx % palette.length]}
+                        strokeWidth="15"
+                        strokeDasharray={`${dish.percentage * 2.51} ${100 * 2.51}`}
+                        strokeDashoffset={`-${prevPct * 2.51}`}
+                      />
+                    );
+                  })}
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                   <span className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">{totalDishesSold}</span>
@@ -1051,18 +1282,24 @@ export default function DashboardPage() {
 
             {/* Dish Rankings List */}
             <div className="space-y-2.5 mt-4">
-              {dynamicPopularDishes.map((food, i) => (
-                <div key={i} className="flex items-center justify-between text-xs sm:text-sm py-1.5 border-b border-gray-100 dark:border-[#143225] last:border-0">
-                  <div className="flex items-center gap-2.5">
-                    <div className={`w-3 h-3 rounded-full ${food.color}`} />
-                    <span className="font-semibold text-gray-800 dark:text-gray-200">{food.name}</span>
+              {dynamicPopularDishes.length === 0 ? (
+                <p className="text-xs text-center text-gray-400 dark:text-gray-500 py-4">
+                  No dish sales recorded for {periodLabel} yet.
+                </p>
+              ) : (
+                dynamicPopularDishes.map((food, i) => (
+                  <div key={i} className="flex items-center justify-between text-xs sm:text-sm py-1.5 border-b border-gray-100 dark:border-[#143225] last:border-0">
+                    <div className="flex items-center gap-2.5">
+                      <div className={`w-3 h-3 rounded-full ${food.color}`} />
+                      <span className="font-semibold text-gray-800 dark:text-gray-200">{food.name}</span>
+                    </div>
+                    <div className="text-right">
+                      <span className="font-bold text-gray-900 dark:text-white">{food.percentage}%</span>
+                      <span className="text-gray-400 dark:text-gray-400 ml-2 font-mono text-xs">(Br {food.revenue.toLocaleString()})</span>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <span className="font-bold text-gray-900 dark:text-white">{food.percentage}%</span>
-                    <span className="text-gray-400 dark:text-gray-400 ml-2 font-mono text-xs">(Br {food.revenue.toLocaleString()})</span>
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </CardContent>
         </Card>
@@ -1172,12 +1409,14 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between text-xs font-semibold mb-1">
                 <span className="text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
                   <UsersIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                  Staff on Duty
+                  Staff Directory
                 </span>
-                <span className="text-gray-900 dark:text-white font-bold">11 / 14 Present</span>
+                <span className="text-gray-900 dark:text-white font-bold">
+                  {operationsMetrics.staffActive} / {operationsMetrics.staffTotal} Active
+                </span>
               </div>
               <div className="w-full h-1.5 bg-gray-100 dark:bg-[#143225] rounded-full overflow-hidden">
-                <div className="h-full bg-purple-600 rounded-full" style={{ width: '78%' }} />
+                <div className="h-full bg-purple-600 rounded-full" style={{ width: `${operationsMetrics.staffPct}%` }} />
               </div>
             </div>
 
@@ -1187,10 +1426,12 @@ export default function DashboardPage() {
                   <ChefHat className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                   Kitchen Queue
                 </span>
-                <span className="text-gray-900 dark:text-white font-bold">5 Active Tickets</span>
+                <span className="text-gray-900 dark:text-white font-bold">
+                  {operationsMetrics.kitchenTickets} Active Tickets
+                </span>
               </div>
               <div className="w-full h-1.5 bg-gray-100 dark:bg-[#143225] rounded-full overflow-hidden">
-                <div className="h-full bg-amber-500 rounded-full" style={{ width: '60%' }} />
+                <div className="h-full bg-amber-500 rounded-full" style={{ width: `${operationsMetrics.kitchenPct}%` }} />
               </div>
             </div>
 
@@ -1200,7 +1441,9 @@ export default function DashboardPage() {
                   <Calendar className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                   Reservations Today
                 </span>
-                <span className="text-blue-700 dark:text-blue-400 font-bold">8 Bookings (34 Guests)</span>
+                <span className="text-blue-700 dark:text-blue-400 font-bold">
+                  {operationsMetrics.reservationsCount} Bookings ({operationsMetrics.reservationsGuests} Guests)
+                </span>
               </div>
             </div>
 
@@ -1355,33 +1598,40 @@ export default function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            {lowStockItems.map((item, i) => {
-              const pct = Math.min(100, Math.round((item.current / item.threshold) * 100));
-              const isUrgent = item.urgency === 'URGENT';
+            {lowStockItems.length === 0 ? (
+              <div className="py-6 text-center text-xs text-gray-500 dark:text-gray-400">
+                <Package className="w-8 h-8 mx-auto text-emerald-500/60 mb-2" />
+                All inventory items are adequately stocked.
+              </div>
+            ) : (
+              lowStockItems.map((item, i) => {
+                const pct = item.threshold > 0 ? Math.min(100, Math.round((item.current / item.threshold) * 100)) : 0;
+                const isUrgent = item.urgency === 'URGENT';
 
-              return (
-                <div key={i} className="p-2.5 rounded-lg border border-gray-100 dark:border-[#143225] bg-gray-50/50 dark:bg-[#07150f]">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold text-gray-900 dark:text-white">{item.name}</span>
-                    <span className={`text-[10px] font-black px-1.5 py-0.5 rounded ${
-                      isUrgent ? 'bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 animate-pulse' : 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300'
-                    }`}>
-                      {item.current} / {item.threshold} {item.unit}
-                    </span>
+                return (
+                  <div key={i} className="p-2.5 rounded-lg border border-gray-100 dark:border-[#143225] bg-gray-50/50 dark:bg-[#07150f]">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-xs font-bold text-gray-900 dark:text-white">{item.name}</span>
+                      <span className={`text-[10px] font-black px-1.5 py-0.5 rounded ${
+                        isUrgent ? 'bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 animate-pulse' : 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300'
+                      }`}>
+                        {item.current} / {item.threshold} {item.unit}
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-gray-200 dark:bg-[#143225] rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${isUrgent ? 'bg-rose-500' : 'bg-amber-500'}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="w-full h-1.5 bg-gray-200 dark:bg-[#143225] rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${isUrgent ? 'bg-rose-500' : 'bg-amber-500'}`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
 
             <div className="pt-2">
               <Button
-                onClick={() => setIsPoModalOpen(true)}
+                onClick={() => (isDemoMode ? setIsPoModalOpen(true) : navigate('/admin/purchases'))}
                 className="w-full text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white gap-2 shadow-xs cursor-pointer"
               >
                 <Package className="w-4 h-4" />

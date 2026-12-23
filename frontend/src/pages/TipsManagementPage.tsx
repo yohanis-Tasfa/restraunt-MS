@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { tipsApi, TipStatus, type Tip } from '../api/tips';
 import { useAuthStore } from '../store/authStore';
+import { useDemoModeStore } from '../store/demoModeStore';
 import toast from 'react-hot-toast';
 
 type PaymentMethod = 'CASH' | 'CARD' | 'MOBILE' | 'BANK_TRANSFER' | 'TELEBIRR' | 'CBE_BIRR';
@@ -188,6 +189,7 @@ const INITIAL_MOCK_TIPS: Tip[] = [
 
 export default function TipsManagementPage() {
   const { user } = useAuthStore();
+  const { isDemoMode } = useDemoModeStore();
 
   const [selectedStatus, setSelectedStatus] = useState<TipStatus | 'ALL'>('ALL');
   const [selectedMethod, setSelectedMethod] = useState<string>('ALL');
@@ -211,31 +213,22 @@ export default function TipsManagementPage() {
   const { data: tipsData, isLoading, refetch } = useQuery({
     queryKey: ['tips', selectedStatus, selectedMethod, selectedWaiter, dateRange],
     queryFn: async () => {
-      try {
-        const params: any = {};
-        if (selectedStatus !== 'ALL') params.status = selectedStatus;
-        if (selectedMethod !== 'ALL') params.method = selectedMethod;
-        if (selectedWaiter !== 'ALL') params.waiterId = selectedWaiter;
-        if (dateRange.from) params.from = dateRange.from;
-        if (dateRange.to) params.to = dateRange.to;
-        const res = await tipsApi.getAll(params);
-        return res;
-      } catch {
-        return null;
-      }
+      const params: any = {};
+      if (selectedStatus !== 'ALL') params.status = selectedStatus;
+      if (selectedMethod !== 'ALL') params.method = selectedMethod;
+      if (selectedWaiter !== 'ALL') params.waiterId = selectedWaiter;
+      if (dateRange.from) params.from = dateRange.from;
+      if (dateRange.to) params.to = dateRange.to;
+      return tipsApi.getAll(params);
     },
+    enabled: !isDemoMode,
   });
 
   // Fetch real summary stats
   const { data: summaryData } = useQuery({
     queryKey: ['tips-summary'],
-    queryFn: async () => {
-      try {
-        return await tipsApi.getTipSummary();
-      } catch {
-        return null;
-      }
-    },
+    queryFn: () => tipsApi.getTipSummary(),
+    enabled: !isDemoMode,
   });
 
   // Real backend mutation
@@ -247,20 +240,21 @@ export default function TipsManagementPage() {
     },
   });
 
-  // Base list from real backend or fallback mock
-  const baseTips = tipsData?.data && tipsData.data.length > 0 ? tipsData.data : mockTips;
+  // Strictly separate Demo data vs Live DB data
+  const baseTips = isDemoMode ? mockTips : (tipsData?.data || []);
 
-  // Apply locally paid overrides so UI is guaranteed to change immediately to PAID
-  const rawTips = baseTips.map((tip) => {
-    if (locallyPaidIds.has(tip.id)) {
-      return {
-        ...tip,
-        status: TipStatus.PAID,
-        paidAt: tip.paidAt || new Date().toISOString(),
-      };
-    }
-    return tip;
-  });
+  // Apply locally paid overrides only in Demo Mode
+  const rawTips = isDemoMode
+    ? baseTips.map((tip) =>
+        locallyPaidIds.has(tip.id)
+          ? {
+              ...tip,
+              status: TipStatus.PAID,
+              paidAt: tip.paidAt || new Date().toISOString(),
+            }
+          : tip
+      )
+    : baseTips;
 
   // Filter tips
   const tips = rawTips.filter((tip) => {
@@ -287,7 +281,7 @@ export default function TipsManagementPage() {
   const paidAmount = paidTips.reduce((sum, t) => sum + (t.amount || 0), 0);
 
   // Summary object
-  const summary = summaryData || {
+  const summary = (!isDemoMode && summaryData) || {
     total: { amount: totalTipsAmount, count: rawTips.length },
     pending: { amount: pendingAmount, count: pendingTips.length },
     paid: { amount: paidAmount, count: paidTips.length },
@@ -316,37 +310,41 @@ export default function TipsManagementPage() {
       ? `${payoutNotes} (via ${payoutDisbursementMethod.replace('_', ' ')})`
       : `Disbursed via ${payoutDisbursementMethod.replace('_', ' ')}`;
 
-    // 1. Immediately update UI state so button changes to "Paid"
-    setLocallyPaidIds((prev) => new Set(prev).add(targetTipId));
-    setMockTips((prev) =>
-      prev.map((t) =>
-        t.id === targetTipId
-          ? {
-              ...t,
-              status: TipStatus.PAID,
-              paidAt: new Date().toISOString(),
-              paidById: user?.id || 'mgr-1',
-              notes: noteText,
-            }
-          : t
-      )
-    );
+    if (isDemoMode) {
+      setLocallyPaidIds((prev) => new Set(prev).add(targetTipId));
+      setMockTips((prev) =>
+        prev.map((t) =>
+          t.id === targetTipId
+            ? {
+                ...t,
+                status: TipStatus.PAID,
+                paidAt: new Date().toISOString(),
+                paidById: user?.id || 'mgr-1',
+                notes: noteText,
+              }
+            : t
+        )
+      );
+      setPayoutModalTip(null);
+      setPayoutNotes('');
+      setIsSubmittingPayout(false);
+      toast.success(`Br ${targetAmount.toFixed(2)} marked as Paid to ${waiterName}! (Demo)`);
+      return;
+    }
 
-    setPayoutModalTip(null);
-    setPayoutNotes('');
-    setIsSubmittingPayout(false);
-
-    toast.success(`Br ${targetAmount.toFixed(2)} marked as Paid to ${waiterName}!`);
-
-    // 2. Persist to real backend
     try {
       await markAsPaidMutation.mutateAsync({
         tipId: targetTipId,
         notes: noteText,
       });
+      setPayoutModalTip(null);
+      setPayoutNotes('');
+      toast.success(`Br ${targetAmount.toFixed(2)} marked as Paid to ${waiterName}!`);
       refetch();
-    } catch (err) {
-      console.warn('Backend mark-paid error (local override preserved):', err);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to mark tip as paid');
+    } finally {
+      setIsSubmittingPayout(false);
     }
   };
 
@@ -366,36 +364,41 @@ export default function TipsManagementPage() {
         )} (${waiterPending.length} tips)`
       )
     ) {
-      setLocallyPaidIds((prev) => {
-        const next = new Set(prev);
-        waiterPending.forEach((t) => next.add(t.id));
-        return next;
-      });
+      if (isDemoMode) {
+        setLocallyPaidIds((prev) => {
+          const next = new Set(prev);
+          waiterPending.forEach((t) => next.add(t.id));
+          return next;
+        });
 
-      setMockTips((prev) =>
-        prev.map((t) =>
-          t.waiter?.id === waiterId && t.status === 'PENDING'
-            ? {
-                ...t,
-                status: TipStatus.PAID,
-                paidAt: new Date().toISOString(),
-                paidById: user?.id || 'mgr-1',
-                notes: 'Bulk shift payout',
-              }
-            : t
-        )
-      );
+        setMockTips((prev) =>
+          prev.map((t) =>
+            t.waiter?.id === waiterId && t.status === 'PENDING'
+              ? {
+                  ...t,
+                  status: TipStatus.PAID,
+                  paidAt: new Date().toISOString(),
+                  paidById: user?.id || 'mgr-1',
+                  notes: 'Bulk shift payout',
+                }
+              : t
+          )
+        );
 
-      toast.success(`Br ${totalWaiterAmount.toFixed(2)} disbursed to ${waiterName}!`);
-
-      for (const t of waiterPending) {
-        try {
-          await tipsApi.markAsPaid(t.id, 'Bulk shift payout');
-        } catch {
-          // preserve local paid state
-        }
+        toast.success(`Br ${totalWaiterAmount.toFixed(2)} disbursed to ${waiterName}! (Demo)`);
+        return;
       }
-      refetch();
+
+      try {
+        for (const t of waiterPending) {
+          await tipsApi.markAsPaid(t.id, 'Bulk shift payout');
+        }
+        toast.success(`Br ${totalWaiterAmount.toFixed(2)} disbursed to ${waiterName}!`);
+        refetch();
+      } catch (err: any) {
+        toast.error(err?.response?.data?.message || 'Failed to disburse all tips');
+        refetch();
+      }
     }
   };
 

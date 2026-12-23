@@ -9,6 +9,7 @@ import { Button } from '../components/ui/button';
 import toast from 'react-hot-toast';
 import { Cell, PieChart, Pie, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { getStoredExpenses, saveStoredExpenses } from '../utils/mockPersistence';
+import { useDemoModeStore } from '../store/demoModeStore';
 
 const CATEGORY_COLORS: Record<string, string> = {
   Ingredients: '#f97316', // orange
@@ -116,6 +117,7 @@ const MOCK_EXPENSES: Expense[] = [
 
 export default function ExpensesPage() {
   const queryClient = useQueryClient();
+  const { isDemoMode } = useDemoModeStore();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -155,6 +157,7 @@ export default function ExpensesPage() {
       startDate: dateFilter === 'month' ? currentMonth.start : undefined,
       endDate: dateFilter === 'month' ? currentMonth.end : undefined,
     }),
+    enabled: !isDemoMode,
     retry: 1,
   });
 
@@ -165,32 +168,23 @@ export default function ExpensesPage() {
       dateFilter === 'month' ? currentMonth.start : undefined,
       dateFilter === 'month' ? currentMonth.end : undefined
     ),
+    enabled: !isDemoMode,
     retry: 1,
   });
 
-  // Merge backend data with local stored expenses
+  // Strictly separate Demo data vs Live DB data
   const expenses = useMemo(() => {
-    let apiList: Expense[] = [];
-    if (Array.isArray(expensesData?.data)) {
-      apiList = expensesData.data;
-    } else if (Array.isArray(expensesData)) {
-      apiList = expensesData;
-    }
-
-    if (apiList.length === 0) {
+    if (isDemoMode) {
       return storedExpenses;
     }
-
-    // Prepend any local stored expenses (such as newly auto-logged POs or payroll) not in backend
-    const apiRefs = new Set(apiList.map((e) => e.reference).filter(Boolean));
-    const apiIds = new Set(apiList.map((e) => e.id));
-
-    const localOnly = storedExpenses.filter(
-      (e) => !apiIds.has(e.id) && (!e.reference || !apiRefs.has(e.reference))
-    );
-
-    return [...localOnly, ...apiList];
-  }, [expensesData, storedExpenses]);
+    if (Array.isArray(expensesData?.data)) {
+      return expensesData.data;
+    }
+    if (Array.isArray(expensesData)) {
+      return expensesData;
+    }
+    return [];
+  }, [isDemoMode, expensesData, storedExpenses]);
 
   // Dynamically calculate category breakdown directly from all unified expenses (including PO procurements)
   const categoryTotals = useMemo(() => {
@@ -283,47 +277,44 @@ export default function ExpensesPage() {
   // Delete mutation
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      // Always update local storage
-      const current = getStoredExpenses();
-      const updated = current.filter((e) => e.id !== id);
-      saveStoredExpenses(updated);
-      setStoredExpenses(updated);
-      try {
-        await expensesApi.delete(id);
-      } catch {
-        // Local persistence fallback
+      if (isDemoMode) {
+        const current = getStoredExpenses();
+        const updated = current.filter((e) => e.id !== id);
+        saveStoredExpenses(updated);
+        setStoredExpenses(updated);
+        return;
       }
+      await expensesApi.delete(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
       queryClient.invalidateQueries({ queryKey: ['expense-stats'] });
       toast.success('Expense deleted successfully');
     },
-    onError: () => {
-      toast.error('Failed to delete expense');
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || 'Failed to delete expense');
     },
   });
 
   // Update status mutation
   const updateStatusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: 'PENDING' | 'APPROVED' | 'REJECTED' }) => {
-      const current = getStoredExpenses();
-      const updated = current.map((e) => (e.id === id ? { ...e, status } : e));
-      saveStoredExpenses(updated);
-      setStoredExpenses(updated);
-      try {
-        await expensesApi.update(id, { status });
-      } catch {
-        // Local persistence fallback
+      if (isDemoMode) {
+        const current = getStoredExpenses();
+        const updated = current.map((e) => (e.id === id ? { ...e, status } : e));
+        saveStoredExpenses(updated);
+        setStoredExpenses(updated);
+        return;
       }
+      await expensesApi.update(id, { status });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
       queryClient.invalidateQueries({ queryKey: ['expense-stats'] });
       toast.success('Status updated successfully');
     },
-    onError: () => {
-      toast.error('Failed to update status');
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || 'Failed to update status');
     },
   });
 
@@ -603,9 +594,13 @@ export default function ExpensesPage() {
       {/* Create Expense Modal */}
       {showCreateModal && (
         <CreateExpenseModal
+          isDemoMode={isDemoMode}
           onClose={() => setShowCreateModal(false)}
           onSuccess={() => {
             setShowCreateModal(false);
+            if (isDemoMode) {
+              setStoredExpenses(getStoredExpenses());
+            }
             queryClient.invalidateQueries({ queryKey: ['expenses'] });
             queryClient.invalidateQueries({ queryKey: ['expense-stats'] });
           }}
@@ -617,7 +612,7 @@ export default function ExpensesPage() {
 
 
 // Create Expense Modal Component
-function CreateExpenseModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
+function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: boolean; onClose: () => void; onSuccess: () => void }) {
   const [formData, setFormData] = useState<CreateExpenseInput>({
     category: 'Ingredients',
     amount: 0,
@@ -629,32 +624,31 @@ function CreateExpenseModal({ onClose, onSuccess }: { onClose: () => void; onSuc
 
   const createMutation = useMutation({
     mutationFn: async (input: CreateExpenseInput) => {
-      const newExp: Expense = {
-        id: `exp-${Date.now()}`,
-        category: input.category,
-        amount: Number(input.amount),
-        description: input.description || '',
-        reference: input.reference || '',
-        date: input.date || new Date().toISOString(),
-        status: (input.status as any) || 'APPROVED',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        user: { id: 'usr-1', firstName: 'Solomon', lastName: 'Kassa', email: 'manager@rms.com' },
-      };
-      const current = getStoredExpenses();
-      saveStoredExpenses([newExp, ...current]);
-      try {
-        await expensesApi.create(input);
-      } catch {
-        // Local persistence fallback
+      if (isDemoMode) {
+        const newExp: Expense = {
+          id: `exp-${Date.now()}`,
+          category: input.category,
+          amount: Number(input.amount),
+          description: input.description || '',
+          reference: input.reference || '',
+          date: input.date || new Date().toISOString(),
+          status: (input.status as any) || 'APPROVED',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          user: { id: 'usr-1', firstName: 'Solomon', lastName: 'Kassa', email: 'manager@rms.com' },
+        };
+        const current = getStoredExpenses();
+        saveStoredExpenses([newExp, ...current]);
+        return;
       }
+      await expensesApi.create(input);
     },
     onSuccess: () => {
       toast.success('Expense recorded successfully');
       onSuccess();
     },
-    onError: () => {
-      toast.error('Failed to record expense');
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || 'Failed to record expense');
     },
   });
 

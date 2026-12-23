@@ -16,6 +16,8 @@ import {
   Utensils
 } from 'lucide-react';
 import { menuApi } from '../api/menu';
+import inventoryApi from '../api/inventory';
+import { useDemoModeStore } from '../store/demoModeStore';
 import type { 
   MenuCategory, 
   MenuItem, 
@@ -38,6 +40,15 @@ export default function MenuManagementPage() {
   const [isBulkMode, setIsBulkMode] = useState(false);
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
+  const { isDemoMode } = useDemoModeStore();
+
+  const { data: inventoryData } = useQuery({
+    queryKey: ['menu-low-stock-count', user?.branch?.id],
+    queryFn: () => inventoryApi.getAll({ branchId: user?.branch?.id, lowStock: true, limit: 100 }),
+    enabled: !!user?.branch?.id && !isDemoMode,
+  });
+
+  const lowStockInventoryCount = isDemoMode ? 2 : (inventoryData?.items?.length ?? 0);
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories', user?.restaurant.id],
@@ -458,9 +469,9 @@ export default function MenuManagementPage() {
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">Active</div>
         </div>
         <div className="bg-white dark:bg-[#091a13] rounded-lg p-4 border border-gray-200 dark:border-[#143225]">
-          <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">—</div>
-          <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">Low stock</div>
-          <div className="text-xs text-gray-400 dark:text-gray-500 mt-1">Requires inventory</div>
+          <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{lowStockInventoryCount}</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">Low stock ingredients</div>
+          <div className="text-xs text-gray-400 dark:text-gray-500 mt-1">{isDemoMode ? 'Sample inventory alert' : 'From live inventory'}</div>
         </div>
         <div className="bg-white dark:bg-[#091a13] rounded-lg p-4 border border-gray-200 dark:border-[#143225]">
           <div className="text-2xl font-bold text-red-600 dark:text-red-400">{outOfStockItems}</div>
@@ -945,6 +956,15 @@ function MenuItemModal({
   const [deletingCategoryId, setDeletingCategoryId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
+  const { isDemoMode } = useDemoModeStore();
+
+  const { data: inventoryData } = useQuery({
+    queryKey: ['menu-low-stock-count', user?.branch?.id],
+    queryFn: () => inventoryApi.getAll({ branchId: user?.branch?.id, lowStock: true, limit: 100 }),
+    enabled: !!user?.branch?.id && !isDemoMode,
+  });
+
+  const lowStockInventoryCount = isDemoMode ? 2 : (inventoryData?.items?.length ?? 0);
 
   const createCategoryMutation = useMutation({
     mutationFn: (data: { name: string; description: string; restaurantId: string; isActive: boolean }) =>

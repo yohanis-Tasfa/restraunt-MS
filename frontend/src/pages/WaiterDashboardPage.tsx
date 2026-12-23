@@ -57,6 +57,7 @@ import { format } from 'date-fns';
 import { useActiveCalls } from '../hooks/useWaiterCalls';
 import { useBillRequestNotifications } from '../hooks/useBillRequestNotifications';
 import { useAuthStore } from '../store/authStore';
+import { useDemoModeStore } from '../store/demoModeStore';
 import { ordersApi, OrderStatus, type Order } from '../api/orders';
 import { tablesApi, TableStatus, type Table } from '../api/tables';
 
@@ -367,8 +368,8 @@ export default function WaiterDashboardPage() {
   // Period selector: today | week | month
   const [selectedPeriod, setSelectedPeriod] = useState<'today' | 'week' | 'month'>('today');
 
-  // Preview Mode: Defaults to true so dashboard always looks rich and populated
-  const [showcaseMode, setShowcaseMode] = useState<boolean>(true);
+  // Global Demo vs Live DB mode
+  const { isDemoMode: showcaseMode, toggleDemoMode } = useDemoModeStore();
 
   // Fetch waiter personal stats from API
   const {
@@ -378,6 +379,7 @@ export default function WaiterDashboardPage() {
   } = useQuery({
     queryKey: ['waiter-my-stats'],
     queryFn: () => ordersApi.getMyStats(),
+    enabled: !showcaseMode,
     refetchInterval: 20000,
   });
 
@@ -394,7 +396,7 @@ export default function WaiterDashboardPage() {
         paymentStatus: 'PAID',
         limit: 100,
       }),
-    enabled: !!user?.id,
+    enabled: !!user?.id && !showcaseMode,
     refetchInterval: 20000,
   });
 
@@ -402,7 +404,7 @@ export default function WaiterDashboardPage() {
   const { data: tablesData } = useQuery({
     queryKey: ['tables', user?.branch?.id],
     queryFn: () => tablesApi.getTables(user?.branch?.id),
-    enabled: !!user?.branch?.id,
+    enabled: !!user?.branch?.id && !showcaseMode,
     refetchInterval: 30000,
   });
 
@@ -415,18 +417,75 @@ export default function WaiterDashboardPage() {
         waiterId: user?.id,
         limit: 10,
       }),
-    enabled: !!user?.branch?.id && !!user?.id,
+    enabled: !!user?.branch?.id && !!user?.id && !showcaseMode,
     refetchInterval: 15000,
   });
 
-  // Determine whether to show showcase demo data or raw live database
-  const hasLiveOrders = (liveStatsData?.[selectedPeriod]?.paidOrdersCount || 0) > 0;
-  const isDisplayingDemo = showcaseMode || !hasLiveOrders;
+  // Strictly separate Demo vs Live DB mode (never substitute demo rows in Live mode)
+  const isDisplayingDemo = showcaseMode;
 
   // Effective stats for current period
   const effectiveStats = useMemo(() => {
     if (!isDisplayingDemo) {
       const live = liveStatsData?.[selectedPeriod];
+      const liveOrders = livePaidOrdersData?.data || [];
+
+      // Filter live paid orders by selectedPeriod for accurate breakdowns
+      const now = new Date();
+      const periodFiltered = liveOrders.filter((o: any) => {
+        if (!o.createdAt) return false;
+        const dt = new Date(o.createdAt);
+        if (selectedPeriod === 'today') {
+          return dt.toDateString() === now.toDateString();
+        }
+        const days = selectedPeriod === 'week' ? 7 : 30;
+        return now.getTime() - dt.getTime() <= days * 24 * 60 * 60 * 1000;
+      });
+
+      // Group payments cleanly by method
+      const methodMap: Record<string, number> = {};
+      let paymentSum = 0;
+      periodFiltered.forEach((o: any) => {
+        const m = (o.paymentMethod || 'CASH').replace(/_/g, ' ');
+        const amt = Number(o.total || 0);
+        methodMap[m] = (methodMap[m] || 0) + amt;
+        paymentSum += amt;
+      });
+      const palette = ['#00A3E0', '#8B5CF6', '#10B981', '#F59E0B', '#EC4899'];
+      const payments = Object.entries(methodMap).map(([name, value], idx) => ({
+        name,
+        value,
+        percentage: paymentSum > 0 ? Math.round((value / paymentSum) * 100) : 0,
+        color: palette[idx % palette.length],
+      }));
+
+      // Group dishes from live paid orders
+      const dishMap: Record<string, { name: string; orders: number; revenue: number }> = {};
+      periodFiltered.forEach((o: any) => {
+        o.items?.forEach((it: any) => {
+          const name = it.menuItem?.name || 'Dish';
+          if (!dishMap[name]) dishMap[name] = { name, orders: 0, revenue: 0 };
+          const qty = Number(it.quantity || 1);
+          dishMap[name].orders += qty;
+          dishMap[name].revenue += Number(it.subtotal || (it.price || 0) * qty);
+        });
+      });
+      const dishes = Object.values(dishMap).sort((a, b) => b.revenue - a.revenue).slice(0, 5);
+
+      // Group trend by hour/day
+      const bucketMap: Record<string, { time: string; sales: number; tips: number; orders: number }> = {};
+      periodFiltered.forEach((o: any) => {
+        const dt = new Date(o.createdAt);
+        const label =
+          selectedPeriod === 'today'
+            ? `${String(dt.getHours()).padStart(2, '0')}:00`
+            : format(dt, 'EEE d');
+        if (!bucketMap[label]) bucketMap[label] = { time: label, sales: 0, tips: 0, orders: 0 };
+        bucketMap[label].sales += Number(o.total || 0);
+        bucketMap[label].orders += 1;
+      });
+      const trend = Object.values(bucketMap);
+
       return {
         paidOrdersCount: live?.paidOrdersCount || 0,
         totalSales: live?.totalSales || 0,
@@ -434,21 +493,21 @@ export default function WaiterDashboardPage() {
         tipsCount: live?.tipsCount || 0,
         paidTips: live?.paidTips || 0,
         pendingTips: live?.pendingTips || 0,
-        salesChange: '+12.0%',
+        salesChange: live?.paidOrdersCount ? 'Live DB' : '0%',
         avgTicket: live?.paidOrdersCount ? Math.round(live.totalSales / live.paidOrdersCount) : 0,
-        avgServiceTime: '18 min',
-        satisfactionRate: '98%',
-        trend: DEMO_DATA[selectedPeriod].trend,
-        payments: DEMO_DATA[selectedPeriod].payments,
-        dishes: DEMO_DATA[selectedPeriod].dishes,
+        avgServiceTime: live?.paidOrdersCount ? 'Live' : '—',
+        satisfactionRate: live?.paidOrdersCount ? '100%' : '—',
+        trend,
+        payments,
+        dishes,
       };
     }
     return DEMO_DATA[selectedPeriod];
-  }, [isDisplayingDemo, liveStatsData, selectedPeriod]);
+  }, [isDisplayingDemo, liveStatsData, livePaidOrdersData, selectedPeriod]);
 
   // Effective paid orders list
   const effectivePaidOrders = useMemo(() => {
-    if (!isDisplayingDemo && (livePaidOrdersData?.data?.length || 0) > 0) {
+    if (!isDisplayingDemo) {
       return livePaidOrdersData?.data || [];
     }
     return DEMO_PAID_ORDERS;
@@ -529,24 +588,22 @@ export default function WaiterDashboardPage() {
 
   // Effective tables
   const effectiveTables = useMemo(() => {
-    const liveTables = (tablesData?.data || []).filter(
+    if (isDisplayingDemo) {
+      return DEMO_TABLES;
+    }
+    return (tablesData?.data || []).filter(
       (t: Table) => t.assignedWaiterId === user?.id || t.assignedWaiter?.id === user?.id
     );
-    if (!isDisplayingDemo && liveTables.length > 0) {
-      return liveTables;
-    }
-    return DEMO_TABLES;
   }, [isDisplayingDemo, tablesData, user]);
 
   // Effective active orders
   const effectiveActiveOrders = useMemo(() => {
-    const liveActive = (activeOrdersData?.data || []).filter(
+    if (isDisplayingDemo) {
+      return DEMO_ACTIVE_ORDERS;
+    }
+    return (activeOrdersData?.data || []).filter(
       (o: Order) => o.status !== OrderStatus.COMPLETED && o.status !== OrderStatus.CANCELLED
     );
-    if (!isDisplayingDemo && liveActive.length > 0) {
-      return liveActive;
-    }
-    return DEMO_ACTIVE_ORDERS;
   }, [isDisplayingDemo, activeOrdersData]);
 
   const getPaymentMethodBadge = (method?: string) => {
@@ -611,7 +668,7 @@ export default function WaiterDashboardPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setShowcaseMode(!showcaseMode)}
+            onClick={toggleDemoMode}
             className="text-xs font-medium border-gray-300 dark:border-[#143225] dark:text-gray-200 dark:hover:bg-[#12281d] gap-1.5"
           >
             <Sparkles className={`w-3.5 h-3.5 ${showcaseMode ? 'text-amber-500' : 'text-gray-400'}`} />

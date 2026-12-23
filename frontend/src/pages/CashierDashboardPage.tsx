@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { format } from 'date-fns';
 import { useAuthStore } from '../store/authStore';
+import { useDemoModeStore } from '../store/demoModeStore';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -31,28 +33,75 @@ import {
   Check,
   Users,
 } from 'lucide-react';
-import { billRequestsApi } from '../api/billRequests';
+import { billRequestsApi, BillRequestStatus } from '../api/billRequests';
+import { paymentsApi } from '../api/payments';
+import { ordersApi } from '../api/orders';
 import { useBillRequestNotifications } from '../hooks/useBillRequestNotifications';
 import toast from 'react-hot-toast';
 
 export default function CashierDashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
+  const { isDemoMode } = useDemoModeStore();
 
   // Listen for real-time bill requests from waiters
   useBillRequestNotifications();
 
-  // Query pending bill requests count (real API with fallback)
+  const todayBounds = useMemo(() => {
+    const now = new Date();
+    return {
+      startDate: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).toISOString(),
+      endDate: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).toISOString(),
+    };
+  }, []);
+
+  // Query pending bill requests count
   const { data: pendingCountData } = useQuery({
     queryKey: ['bill-requests', 'pending-count'],
     queryFn: () => billRequestsApi.getPendingCount(),
+    enabled: !isDemoMode,
     refetchInterval: 4000,
   });
 
-  const pendingBillsCount =
-    typeof pendingCountData === 'number'
-      ? pendingCountData
-      : (pendingCountData as any)?.count || 3;
+  // Query live pending bill requests
+  const { data: liveBillRequestsRes, refetch: refetchBills } = useQuery({
+    queryKey: ['cashier-bill-requests', user?.branch?.id],
+    queryFn: () =>
+      billRequestsApi.getAll({
+        branchId: user?.branch?.id,
+        status: BillRequestStatus.PENDING,
+        limit: 50,
+      }),
+    enabled: !isDemoMode,
+    refetchInterval: 5000,
+  });
+
+  // Query today's payments and paid orders in Live mode
+  const { data: livePaymentsRes } = useQuery({
+    queryKey: ['cashier-today-payments', todayBounds.startDate],
+    queryFn: () =>
+      paymentsApi.getPayments({
+        startDate: todayBounds.startDate,
+        endDate: todayBounds.endDate,
+        limit: 100,
+      }),
+    enabled: !isDemoMode,
+    refetchInterval: 10000,
+  });
+
+  const { data: livePaidOrdersRes } = useQuery({
+    queryKey: ['cashier-today-paid-orders', user?.branch?.id, todayBounds.startDate],
+    queryFn: () =>
+      ordersApi.getOrders({
+        branchId: user?.branch?.id,
+        startDate: todayBounds.startDate,
+        endDate: todayBounds.endDate,
+        paymentStatus: 'PAID',
+        limit: 100,
+      }),
+    enabled: !isDemoMode && !!user?.branch?.id,
+    refetchInterval: 10000,
+  });
 
   // Active Tab for live queues: 'bill_requests' | 'waiter_handovers'
   const [activeQueueTab, setActiveQueueTab] = useState<'bill_requests' | 'waiter_handovers'>('bill_requests');
@@ -63,37 +112,40 @@ export default function CashierDashboardPage() {
   const [isCashDropModalOpen, setIsCashDropModalOpen] = useState(false);
   const [cashDropAmount, setCashDropAmount] = useState('500');
   const [cashDropNote, setCashDropNote] = useState('Cash handover to manager / safe');
+  const [liveCashDrops, setLiveCashDrops] = useState(0);
+  const [acceptedHandoverIds, setAcceptedHandoverIds] = useState<Record<string, string>>({});
 
   // ---------------------------------------------------------------------------
-  // Realistic Ethiopian Restaurant Cashier Operations Data (Table-Side Model)
+  // Demo Dataset vs Live Database Computation
   // ---------------------------------------------------------------------------
   const cashierName = user?.firstName
     ? `${user.firstName} ${user.lastName || ''}`.trim()
-    : 'Dawit Legesse';
-  const branchName = user?.branch?.name || 'Main Branch (Bole, Addis Ababa)';
+    : isDemoMode
+    ? 'Dawit Legesse'
+    : 'Cashier';
 
-  // Cash Drawer / Till Balance Data
-  const [drawerStats, setDrawerStats] = useState({
+  // Demo Cash Drawer / Till Balance Data
+  const [demoDrawerStats, setDemoDrawerStats] = useState({
     startingFloat: 2000.0,
     cashSales: 5370.0,
-    cashDrops: 500.0, // Handover to manager / safe deposit
-    expectedInTill: 6870.0, // 2000 + 5370 - 500
+    cashDrops: 500.0,
+    expectedInTill: 6870.0,
   });
 
-  // Payment Breakdown: Cash vs Telebirr vs CBE Birr
-  const paymentBreakdown = {
+  // Demo Payment Breakdown
+  const demoPaymentBreakdown = {
     telebirr: { amount: 6420.0, count: 17, percentage: 38.8 },
     cash: { amount: 5370.0, count: 14, percentage: 32.5 },
     cbe: { amount: 4750.0, count: 11, percentage: 28.7 },
-    totalDigital: 11170.0, // Telebirr + CBE Birr
+    totalDigital: 11170.0,
     totalSales: 16540.0,
     totalTransactions: 42,
     avgTicket: 393.81,
     salesChange: 14.2,
   };
 
-  // Pending Bill Requests Queue (Waiters requesting printed bills for tables)
-  const [billRequests, setBillRequests] = useState([
+  // Demo Pending Bill Requests Queue
+  const demoBillRequests = [
     {
       id: 'BR-1049',
       orderId: 'ORD-10252',
@@ -138,11 +190,10 @@ export default function CashierDashboardPage() {
         { name: 'Ambo Water (0.5L)', quantity: 2, price: 40.0 },
       ],
     },
-  ]);
+  ];
 
-  // Floor Waiters Cash Handover Tracker
-  // (What physical cash each floor waiter collected at tables today and owes to the cashier till)
-  const [waiterHandovers, setWaiterHandovers] = useState([
+  // Demo Floor Waiters Cash Handover Tracker
+  const [demoWaiterHandovers, setDemoWaiterHandovers] = useState([
     {
       id: 'WH-01',
       waiterName: 'Samuel H.',
@@ -173,49 +224,8 @@ export default function CashierDashboardPage() {
     },
   ]);
 
-  // Handler: Accept Waiter Cash Handover into Till
-  const handleAcceptHandover = (handoverId: string) => {
-    const item = waiterHandovers.find((w) => w.id === handoverId);
-    if (!item) return;
-
-    setWaiterHandovers((prev) =>
-      prev.map((w) =>
-        w.id === handoverId
-          ? { ...w, status: 'RECEIVED', receivedAt: format(new Date(), 'hh:mm a') }
-          : w
-      )
-    );
-
-    toast.success(
-      `Accepted Br ${item.totalCashCollected.toFixed(2)} cash from Waiter ${item.waiterName}! Till balance updated.`
-    );
-  };
-
-  // Handler: Print Bill & Complete Request
-  const handlePrintBill = (bill: any) => {
-    window.print();
-    toast.success(`Bill printed for Table ${bill.tableNumber}! Handing over to Waiter ${bill.waiterName}`);
-    setSelectedBillForPrint(null);
-  };
-
-  // Handler: Cash Drop to Manager Safe
-  const handleRecordCashDrop = () => {
-    const amountNum = parseFloat(cashDropAmount);
-    if (isNaN(amountNum) || amountNum <= 0) {
-      toast.error('Please enter a valid cash drop amount');
-      return;
-    }
-    setDrawerStats((prev) => ({
-      ...prev,
-      cashDrops: prev.cashDrops + amountNum,
-      expectedInTill: prev.expectedInTill - amountNum,
-    }));
-    toast.success(`Br ${amountNum.toFixed(2)} cash handover to manager / safe recorded successfully.`);
-    setIsCashDropModalOpen(false);
-  };
-
-  // Recent Completed Transactions (Receipts feed)
-  const recentTransactions = [
+  // Demo Recent Completed Transactions
+  const demoRecentTransactions = [
     {
       id: 'REC-10251',
       orderNumber: 'ORD-10251',
@@ -302,6 +312,261 @@ export default function CashierDashboardPage() {
       ],
     },
   ];
+
+  // Live computations (when !isDemoMode)
+  const liveBillRequests = useMemo(() => {
+    const rawList = liveBillRequestsRes?.data || [];
+    return rawList.map((br: any) => {
+      const requestedAt = br.requestedAt ? new Date(br.requestedAt) : new Date();
+      const minsAgo = Math.max(0, Math.round((Date.now() - requestedAt.getTime()) / 60000));
+      const waiter = br.requestedBy
+        ? `${br.requestedBy.firstName || ''} ${br.requestedBy.lastName || ''}`.trim()
+        : 'Waiter';
+      return {
+        id: br.id,
+        orderId: br.orderId,
+        tableNumber: br.table?.number || br.order?.table?.number || 'Counter',
+        waiterName: waiter || 'Waiter',
+        total: Number(br.order?.total || 0),
+        waitTime: minsAgo < 1 ? 'Just now' : `${minsAgo}m ago`,
+        guestCount: br.table?.capacity || 2,
+        items: (br.order?.items || []).map((it: any) => ({
+          name: it.menuItem?.name || 'Dish',
+          quantity: Number(it.quantity || 1),
+          price: Number(it.price || 0),
+        })),
+      };
+    });
+  }, [liveBillRequestsRes]);
+
+  const livePayments = useMemo(() => {
+    const raw = (livePaymentsRes as any)?.data || [];
+    return Array.isArray(raw) ? raw.filter((p: any) => p.status === 'completed') : [];
+  }, [livePaymentsRes]);
+
+  const livePaidOrders = useMemo(() => {
+    return livePaidOrdersRes?.data || [];
+  }, [livePaidOrdersRes]);
+
+  const livePaymentBreakdown = useMemo(() => {
+    let telebirrAmt = 0;
+    let telebirrCnt = 0;
+    let cashAmt = 0;
+    let cashCnt = 0;
+    let cbeAmt = 0;
+    let cbeCnt = 0;
+    let otherDigitalAmt = 0;
+
+    if (livePayments.length > 0) {
+      livePayments.forEach((p: any) => {
+        const m = String(p.method || '').toUpperCase();
+        const amt = Number(p.amount || 0);
+        if (m === 'CASH') {
+          cashAmt += amt;
+          cashCnt += 1;
+        } else if (m === 'TELEBIRR') {
+          telebirrAmt += amt;
+          telebirrCnt += 1;
+        } else if (m.includes('CBE') || m === 'BANK_TRANSFER') {
+          cbeAmt += amt;
+          cbeCnt += 1;
+        } else {
+          otherDigitalAmt += amt;
+        }
+      });
+    } else {
+      livePaidOrders.forEach((o: any) => {
+        const m = String(o.paymentMethod || 'CASH').toUpperCase();
+        const amt = Number(o.total || 0);
+        if (m === 'CASH') {
+          cashAmt += amt;
+          cashCnt += 1;
+        } else if (m === 'TELEBIRR') {
+          telebirrAmt += amt;
+          telebirrCnt += 1;
+        } else if (m.includes('CBE') || m === 'BANK_TRANSFER') {
+          cbeAmt += amt;
+          cbeCnt += 1;
+        } else {
+          otherDigitalAmt += amt;
+        }
+      });
+    }
+
+    const totalDigital = telebirrAmt + cbeAmt + otherDigitalAmt;
+    const totalSales = cashAmt + totalDigital;
+    const totalTransactions =
+      livePayments.length > 0 ? livePayments.length : livePaidOrders.length;
+
+    return {
+      telebirr: {
+        amount: telebirrAmt,
+        count: telebirrCnt,
+        percentage: totalSales > 0 ? Number(((telebirrAmt / totalSales) * 100).toFixed(1)) : 0,
+      },
+      cash: {
+        amount: cashAmt,
+        count: cashCnt,
+        percentage: totalSales > 0 ? Number(((cashAmt / totalSales) * 100).toFixed(1)) : 0,
+      },
+      cbe: {
+        amount: cbeAmt + otherDigitalAmt,
+        count: cbeCnt,
+        percentage:
+          totalSales > 0 ? Number((((cbeAmt + otherDigitalAmt) / totalSales) * 100).toFixed(1)) : 0,
+      },
+      totalDigital,
+      totalSales,
+      totalTransactions,
+      avgTicket: totalTransactions > 0 ? totalSales / totalTransactions : 0,
+      salesChange: totalSales > 0 ? 100 : 0,
+    };
+  }, [livePayments, livePaidOrders]);
+
+  const liveWaiterHandovers = useMemo(() => {
+    const byWaiter: Record<
+      string,
+      { id: string; waiterName: string; tables: Set<string>; cashOrdersCount: number; totalCashCollected: number }
+    > = {};
+
+    livePaidOrders
+      .filter((o: any) => String(o.paymentMethod || '').toUpperCase() === 'CASH')
+      .forEach((o: any) => {
+        const wId = o.createdBy?.id || o.createdById || 'walkin';
+        const wName = o.createdBy
+          ? `${o.createdBy.firstName || ''} ${o.createdBy.lastName || ''}`.trim()
+          : 'POS Cashier';
+        if (!byWaiter[wId]) {
+          byWaiter[wId] = {
+            id: `wh-${wId}`,
+            waiterName: wName || 'Waiter',
+            tables: new Set<string>(),
+            cashOrdersCount: 0,
+            totalCashCollected: 0,
+          };
+        }
+        if (o.table?.number) byWaiter[wId].tables.add(String(o.table.number));
+        byWaiter[wId].cashOrdersCount += 1;
+        byWaiter[wId].totalCashCollected += Number(o.total || 0);
+      });
+
+    return Object.values(byWaiter).map((entry) => ({
+      id: entry.id,
+      waiterName: entry.waiterName,
+      tablesServed: entry.tables.size > 0 ? `Tables ${Array.from(entry.tables).join(', ')}` : 'Counter / Takeaway',
+      cashOrdersCount: entry.cashOrdersCount,
+      totalCashCollected: entry.totalCashCollected,
+      status: acceptedHandoverIds[entry.id] ? 'RECEIVED' : 'PENDING',
+      receivedAt: acceptedHandoverIds[entry.id],
+    }));
+  }, [livePaidOrders, acceptedHandoverIds]);
+
+  const liveRecentTransactions = useMemo(() => {
+    return livePaidOrders.slice(0, 15).map((o: any) => {
+      const dt = o.createdAt ? new Date(o.createdAt) : new Date();
+      return {
+        id: o.orderNumber || o.id,
+        orderNumber: o.orderNumber,
+        tableNumber: o.table?.number ? `Table ${o.table.number}` : o.type,
+        customerName:
+          o.customerName ||
+          (o.customer ? `${o.customer.firstName || ''} ${o.customer.lastName || ''}`.trim() : 'Walk-in Guest'),
+        waiterName: o.createdBy
+          ? `${o.createdBy.firstName || ''} ${o.createdBy.lastName || ''}`.trim()
+          : 'Staff',
+        amount: Number(o.total || 0),
+        method: o.paymentMethod || 'CASH',
+        refCode: o.payments?.[0]?.transactionRef || o.payments?.[0]?.reference || o.orderNumber,
+        time: format(dt, 'hh:mm a'),
+        date: format(dt, 'MMM d, yyyy'),
+        items: (o.items || []).map((it: any) => ({
+          name: it.menuItem?.name || 'Dish',
+          qty: Number(it.quantity || 1),
+          price: Number(it.price || 0),
+        })),
+      };
+    });
+  }, [livePaidOrders]);
+
+  // Resolved state depending on Live DB vs Demo Mode
+  const billRequests = isDemoMode ? demoBillRequests : liveBillRequests;
+  const waiterHandovers = isDemoMode ? demoWaiterHandovers : liveWaiterHandovers;
+  const recentTransactions = isDemoMode ? demoRecentTransactions : liveRecentTransactions;
+  const paymentBreakdown = isDemoMode ? demoPaymentBreakdown : livePaymentBreakdown;
+  const drawerStats = isDemoMode
+    ? demoDrawerStats
+    : {
+        startingFloat: 0,
+        cashSales: livePaymentBreakdown.cash.amount,
+        cashDrops: liveCashDrops,
+        expectedInTill: Math.max(0, livePaymentBreakdown.cash.amount - liveCashDrops),
+      };
+
+  const pendingBillsCount = isDemoMode
+    ? demoBillRequests.length
+    : typeof pendingCountData === 'number'
+    ? pendingCountData
+    : ((pendingCountData as any)?.count ?? liveBillRequests.length ?? 0);
+
+  // Handler: Accept Waiter Cash Handover into Till
+  const handleAcceptHandover = (handoverId: string) => {
+    const item = waiterHandovers.find((w: any) => w.id === handoverId);
+    if (!item) return;
+
+    if (isDemoMode) {
+      setDemoWaiterHandovers((prev) =>
+        prev.map((w) =>
+          w.id === handoverId
+            ? { ...w, status: 'RECEIVED', receivedAt: format(new Date(), 'hh:mm a') }
+            : w
+        )
+      );
+    } else {
+      setAcceptedHandoverIds((prev) => ({
+        ...prev,
+        [handoverId]: format(new Date(), 'hh:mm a'),
+      }));
+    }
+
+    toast.success(
+      `Accepted Br ${item.totalCashCollected.toFixed(2)} cash from Waiter ${item.waiterName}! Till balance updated.`
+    );
+  };
+
+  // Handler: Print Bill & Complete Request
+  const handlePrintBill = async (bill: any) => {
+    window.print();
+    if (!isDemoMode && bill?.id) {
+      try {
+        await billRequestsApi.process(bill.id, 'Bill printed at cashier desk');
+        refetchBills();
+      } catch {
+        // Non-blocking if already processed
+      }
+    }
+    toast.success(`Bill printed for Table ${bill.tableNumber}! Handing over to Waiter ${bill.waiterName}`);
+    setSelectedBillForPrint(null);
+  };
+
+  // Handler: Cash Drop to Manager Safe
+  const handleRecordCashDrop = () => {
+    const amountNum = parseFloat(cashDropAmount);
+    if (isNaN(amountNum) || amountNum <= 0) {
+      toast.error('Please enter a valid cash drop amount');
+      return;
+    }
+    if (isDemoMode) {
+      setDemoDrawerStats((prev) => ({
+        ...prev,
+        cashDrops: prev.cashDrops + amountNum,
+        expectedInTill: prev.expectedInTill - amountNum,
+      }));
+    } else {
+      setLiveCashDrops((prev) => prev + amountNum);
+    }
+    toast.success(`Br ${amountNum.toFixed(2)} cash handover to manager / safe recorded successfully.`);
+    setIsCashDropModalOpen(false);
+  };
 
   // Helper for Payment Method Badges
   const renderPaymentBadge = (method: string, refCode?: string) => {
@@ -576,64 +841,72 @@ export default function CashierDashboardPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 bg-white">
-                      {billRequests.map((request) => (
-                        <tr key={request.id} className="hover:bg-gray-50/80 transition-colors">
-                          {/* Table */}
-                          <td className="px-4 py-3.5 whitespace-nowrap">
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200">
-                              Table {request.tableNumber}
-                            </span>
-                          </td>
-
-                          {/* Waiter */}
-                          <td className="px-4 py-3.5 whitespace-nowrap">
-                            <div className="text-xs font-semibold text-gray-900">{request.waiterName}</div>
-                            <div className="text-[11px] text-gray-400">{request.guestCount} guests</div>
-                          </td>
-
-                          {/* Items Ordered */}
-                          <td className="px-4 py-3.5">
-                            <div className="flex items-center gap-1.5 flex-wrap max-w-xs">
-                              {request.items.map((item, idx) => (
-                                <span
-                                  key={idx}
-                                  className="bg-gray-100 text-gray-700 px-2 py-0.5 rounded text-xs font-medium border border-gray-200/60 whitespace-nowrap"
-                                >
-                                  <span className="font-bold text-gray-900 mr-1">{item.quantity}x</span>
-                                  {item.name}
-                                </span>
-                              ))}
-                            </div>
-                          </td>
-
-                          {/* Wait Time */}
-                          <td className="px-4 py-3.5 whitespace-nowrap">
-                            <span className="text-xs text-amber-600 font-medium flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
-                              {request.waitTime}
-                            </span>
-                          </td>
-
-                          {/* Total Amount */}
-                          <td className="px-4 py-3.5 whitespace-nowrap text-right">
-                            <div className="text-sm font-extrabold text-gray-900">
-                              Br {request.total.toFixed(2)}
-                            </div>
-                          </td>
-
-                          {/* Action */}
-                          <td className="px-4 py-3.5 whitespace-nowrap text-right">
-                            <Button
-                              size="sm"
-                              onClick={() => setSelectedBillForPrint(request)}
-                              className="h-8 px-3 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white gap-1.5 shadow-2xs"
-                            >
-                              <Printer className="w-3.5 h-3.5" />
-                              Print Bill
-                            </Button>
+                      {billRequests.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="px-4 py-8 text-center text-xs text-gray-500">
+                            No pending bill requests right now.
                           </td>
                         </tr>
-                      ))}
+                      ) : (
+                        billRequests.map((request: any) => (
+                          <tr key={request.id} className="hover:bg-gray-50/80 transition-colors">
+                            {/* Table */}
+                            <td className="px-4 py-3.5 whitespace-nowrap">
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200">
+                                Table {request.tableNumber}
+                              </span>
+                            </td>
+
+                            {/* Waiter */}
+                            <td className="px-4 py-3.5 whitespace-nowrap">
+                              <div className="text-xs font-semibold text-gray-900">{request.waiterName}</div>
+                              <div className="text-[11px] text-gray-400">{request.guestCount} guests</div>
+                            </td>
+
+                            {/* Items Ordered */}
+                            <td className="px-4 py-3.5">
+                              <div className="flex items-center gap-1.5 flex-wrap max-w-xs">
+                                {request.items.map((item: any, idx: number) => (
+                                  <span
+                                    key={idx}
+                                    className="bg-gray-100 text-gray-700 px-2 py-0.5 rounded text-xs font-medium border border-gray-200/60 whitespace-nowrap"
+                                  >
+                                    <span className="font-bold text-gray-900 mr-1">{item.quantity}x</span>
+                                    {item.name}
+                                  </span>
+                                ))}
+                              </div>
+                            </td>
+
+                            {/* Wait Time */}
+                            <td className="px-4 py-3.5 whitespace-nowrap">
+                              <span className="text-xs text-amber-600 font-medium flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                {request.waitTime}
+                              </span>
+                            </td>
+
+                            {/* Total Amount */}
+                            <td className="px-4 py-3.5 whitespace-nowrap text-right">
+                              <div className="text-sm font-extrabold text-gray-900">
+                                Br {request.total.toFixed(2)}
+                              </div>
+                            </td>
+
+                            {/* Action */}
+                            <td className="px-4 py-3.5 whitespace-nowrap text-right">
+                              <Button
+                                size="sm"
+                                onClick={() => setSelectedBillForPrint(request)}
+                                className="h-8 px-3 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white gap-1.5 shadow-2xs"
+                              >
+                                <Printer className="w-3.5 h-3.5" />
+                                Print Bill
+                              </Button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -666,66 +939,74 @@ export default function CashierDashboardPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 bg-white">
-                      {waiterHandovers.map((wh) => (
-                        <tr key={wh.id} className="hover:bg-gray-50/80 transition-colors">
-                          {/* Waiter */}
-                          <td className="px-4 py-3.5 whitespace-nowrap">
-                            <div className="flex items-center gap-2">
-                              <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
-                                {wh.waiterName.charAt(0)}
-                              </div>
-                              <span className="font-bold text-xs text-gray-900">{wh.waiterName}</span>
-                            </div>
-                          </td>
-
-                          {/* Tables */}
-                          <td className="px-4 py-3.5 whitespace-nowrap text-xs text-gray-600 font-medium">
-                            {wh.tablesServed}
-                          </td>
-
-                          {/* Orders */}
-                          <td className="px-4 py-3.5 whitespace-nowrap text-xs text-gray-600">
-                            {wh.cashOrdersCount} cash tickets
-                          </td>
-
-                          {/* Cash Amount */}
-                          <td className="px-4 py-3.5 whitespace-nowrap text-right">
-                            <span className="text-sm font-extrabold text-emerald-700">
-                              Br {wh.totalCashCollected.toFixed(2)}
-                            </span>
-                          </td>
-
-                          {/* Status */}
-                          <td className="px-4 py-3.5 whitespace-nowrap text-center">
-                            {wh.status === 'PENDING' ? (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                                Pending Handover
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                <Check className="w-3 h-3 text-emerald-600" />
-                                Received ({wh.receivedAt})
-                              </span>
-                            )}
-                          </td>
-
-                          {/* Action */}
-                          <td className="px-4 py-3.5 whitespace-nowrap text-right">
-                            {wh.status === 'PENDING' ? (
-                              <Button
-                                size="sm"
-                                onClick={() => handleAcceptHandover(wh.id)}
-                                className="h-8 px-3 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white gap-1"
-                              >
-                                <Check className="w-3.5 h-3.5" />
-                                Accept
-                              </Button>
-                            ) : (
-                              <span className="text-xs text-gray-400 font-medium">Completed</span>
-                            )}
+                      {waiterHandovers.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="px-4 py-8 text-center text-xs text-gray-500">
+                            No waiter cash handovers recorded today.
                           </td>
                         </tr>
-                      ))}
+                      ) : (
+                        waiterHandovers.map((wh: any) => (
+                          <tr key={wh.id} className="hover:bg-gray-50/80 transition-colors">
+                            {/* Waiter */}
+                            <td className="px-4 py-3.5 whitespace-nowrap">
+                              <div className="flex items-center gap-2">
+                                <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
+                                  {wh.waiterName.charAt(0)}
+                                </div>
+                                <span className="font-bold text-xs text-gray-900">{wh.waiterName}</span>
+                              </div>
+                            </td>
+
+                            {/* Tables */}
+                            <td className="px-4 py-3.5 whitespace-nowrap text-xs text-gray-600 font-medium">
+                              {wh.tablesServed}
+                            </td>
+
+                            {/* Orders */}
+                            <td className="px-4 py-3.5 whitespace-nowrap text-xs text-gray-600">
+                              {wh.cashOrdersCount} cash tickets
+                            </td>
+
+                            {/* Cash Amount */}
+                            <td className="px-4 py-3.5 whitespace-nowrap text-right">
+                              <span className="text-sm font-extrabold text-emerald-700">
+                                Br {wh.totalCashCollected.toFixed(2)}
+                              </span>
+                            </td>
+
+                            {/* Status */}
+                            <td className="px-4 py-3.5 whitespace-nowrap text-center">
+                              {wh.status === 'PENDING' ? (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                  Pending Handover
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                  <Check className="w-3 h-3 text-emerald-600" />
+                                  Received ({wh.receivedAt})
+                                </span>
+                              )}
+                            </td>
+
+                            {/* Action */}
+                            <td className="px-4 py-3.5 whitespace-nowrap text-right">
+                              {wh.status === 'PENDING' ? (
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleAcceptHandover(wh.id)}
+                                  className="h-8 px-3 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white gap-1"
+                                >
+                                  <Check className="w-3.5 h-3.5" />
+                                  Accept
+                                </Button>
+                              ) : (
+                                <span className="text-xs text-gray-400 font-medium">Completed</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -744,7 +1025,7 @@ export default function CashierDashboardPage() {
                   <CreditCard className="w-4 h-4 text-blue-600" />
                   Payment Methods Distribution
                 </CardTitle>
-                <span className="text-[11px] text-gray-500 font-medium">42 Tickets</span>
+                <span className="text-[11px] text-gray-500 font-medium">{paymentBreakdown.totalTransactions} Tickets</span>
               </div>
             </CardHeader>
             <CardContent className="p-5">
@@ -752,7 +1033,10 @@ export default function CashierDashboardPage() {
               <div className="flex items-center justify-center my-2">
                 <div className="relative w-40 h-40">
                   <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                    {/* Telebirr - 38.8% - Cyan */}
+                    {paymentBreakdown.totalSales === 0 && (
+                      <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" strokeWidth="18" />
+                    )}
+                    {/* Telebirr - Cyan */}
                     <circle
                       cx="50"
                       cy="50"
@@ -760,10 +1044,10 @@ export default function CashierDashboardPage() {
                       fill="none"
                       stroke="#00A3E0"
                       strokeWidth="18"
-                      strokeDasharray={`${38.8 * 2.513} ${100 * 2.513}`}
+                      strokeDasharray={`${paymentBreakdown.telebirr.percentage * 2.513} ${100 * 2.513}`}
                       strokeDashoffset="0"
                     />
-                    {/* Cash Handover - 32.5% - Emerald */}
+                    {/* Cash Handover - Emerald */}
                     <circle
                       cx="50"
                       cy="50"
@@ -771,10 +1055,10 @@ export default function CashierDashboardPage() {
                       fill="none"
                       stroke="#10b981"
                       strokeWidth="18"
-                      strokeDasharray={`${32.5 * 2.513} ${100 * 2.513}`}
-                      strokeDashoffset={`-${38.8 * 2.513}`}
+                      strokeDasharray={`${paymentBreakdown.cash.percentage * 2.513} ${100 * 2.513}`}
+                      strokeDashoffset={`-${paymentBreakdown.telebirr.percentage * 2.513}`}
                     />
-                    {/* CBE Birr - 28.7% - Purple */}
+                    {/* CBE Birr - Purple */}
                     <circle
                       cx="50"
                       cy="50"
@@ -782,13 +1066,13 @@ export default function CashierDashboardPage() {
                       fill="none"
                       stroke="#7B2CBF"
                       strokeWidth="18"
-                      strokeDasharray={`${28.7 * 2.513} ${100 * 2.513}`}
-                      strokeDashoffset={`-${(38.8 + 32.5) * 2.513}`}
+                      strokeDasharray={`${paymentBreakdown.cbe.percentage * 2.513} ${100 * 2.513}`}
+                      strokeDashoffset={`-${(paymentBreakdown.telebirr.percentage + paymentBreakdown.cash.percentage) * 2.513}`}
                     />
                   </svg>
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="text-center">
-                      <p className="text-2xl font-extrabold text-gray-900">42</p>
+                      <p className="text-2xl font-extrabold text-gray-900">{paymentBreakdown.totalTransactions}</p>
                       <p className="text-[11px] text-gray-400 font-medium uppercase tracking-wider">Tickets</p>
                     </div>
                   </div>
@@ -917,59 +1201,67 @@ export default function CashierDashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 bg-white">
-                {recentTransactions.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-gray-50/80 transition-colors">
-                    {/* Receipt ID */}
-                    <td className="px-5 py-3.5 whitespace-nowrap">
-                      <span className="font-mono text-xs font-bold text-gray-900">
-                        {tx.id}
-                      </span>
-                    </td>
-
-                    {/* Table & Customer */}
-                    <td className="px-5 py-3.5 whitespace-nowrap">
-                      <div className="flex flex-col">
-                        <span className="text-sm font-bold text-gray-900">
-                          {tx.tableNumber}
-                        </span>
-                        <span className="text-xs text-gray-500">
-                          {tx.customerName} • Waiter: {tx.waiterName}
-                        </span>
-                      </div>
-                    </td>
-
-                    {/* Payment Method Badge */}
-                    <td className="px-5 py-3.5 whitespace-nowrap">
-                      {renderPaymentBadge(tx.method, tx.refCode)}
-                    </td>
-
-                    {/* Time */}
-                    <td className="px-5 py-3.5 whitespace-nowrap text-sm text-gray-600">
-                      <div className="font-medium text-gray-900">{tx.time}</div>
-                      <div className="text-[11px] text-gray-400">{tx.date}</div>
-                    </td>
-
-                    {/* Amount */}
-                    <td className="px-5 py-3.5 whitespace-nowrap text-right">
-                      <span className="text-sm font-extrabold text-gray-900">
-                        Br {tx.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </td>
-
-                    {/* Action */}
-                    <td className="px-5 py-3.5 whitespace-nowrap text-right">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setSelectedReceipt(tx)}
-                        className="h-8 px-2.5 text-xs font-semibold border-gray-300 hover:bg-gray-100 gap-1 text-gray-700"
-                      >
-                        <Receipt className="w-3.5 h-3.5 text-gray-500" />
-                        Receipt
-                      </Button>
+                {recentTransactions.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-5 py-8 text-center text-xs text-gray-500">
+                      No completed receipts recorded today yet.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  recentTransactions.map((tx: any) => (
+                    <tr key={tx.id} className="hover:bg-gray-50/80 transition-colors">
+                      {/* Receipt ID */}
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        <span className="font-mono text-xs font-bold text-gray-900">
+                          {tx.id}
+                        </span>
+                      </td>
+
+                      {/* Table & Customer */}
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        <div className="flex flex-col">
+                          <span className="text-sm font-bold text-gray-900">
+                            {tx.tableNumber}
+                          </span>
+                          <span className="text-xs text-gray-500">
+                            {tx.customerName} • Waiter: {tx.waiterName}
+                          </span>
+                        </div>
+                      </td>
+
+                      {/* Payment Method Badge */}
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        {renderPaymentBadge(tx.method, tx.refCode)}
+                      </td>
+
+                      {/* Time */}
+                      <td className="px-5 py-3.5 whitespace-nowrap text-sm text-gray-600">
+                        <div className="font-medium text-gray-900">{tx.time}</div>
+                        <div className="text-[11px] text-gray-400">{tx.date}</div>
+                      </td>
+
+                      {/* Amount */}
+                      <td className="px-5 py-3.5 whitespace-nowrap text-right">
+                        <span className="text-sm font-extrabold text-gray-900">
+                          Br {tx.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      </td>
+
+                      {/* Action */}
+                      <td className="px-5 py-3.5 whitespace-nowrap text-right">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setSelectedReceipt(tx)}
+                          className="h-8 px-2.5 text-xs font-semibold border-gray-300 hover:bg-gray-100 gap-1 text-gray-700"
+                        >
+                          <Receipt className="w-3.5 h-3.5 text-gray-500" />
+                          Receipt
+                        </Button>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

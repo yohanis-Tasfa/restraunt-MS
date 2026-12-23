@@ -23,6 +23,7 @@ import purchaseOrdersApi, {
 import suppliersApi, { type Supplier } from '../api/suppliers';
 import inventoryApi from '../api/inventory';
 import { useAuthStore } from '../store/authStore';
+import { useDemoModeStore } from '../store/demoModeStore';
 import toast from 'react-hot-toast';
 import {
   PREDEFINED_INGREDIENTS,
@@ -45,6 +46,7 @@ interface FormItem {
 
 export default function PurchaseOrdersPage() {
   const { user } = useAuthStore();
+  const { isDemoMode } = useDemoModeStore();
   const queryClient = useQueryClient();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -92,31 +94,24 @@ export default function PurchaseOrdersPage() {
   const { data: posData, isLoading, refetch } = useQuery({
     queryKey: ['purchase-orders', selectedStatus],
     queryFn: async () => {
-      try {
-        const res = await purchaseOrdersApi.getAll({
-          status: selectedStatus === 'ALL' ? undefined : selectedStatus,
-        });
-        if (res?.data && res.data.length > 0) {
-          return res.data;
-        }
-        return null;
-      } catch {
-        return null;
-      }
+      const res = await purchaseOrdersApi.getAll({
+        status: selectedStatus === 'ALL' ? undefined : selectedStatus,
+      });
+      return res?.data || [];
     },
+    enabled: !isDemoMode,
   });
 
   // Fetch suppliers list
   const { data: suppliersData } = useQuery({
     queryKey: ['suppliers'],
     queryFn: () => suppliersApi.getAll(),
+    enabled: !isDemoMode,
   });
 
-  // Effective suppliers list
-  const suppliers: Supplier[] =
-    suppliersData && suppliersData.length > 0
-      ? suppliersData
-      : [
+  // Effective suppliers list (Live DB vs Demo preview)
+  const suppliers: Supplier[] = isDemoMode
+    ? [
         {
           id: 'sup-1',
           name: 'Addis Agri-Wholesale & Grain Trading',
@@ -149,27 +144,28 @@ export default function PurchaseOrdersPage() {
           isActive: true,
           createdAt: new Date().toISOString(),
         },
-      ];
+      ]
+    : (suppliersData || []);
 
   // Fetch inventory items for ingredient options
   const { data: inventoryData } = useQuery({
     queryKey: ['inventory-dropdown'],
     queryFn: () => inventoryApi.getAll({ limit: 100 }),
+    enabled: !isDemoMode,
   });
 
-  const availableIngredients: PredefinedIngredient[] =
-    inventoryData?.items && inventoryData.items.length > 0
-      ? inventoryData.items.map((inv: any) => ({
+  const availableIngredients: PredefinedIngredient[] = isDemoMode
+    ? PREDEFINED_INGREDIENTS
+    : (inventoryData?.items || []).map((inv) => ({
         id: inv.id,
         name: inv.name,
         unit: inv.unit || 'unit',
-        defaultPrice: inv.costPrice || 100,
+        defaultPrice: inv.cost || 0,
         category: inv.category || 'General',
-      }))
-      : PREDEFINED_INGREDIENTS;
+      }));
 
-  // Effective orders list
-  const activeOrders = posData && posData.length > 0 ? posData : ordersList;
+  // Effective orders list (strictly separated)
+  const activeOrders = isDemoMode ? ordersList : (posData || []);
 
   const filteredOrders = activeOrders
     .filter((order) => {
@@ -295,82 +291,97 @@ export default function PurchaseOrdersPage() {
       }
     }
 
-    const selectedSup = suppliers.find((s) => s.id === newPoSupplierId) || suppliers[0];
-    const subtotal = estimatedTotal;
-    const poNumber = `PO-2026-00${ordersList.length + 43}`;
-
-    const newOrder: PurchaseOrder = {
-      id: `po-${Date.now()}`,
-      orderNumber: poNumber,
-      supplierId: selectedSup.id,
-      supplier: {
-        id: selectedSup.id,
-        name: selectedSup.name,
-        phone: selectedSup.phone,
-        contactPerson: selectedSup.contactPerson,
-      },
-      status: targetStatus,
-      subtotal,
-      tax: 0,
-      total: subtotal,
-      notes: newPoNotes || 'Kitchen Restocking Procurement Order',
-      expectedDate: newPoExpectedDate,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      items: formItems.map((item, idx) => ({
-        id: `poi-${Date.now()}-${idx}`,
-        purchaseOrderId: `po-${Date.now()}`,
-        inventoryId: item.inventoryId === '__custom__' ? `cust-${idx}` : item.inventoryId,
-        quantity: Number(item.quantity),
-        receivedQty: 0,
-        price: Number(item.price),
-        subtotal: Number(item.quantity) * Number(item.price),
-        inventory: {
-          id: item.inventoryId,
-          name: item.name,
-          unit: item.unit,
-        },
-      })),
-    };
-
-    const updated = [newOrder, ...ordersList];
-    setOrdersList(updated);
-    saveStoredPurchaseOrders(updated);
-
-    if (targetStatus === 'APPROVED') {
-      toast.success(`Purchase Order ${poNumber} created and Approved!`);
-    } else {
-      toast.success(`Purchase Order ${poNumber} submitted for approval.`);
+    const selectedSup = suppliers.find((s) => s.id === newPoSupplierId);
+    if (!selectedSup) {
+      toast.error('Selected supplier is invalid');
+      return;
     }
 
-    setIsCreateModalOpen(false);
-    setNewPoNotes('');
-    setFormItems([
-      {
-        id: 'row-1',
-        inventoryId: availableIngredients[0]?.id || 'ing-1',
-        name: availableIngredients[0]?.name || 'Teff Flour Grade-1 (White)',
-        quantity: 50,
-        price: availableIngredients[0]?.defaultPrice || 130,
-        unit: availableIngredients[0]?.unit || 'kg',
-        isCustom: false,
-      },
-    ]);
+    if (isDemoMode) {
+      const subtotal = estimatedTotal;
+      const poNumber = `PO-2026-00${ordersList.length + 43}`;
 
-    // Backend sync attempt
+      const newOrder: PurchaseOrder = {
+        id: `po-${Date.now()}`,
+        orderNumber: poNumber,
+        supplierId: selectedSup.id,
+        supplier: {
+          id: selectedSup.id,
+          name: selectedSup.name,
+          phone: selectedSup.phone,
+          contactPerson: selectedSup.contactPerson,
+        },
+        status: targetStatus,
+        subtotal,
+        tax: 0,
+        total: subtotal,
+        notes: newPoNotes || 'Kitchen Restocking Procurement Order',
+        expectedDate: newPoExpectedDate,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        items: formItems.map((item, idx) => ({
+          id: `poi-${Date.now()}-${idx}`,
+          purchaseOrderId: `po-${Date.now()}`,
+          inventoryId: item.inventoryId === '__custom__' ? `cust-${idx}` : item.inventoryId,
+          quantity: Number(item.quantity),
+          receivedQty: 0,
+          price: Number(item.price),
+          subtotal: Number(item.quantity) * Number(item.price),
+          inventory: {
+            id: item.inventoryId,
+            name: item.name,
+            unit: item.unit,
+          },
+        })),
+      };
+
+      const updated = [newOrder, ...ordersList];
+      setOrdersList(updated);
+      saveStoredPurchaseOrders(updated);
+      toast.success(`Purchase Order ${poNumber} ${targetStatus === 'APPROVED' ? 'created and Approved' : 'submitted'}! (Demo)`);
+      setIsCreateModalOpen(false);
+      setNewPoNotes('');
+      return;
+    }
+
     try {
-      await purchaseOrdersApi.create({
+      const created = await purchaseOrdersApi.create({
         supplierId: selectedSup.id,
         items: formItems.map((item) => ({
-          inventoryId: item.inventoryId === '__custom__' ? 'ing-1' : item.inventoryId,
-          quantity: item.quantity,
-          price: item.price,
+          inventoryId: item.inventoryId,
+          quantity: Number(item.quantity),
+          price: Number(item.price),
         })),
         notes: newPoNotes,
+        expectedDate: newPoExpectedDate,
       });
+
+      if (targetStatus === 'APPROVED' && created?.id) {
+        await purchaseOrdersApi.updateStatus(created.id, 'APPROVED');
+      }
+
+      toast.success(
+        targetStatus === 'APPROVED'
+          ? `Purchase Order ${created?.orderNumber || ''} created and Approved!`
+          : `Purchase Order ${created?.orderNumber || ''} submitted!`
+      );
+
+      setIsCreateModalOpen(false);
+      setNewPoNotes('');
+      setFormItems([
+        {
+          id: 'row-1',
+          inventoryId: availableIngredients[0]?.id || '',
+          name: availableIngredients[0]?.name || '',
+          quantity: 10,
+          price: availableIngredients[0]?.defaultPrice || 0,
+          unit: availableIngredients[0]?.unit || 'kg',
+          isCustom: false,
+        },
+      ]);
       refetch();
-    } catch {
-      // Offline/local persistence active
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to create purchase order');
     }
   };
 
@@ -382,21 +393,27 @@ export default function PurchaseOrdersPage() {
     const targetId = approvingOrder.id;
     const targetOrderNumber = approvingOrder.orderNumber;
 
-    const updated = ordersList.map((po) =>
-      po.id === targetId ? { ...po, status: 'APPROVED' as POStatus, updatedAt: new Date().toISOString() } : po
-    );
-    setOrdersList(updated);
-    saveStoredPurchaseOrders(updated);
-
-    toast.success(`Purchase Order ${targetOrderNumber} approved! Ready for supplier shipment.`);
-    setApprovingOrder(null);
-    setIsSubmitting(false);
+    if (isDemoMode) {
+      const updated = ordersList.map((po) =>
+        po.id === targetId ? { ...po, status: 'APPROVED' as POStatus, updatedAt: new Date().toISOString() } : po
+      );
+      setOrdersList(updated);
+      saveStoredPurchaseOrders(updated);
+      toast.success(`Purchase Order ${targetOrderNumber} approved! (Demo)`);
+      setApprovingOrder(null);
+      setIsSubmitting(false);
+      return;
+    }
 
     try {
       await purchaseOrdersApi.updateStatus(targetId, 'APPROVED');
+      toast.success(`Purchase Order ${targetOrderNumber} approved!`);
+      setApprovingOrder(null);
       refetch();
-    } catch {
-      // Local state preserved
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to approve purchase order');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -408,49 +425,48 @@ export default function PurchaseOrdersPage() {
     const targetId = receivingOrder.id;
     const targetTotal = receivingOrder.total;
     const targetOrderNum = receivingOrder.orderNumber;
-    const nowIso = new Date().toISOString();
 
-    // 1. Update PO status to RECEIVED with receivedDate
-    const updated = ordersList.map((po) =>
-      po.id === targetId
-        ? {
-          ...po,
-          status: 'RECEIVED' as POStatus,
-          receivedDate: nowIso,
-          updatedAt: nowIso,
-          items: po.items?.map((it) => ({ ...it, receivedQty: it.quantity })),
-        }
-        : po
-    );
-    setOrdersList(updated);
-    saveStoredPurchaseOrders(updated);
+    if (isDemoMode) {
+      const nowIso = new Date().toISOString();
+      const updated = ordersList.map((po) =>
+        po.id === targetId
+          ? {
+            ...po,
+            status: 'RECEIVED' as POStatus,
+            receivedDate: nowIso,
+            updatedAt: nowIso,
+            items: po.items?.map((it) => ({ ...it, receivedQty: it.quantity })),
+          }
+          : po
+      );
+      setOrdersList(updated);
+      saveStoredPurchaseOrders(updated);
+      incrementInventoryStockFromPO(receivingOrder);
+      recordExpenseFromReceivedPO(receivingOrder, user);
+      toast.success(
+        `Shipment for ${targetOrderNum} received! (Demo)\nStock incremented & Br ${targetTotal.toLocaleString()} logged to Expenses.`,
+        { duration: 4000 }
+      );
+      setReceivingOrder(null);
+      setIsSubmitting(false);
+      return;
+    }
 
-    // 2. Increment stock in Inventory (rms_inventory_items)
-    incrementInventoryStockFromPO(receivingOrder);
-
-    // 3. Auto-record expense into localStorage (rms_expenses)
-    recordExpenseFromReceivedPO(receivingOrder, user);
-
-    toast.success(
-      `Shipment for ${targetOrderNum} received!\nStock incremented in Inventory & Br ${targetTotal.toLocaleString()} logged to Expenses.`,
-      { duration: 4000 }
-    );
-
-    setReceivingOrder(null);
-    setIsSubmitting(false);
-
-    // 3. Sync to backend API if active
     try {
       const itemsPayload = (receivingOrder.items || []).map((item) => ({
         itemId: item.id,
         receivedQty: item.quantity,
       }));
       await purchaseOrdersApi.receiveGoods(targetId, itemsPayload);
+      toast.success(`Shipment for ${targetOrderNum} received and inventory updated!`);
+      setReceivingOrder(null);
       refetch();
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
-    } catch {
-      // Local persistence intact
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to receive shipment');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 

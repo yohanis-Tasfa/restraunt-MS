@@ -5,10 +5,12 @@ import { toast } from 'react-hot-toast';
 import inventoryApi from '../api/inventory';
 import type { InventoryItem, CreateInventoryInput, UpdateInventoryInput } from '../api/inventory';
 import { useAuthStore } from '../store/authStore';
+import { useDemoModeStore } from '../store/demoModeStore';
 import { getStoredInventoryItems, saveStoredInventoryItems } from '../utils/mockPersistence';
 
 export default function InventoryPage() {
   const { user } = useAuthStore();
+  const { isDemoMode } = useDemoModeStore();
   const queryClient = useQueryClient();
   
   const [searchTerm, setSearchTerm] = useState('');
@@ -56,18 +58,13 @@ export default function InventoryPage() {
     retry: 1,
   });
 
-  // Base items merged with stored items so received PO deliveries are reflected immediately
+  // Strictly separate Demo data vs Live DB data (never mask live stock with localStorage)
   const baseItems: InventoryItem[] = useMemo(() => {
-    const apiItems = inventoryData?.items;
-    if (Array.isArray(apiItems) && apiItems.length > 0) {
-      const apiMap = new Map(apiItems.map((i) => [i.name.toLowerCase().trim(), i]));
-      return storedItems.map((stored) => {
-        const fromApi = apiMap.get(stored.name.toLowerCase().trim());
-        return fromApi ? { ...fromApi, quantity: Math.max(fromApi.quantity, stored.quantity) } : stored;
-      });
+    if (isDemoMode) {
+      return storedItems;
     }
-    return storedItems;
-  }, [inventoryData, storedItems]);
+    return Array.isArray(inventoryData?.items) ? inventoryData.items : [];
+  }, [isDemoMode, inventoryData, storedItems]);
 
   const items = useMemo(() => {
     return baseItems.filter((item) => {
@@ -98,44 +95,42 @@ export default function InventoryPage() {
     return diffDays <= 7 && diffDays >= 0;
   }).length, [baseItems]);
 
-  // Mutations with automatic localStorage sync
+  // Mutations: Live DB mode calls backend API directly; Demo Mode updates localStorage preview
   const createMutation = useMutation({
     mutationFn: async (data: CreateInventoryInput) => {
-      const newItem: InventoryItem = {
-        ...data,
-        id: `inv-${Date.now()}`,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      const updated = [newItem, ...getStoredInventoryItems()];
-      saveStoredInventoryItems(updated);
-      setStoredItems(updated);
-      try {
-        await inventoryApi.create(data);
-      } catch {
-        // Local persistence fallback
+      if (isDemoMode) {
+        const newItem: InventoryItem = {
+          ...data,
+          id: `inv-${Date.now()}`,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        const updated = [newItem, ...getStoredInventoryItems()];
+        saveStoredInventoryItems(updated);
+        setStoredItems(updated);
+        return;
       }
+      await inventoryApi.create(data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
       toast.success('Inventory item created');
       setIsAddModalOpen(false);
     },
-    onError: () => toast.error('Failed to create item'),
+    onError: (err: any) => toast.error(err?.response?.data?.message || 'Failed to create item'),
   });
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: UpdateInventoryInput }) => {
-      const updated = getStoredInventoryItems().map((it) =>
-        it.id === id ? { ...it, ...data, updatedAt: new Date().toISOString() } : it
-      );
-      saveStoredInventoryItems(updated);
-      setStoredItems(updated);
-      try {
-        await inventoryApi.update(id, data);
-      } catch {
-        // Local persistence fallback
+      if (isDemoMode) {
+        const updated = getStoredInventoryItems().map((it) =>
+          it.id === id ? { ...it, ...data, updatedAt: new Date().toISOString() } : it
+        );
+        saveStoredInventoryItems(updated);
+        setStoredItems(updated);
+        return;
       }
+      await inventoryApi.update(id, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
@@ -143,40 +138,38 @@ export default function InventoryPage() {
       setIsEditModalOpen(false);
       setSelectedItem(null);
     },
-    onError: () => toast.error('Failed to update item'),
+    onError: (err: any) => toast.error(err?.response?.data?.message || 'Failed to update item'),
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const updated = getStoredInventoryItems().filter((it) => it.id !== id);
-      saveStoredInventoryItems(updated);
-      setStoredItems(updated);
-      try {
-        await inventoryApi.delete(id);
-      } catch {
-        // Local persistence fallback
+      if (isDemoMode) {
+        const updated = getStoredInventoryItems().filter((it) => it.id !== id);
+        saveStoredInventoryItems(updated);
+        setStoredItems(updated);
+        return;
       }
+      await inventoryApi.delete(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
       toast.success('Inventory item deleted');
     },
-    onError: () => toast.error('Failed to delete item'),
+    onError: (err: any) => toast.error(err?.response?.data?.message || 'Failed to delete item'),
   });
 
   const addMovementMutation = useMutation({
     mutationFn: async (input: { id: string; data: any }) => {
-      const delta = input.data.type === 'IN' ? Number(input.data.quantity) : -Number(input.data.quantity);
-      const updated = getStoredInventoryItems().map((it) =>
-        it.id === input.id ? { ...it, quantity: Math.max(0, it.quantity + delta), updatedAt: new Date().toISOString() } : it
-      );
-      saveStoredInventoryItems(updated);
-      setStoredItems(updated);
-      try {
-        await inventoryApi.addMovement(input);
-      } catch {
-        // Local persistence fallback
+      if (isDemoMode) {
+        const delta = input.data.type === 'IN' ? Number(input.data.quantity) : -Number(input.data.quantity);
+        const updated = getStoredInventoryItems().map((it) =>
+          it.id === input.id ? { ...it, quantity: Math.max(0, it.quantity + delta), updatedAt: new Date().toISOString() } : it
+        );
+        saveStoredInventoryItems(updated);
+        setStoredItems(updated);
+        return;
       }
+      await inventoryApi.addMovement(input);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory'] });

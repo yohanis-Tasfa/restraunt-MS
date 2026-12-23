@@ -43,6 +43,8 @@ import {
   generateSampleTransferProof,
 } from '../utils/mockPersistence';
 import { useAuthStore } from '../store/authStore';
+import { useDemoModeStore } from '../store/demoModeStore';
+import apiClient from '../api/client';
 
 interface Role {
   id: string;
@@ -62,6 +64,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const { user } = useAuthStore();
+  const { isDemoMode } = useDemoModeStore();
 
   // Tab State: staff directory vs payroll & salaries
   const initialTab =
@@ -85,7 +88,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
   const [branches, setBranches] = useState<Branch[]>([]);
 
   // Payroll state
-  const [payrolls, setPayrolls] = useState<Payroll[]>(() => getStoredPayrolls());
+  const [payrolls, setPayrolls] = useState<Payroll[]>(() => (isDemoMode ? getStoredPayrolls() : []));
   const [payrollSearch, setPayrollSearch] = useState('');
   const [payrollStatusFilter, setPayrollStatusFilter] = useState('');
   const [payrollPeriodFilter, setPayrollPeriodFilter] = useState('');
@@ -172,26 +175,26 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
   useEffect(() => {
     loadPayrolls();
 
+    if (!isDemoMode) return;
     const handleStorageChange = () => {
       setPayrolls(getStoredPayrolls());
     };
 
     window.addEventListener('rms_storage_change', handleStorageChange);
     return () => window.removeEventListener('rms_storage_change', handleStorageChange);
-  }, []);
+  }, [isDemoMode]);
 
   const loadPayrolls = async () => {
+    if (isDemoMode) {
+      setPayrolls(getStoredPayrolls());
+      return;
+    }
     try {
       const res = await employeesApi.getPayrolls();
-      if (res && res.payrolls && res.payrolls.length > 0) {
-        setPayrolls(res.payrolls);
-        saveStoredPayrolls(res.payrolls);
-      } else {
-        setPayrolls(getStoredPayrolls());
-      }
+      setPayrolls(res?.payrolls || []);
     } catch (err) {
-      console.warn('Backend getPayrolls offline/empty, using stored payrolls:', err);
-      setPayrolls(getStoredPayrolls());
+      console.error('Error loading payrolls:', err);
+      setPayrolls([]);
     }
   };
 
@@ -218,17 +221,8 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
 
   const loadRoles = async () => {
     try {
-      const response = await fetch('http://localhost:3000/api/users/roles/all', {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-      });
-      if (response.ok) {
-        const result = await response.json();
-        setRoles(result.data || result);
-      } else {
-        setRoles([]);
-      }
+      const result: any = await apiClient.get('/users/roles/all');
+      setRoles(result?.data || result || []);
     } catch (error) {
       console.error('Error loading roles:', error);
       setRoles([]);
@@ -237,18 +231,11 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
 
   const loadBranches = async () => {
     try {
-      const response = await fetch('http://localhost:3000/api/branches', {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-      });
-      if (response.ok) {
-        const result = await response.json();
-        if (result.data && result.data.data && Array.isArray(result.data.data)) {
-          setBranches(result.data.data);
-        } else {
-          setBranches([]);
-        }
+      const result: any = await apiClient.get('/branches');
+      if (Array.isArray(result?.data?.data)) {
+        setBranches(result.data.data);
+      } else if (Array.isArray(result?.data)) {
+        setBranches(result.data);
       } else {
         setBranches([]);
       }
@@ -443,57 +430,61 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
         : 'Employee';
 
       const targetAccount = destinationAccount.trim() || 'Direct Disbursal';
-      const finalProofImage =
-        receiptImage ||
-        generateSampleTransferProof(
-          empName,
-          payingPayroll.netSalary,
-          paymentChannel,
-          transactionRef || `PAY-${payingPayroll.id.slice(-5).toUpperCase()}`,
-          targetAccount
+
+      if (isDemoMode) {
+        const finalProofImage =
+          receiptImage ||
+          generateSampleTransferProof(
+            empName,
+            payingPayroll.netSalary,
+            paymentChannel,
+            transactionRef || `PAY-${payingPayroll.id.slice(-5).toUpperCase()}`,
+            targetAccount
+          );
+
+        const updatedPayroll: Payroll = {
+          ...payingPayroll,
+          status: 'PAID',
+          paidAt: nowIso,
+          paymentMethod: `${paymentChannel} (${targetAccount})`,
+          transactionRef: transactionRef || `TXN-${payingPayroll.id.slice(-5).toUpperCase()}`,
+          receiptImage: finalProofImage,
+          transferProofUrl: finalProofImage,
+          notes: paymentNotes || `Paid to ${targetAccount}`,
+        };
+
+        const updatedList = payrolls.map((p) => (p.id === payingPayroll.id ? updatedPayroll : p));
+        setPayrolls(updatedList);
+        saveStoredPayrolls(updatedList);
+        recordExpenseFromPaidPayroll(updatedPayroll, user);
+
+        setShowPaymentModal(false);
+        setPayingPayroll(null);
+        setToastMessage(
+          `Payroll for ${empName} marked as PAID! ${formatCurrency(payingPayroll.netSalary)} & transfer screenshot recorded in Expenses. (Demo)`
         );
-
-      const updatedPayroll: Payroll = {
-        ...payingPayroll,
-        status: 'PAID',
-        paidAt: nowIso,
-        paymentMethod: `${paymentChannel} (${targetAccount})`,
-        transactionRef: transactionRef || `TXN-${payingPayroll.id.slice(-5).toUpperCase()}`,
-        receiptImage: finalProofImage,
-        transferProofUrl: finalProofImage,
-        notes: paymentNotes || `Paid to ${targetAccount}`,
-      };
-
-      const updatedList = payrolls.map((p) => (p.id === payingPayroll.id ? updatedPayroll : p));
-      setPayrolls(updatedList);
-      saveStoredPayrolls(updatedList);
-
-      // Auto-record to Financial Expense Ledger with the attached transfer screenshot and destination account
-      recordExpenseFromPaidPayroll(updatedPayroll, user);
-
-      // Backend sync
-      try {
-        await employeesApi.updatePayrollStatus(payingPayroll.id, 'PAID');
-      } catch (err) {
-        console.warn('Backend updatePayrollStatus offline/mock fallback');
+        setTimeout(() => setToastMessage(null), 4000);
+        return;
       }
+
+      await employeesApi.updatePayrollStatus(payingPayroll.id, 'PAID');
+      await loadPayrolls();
 
       setShowPaymentModal(false);
       setPayingPayroll(null);
-      setToastMessage(
-        `Payroll for ${empName} marked as PAID! ${formatCurrency(payingPayroll.netSalary)} & transfer screenshot recorded in Expenses.`
-      );
+      setToastMessage(`Payroll for ${empName} marked as PAID (${formatCurrency(payingPayroll.netSalary)}).`);
       setTimeout(() => setToastMessage(null), 4000);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error confirming disbursal:', error);
+      alert(`Failed to update payroll status: ${error?.response?.data?.error || error?.message}`);
     }
   };
 
   const openProcessModalForEmployee = (employee?: Employee) => {
     const targetEmp = employee || employees[0];
-    const initialBase = targetEmp ? targetEmp.salary : 10000;
+    const initialBase = targetEmp ? targetEmp.salary : 0;
     setProcessForm({
-      employeeId: targetEmp ? targetEmp.id : 'emp-1',
+      employeeId: targetEmp ? targetEmp.id : '',
       period: new Date().toISOString().slice(0, 7),
       basicSalary: initialBase,
       allowances: 0,
@@ -507,30 +498,9 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
   const handleProcessSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      let empObj = employees.find((e) => e.id === processForm.employeeId);
-      if (!empObj && processForm.employeeId === 'emp-1') {
-        empObj = {
-          id: 'emp-1',
-          employeeCode: 'W1',
-          department: 'Service',
-          position: 'Waiter',
-          employmentType: 'FULL_TIME',
-          salary: processForm.basicSalary,
-          hireDate: new Date().toISOString(),
-          status: 'ACTIVE',
-          userId: 'usr-w1',
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          user: {
-            id: 'usr-w1',
-            email: 'malkitutasfa@gmail.com',
-            username: 'malkitu',
-            firstName: 'Malkitu',
-            lastName: 'Tasfa',
-            isActive: true,
-            role: { id: 'r1', name: 'Waiter' },
-          },
-        };
+      if (!processForm.employeeId) {
+        alert('Please select an employee');
+        return;
       }
 
       const netSalary =
@@ -539,55 +509,58 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
         Number(processForm.overtime || 0) -
         Number(processForm.deductions || 0);
 
-      const newSlip: Payroll = {
-        id: `pay-${Date.now().toString().slice(-5)}`,
+      if (isDemoMode) {
+        const empObj = employees.find((emp) => emp.id === processForm.employeeId);
+        const newSlip: Payroll = {
+          id: `pay-${Date.now().toString().slice(-5)}`,
+          employeeId: processForm.employeeId,
+          period: new Date(`${processForm.period}-01T00:00:00.000Z`).toISOString(),
+          basicSalary: Number(processForm.basicSalary),
+          allowances: Number(processForm.allowances || 0),
+          overtime: Number(processForm.overtime || 0),
+          deductions: Number(processForm.deductions || 0),
+          netSalary,
+          status: 'PENDING',
+          notes: processForm.notes,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          employee: {
+            id: empObj?.id || processForm.employeeId,
+            employeeCode: empObj?.employeeCode || 'EMP',
+            user: {
+              firstName: empObj?.user?.firstName || 'Staff',
+              lastName: empObj?.user?.lastName || 'Member',
+              email: empObj?.user?.email || 'staff@rms.com',
+            },
+          },
+        };
+        const updated = [newSlip, ...payrolls];
+        setPayrolls(updated);
+        saveStoredPayrolls(updated);
+        setShowProcessModal(false);
+        setToastMessage(
+          `Payroll slip created for ${newSlip.employee?.user.firstName} ${newSlip.employee?.user.lastName} (${formatCurrency(netSalary)}) (Demo)`
+        );
+        setTimeout(() => setToastMessage(null), 4000);
+        return;
+      }
+
+      await employeesApi.createPayroll({
         employeeId: processForm.employeeId,
         period: new Date(`${processForm.period}-01T00:00:00.000Z`).toISOString(),
         basicSalary: Number(processForm.basicSalary),
         allowances: Number(processForm.allowances || 0),
-        overtime: Number(processForm.overtime || 0),
         deductions: Number(processForm.deductions || 0),
-        netSalary,
-        status: 'PENDING',
+        overtime: Number(processForm.overtime || 0),
         notes: processForm.notes,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        employee: {
-          id: empObj?.id || processForm.employeeId,
-          employeeCode: empObj?.employeeCode || 'EMP',
-          user: {
-            firstName: empObj?.user?.firstName || 'Staff',
-            lastName: empObj?.user?.lastName || 'Member',
-            email: empObj?.user?.email || 'staff@rms.com',
-          },
-        },
-      };
-
-      const updated = [newSlip, ...payrolls];
-      setPayrolls(updated);
-      saveStoredPayrolls(updated);
-
-      try {
-        await employeesApi.createPayroll({
-          employeeId: newSlip.employeeId,
-          period: newSlip.period,
-          basicSalary: newSlip.basicSalary,
-          allowances: newSlip.allowances,
-          deductions: newSlip.deductions,
-          overtime: newSlip.overtime,
-          notes: newSlip.notes,
-        });
-      } catch (err) {
-        console.warn('Backend createPayroll offline fallback');
-      }
-
+      });
+      await loadPayrolls();
       setShowProcessModal(false);
-      setToastMessage(
-        `Payroll slip created for ${newSlip.employee?.user.firstName} ${newSlip.employee?.user.lastName} (${formatCurrency(netSalary)})`
-      );
+      setToastMessage(`Payroll slip created (${formatCurrency(netSalary)}).`);
       setTimeout(() => setToastMessage(null), 4000);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating payroll slip:', error);
+      alert(`Failed to create payroll: ${error?.response?.data?.error || error?.message}`);
     }
   };
 
@@ -1120,15 +1093,17 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase">
-                    Transfer Screenshot / Proof *
+                    Transfer Screenshot / Proof {isDemoMode ? '*' : '(Optional)'}
                   </label>
-                  <button
-                    type="button"
-                    onClick={handleGenerateSampleScreenshot}
-                    className="text-xs text-emerald-700 dark:text-[#00e676] hover:underline font-semibold cursor-pointer"
-                  >
-                    Use Verified Transfer Voucher
-                  </button>
+                  {isDemoMode && (
+                    <button
+                      type="button"
+                      onClick={handleGenerateSampleScreenshot}
+                      className="text-xs text-emerald-700 dark:text-[#00e676] hover:underline font-semibold cursor-pointer"
+                    >
+                      Use Verified Transfer Voucher
+                    </button>
+                  )}
                 </div>
 
                 {receiptImage ? (
