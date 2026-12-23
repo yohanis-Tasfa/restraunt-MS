@@ -1286,7 +1286,7 @@ export default function CashierDashboardPage() {
           </DialogHeader>
 
           {selectedReceipt && (
-            <div className="mt-2 space-y-4 border border-dashed border-gray-300 dark:border-[#143225] p-4 rounded-xl bg-gray-50/50 dark:bg-[#071a12] font-mono text-xs text-gray-800 dark:text-gray-200">
+            <div className="print-slip mt-2 space-y-4 border border-dashed border-gray-300 dark:border-[#143225] p-4 rounded-xl bg-gray-50/50 dark:bg-[#071a12] font-mono text-xs text-gray-800 dark:text-gray-200">
               {/* Receipt Top Header */}
               <div className="text-center space-y-0.5 border-b border-gray-200 dark:border-[#143225] pb-3">
                 <h4 className="font-bold text-sm text-gray-900 dark:text-white tracking-wider">
@@ -1348,7 +1348,7 @@ export default function CashierDashboardPage() {
             </div>
           )}
 
-          <DialogFooter className="flex flex-col sm:flex-row gap-2 mt-2">
+          <DialogFooter className="no-print flex flex-col sm:flex-row gap-2 mt-2">
             <Button
               variant="outline"
               size="sm"
@@ -1390,7 +1390,7 @@ export default function CashierDashboardPage() {
           </DialogHeader>
 
           {selectedBillForPrint && (
-            <div className="mt-2 space-y-4 border border-dashed border-gray-300 dark:border-[#143225] p-4 rounded-xl bg-gray-50 dark:bg-[#071a12] font-mono text-xs text-gray-800 dark:text-gray-200">
+            <div className="print-slip mt-2 space-y-4 border border-dashed border-gray-300 dark:border-[#143225] p-4 rounded-xl bg-gray-50 dark:bg-[#071a12] font-mono text-xs text-gray-800 dark:text-gray-200">
               <div className="text-center border-b border-gray-200 dark:border-[#143225] pb-2">
                 <h4 className="font-bold text-sm text-gray-900 dark:text-white">YONI RESTAURANT</h4>
                 <p className="text-[11px] text-gray-600 dark:text-gray-400">TABLE PRE-BILL</p>
@@ -1421,7 +1421,7 @@ export default function CashierDashboardPage() {
             </div>
           )}
 
-          <DialogFooter className="flex flex-col sm:flex-row gap-2 mt-2">
+          <DialogFooter className="no-print flex flex-col sm:flex-row gap-2 mt-2">
             <Button
               variant="outline"
               size="sm"
@@ -1490,7 +1490,7 @@ export default function CashierDashboardPage() {
             </div>
           </div>
 
-          <DialogFooter className="flex flex-col sm:flex-row gap-2 mt-2">
+          <DialogFooter className="no-print flex flex-col sm:flex-row gap-2 mt-2">
             <Button
               variant="outline"
               size="sm"

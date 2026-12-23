@@ -6,3 +6,59 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
 }
+
+@media print {
+  @page {
+    margin: 8mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  [role="dialog"],
+  .fixed {
+    position: static !important;
+    transform: none !important;
+    inset: auto !important;
+    overflow: visible !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    max-height: none !important;
+  }
+
+  .print-slip,
+  .print-slip * {
+    visibility: visible !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .print-slip {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 80mm !important;
+    margin: 0 auto !important;
+    padding: 8px !important;
+    z-index: 99999 !important;
+  }
+
+  .print-slip.print-slip-wide {
+    max-width: 100% !important;
+    padding: 16px !important;
+  }
+
+  .no-print {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}

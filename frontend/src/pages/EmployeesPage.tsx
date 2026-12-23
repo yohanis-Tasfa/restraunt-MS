@@ -1463,7 +1463,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
       {/* ========================================================================= */}
       {showSlipModal && selectedPayroll && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-[#091a13] rounded-xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto border dark:border-[#143225]">
+          <div className="print-slip print-slip-wide bg-white dark:bg-[#091a13] rounded-xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto border dark:border-[#143225]">
             <div className="p-6 border-b border-gray-200 dark:border-[#143225] flex justify-between items-center bg-gray-50 dark:bg-[#0c2219] sticky top-0">
               <div>
                 <span className="text-xs uppercase font-mono font-bold tracking-wider text-emerald-700 dark:text-[#00e676]">
@@ -1478,7 +1478,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                   setShowSlipModal(false);
                   setSelectedPayroll(null);
                 }}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 rounded-md cursor-pointer"
+                className="no-print text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 rounded-md cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1615,7 +1615,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
               )}
 
               {/* Footer Actions */}
-              <div className="flex justify-end gap-2 pt-3 border-t border-gray-200 dark:border-[#143225]">
+              <div className="no-print flex justify-end gap-2 pt-3 border-t border-gray-200 dark:border-[#143225]">
                 <button
                   type="button"
                   onClick={() => window.print()}

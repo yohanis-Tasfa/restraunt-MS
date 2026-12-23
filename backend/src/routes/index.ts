@@ -25,6 +25,7 @@ import waiterCallRoutes from './waiter-call.routes';
 import billRequestRoutes from './bill-request.routes';
 import tipRoutes from './tip.routes';
 import ingredientRequestRoutes from './ingredient-request.routes';
+import contactRoutes from './contact.routes';
 
 const router = Router();
 
@@ -54,6 +55,7 @@ router.use('/waiter-calls', waiterCallRoutes);
 router.use('/bill-requests', billRequestRoutes);
 router.use('/tips', tipRoutes);
 router.use('/ingredient-requests', ingredientRequestRoutes);
+router.use('/contact', contactRoutes);
 
 // Health check
 router.get('/health', (_req, res) => {

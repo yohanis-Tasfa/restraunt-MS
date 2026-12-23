@@ -1,16 +1,18 @@
 import { Router } from 'express';
 import { waiterCallController } from '../controllers/waiter-call.controller';
-import { authenticate } from '../middleware/auth';
+import { authenticate, authorize } from '../middleware/auth';
+import { rateLimiter } from '../middleware/rateLimiter';
 
 const router = Router();
+const staffCallRoles = authorize('Waiter', 'Cashier', 'Manager', 'Owner', 'Admin', 'Super Admin');
 
 // Public routes (for customers)
 
 // Create a new waiter call (customer calls waiter)
-router.post('/', waiterCallController.createCall);
+router.post('/', rateLimiter(15 * 60 * 1000, 30), waiterCallController.createCall);
 
-// Protected routes (for staff)
-router.use(authenticate);
+// Protected routes (for floor & management staff only)
+router.use(authenticate, staffCallRoles);
 
 // Get all calls with filters (must be before /:id)
 router.get('/', waiterCallController.getAllCalls);

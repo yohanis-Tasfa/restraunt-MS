@@ -7,14 +7,26 @@ const router = Router();
 // All routes require authentication
 router.use(authenticate);
 
-// Get all reservations (any authenticated user)
-router.get('/', reservationController.getAll);
+// Get all reservations (front-of-house & management)
+router.get(
+  '/',
+  authorize('reservations.read', 'Owner', 'Manager', 'Cashier', 'Waiter', 'Super Admin', 'Admin'),
+  reservationController.getAll
+);
 
-// Get upcoming reservations (any authenticated user)
-router.get('/upcoming', reservationController.getUpcoming);
+// Get upcoming reservations (front-of-house & management)
+router.get(
+  '/upcoming',
+  authorize('reservations.read', 'Owner', 'Manager', 'Cashier', 'Waiter', 'Super Admin', 'Admin'),
+  reservationController.getUpcoming
+);
 
-// Get single reservation (any authenticated user)
-router.get('/:id', reservationController.getById);
+// Get single reservation (front-of-house & management)
+router.get(
+  '/:id',
+  authorize('reservations.read', 'Owner', 'Manager', 'Cashier', 'Waiter', 'Super Admin', 'Admin'),
+  reservationController.getById
+);
 
 // Create reservation (Manager, Owner, Cashier / Front-desk)
 router.post(

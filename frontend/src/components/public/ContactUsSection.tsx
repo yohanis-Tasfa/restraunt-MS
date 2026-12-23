@@ -1,6 +1,7 @@
 import { Phone, Mail, MapPin, Clock, Send, ChevronRight, Navigation } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import apiClient from '../../api/client';
 
 export default function ContactUsSection() {
   const [formData, setFormData] = useState({
@@ -15,11 +16,15 @@ export default function ContactUsSection() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    setTimeout(() => {
+    try {
+      await apiClient.post('/contact', formData);
       toast.success("Message sent! We'll get back to you soon.");
       setFormData({ name: '', email: '', phone: '', message: '' });
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Failed to send message. Please try again or call us directly.');
+    } finally {
       setIsSubmitting(false);
-    }, 1000);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -62,8 +67,8 @@ export default function ContactUsSection() {
             </div>
             <div className="min-w-0">
               <div className="text-[11px] uppercase tracking-wider font-bold text-base-content/60">Phone & Call</div>
-              <a href="tel:+251911123456" className="text-sm font-semibold text-base-content hover:text-[#00c853] dark:hover:text-[#00e676] transition truncate block">
-                +251 911 123 456
+              <a href="tel:+251965324292" className="text-sm font-semibold text-base-content hover:text-[#00c853] dark:hover:text-[#00e676] transition truncate block">
+                +251 965 324 292
               </a>
             </div>
           </div>
@@ -75,8 +80,8 @@ export default function ContactUsSection() {
             </div>
             <div className="min-w-0">
               <div className="text-[11px] uppercase tracking-wider font-bold text-base-content/60">Email Support</div>
-              <a href="mailto:info@yonirestaurant.com" className="text-sm font-semibold text-base-content hover:text-[#00c853] dark:hover:text-[#00e676] transition truncate block">
-                info@yonirestaurant.com
+              <a href="mailto:yohanistesfa457@gmail.com" className="text-sm font-semibold text-base-content hover:text-[#00c853] dark:hover:text-[#00e676] transition truncate block">
+                yohanistesfa457@gmail.com
               </a>
             </div>
           </div>
@@ -166,7 +171,7 @@ export default function ContactUsSection() {
                     value={formData.phone}
                     onChange={handleChange}
                     className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#040c08] border border-base-300 dark:border-[#1b3d2e] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#00e676]/30 focus:border-[#00e676] transition text-sm"
-                    placeholder="+251 911 123 456"
+                    placeholder="0965324292 / +251 965 324 292"
                   />
                 </div>
 

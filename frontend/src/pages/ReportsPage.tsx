@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import reportsApi from '../api/reports';
+import toast from 'react-hot-toast';
 import {
   TrendingUp,
   DollarSign,
@@ -46,10 +47,12 @@ const CHART_COLORS = [
 ];
 
 export default function ReportsPage() {
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [dateRange, setDateRange] = useState<DateRangeType>('month');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
+  const [isExporting, setIsExporting] = useState(false);
 
   // Calculate date range
   const dateParams = useMemo(() => {
@@ -99,6 +102,104 @@ export default function ReportsPage() {
     { id: 'profit', label: 'Profit & Loss', icon: ShoppingCart },
   ];
 
+  const handleExportCsv = async () => {
+    setIsExporting(true);
+    try {
+      const escapeCsv = (val: string | number) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const rows: string[][] = [];
+
+      if (activeTab === 'overview') {
+        const salesRes: any =
+          queryClient.getQueryData(['sales-summary', dateParams]) ||
+          (await reportsApi.getSalesSummary(dateParams));
+        const expRes: any =
+          queryClient.getQueryData(['expenses-summary', dateParams]) ||
+          (await reportsApi.getExpensesSummary(dateParams));
+        const s = salesRes?.data || salesRes;
+        const e = expRes?.data || expRes;
+        const rev = s?.summary?.totalRevenue || 0;
+        const exp = e?.summary?.totalExpenses || 0;
+
+        rows.push(['Metric', 'Value']);
+        rows.push(['Period', `${dateParams.startDate} to ${dateParams.endDate}`]);
+        rows.push(['Total Orders', String(s?.summary?.totalOrders || 0)]);
+        rows.push(['Total Revenue (ETB)', rev.toFixed(2)]);
+        rows.push(['Total Expenses (ETB)', exp.toFixed(2)]);
+        rows.push(['Net Profit (ETB)', (rev - exp).toFixed(2)]);
+        rows.push(['Avg Order Value (ETB)', (s?.summary?.averageOrderValue || 0).toFixed(2)]);
+      } else if (activeTab === 'sales') {
+        const byDateRes: any =
+          queryClient.getQueryData(['sales-by-date', dateParams]) ||
+          (await reportsApi.getSalesByDate({ ...dateParams, groupBy: 'day' }));
+        const topRes: any =
+          queryClient.getQueryData(['top-selling-items', dateParams]) ||
+          (await reportsApi.getTopSellingItems({ ...dateParams, limit: 20 }));
+
+        const dList = (byDateRes?.data || byDateRes)?.data || [];
+        const tList = (topRes?.data || topRes)?.items || [];
+
+        rows.push(['Date', 'Orders', 'Revenue (ETB)', 'Tax (ETB)', 'Service Charge (ETB)']);
+        dList.forEach((d: any) =>
+          rows.push([d.date, String(d.orders || 0), String(d.revenue || 0), String(d.tax || 0), String(d.serviceCharge || 0)])
+        );
+        rows.push([]);
+        rows.push(['Top Selling Item', 'Category', 'Qty Sold', 'Revenue (ETB)']);
+        tList.forEach((it: any) =>
+          rows.push([
+            it.menuItem?.name || 'Item',
+            it.menuItem?.category?.name || '',
+            String(it.quantitySold || 0),
+            String(it.revenue || 0),
+          ])
+        );
+      } else if (activeTab === 'expenses') {
+        const expRes: any =
+          queryClient.getQueryData(['expenses-summary', dateParams]) ||
+          (await reportsApi.getExpensesSummary(dateParams));
+        const e = expRes?.data || expRes;
+        rows.push(['Category', 'Items Count', 'Total Amount (ETB)']);
+        (e?.byCategory || []).forEach((c: any) =>
+          rows.push([c.category, String(c.count || 0), String(c.amount || 0)])
+        );
+        rows.push([]);
+        rows.push(['Total Expenses (ETB)', '', String(e?.summary?.totalExpenses || 0)]);
+      } else {
+        const plRes: any =
+          queryClient.getQueryData(['profit-loss', dateParams]) ||
+          (await reportsApi.getProfitLoss(dateParams));
+        const pl = plRes?.data || plRes;
+        rows.push(['Section', 'Line Item', 'Amount (ETB)']);
+        rows.push(['Revenue', 'Sales', String(pl?.revenue?.sales || 0)]);
+        rows.push(['Revenue', 'Tax', String(pl?.revenue?.tax || 0)]);
+        rows.push(['Revenue', 'Service Charges', String(pl?.revenue?.serviceCharge || 0)]);
+        rows.push(['Revenue', 'Total Revenue', String(pl?.revenue?.totalRevenue || 0)]);
+        Object.entries(pl?.expenses || {}).forEach(([k, v]) =>
+          rows.push(['Expense', k, String(v || 0)])
+        );
+        rows.push(['Profit', 'Gross Profit', String(pl?.profit?.gross || 0)]);
+        rows.push(['Profit', 'Net Profit', String(pl?.profit?.net || 0)]);
+        rows.push(['Profit', 'Margin (%)', String((pl?.profit?.margin || 0).toFixed(2))]);
+      }
+
+      const csv = '\uFEFF' + rows.map((r) => r.map(escapeCsv).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rms-${activeTab}-report-${dateParams.startDate}-to-${dateParams.endDate}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success(`Exported ${activeTab} CSV report`);
+    } catch (err) {
+      console.error('Export report error:', err);
+      toast.error('Failed to export report');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const dateRanges = [
     { id: 'today', label: 'Today' },
     { id: 'week', label: 'Last 7 Days' },
@@ -119,9 +220,14 @@ export default function ReportsPage() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" className="gap-2 dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219] cursor-pointer">
+            <Button
+              variant="outline"
+              onClick={handleExportCsv}
+              disabled={isExporting}
+              className="gap-2 dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219] cursor-pointer"
+            >
               <Download className="w-4 h-4" />
-              Export
+              {isExporting ? 'Exporting...' : 'Export'}
             </Button>
           </div>
         </div>

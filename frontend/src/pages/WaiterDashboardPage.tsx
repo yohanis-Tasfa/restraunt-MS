@@ -1588,7 +1588,7 @@ export default function WaiterDashboardPage() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 pt-2">
+          <div className="print-slip print-slip-wide space-y-4 pt-2">
             {/* Meta info */}
             <div className="bg-gray-50 dark:bg-[#071a12] p-3.5 rounded-xl border border-gray-200 dark:border-[#143225] text-xs space-y-1.5">
               <div className="flex justify-between">
@@ -1685,7 +1685,7 @@ export default function WaiterDashboardPage() {
             </div>
 
             {/* Actions */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-[#143225]">
+            <div className="no-print flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-[#143225]">
               <Button
                 variant="outline"
                 size="sm"

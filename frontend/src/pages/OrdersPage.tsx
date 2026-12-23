@@ -1847,7 +1847,7 @@ export default function OrdersPage() {
           </DialogHeader>
 
           {orderToPrint && (
-            <div className="bg-gray-50 dark:bg-[#071a12] border border-gray-200 dark:border-[#143225] rounded-xl p-4 font-mono text-xs space-y-2.5">
+            <div className="print-slip bg-gray-50 dark:bg-[#071a12] border border-gray-200 dark:border-[#143225] rounded-xl p-4 font-mono text-xs space-y-2.5">
               <div className="text-center pb-2 border-b border-gray-300 dark:border-[#143225]">
                 <h4 className="font-extrabold text-sm uppercase text-gray-900 dark:text-white">
                   {user?.branch?.name || 'Habesha Restaurant'}
@@ -1957,7 +1957,7 @@ export default function OrdersPage() {
             </div>
           )}
 
-          <DialogFooter className="flex flex-col sm:flex-row gap-2 mt-2">
+          <DialogFooter className="no-print flex flex-col sm:flex-row gap-2 mt-2">
             <Button
               variant="outline"
               size="sm"

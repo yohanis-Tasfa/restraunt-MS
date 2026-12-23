@@ -149,10 +149,10 @@ export default function Footer() {
                 </div>
                 <div>
                   <a
-                    href="tel:+251911123456"
+                    href="tel:+251965324292"
                     className="text-xs sm:text-sm font-semibold text-white hover:text-[#00e676] transition-colors leading-tight block"
                   >
-                    +251 911 123 456
+                    +251 965 324 292
                   </a>
                   <p className="text-[11px] text-white/65 mt-0.5">
                     Direct line for reservations
@@ -166,10 +166,10 @@ export default function Footer() {
                 </div>
                 <div>
                   <a
-                    href="mailto:info@yonirestaurant.com"
-                    className="text-xs sm:text-sm font-semibold text-white hover:text-[#00e676] transition-colors leading-tight block truncate max-w-[200px]"
+                    href="mailto:yohanistesfa457@gmail.com"
+                    className="text-xs sm:text-sm font-semibold text-white hover:text-[#00e676] transition-colors leading-tight block truncate max-w-[220px]"
                   >
-                    info@yonirestaurant.com
+                    yohanistesfa457@gmail.com
                   </a>
                   <p className="text-[11px] text-white/65 mt-0.5">
                     Customer support & catering

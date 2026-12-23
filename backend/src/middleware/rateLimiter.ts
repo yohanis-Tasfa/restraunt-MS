@@ -7,23 +7,23 @@ interface RateLimitStore {
   };
 }
 
-const store: RateLimitStore = {};
-
-// Clean up expired keys periodically every 5 minutes to avoid memory leaks
-const cleanupTimer = setInterval(() => {
-  const now = Date.now();
-  for (const key in store) {
-    if (store[key].resetTime < now) {
-      delete store[key];
-    }
-  }
-}, 5 * 60 * 1000);
-
-if (cleanupTimer.unref) {
-  cleanupTimer.unref();
-}
-
 export const rateLimiter = (windowMs: number = 15 * 60 * 1000, defaultMax: number = 5000) => {
+  // Each limiter instance maintains its own counter bucket so route-specific limits stay isolated
+  const store: RateLimitStore = {};
+
+  const cleanupTimer = setInterval(() => {
+    const now = Date.now();
+    for (const key in store) {
+      if (store[key].resetTime < now) {
+        delete store[key];
+      }
+    }
+  }, 5 * 60 * 1000);
+
+  if (cleanupTimer.unref) {
+    cleanupTimer.unref();
+  }
+
   return (req: Request, res: Response, next: NextFunction) => {
     // Disable rate limiting in development mode or if explicitly disabled in .env
     if (process.env.NODE_ENV === 'development' || process.env.DISABLE_RATE_LIMIT === 'true') {
@@ -53,6 +53,6 @@ export const rateLimiter = (windowMs: number = 15 * 60 * 1000, defaultMax: numbe
       });
     }
 
-    next();
+    return next();
   };
 };

@@ -2,11 +2,13 @@ import { Router } from 'express';
 import * as orderController from '../controllers/order.controller';
 import * as uploadController from '../controllers/upload.controller';
 import { authenticate, authorize } from '../middleware/auth';
+import { rateLimiter } from '../middleware/rateLimiter';
 
 const router = Router();
+const publicOrderLimiter = rateLimiter(15 * 60 * 1000, 30);
 
 // Public routes for Landing Page Pre-Paid Takeaway / Delivery & Live Tracking
-router.post('/public/prepaid', orderController.createPublicPrepaid);
+router.post('/public/prepaid', publicOrderLimiter, orderController.createPublicPrepaid);
 router.get('/public/track/:trackingCode', orderController.trackPublicOrder);
 router.post(
   '/public/track/:trackingCode/confirm-delivery',
@@ -14,10 +16,12 @@ router.post(
 );
 router.post(
   '/public/track/:trackingCode/report-issue',
+  publicOrderLimiter,
   orderController.reportPublicDeliveryIssue
 );
 router.post(
   '/public/upload-proof',
+  publicOrderLimiter,
   uploadController.uploadMiddleware,
   uploadController.uploadPaymentProof
 );

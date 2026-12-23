@@ -8,6 +8,7 @@ interface SendEmailOptions {
   subject: string;
   html: string;
   text?: string;
+  replyTo?: string;
 }
 
 interface WelcomeCredentialsParams {
@@ -95,6 +96,7 @@ export class EmailService {
       const info = await this.transporter.sendMail({
         from,
         to: options.to,
+        replyTo: options.replyTo,
         subject: options.subject,
         text: options.text || options.subject,
         html: options.html,
@@ -524,6 +526,65 @@ Please log in and update your password.
 
     return this.sendEmail({
       to: params.email,
+      subject,
+      html,
+      text,
+    });
+  }
+
+  public async sendContactInquiry(params: {
+    name: string;
+    email: string;
+    phone?: string;
+    message: string;
+  }) {
+    const escapeHtml = (str: string) =>
+      str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+
+    const safeName = escapeHtml(params.name);
+    const safeEmail = escapeHtml(params.email);
+    const safePhone = params.phone ? escapeHtml(params.phone) : 'Not provided';
+    const safeMessage = escapeHtml(params.message).replace(/\n/g, '<br/>');
+
+    const recipient = process.env.CONTACT_EMAIL || process.env.SMTP_USER || 'yohanistesfa457@gmail.com';
+    const subject = `New Contact Inquiry from ${params.name} - Yoni Restaurant`;
+
+    const html = `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Contact Inquiry</title></head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:#f8fafc; margin:0; padding:24px; color:#1e293b;">
+  <table width="100%" cellspacing="0" cellpadding="0" style="max-width:600px; margin:0 auto; background:#ffffff; border-radius:12px; border:1px solid #e2e8f0; overflow:hidden;">
+    <tr>
+      <td style="background:#042417; padding:24px 32px; color:#ffffff;">
+        <h2 style="margin:0; font-size:20px;">Yoni Restaurant — Website Inquiry</h2>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px 32px;">
+        <p style="margin:0 0 12px 0;"><strong>From:</strong> ${safeName}</p>
+        <p style="margin:0 0 12px 0;"><strong>Email:</strong> ${safeEmail}</p>
+        <p style="margin:0 0 20px 0;"><strong>Phone:</strong> ${safePhone}</p>
+        <div style="background:#f8fafc; border-left:4px solid #10b981; padding:14px 16px; border-radius:4px;">
+          <p style="margin:0; font-size:14px; line-height:1.6;">${safeMessage}</p>
+        </div>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+    `;
+
+    const text = `Website Contact Inquiry\nName: ${params.name}\nEmail: ${params.email}\nPhone: ${params.phone || 'Not provided'}\n\nMessage:\n${params.message}`;
+
+    return this.sendEmail({
+      to: recipient,
+      replyTo: params.email,
       subject,
       html,
       text,

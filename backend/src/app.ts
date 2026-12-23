@@ -7,6 +7,7 @@ import dotenv from 'dotenv';
 import routes from './routes';
 import { errorHandler } from './middleware/errorHandler';
 import { rateLimiter } from './middleware/rateLimiter';
+import { ApiError } from './utils/ApiError';
 
 dotenv.config();
 
@@ -27,13 +28,14 @@ app.use(cors({
     if (
       process.env.CORS_ORIGIN === '*' ||
       allowedOrigins.includes(origin) ||
-      origin.endsWith('.vercel.app') ||
-      origin.includes('localhost') ||
-      origin.includes('127.0.0.1')
+      origin === 'https://restraunt-ms.vercel.app' ||
+      (!process.env.CORS_ORIGIN && origin.endsWith('.vercel.app')) ||
+      origin.startsWith('http://localhost:') ||
+      origin.startsWith('http://127.0.0.1:')
     ) {
       return callback(null, true);
     }
-    return callback(null, true);
+    return callback(new ApiError(403, `Origin ${origin} not allowed by CORS`));
   },
   credentials: true,
 }));

@@ -1645,7 +1645,7 @@ export default function DashboardPage() {
       {/* Invoice Quick-View Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#091a13] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#143225] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="print-slip bg-white dark:bg-[#091a13] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#143225] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {/* Modal Header */}
             <div className="p-4 bg-gray-900 dark:bg-[#04120b] text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -1723,7 +1723,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-gray-50 dark:bg-[#07150f] border-t border-gray-200 dark:border-[#143225] flex items-center justify-end gap-2">
+            <div className="no-print p-4 bg-gray-50 dark:bg-[#07150f] border-t border-gray-200 dark:border-[#143225] flex items-center justify-end gap-2">
               <Button
                 variant="outline"
                 size="sm"

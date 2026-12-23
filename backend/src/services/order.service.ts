@@ -10,6 +10,9 @@ import {
 } from '../types/order.types';
 import { websocketService } from './websocket.service';
 import { generateTablePin } from '../utils/tablePin';
+import { InventoryService } from './inventory.service';
+
+const inventoryService = new InventoryService();
 
 export class OrderService {
   async getAll(params: OrderQueryParams = {}) {
@@ -527,6 +530,11 @@ export class OrderService {
     const restaurantId = branch?.restaurantId || '';
     websocketService.emitOrderCreated(order, data.branchId, restaurantId);
 
+    // Non-blocking recipe inventory deduction (idempotent)
+    inventoryService.tryAutoDeductForOrder(order.id).catch((err) => {
+      console.error(`[OrderService] Auto inventory deduction failed for ${order.orderNumber}:`, err);
+    });
+
     return order;
   }
 
@@ -808,6 +816,11 @@ export class OrderService {
     });
 
     if (approved) {
+      // Deduct recipe inventory once online pre-paid order is verified
+      inventoryService.tryAutoDeductForOrder(updated.id).catch((err) => {
+        console.error(`[OrderService] Auto inventory deduction failed for verified ${updated.orderNumber}:`, err);
+      });
+
       // Now fire the verified paid order directly to Kitchen Display!
       websocketService.emitOrderCreated(
         updated,
@@ -1075,12 +1088,15 @@ export class OrderService {
     let updateData: any = { ...data };
 
     if (data.discount !== undefined && data.discount !== existing.discount) {
-      const total =
+      const total = Math.max(
+        0,
         existing.subtotal +
-        existing.tax +
-        existing.vat +
-        existing.serviceCharge -
-        data.discount;
+          existing.tax +
+          existing.vat +
+          existing.serviceCharge +
+          (existing.deliveryFee || 0) -
+          data.discount
+      );
       updateData.total = total;
     }
 
@@ -1220,7 +1236,14 @@ export class OrderService {
 
     // Cancel kitchen reminder notifications once handed off or settled
     if (status === 'HANDED_OVER' || status === 'SERVED' || status === 'COMPLETED') {
-      websocketService.cancelOrderNotifications(id);
+      // Restore deducted stock if cancelled before kitchen prep
+    if (['AWAITING_VERIFICATION', 'PENDING', 'CONFIRMED'].includes(order.status)) {
+      inventoryService.restoreInventoryForOrder(id).catch((err) => {
+        console.error(`[OrderService] Failed to restore stock on cancel for ${order.orderNumber}:`, err);
+      });
+    }
+
+    websocketService.cancelOrderNotifications(id);
     }
 
     const branchId = order.branchId || order.createdBy?.branchId || '';
@@ -1515,6 +1538,13 @@ export class OrderService {
 
       return updatedOrder;
     });
+
+    // Restore deducted stock if cancelled before kitchen prep
+    if (['AWAITING_VERIFICATION', 'PENDING', 'CONFIRMED'].includes(order.status)) {
+      inventoryService.restoreInventoryForOrder(id).catch((err) => {
+        console.error(`[OrderService] Failed to restore stock on cancel for ${order.orderNumber}:`, err);
+      });
+    }
 
     websocketService.cancelOrderNotifications(id);
     websocketService.emitOrderStatusUpdated(

@@ -890,7 +890,7 @@ export default function KitchenPage() {
           </DialogHeader>
 
           {printOrder && (
-            <div className="border border-gray-200 dark:border-[#143225] p-4 rounded-lg bg-white dark:bg-[#071a12] font-mono text-xs space-y-3 text-gray-900 dark:text-gray-100">
+            <div className="print-slip border border-gray-200 dark:border-[#143225] p-4 rounded-lg bg-white dark:bg-[#071a12] font-mono text-xs space-y-3 text-gray-900 dark:text-gray-100">
               <div className="text-center border-b border-gray-200 dark:border-[#143225] pb-2">
                 <h3 className="font-bold text-sm uppercase text-gray-900 dark:text-white">KITCHEN ORDER TICKET</h3>
                 <p className="text-gray-500 dark:text-gray-400">{user?.branch?.name || 'Main Branch'}</p>
@@ -919,7 +919,7 @@ export default function KitchenPage() {
                 </div>
               )}
 
-              <div className="pt-3 border-t border-gray-200 dark:border-[#143225] flex gap-2">
+              <div className="no-print pt-3 border-t border-gray-200 dark:border-[#143225] flex gap-2">
                 <Button
                   className="w-full bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold cursor-pointer"
                   onClick={() => window.print()}
