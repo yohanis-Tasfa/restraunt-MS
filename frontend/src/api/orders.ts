@@ -52,6 +52,12 @@ export interface Order {
   deliveryLatitude?: number;
   deliveryLongitude?: number;
   deliveryMapUrl?: string;
+  deliveryDriverName?: string;
+  handedOverAt?: string;
+  customerConfirmedAt?: string;
+  deliveryIssue?: string;
+  deliveryIssueAt?: string;
+  deliveryIssueResolved?: boolean;
   pickupTime?: string;
   deliveryFee?: number;
   createdById?: string;
@@ -133,6 +139,12 @@ export interface CreatePublicPrepaidOrderData {
   deliveryLatitude?: number;
   deliveryLongitude?: number;
   deliveryMapUrl?: string;
+  deliveryDriverName?: string;
+  handedOverAt?: string;
+  customerConfirmedAt?: string;
+  deliveryIssue?: string;
+  deliveryIssueAt?: string;
+  deliveryIssueResolved?: boolean;
   pickupTime?: string;
   notes?: string;
   items: Array<{
@@ -218,8 +230,43 @@ export const ordersApi = {
   },
 
   // Update order status
-  updateOrderStatus: async (id: string, status: OrderStatus): Promise<Order> => {
-    const response = await apiClient.patch(`/orders/${id}/status`, { status });
+  updateOrderStatus: async (
+    id: string,
+    status: OrderStatus,
+    deliveryDriverName?: string
+  ): Promise<Order> => {
+    const response = await apiClient.patch(`/orders/${id}/status`, {
+      status,
+      deliveryDriverName,
+    });
+    return response.data;
+  },
+
+  // Public customer confirms they actually received delivery / pickup order
+  confirmPublicDelivery: async (trackingCode: string): Promise<any> => {
+    const response = await apiClient.post(
+      `/orders/public/track/${encodeURIComponent(trackingCode)}/confirm-delivery`
+    );
+    return response.data;
+  },
+
+  // Public customer reports delivery not received or late issue
+  reportPublicDeliveryIssue: async (
+    trackingCode: string,
+    reason: string
+  ): Promise<any> => {
+    const response = await apiClient.post(
+      `/orders/public/track/${encodeURIComponent(trackingCode)}/report-issue`,
+      { reason }
+    );
+    return response.data;
+  },
+
+  // Staff / Manager resolves an open delivery issue
+  resolveDeliveryIssue: async (orderId: string, resolutionNote?: string): Promise<Order> => {
+    const response = await apiClient.post(`/orders/${orderId}/resolve-issue`, {
+      resolutionNote,
+    });
     return response.data;
   },
 

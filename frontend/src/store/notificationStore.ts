@@ -5,6 +5,7 @@ import { soundManager } from '../utils/sound';
 export type NotificationType =
   | 'WAITER_CALL'
   | 'CANCEL_REQUEST'
+  | 'DELIVERY_ISSUE'
   | 'ORDER_READY'
   | 'BILL_REQUEST'
   | 'TIP'
@@ -213,7 +214,10 @@ export const useNotificationStore = create<NotificationStore>()(
               options?.orderNumber && n.orderNumber && n.orderNumber === options.orderNumber
             );
 
-            if ((matchOrderId || matchOrderNumber) && n.type === 'ORDER_READY') {
+            if (
+              (matchOrderId || matchOrderNumber) &&
+              (n.type === 'ORDER_READY' || n.type === 'DELIVERY_ISSUE')
+            ) {
               hasChanges = true;
               const tbl = options?.tableNumber || n.tableNumber || 'N/A';
               const ordNum = options?.orderNumber || n.orderNumber || '';
@@ -225,8 +229,14 @@ export const useNotificationStore = create<NotificationStore>()(
                 newTitle = `Order Served — Table ${tbl}`;
                 newMsg = `Order #${ordNum} was served to customer`;
               } else if (targetStatus === 'COMPLETED') {
-                newTitle = `Order Completed — Table ${tbl}`;
-                newMsg = `Order #${ordNum} completed`;
+                newTitle =
+                  n.type === 'DELIVERY_ISSUE'
+                    ? `Delivery Confirmed — #${ordNum}`
+                    : `Order Completed — Table ${tbl}`;
+                newMsg =
+                  n.type === 'DELIVERY_ISSUE'
+                    ? `Order #${ordNum} delivery resolved/confirmed`
+                    : `Order #${ordNum} completed`;
               } else if (targetStatus === 'CANCELLED') {
                 newTitle = `Order Cancelled — Table ${tbl}`;
                 newMsg = `Order #${ordNum} was cancelled`;

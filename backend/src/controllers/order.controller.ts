@@ -121,6 +121,41 @@ export const trackPublicOrder = asyncHandler(async (req: Request, res: Response)
   );
 });
 
+export const confirmPublicDelivery = asyncHandler(async (req: Request, res: Response) => {
+  const trackingCode = req.params.trackingCode as string;
+  const order = await orderService.confirmPublicDelivery(trackingCode);
+
+  res.status(200).json(
+    new ApiResponse(200, order, 'Delivery receipt confirmed by customer')
+  );
+});
+
+export const reportPublicDeliveryIssue = asyncHandler(async (req: Request, res: Response) => {
+  const trackingCode = req.params.trackingCode as string;
+  const { reason } = req.body || {};
+
+  if (!reason || !String(reason).trim()) {
+    throw new ApiError(400, 'Please describe the issue with your delivery');
+  }
+
+  const order = await orderService.reportPublicDeliveryIssue(trackingCode, String(reason));
+
+  res.status(200).json(
+    new ApiResponse(200, order, 'Delivery issue reported to restaurant management')
+  );
+});
+
+export const resolveDeliveryIssue = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.params.id as string;
+  const { resolutionNote } = req.body || {};
+
+  const order = await orderService.resolveDeliveryIssue(id, resolutionNote, req.user);
+
+  res.status(200).json(
+    new ApiResponse(200, order, 'Delivery issue marked as resolved')
+  );
+});
+
 export const verifyOnlinePayment = asyncHandler(async (req: Request, res: Response) => {
   const id = req.params.id as string;
   const { approved, reason } = req.body;
@@ -155,13 +190,13 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
 
 export const updateStatus = asyncHandler(async (req: Request, res: Response) => {
   const id = req.params.id as string;
-  const { status } = req.body;
+  const { status, deliveryDriverName } = req.body;
 
   if (!status) {
     throw new ApiError(400, 'Status is required');
   }
 
-  const order = await orderService.updateStatus(id, status);
+  const order = await orderService.updateStatus(id, status, deliveryDriverName);
 
   res.status(200).json(
     new ApiResponse(200, order, `Order status updated to ${status}`)

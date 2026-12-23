@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useWebSocket } from '../contexts/WebSocketContext';
 import { useAuthStore } from '../store/authStore';
 import { useNotificationStore } from '../store/notificationStore';
@@ -7,6 +8,7 @@ import { AlertTriangle, Package, CheckCircle2, XCircle, Bell, Utensils, Receipt,
 
 export function useGlobalNotifications() {
   const { socket, isConnected } = useWebSocket();
+  const queryClient = useQueryClient();
   const { user } = useAuthStore();
   const {
     addNotification,
@@ -399,6 +401,69 @@ export function useGlobalNotifications() {
       resolveBillRequestNotifications(req.id, { newStatus: 'CANCELLED', orderId: req.orderId });
     };
 
+    const handleDeliveryIssue = (data: any) => {
+      if (!['Cashier', 'Manager', 'Admin', 'Owner', 'Super Admin', 'Waiter'].includes(userRole)) {
+        return;
+      }
+      const order = data?.order;
+      const issue = data?.issue || 'Customer reported non-delivery or late arrival';
+      if (!order?.id) return;
+
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      const shortNum = order.orderNumber ? String(order.orderNumber).slice(-6) : '';
+
+      addNotification({
+        type: 'DELIVERY_ISSUE',
+        title: `URGENT Delivery Issue #${shortNum}`,
+        message: `${order.customerName || 'Customer'}: ${issue}`,
+        orderNumber: shortNum,
+        orderId: order.id,
+        link: '/admin/orders',
+        targetRoles: ['Cashier', 'Manager', 'Admin', 'Owner', 'Super Admin', 'Waiter'],
+        priority: 'urgent',
+        status: 'PENDING',
+      });
+
+      toast.custom(
+        (t) => (
+          <div
+            onClick={() => {
+              toast.dismiss(t.id);
+              window.location.href = '/admin/orders';
+            }}
+            className={`cursor-pointer max-w-md w-full bg-white shadow-xl rounded-xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-3.5 border-l-4 border-rose-600 transition-all ${
+              t.visible ? 'animate-enter' : 'animate-leave'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <span className="p-2 rounded-lg bg-rose-100 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5 text-rose-600" />
+              </span>
+              <div>
+                <p className="text-sm font-bold text-gray-900">Delivery Issue — Order #{shortNum}</p>
+                <p className="text-xs text-gray-600 mt-0.5 line-clamp-2">{issue}</p>
+                <p className="text-[11px] text-rose-600 font-bold mt-1">Inspect Orders Now</p>
+              </div>
+            </div>
+          </div>
+        ),
+        { duration: 12000, position: 'top-right' }
+      );
+    };
+
+    const handleDeliveryConfirmed = (data: any) => {
+      const order = data?.order;
+      if (!order?.id) return;
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      resolveOrderNotifications(order.id, {
+        newStatus: 'COMPLETED',
+        orderNumber: order.orderNumber ? String(order.orderNumber).slice(-6) : undefined,
+      });
+      if (['Cashier', 'Manager', 'Admin', 'Owner', 'Super Admin'].includes(userRole)) {
+        toast.success(`Customer confirmed receipt of Order #${order.orderNumber?.slice(-6)}`);
+      }
+    };
+
     // Register all socket listeners
     socket.on('ingredientRequest:created', handleIngredientRequestCreated);
     socket.on('ingredientRequest:updated', handleIngredientRequestUpdated);
@@ -413,6 +478,8 @@ export function useGlobalNotifications() {
     socket.on('billRequest:created', handleBillRequestCreated);
     socket.on('billRequest:completed', handleBillRequestCompleted);
     socket.on('billRequest:cancelled', handleBillRequestCancelled);
+    socket.on('delivery:issue', handleDeliveryIssue);
+    socket.on('delivery:confirmed', handleDeliveryConfirmed);
 
     return () => {
       socket.off('ingredientRequest:created', handleIngredientRequestCreated);
@@ -428,6 +495,8 @@ export function useGlobalNotifications() {
       socket.off('billRequest:created', handleBillRequestCreated);
       socket.off('billRequest:completed', handleBillRequestCompleted);
       socket.off('billRequest:cancelled', handleBillRequestCancelled);
+      socket.off('delivery:issue', handleDeliveryIssue);
+      socket.off('delivery:confirmed', handleDeliveryConfirmed);
     };
   }, [
     socket,

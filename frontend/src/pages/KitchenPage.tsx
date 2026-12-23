@@ -10,9 +10,11 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '../components/ui/dialog';
+import { Input } from '../components/ui/input';
 import {
   Clock,
   ChefHat,
@@ -58,6 +60,8 @@ export default function KitchenPage() {
   const queryClient = useQueryClient();
 
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [deliveryHandoverOrder, setDeliveryHandoverOrder] = useState<Order | null>(null);
+  const [driverNameInput, setDriverNameInput] = useState('');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
@@ -188,15 +192,28 @@ export default function KitchenPage() {
 
   // Update order status mutation
   const updateStatusMutation = useMutation({
-    mutationFn: ({ orderId, status }: { orderId: string; status: OrderStatus }) =>
-      ordersApi.updateOrderStatus(orderId, status),
+    mutationFn: ({
+      orderId,
+      status,
+      deliveryDriverName,
+    }: {
+      orderId: string;
+      status: OrderStatus;
+      deliveryDriverName?: string;
+    }) => ordersApi.updateOrderStatus(orderId, status, deliveryDriverName),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['kitchen-orders'] });
       queryClient.invalidateQueries({ queryKey: ['kitchen-orders-history'] });
       if (variables.status === OrderStatus.READY) {
         toast.success('Order marked READY! Waiter / counter notified.');
       } else if (variables.status === OrderStatus.HANDED_OVER) {
-        toast.success('Handed over from kitchen! Now with waiter / delivery rider.');
+        toast.success(
+          variables.deliveryDriverName
+            ? `Handed over to driver: ${variables.deliveryDriverName}`
+            : 'Handed over from kitchen! Now with waiter / delivery rider.'
+        );
+        setDeliveryHandoverOrder(null);
+        setDriverNameInput('');
       } else if (variables.status === OrderStatus.SERVED) {
         toast.success('Order marked as served!');
       } else {
@@ -657,12 +674,17 @@ export default function KitchenPage() {
                                   {/* Kitchen Handover: gives order to Waiter / Delivery Rider / Counter (NOT customer-delivered yet) */}
                                   <Button
                                     className="flex-1 h-9 text-xs font-extrabold bg-green-700 hover:bg-green-800 text-white shadow-2xs gap-1.5 cursor-pointer"
-                                    onClick={() =>
-                                      updateStatusMutation.mutate({
-                                        orderId: order.id,
-                                        status: OrderStatus.HANDED_OVER,
-                                      })
-                                    }
+                                    onClick={() => {
+                                      if (order.type === 'DELIVERY') {
+                                        setDriverNameInput(order.deliveryDriverName || '');
+                                        setDeliveryHandoverOrder(order);
+                                      } else {
+                                        updateStatusMutation.mutate({
+                                          orderId: order.id,
+                                          status: OrderStatus.HANDED_OVER,
+                                        });
+                                      }
+                                    }}
                                     disabled={updateStatusMutation.isPending}
                                     title={
                                       order.type === 'DELIVERY'
@@ -785,6 +807,76 @@ export default function KitchenPage() {
               ))
             )}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delivery Driver Assignment Dialog on Kitchen Handover */}
+      <Dialog
+        open={!!deliveryHandoverOrder}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeliveryHandoverOrder(null);
+            setDriverNameInput('');
+          }
+        }}
+      >
+        <DialogContent className="max-w-md bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225]">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold text-gray-900 dark:text-white">
+              Hand Over Delivery #{deliveryHandoverOrder?.orderNumber?.slice(-8)}
+            </DialogTitle>
+            <DialogDescription className="text-xs text-gray-500 dark:text-gray-400">
+              Record which delivery rider took this order so management can track handover accountability.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!deliveryHandoverOrder) return;
+              updateStatusMutation.mutate({
+                orderId: deliveryHandoverOrder.id,
+                status: OrderStatus.HANDED_OVER,
+                deliveryDriverName: driverNameInput.trim() || undefined,
+              });
+            }}
+            className="space-y-4 pt-1"
+          >
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                Delivery Driver Name / Phone *
+              </label>
+              <Input
+                required
+                autoFocus
+                placeholder="e.g. Dawit T. (0911-234-567)"
+                value={driverNameInput}
+                onChange={(e) => setDriverNameInput(e.target.value)}
+                className="bg-white dark:bg-[#071a12] border-gray-200 dark:border-[#143225] dark:text-white"
+              />
+            </div>
+
+            <DialogFooter className="gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setDeliveryHandoverOrder(null);
+                  setDriverNameInput('');
+                }}
+                className="dark:border-[#143225] dark:text-gray-300"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={updateStatusMutation.isPending}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
+              >
+                {updateStatusMutation.isPending ? 'Saving...' : 'Confirm Handover to Rider'}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 

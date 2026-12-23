@@ -9,6 +9,14 @@ const router = Router();
 router.post('/public/prepaid', orderController.createPublicPrepaid);
 router.get('/public/track/:trackingCode', orderController.trackPublicOrder);
 router.post(
+  '/public/track/:trackingCode/confirm-delivery',
+  orderController.confirmPublicDelivery
+);
+router.post(
+  '/public/track/:trackingCode/report-issue',
+  orderController.reportPublicDeliveryIssue
+);
+router.post(
   '/public/upload-proof',
   uploadController.uploadMiddleware,
   uploadController.uploadPaymentProof
@@ -55,6 +63,13 @@ router.post(
   '/:id/verify-payment',
   authorize('payments.create', 'Cashier', 'Manager', 'Owner'),
   orderController.verifyOnlinePayment
+);
+
+// Resolve delivery issue (Cashier, Manager, Owner)
+router.post(
+  '/:id/resolve-issue',
+  authorize('orders.update', 'Cashier', 'Manager', 'Owner'),
+  orderController.resolveDeliveryIssue
 );
 
 // Cancel order (Waiters/Cashiers for pre-kitchen orders; Manager/Owner for preparing/ready)

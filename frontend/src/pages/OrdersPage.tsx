@@ -44,6 +44,9 @@ import {
   MapPin,
   Navigation,
   Copy,
+  AlertTriangle,
+  UserCheck,
+  Truck,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
@@ -261,7 +264,8 @@ export default function OrdersPage() {
       order.customer?.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.customerPhone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.trackingToken?.toLowerCase().includes(searchTerm.toLowerCase());
+      order.trackingToken?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      order.deliveryDriverName?.toLowerCase().includes(searchTerm.toLowerCase());
 
     // Status filter
     const matchesStatus =
@@ -270,6 +274,8 @@ export default function OrdersPage() {
       (statusFilter === 'pending' && order.status === OrderStatus.PENDING) ||
       (statusFilter === 'ready' &&
         (order.status === OrderStatus.READY || order.status === OrderStatus.HANDED_OVER)) ||
+      (statusFilter === 'delivery_alerts' &&
+        (hasOpenDeliveryIssue(order) || isDeliveryOverdue(order))) ||
       (statusFilter === 'bill_requested' && !!getBillRequestForOrder(order.id));
 
     // Payment filter
@@ -348,6 +354,24 @@ export default function OrdersPage() {
     },
   });
 
+  // Resolve customer delivery issue / dispute
+  const resolveIssueMutation = useMutation({
+    mutationFn: ({ orderId, note }: { orderId: string; note?: string }) =>
+      ordersApi.resolveDeliveryIssue(orderId, note),
+    onSuccess: (updatedOrder) => {
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      setSelectedOrder((prev) =>
+        prev && updatedOrder && prev.id === updatedOrder.id
+          ? { ...prev, deliveryIssueResolved: true, notes: updatedOrder.notes }
+          : prev
+      );
+      toast.success('Delivery issue marked as resolved');
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to resolve delivery issue');
+    },
+  });
+
   // Request bill mutation
   const requestBillMutation = useMutation({
     mutationFn: ({ orderId, tableId, notes }: { orderId: string; tableId?: string; notes?: string }) =>
@@ -422,6 +446,23 @@ export default function OrdersPage() {
     }
     return order.status;
   };
+
+  const hasOpenDeliveryIssue = (order: Order) =>
+    Boolean(order.deliveryIssue && !order.deliveryIssueResolved);
+
+  const getTransitMinutes = (order: Order) => {
+    if (!order.handedOverAt) return 0;
+    return Math.max(0, Math.floor((Date.now() - new Date(order.handedOverAt).getTime()) / 60000));
+  };
+
+  const isDeliveryOverdue = (order: Order) =>
+    order.type === 'DELIVERY' &&
+    order.status === OrderStatus.HANDED_OVER &&
+    getTransitMinutes(order) >= 35;
+
+  const deliveryAlertsCount = dateScopedOrders.filter(
+    (o: Order) => hasOpenDeliveryIssue(o) || isDeliveryOverdue(o)
+  ).length;
 
   const handleCancelOrder = (orderId: string) => {
     const reason = window.prompt('Reason for cancelling this order? (optional)') ?? undefined;
@@ -755,6 +796,25 @@ export default function OrdersPage() {
             </Button>
           )}
 
+          {deliveryAlertsCount > 0 && (
+            <Button
+              variant={statusFilter === 'delivery_alerts' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => {
+                setStatusFilter('delivery_alerts');
+                setPaymentFilter('all');
+              }}
+              className={`shrink-0 whitespace-nowrap ${
+                statusFilter === 'delivery_alerts'
+                  ? 'bg-rose-600 hover:bg-rose-700 text-white font-semibold'
+                  : 'bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-700/60 hover:bg-rose-100 animate-pulse'
+              }`}
+            >
+              <AlertTriangle className="w-4 h-4 mr-1.5" />
+              Delivery Alerts ({deliveryAlertsCount})
+            </Button>
+          )}
+
           {!isCashier && (
             <>
               <Button
@@ -824,6 +884,28 @@ export default function OrdersPage() {
           </Button>
         </div>
       </div>
+
+      {/* Urgent Delivery Alert Banner (Customer Issue or Late >35m in Transit) */}
+      {deliveryAlertsCount > 0 && statusFilter !== 'delivery_alerts' && (
+        <div className="mb-4 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-800 flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2.5 text-rose-900 dark:text-rose-200 text-xs sm:text-sm font-semibold">
+            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span>
+              {deliveryAlertsCount} delivery order{deliveryAlertsCount > 1 ? 's require' : ' requires'} urgent check (customer reported non-delivery or rider overdue over 35m).
+            </span>
+          </div>
+          <Button
+            size="sm"
+            onClick={() => {
+              setStatusFilter('delivery_alerts');
+              setPaymentFilter('all');
+            }}
+            className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"
+          >
+            Inspect Now
+          </Button>
+        </div>
+      )}
 
       {/* Search Bar */}
       <div className="mb-4">
@@ -1064,11 +1146,37 @@ export default function OrdersPage() {
                       #{(page - 1) * limit + index + 1}
                     </div>
 
-                    {/* 3. Table / Guest Channel */}
-                    <div className="text-gray-800 dark:text-gray-200 font-medium truncate">
-                      {order.table
-                        ? `T-${order.table.number}`
-                        : order.customerName || order.type.replace('_', ' ')}
+                    {/* 3. Table / Guest Channel & Delivery Accountability */}
+                    <div className="text-gray-800 dark:text-gray-200 font-medium min-w-0">
+                      <div className="truncate">
+                        {order.table
+                          ? `T-${order.table.number}`
+                          : order.customerName || order.type.replace('_', ' ')}
+                      </div>
+                      {order.type === 'DELIVERY' && (
+                        <div className="flex items-center gap-1 flex-wrap mt-0.5">
+                          {order.deliveryDriverName && (
+                            <span className="text-[10px] text-gray-500 dark:text-gray-400 truncate max-w-[130px]">
+                              Rider: {order.deliveryDriverName}
+                            </span>
+                          )}
+                          {hasOpenDeliveryIssue(order) && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 border border-rose-300">
+                              Issue
+                            </span>
+                          )}
+                          {!hasOpenDeliveryIssue(order) && isDeliveryOverdue(order) && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-300">
+                              Late {getTransitMinutes(order)}m
+                            </span>
+                          )}
+                          {order.customerConfirmedAt && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">
+                              Customer Confirmed
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {/* 4. Total */}
@@ -1180,7 +1288,7 @@ export default function OrdersPage() {
                         )}`);
 
                   return (
-                    <div className="col-span-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-[#071a12] border border-emerald-200 dark:border-[#143225] space-y-2">
+                    <div className="col-span-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-[#071a12] border border-emerald-200 dark:border-[#143225] space-y-2.5">
                       <div className="flex items-start justify-between gap-2 flex-wrap">
                         <div className="space-y-0.5">
                           <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-[#00e676] flex items-center gap-1.5">
@@ -1226,9 +1334,100 @@ export default function OrdersPage() {
                           </button>
                         </div>
                       </div>
+
+                      {/* Driver & Customer Confirmation Status Strip */}
+                      <div className="pt-2 border-t border-emerald-200/80 dark:border-[#143225] flex items-center justify-between gap-2 flex-wrap text-xs">
+                        <div className="flex items-center gap-1.5 text-gray-700 dark:text-gray-300">
+                          <Truck className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
+                          <span>
+                            Rider:{' '}
+                            <strong className="text-gray-900 dark:text-white">
+                              {selectedOrder.deliveryDriverName || 'Not assigned yet'}
+                            </strong>
+                          </span>
+                          {selectedOrder.handedOverAt && (
+                            <span
+                              className={`ml-1 font-medium ${
+                                isDeliveryOverdue(selectedOrder)
+                                  ? 'text-rose-600 font-bold'
+                                  : 'text-gray-500 dark:text-gray-400'
+                              }`}
+                            >
+                              (Out {getTransitMinutes(selectedOrder)}m ago)
+                            </span>
+                          )}
+                        </div>
+
+                        {selectedOrder.customerConfirmedAt ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-[#00e676] font-bold text-[11px]">
+                            <UserCheck className="w-3.5 h-3.5" />
+                            Customer Confirmed Receipt
+                          </span>
+                        ) : selectedOrder.status === OrderStatus.COMPLETED ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-semibold text-[11px]">
+                            Staff Marked Delivered (Awaiting Customer Confirm)
+                          </span>
+                        ) : selectedOrder.status === OrderStatus.HANDED_OVER ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-100 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-semibold text-[11px]">
+                            In Transit with Rider
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
                   );
                 })()}
+
+                {/* Customer Reported Delivery Issue Card */}
+                {selectedOrder.deliveryIssue && (
+                  <div
+                    className={`col-span-2 p-3.5 rounded-xl border space-y-2 ${
+                      selectedOrder.deliveryIssueResolved
+                        ? 'bg-gray-50 dark:bg-[#071a12] border-gray-200 dark:border-[#143225]'
+                        : 'bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2 flex-wrap">
+                      <div className="space-y-0.5">
+                        <p
+                          className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+                            selectedOrder.deliveryIssueResolved
+                              ? 'text-emerald-700 dark:text-[#00e676]'
+                              : 'text-rose-700 dark:text-rose-300'
+                          }`}
+                        >
+                          <AlertTriangle className="w-4 h-4" />
+                          {selectedOrder.deliveryIssueResolved
+                            ? 'Customer Delivery Issue (Resolved)'
+                            : 'URGENT: Customer Reported Delivery Issue'}
+                        </p>
+                        <p className="text-sm font-medium text-gray-900 dark:text-white">
+                          {selectedOrder.deliveryIssue}
+                        </p>
+                        {selectedOrder.deliveryIssueAt && (
+                          <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                            Reported at {format(new Date(selectedOrder.deliveryIssueAt), 'MMM dd, HH:mm')}
+                          </p>
+                        )}
+                      </div>
+
+                      {!selectedOrder.deliveryIssueResolved && (isCashier || isManagerOrOwner) && (
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            const note =
+                              window.prompt('Resolution note (e.g., Called driver & customer confirmed):') ??
+                              undefined;
+                            resolveIssueMutation.mutate({ orderId: selectedOrder.id, note });
+                          }}
+                          disabled={resolveIssueMutation.isPending}
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                        >
+                          Resolve Issue
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
                 {selectedOrder.pickupTime && (
                   <div>
                     <p className="text-sm text-gray-600 dark:text-gray-400">Pickup Time</p>

@@ -309,6 +309,42 @@ class WebSocketService {
     console.log(`Emitted order:status_updated to branch:${branchId} - Order #${order.orderNumber} -> ${order.status}`);
   }
 
+  emitDeliveryIssue(order: any, issue: string, branchId: string, restaurantId?: string) {
+    if (!this.io) return;
+
+    const payload = {
+      order,
+      issue,
+      message: `URGENT DELIVERY ISSUE: Order #${order.orderNumber} (${order.customerName || 'Customer'}) — ${issue}`,
+      timestamp: new Date().toISOString(),
+    };
+
+    if (branchId) {
+      this.io.to(`branch:${branchId}`).emit('delivery:issue', payload);
+    }
+    if (restaurantId) {
+      this.io.to(`restaurant:${restaurantId}`).emit('delivery:issue', payload);
+    }
+    console.log(`Emitted delivery:issue to branch:${branchId} - Order #${order.orderNumber}`);
+  }
+
+  emitDeliveryConfirmed(order: any, branchId: string, restaurantId?: string) {
+    if (!this.io) return;
+
+    const payload = {
+      order,
+      message: `Order #${order.orderNumber} confirmed received by customer`,
+      timestamp: new Date().toISOString(),
+    };
+
+    if (branchId) {
+      this.io.to(`branch:${branchId}`).emit('delivery:confirmed', payload);
+    }
+    if (restaurantId) {
+      this.io.to(`restaurant:${restaurantId}`).emit('delivery:confirmed', payload);
+    }
+  }
+
   // Order ready notification events with smart escalation
   emitOrderReady(order: any, waiterId: string, branchId: string, restaurantId: string) {
     if (!this.io) return;

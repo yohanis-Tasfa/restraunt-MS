@@ -321,6 +321,12 @@ model Order {
   deliveryLatitude  Float?
   deliveryLongitude Float?
   deliveryMapUrl    String?
+  deliveryDriverName    String?
+  handedOverAt          DateTime?
+  customerConfirmedAt   DateTime?
+  deliveryIssue         String?
+  deliveryIssueAt       DateTime?
+  deliveryIssueResolved Boolean      @default(false)
   pickupTime        String?
   deliveryFee       Float        @default(0)
 

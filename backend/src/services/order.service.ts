@@ -894,6 +894,13 @@ export class OrderService {
       deliveryLatitude: order.deliveryLatitude,
       deliveryLongitude: order.deliveryLongitude,
       deliveryMapUrl: order.deliveryMapUrl,
+      deliveryDriverName: order.deliveryDriverName,
+      handedOverAt: order.handedOverAt,
+      customerConfirmedAt: order.customerConfirmedAt,
+      deliveryIssue: order.deliveryIssue,
+      deliveryIssueAt: order.deliveryIssueAt,
+      deliveryIssueResolved: order.deliveryIssueResolved,
+      completedAt: order.completedAt,
       subtotal: order.subtotal,
       tax: order.tax,
       vat: order.vat,
@@ -906,6 +913,147 @@ export class OrderService {
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
     };
+  }
+
+  async confirmPublicDelivery(tokenOrOrderNumber: string) {
+    if (!tokenOrOrderNumber?.trim()) {
+      throw new ApiError(400, 'Tracking code is required');
+    }
+
+    const code = tokenOrOrderNumber.trim();
+    const existing = await prisma.order.findFirst({
+      where: {
+        OR: [
+          { trackingToken: code.toUpperCase() },
+          { orderNumber: code },
+        ],
+      },
+      include: {
+        branch: { select: { id: true, restaurantId: true } },
+      },
+    });
+
+    if (!existing) {
+      throw new ApiError(404, 'Order not found for this tracking code');
+    }
+
+    if (existing.status === 'CANCELLED') {
+      throw new ApiError(400, 'Cancelled orders cannot be confirmed');
+    }
+
+    if (!['READY', 'HANDED_OVER', 'SERVED', 'COMPLETED'].includes(existing.status)) {
+      throw new ApiError(
+        400,
+        'Order has not left the kitchen yet'
+      );
+    }
+
+    const updated = await prisma.order.update({
+      where: { id: existing.id },
+      data: {
+        status: 'COMPLETED',
+        completedAt: existing.completedAt || new Date(),
+        customerConfirmedAt: existing.customerConfirmedAt || new Date(),
+        deliveryIssueResolved: existing.deliveryIssue ? true : existing.deliveryIssueResolved,
+      },
+    });
+
+    websocketService.cancelOrderNotifications(existing.id);
+    websocketService.emitOrderStatusUpdated(
+      updated,
+      existing.branchId,
+      existing.branch?.restaurantId || ''
+    );
+    websocketService.emitDeliveryConfirmed(
+      updated,
+      existing.branchId,
+      existing.branch?.restaurantId || ''
+    );
+
+    return this.getPublicTracking(code);
+  }
+
+  async reportPublicDeliveryIssue(tokenOrOrderNumber: string, reason: string) {
+    if (!tokenOrOrderNumber?.trim() || !reason?.trim()) {
+      throw new ApiError(400, 'Tracking code and issue description are required');
+    }
+
+    const code = tokenOrOrderNumber.trim();
+    const existing = await prisma.order.findFirst({
+      where: {
+        OR: [
+          { trackingToken: code.toUpperCase() },
+          { orderNumber: code },
+        ],
+      },
+      include: {
+        branch: { select: { id: true, restaurantId: true } },
+      },
+    });
+
+    if (!existing) {
+      throw new ApiError(404, 'Order not found for this tracking code');
+    }
+
+    if (existing.status === 'CANCELLED') {
+      throw new ApiError(400, 'Order is already cancelled');
+    }
+
+    const cleanReason = reason.trim();
+    const updated = await prisma.order.update({
+      where: { id: existing.id },
+      data: {
+        deliveryIssue: cleanReason,
+        deliveryIssueAt: new Date(),
+        deliveryIssueResolved: false,
+      },
+    });
+
+    websocketService.emitDeliveryIssue(
+      updated,
+      cleanReason,
+      existing.branchId,
+      existing.branch?.restaurantId || ''
+    );
+    websocketService.emitOrderStatusUpdated(
+      updated,
+      existing.branchId,
+      existing.branch?.restaurantId || ''
+    );
+
+    return this.getPublicTracking(code);
+  }
+
+  async resolveDeliveryIssue(orderId: string, resolutionNote?: string, user?: any) {
+    const existing = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: { branch: { select: { id: true, restaurantId: true } } },
+    });
+
+    if (!existing) {
+      throw new ApiError(404, 'Order not found');
+    }
+
+    const actor = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : 'Staff';
+    const noteLine = resolutionNote?.trim()
+      ? `Delivery issue resolved by ${actor}: ${resolutionNote.trim()}`
+      : `Delivery issue resolved by ${actor}`;
+
+    const updated = await prisma.order.update({
+      where: { id: orderId },
+      data: {
+        deliveryIssueResolved: true,
+        notes: `${existing.notes ? existing.notes + '\n' : ''}${noteLine}`,
+      },
+    });
+
+    websocketService.emitOrderStatusUpdated(
+      updated,
+      existing.branchId,
+      existing.branch?.restaurantId || ''
+    );
+
+    return updated;
   }
 
   async update(id: string, data: UpdateOrderData) {
@@ -951,7 +1099,7 @@ export class OrderService {
     return order;
   }
 
-  async updateStatus(id: string, status: string) {
+  async updateStatus(id: string, status: string, deliveryDriverName?: string) {
     const order = await prisma.order.findUnique({
       where: { id },
       include: {
@@ -993,6 +1141,14 @@ export class OrderService {
     }
 
     const updateData: any = { status };
+
+    if (status === 'HANDED_OVER') {
+      updateData.handedOverAt = new Date();
+    }
+
+    if (deliveryDriverName && deliveryDriverName.trim()) {
+      updateData.deliveryDriverName = deliveryDriverName.trim();
+    }
 
     if (status === 'COMPLETED') {
       updateData.completedAt = new Date();

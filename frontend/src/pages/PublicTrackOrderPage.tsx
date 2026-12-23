@@ -13,8 +13,18 @@ import {
   ShieldCheck,
   MapPin,
   Navigation,
+  AlertTriangle,
+  Truck,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import toast from 'react-hot-toast';
+
+const DELIVERY_ISSUE_REASONS = [
+  'Order has not arrived yet (very late)',
+  'Marked delivered but I did not receive it',
+  'Missing items or damaged packaging',
+  'Cannot contact delivery driver',
+];
 
 export default function PublicTrackOrderPage() {
   const { trackingCode: paramCode } = useParams<{ trackingCode?: string }>();
@@ -24,6 +34,45 @@ export default function PublicTrackOrderPage() {
   const [order, setOrder] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [isConfirmingDelivery, setIsConfirmingDelivery] = useState(false);
+  const [showIssueForm, setShowIssueForm] = useState(false);
+  const [issueReason, setIssueReason] = useState(DELIVERY_ISSUE_REASONS[0]);
+  const [customIssue, setCustomIssue] = useState('');
+  const [isReportingIssue, setIsReportingIssue] = useState(false);
+
+  const handleConfirmDelivery = async () => {
+    const code = order?.trackingToken || order?.orderNumber || paramCode;
+    if (!code) return;
+    setIsConfirmingDelivery(true);
+    try {
+      const updated = await ordersApi.confirmPublicDelivery(code);
+      setOrder(updated);
+      toast.success('Thank you! Receipt confirmed.');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to confirm receipt');
+    } finally {
+      setIsConfirmingDelivery(false);
+    }
+  };
+
+  const handleReportIssue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = order?.trackingToken || order?.orderNumber || paramCode;
+    const finalReason = customIssue.trim() || issueReason;
+    if (!code || !finalReason) return;
+    setIsReportingIssue(true);
+    try {
+      const updated = await ordersApi.reportPublicDeliveryIssue(code, finalReason);
+      setOrder(updated);
+      setShowIssueForm(false);
+      setCustomIssue('');
+      toast.success('Issue sent urgently to our restaurant manager. We will call you shortly.');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to send issue report');
+    } finally {
+      setIsReportingIssue(false);
+    }
+  };
 
   const fetchOrder = async (code: string) => {
     if (!code.trim()) return;
@@ -95,7 +144,11 @@ export default function PublicTrackOrderPage() {
           label: order?.type === 'DELIVERY' ? 'Out for Delivery' : 'Ready at Pickup Counter',
           desc:
             order?.type === 'DELIVERY'
-              ? 'Kitchen handed your order to the delivery driver — on the way to you!'
+              ? `Kitchen handed your order to ${
+                  order?.deliveryDriverName
+                    ? `driver ${order.deliveryDriverName}`
+                    : 'the delivery driver'
+                } — on the way to you!`
               : 'Kitchen handed your order to our front counter — ready for you to collect!',
           icon: PackageCheck,
         };
@@ -224,6 +277,114 @@ export default function PublicTrackOrderPage() {
                         <Navigation className="w-3.5 h-3.5" />
                         View Pin
                       </a>
+                    )}
+                  </div>
+                )}
+
+              {/* Driver Assigned + Customer Confirmation / Report Issue */}
+              {(order.type === 'DELIVERY' || order.type === 'TAKEAWAY') &&
+                ['READY', 'HANDED_OVER', 'SERVED', 'COMPLETED'].includes(order.status) && (
+                  <div className="bg-[#083a26] border border-[#145d3e] rounded-xl p-3.5 space-y-3 text-xs">
+                    {order.deliveryDriverName && (
+                      <div className="flex items-center gap-2 text-white/90">
+                        <Truck className="w-4 h-4 text-[#00e676] shrink-0" />
+                        <span>
+                          Assigned Driver: <strong className="text-white">{order.deliveryDriverName}</strong>
+                        </span>
+                      </div>
+                    )}
+
+                    {order.customerConfirmedAt ? (
+                      <div className="p-2.5 rounded-lg bg-[#00e676]/15 border border-[#00e676]/40 text-[#00e676] font-semibold flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span>You confirmed receipt of this order. Enjoy your meal!</span>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          onClick={handleConfirmDelivery}
+                          disabled={isConfirmingDelivery}
+                          className="flex-1 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold rounded-xl cursor-pointer"
+                        >
+                          {isConfirmingDelivery ? (
+                            <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                          ) : (
+                            <CheckCircle2 className="w-4 h-4 mr-1.5" />
+                          )}
+                          I Received My Order
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setShowIssueForm((prev) => !prev)}
+                          className="border-rose-500/50 text-rose-300 hover:bg-rose-500/15 hover:text-white rounded-xl cursor-pointer"
+                        >
+                          <AlertTriangle className="w-4 h-4 mr-1.5 text-rose-400" />
+                          Not Received / Issue
+                        </Button>
+                      </div>
+                    )}
+
+                    {order.deliveryIssue && (
+                      <div
+                        className={`p-2.5 rounded-lg border text-[11px] ${
+                          order.deliveryIssueResolved
+                            ? 'bg-emerald-950/40 border-[#145d3e] text-[#00e676]'
+                            : 'bg-rose-950/40 border-rose-500/40 text-rose-200'
+                        }`}
+                      >
+                        {order.deliveryIssueResolved
+                          ? 'Your reported delivery issue was reviewed & resolved by the manager.'
+                          : `Reported issue: "${order.deliveryIssue}" — Management has been alerted urgently.`}
+                      </div>
+                    )}
+
+                    {showIssueForm && !order.customerConfirmedAt && (
+                      <form
+                        onSubmit={handleReportIssue}
+                        className="p-3 rounded-xl bg-[#042417] border border-rose-500/40 space-y-2.5"
+                      >
+                        <p className="font-bold text-white">Report Non-Delivery or Issue</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {DELIVERY_ISSUE_REASONS.map((r) => (
+                            <button
+                              key={r}
+                              type="button"
+                              onClick={() => {
+                                setIssueReason(r);
+                                setCustomIssue('');
+                              }}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] border cursor-pointer ${
+                                issueReason === r && !customIssue.trim()
+                                  ? 'bg-rose-500/25 border-rose-400 text-white'
+                                  : 'bg-[#083a26] border-[#145d3e] text-white/75'
+                              }`}
+                            >
+                              {r}
+                            </button>
+                          ))}
+                        </div>
+                        <input
+                          type="text"
+                          value={customIssue}
+                          onChange={(e) => setCustomIssue(e.target.value)}
+                          placeholder="Or describe what happened..."
+                          className="w-full px-3 py-2 rounded-lg bg-[#031d13] border border-[#145d3e] text-white placeholder:text-white/40 focus:border-rose-400 focus:outline-none"
+                        />
+                        <Button
+                          type="submit"
+                          disabled={isReportingIssue}
+                          className="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg cursor-pointer"
+                        >
+                          {isReportingIssue ? (
+                            <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                          ) : (
+                            <AlertTriangle className="w-4 h-4 mr-1.5" />
+                          )}
+                          Alert Restaurant Manager Now
+                        </Button>
+                      </form>
                     )}
                   </div>
                 )}
