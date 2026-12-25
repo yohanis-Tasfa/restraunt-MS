@@ -9,6 +9,14 @@ export enum ReservationStatus {
   NO_SHOW = 'NO_SHOW',
 }
 
+export type ReservationDepositStatus =
+  | 'NONE'
+  | 'PENDING_VERIFICATION'
+  | 'PAID'
+  | 'APPLIED'
+  | 'FORFEITED'
+  | 'REFUNDED';
+
 export interface Reservation {
   id: string;
   confirmationCode?: string;
@@ -38,9 +46,18 @@ export interface Reservation {
     };
   }>;
   reservationDate: string;
+  graceExpiresAt?: string | null;
   guests: number;
   status: ReservationStatus;
   notes?: string;
+  depositAmount?: number;
+  depositStatus?: ReservationDepositStatus;
+  depositMethod?: string | null;
+  depositProofUrl?: string | null;
+  depositTxRef?: string | null;
+  depositGatewayTxRef?: string | null;
+  depositVerifiedAt?: string | null;
+  appliedOrderId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -53,6 +70,10 @@ export interface CreateReservationData {
   reservationDate: string;
   guests: number;
   notes?: string;
+  depositAmount?: number;
+  depositStatus?: ReservationDepositStatus;
+  depositMethod?: string;
+  depositTxRef?: string;
 }
 
 export const reservationsApi = {
@@ -134,6 +155,9 @@ export const reservationsApi = {
       openingTime: string;
       closingTime: string;
     };
+    depositRequired: boolean;
+    depositAmount: number;
+    graceMinutes: number;
     date: string;
     guests: number;
     slots: Array<{
@@ -159,7 +183,23 @@ export const reservationsApi = {
     reservationDate: string;
     guests: number;
     notes?: string;
-  }): Promise<Reservation> => {
+    paymentMode?: 'MANUAL_PROOF' | 'GATEWAY';
+    paymentMethod?: 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER' | 'CARD';
+    proofImageUrl?: string;
+    transactionRef?: string;
+    provider?: 'CHAPA' | 'TELEBIRR_API' | 'CBE_BIRR_API';
+    callbackUrl?: string;
+    returnUrl?: string;
+  }): Promise<
+    Reservation & {
+      gateway?: {
+        provider: 'CHAPA' | 'TELEBIRR_API' | 'CBE_BIRR_API';
+        txRef: string;
+        sandbox: boolean;
+        checkoutUrl: string | null;
+      } | null;
+    }
+  > => {
     const response = await apiClient.post('/reservations/public', data);
     return response.data;
   },
@@ -168,6 +208,25 @@ export const reservationsApi = {
     const response = await apiClient.get(
       `/reservations/public/${encodeURIComponent(confirmationCode)}`
     );
+    return response.data;
+  },
+
+  verifyDeposit: async (
+    id: string,
+    approved: boolean,
+    tableIds?: string[],
+    reason?: string
+  ): Promise<Reservation> => {
+    const response = await apiClient.post(`/reservations/${id}/verify-deposit`, {
+      approved,
+      tableIds,
+      reason,
+    });
+    return response.data;
+  },
+
+  applyDepositToOrder: async (id: string, orderId: string): Promise<any> => {
+    const response = await apiClient.post(`/reservations/${id}/apply-to-order`, { orderId });
     return response.data;
   },
 };

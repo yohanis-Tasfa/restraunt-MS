@@ -84,6 +84,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     paymentMethod,
     paymentStatus,
     callId,
+    reservationId,
   } = req.body;
 
   if (!type || !branchId || !items || items.length === 0) {
@@ -113,6 +114,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
       paymentMethod,
       paymentStatus,
       callId,
+      reservationId,
     },
     req.user.id
   );

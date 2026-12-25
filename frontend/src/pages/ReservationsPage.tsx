@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   reservationsApi,
@@ -7,6 +7,7 @@ import {
   type CreateReservationData,
 } from '../api/reservations';
 import { customersApi, type CreateCustomerData } from '../api/customers';
+import { ordersApi, OrderType } from '../api/orders';
 import { tablesApi, type Table } from '../api/tables';
 import { useAuthStore } from '../store/authStore';
 import { Button } from '../components/ui/button';
@@ -16,15 +17,16 @@ import { Card } from '../components/ui/card';
 import {
   CreateReservationModal,
   ReservationDetailsModal,
+  getGraceTimerInfo,
+  getDepositBadgeClass,
 } from '../components/reservations/ReservationModals';
 import {
   Plus,
   Search,
   Calendar,
   Users,
-  Clock,
-  CheckCircle,
   Eye,
+  Phone,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
@@ -61,7 +63,16 @@ export default function ReservationsPage() {
     guests: '',
     tableIds: [] as string[], // Changed to array for multi-select
     notes: '',
+    depositAmount: '',
+    depositMethod: 'TELEBIRR',
+    depositTxRef: '',
   });
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowMs(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Fetch reservations
   const { data, isLoading } = useQuery({
@@ -75,6 +86,23 @@ export default function ReservationsPage() {
   });
 
   const reservations = data?.data || [];
+
+  // Open unpaid Dine-In orders for manual deposit application if not yet credited
+  const { data: openOrdersData } = useQuery({
+    queryKey: ['open-dinein-orders-for-deposit', user?.branch?.id],
+    queryFn: () =>
+      ordersApi.getOrders({
+        branchId: user?.branch?.id,
+        type: OrderType.DINE_IN,
+        paymentStatus: 'UNPAID',
+        limit: 30,
+      }),
+    enabled:
+      !!user?.branch?.id &&
+      isDetailsModalOpen &&
+      selectedReservation?.depositStatus === 'PAID',
+  });
+  const openDineInOrders = openOrdersData?.data || [];
 
   // Fetch available tables
   const { data: tablesData } = useQuery({
@@ -209,6 +237,53 @@ export default function ReservationsPage() {
     },
   });
 
+  // Verify or reject booking deposit mutation
+  const verifyDepositMutation = useMutation({
+    mutationFn: ({
+      id,
+      approved,
+      tableIds,
+      reason,
+    }: {
+      id: string;
+      approved: boolean;
+      tableIds?: string[];
+      reason?: string;
+    }) => reservationsApi.verifyDeposit(id, approved, tableIds, reason),
+    onSuccess: async (updated, variables) => {
+      await queryClient.invalidateQueries({ queryKey: ['reservations'] });
+      await queryClient.invalidateQueries({ queryKey: ['tables'] });
+      await queryClient.refetchQueries({ queryKey: ['reservations', user?.branch?.id] });
+      if (variables.approved) {
+        setSelectedReservation(updated);
+        toast.success('Deposit verified & table booking confirmed!');
+      } else {
+        setIsDetailsModalOpen(false);
+        toast.success('Deposit rejected & reservation cancelled');
+      }
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to verify reservation deposit');
+    },
+  });
+
+  // Apply PAID reservation deposit onto an open Dine-In order
+  const applyDepositMutation = useMutation({
+    mutationFn: ({ reservationId, orderId }: { reservationId: string; orderId: string }) =>
+      reservationsApi.applyDepositToOrder(reservationId, orderId),
+    onSuccess: async (res) => {
+      await queryClient.invalidateQueries({ queryKey: ['reservations'] });
+      await queryClient.invalidateQueries({ queryKey: ['orders'] });
+      await queryClient.invalidateQueries({ queryKey: ['open-dinein-orders-for-deposit'] });
+      await queryClient.refetchQueries({ queryKey: ['reservations', user?.branch?.id] });
+      toast.success(`Credited ${Number(res.creditAmount || 0).toFixed(2)} ETB deposit to order!`);
+      setIsDetailsModalOpen(false);
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to apply deposit to order');
+    },
+  });
+
   const handleCreateReservation = async () => {
     if (!canCreate) {
       toast.error('Only Managers and Front Desk/Cashiers can create reservations');
@@ -253,6 +328,7 @@ export default function ReservationsPage() {
       }
 
       // Step 3: Create reservation with customer ID
+      const numericDeposit = parseFloat(formData.depositAmount || '0');
       const reservationData: CreateReservationData = {
         customerId: customer.id,
         branchId: user?.branch?.id || '',
@@ -260,6 +336,14 @@ export default function ReservationsPage() {
         reservationDate: formData.reservationDateTime,
         guests: parseInt(formData.guests),
         notes: formData.notes,
+        ...(numericDeposit > 0
+          ? {
+              depositAmount: numericDeposit,
+              depositStatus: 'PAID',
+              depositMethod: formData.depositMethod || 'TELEBIRR',
+              depositTxRef: formData.depositTxRef.trim() || undefined,
+            }
+          : {}),
       };
 
       createReservationMutation.mutate(reservationData);
@@ -311,6 +395,9 @@ export default function ReservationsPage() {
       guests: '',
       tableIds: [],
       notes: '',
+      depositAmount: '',
+      depositMethod: 'TELEBIRR',
+      depositTxRef: '',
     });
   };
 
@@ -454,14 +541,14 @@ export default function ReservationsPage() {
         <div className="overflow-x-auto">
           <div className="inline-block min-w-full align-middle">
             {/* Table Header */}
-            <div className="grid grid-cols-[60px_150px_120px_150px_100px_120px_140px_120px_50px] gap-4 px-4 py-3 bg-gray-50 dark:bg-[#07150f] border-b border-gray-200 dark:border-[#143225] text-sm font-medium text-gray-600 dark:text-gray-400">
+            <div className="grid grid-cols-[50px_145px_125px_145px_75px_120px_190px_100px_44px] gap-3 px-4 py-3 bg-gray-50 dark:bg-[#07150f] border-b border-gray-200 dark:border-[#143225] text-sm font-medium text-gray-600 dark:text-gray-400">
               <div>#</div>
               <div>Customer</div>
               <div>Phone</div>
               <div>Date & Time</div>
               <div>Guests</div>
               <div>Table</div>
-              <div>Status</div>
+              <div>Status &amp; Grace</div>
               <div>Created</div>
               <div></div>
             </div>
@@ -489,71 +576,114 @@ export default function ReservationsPage() {
                   )}
                 </div>
               ) : (
-                filteredReservations.map((reservation: Reservation, index: number) => (
-                  <div
-                    key={reservation.id}
-                    onClick={() => handleViewDetails(reservation)}
-                    className="grid grid-cols-[60px_150px_120px_150px_100px_120px_140px_120px_50px] gap-4 px-4 py-4 hover:bg-gray-50 dark:hover:bg-[#0c2f21]/30 transition-colors items-center text-sm cursor-pointer"
-                  >
-                    {/* Number */}
-                    <div className="font-medium text-gray-900 dark:text-white">{index + 1}</div>
+                filteredReservations.map((reservation: Reservation, index: number) => {
+                  const graceInfo = getGraceTimerInfo(reservation, nowMs);
+                  const hasDeposit =
+                    Number(reservation.depositAmount || 0) > 0 ||
+                    (reservation.depositStatus && reservation.depositStatus !== 'NONE');
 
-                    {/* Customer */}
-                    <div className="text-gray-900 dark:text-white font-medium">
-                      {reservation.customer.firstName} {reservation.customer.lastName}
+                  return (
+                    <div
+                      key={reservation.id}
+                      onClick={() => handleViewDetails(reservation)}
+                      className="grid grid-cols-[50px_145px_125px_145px_75px_120px_190px_100px_44px] gap-3 px-4 py-4 hover:bg-gray-50 dark:hover:bg-[#0c2f21]/30 transition-colors items-center text-sm cursor-pointer"
+                    >
+                      {/* Number */}
+                      <div className="font-medium text-gray-900 dark:text-white">{index + 1}</div>
+
+                      {/* Customer */}
+                      <div className="text-gray-900 dark:text-white font-medium truncate">
+                        {reservation.customer.firstName} {reservation.customer.lastName}
+                      </div>
+
+                      {/* Phone */}
+                      <div>
+                        {reservation.customer.phone ? (
+                          <a
+                            href={`tel:${reservation.customer.phone}`}
+                            onClick={(e) => e.stopPropagation()}
+                            title="Call customer"
+                            className="inline-flex items-center gap-1 text-emerald-700 dark:text-[#00e676] hover:underline font-medium"
+                          >
+                            <Phone className="w-3.5 h-3.5 shrink-0" />
+                            <span>{reservation.customer.phone}</span>
+                          </a>
+                        ) : (
+                          <span className="text-gray-400">-</span>
+                        )}
+                      </div>
+
+                      {/* Date & Time */}
+                      <div className="text-gray-700 dark:text-gray-300">
+                        {format(new Date(reservation.reservationDate), 'MMM dd, yyyy HH:mm')}
+                      </div>
+
+                      {/* Guests */}
+                      <div className="text-gray-700 dark:text-gray-300 flex items-center gap-1">
+                        <Users className="w-4 h-4" />
+                        {reservation.guests}
+                      </div>
+
+                      {/* Table */}
+                      <div className="text-gray-700 dark:text-gray-300 truncate">
+                        {reservation.reservationTables && reservation.reservationTables.length > 0
+                          ? reservation.reservationTables
+                              .map((rt) => `Table ${rt.table.number}`)
+                              .join(', ')
+                          : reservation.table
+                          ? `Table ${reservation.table.number}`
+                          : 'Not assigned'}
+                      </div>
+
+                      {/* Status, Deposit & 15-Min Grace Timer */}
+                      <div className="flex flex-col gap-1 items-start">
+                        <div className="flex items-center gap-1 flex-wrap">
+                          <Badge className={`${getStatusColor(reservation.status)} font-normal text-xs`}>
+                            {reservation.status}
+                          </Badge>
+                          {(reservation.confirmationCode || reservation.source === 'ONLINE') && (
+                            <span className="text-[10px] font-mono text-emerald-700 dark:text-[#00e676]">
+                              {reservation.confirmationCode || 'ONLINE'}
+                            </span>
+                          )}
+                        </div>
+                        {hasDeposit && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${getDepositBadgeClass(
+                              reservation.depositStatus
+                            )}`}
+                          >
+                            {Number(reservation.depositAmount || 0).toFixed(0)} ETB •{' '}
+                            {String(reservation.depositStatus || '').replace('_', ' ')}
+                          </span>
+                        )}
+                        {graceInfo && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${graceInfo.badgeClass}`}
+                          >
+                            {graceInfo.label}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Created */}
+                      <div className="text-gray-500 text-xs">{getTimeAgo(reservation.createdAt)}</div>
+
+                      {/* Actions */}
+                      <div className="flex justify-end">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleViewDetails(reservation);
+                          }}
+                          className="p-1 hover:bg-gray-100 dark:hover:bg-[#0c2f21] rounded transition-colors"
+                        >
+                          <Eye className="w-5 h-5 text-gray-400" />
+                        </button>
+                      </div>
                     </div>
-
-                    {/* Phone */}
-                    <div className="text-gray-700 dark:text-gray-300">{reservation.customer.phone || '-'}</div>
-
-                    {/* Date & Time */}
-                    <div className="text-gray-700 dark:text-gray-300">
-                      {format(new Date(reservation.reservationDate), 'MMM dd, yyyy HH:mm')}
-                    </div>
-
-                    {/* Guests */}
-                    <div className="text-gray-700 dark:text-gray-300 flex items-center gap-1">
-                      <Users className="w-4 h-4" />
-                      {reservation.guests}
-                    </div>
-
-                    {/* Table */}
-                    <div className="text-gray-700 dark:text-gray-300">
-                      {reservation.reservationTables && reservation.reservationTables.length > 0
-                        ? reservation.reservationTables
-                            .map(rt => `Table ${rt.table.number}`)
-                            .join(', ')
-                        : reservation.table
-                        ? `Table ${reservation.table.number}`
-                        : 'Not assigned'}
-                    </div>
-
-                    {/* Status */}
-                    <div className="flex flex-col gap-1 items-start">
-                      <Badge className={`${getStatusColor(reservation.status)} font-normal text-xs`}>
-                        {reservation.status}
-                      </Badge>
-                      {(reservation.confirmationCode || reservation.source === 'ONLINE') && (
-                        <span className="text-[10px] font-mono text-emerald-700 dark:text-[#00e676]">
-                          {reservation.confirmationCode || 'ONLINE'}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Created */}
-                    <div className="text-gray-500 text-xs">{getTimeAgo(reservation.createdAt)}</div>
-
-                    {/* Actions */}
-                    <div className="flex justify-end">
-                      <button
-                        onClick={() => handleViewDetails(reservation)}
-                        className="p-1 hover:bg-gray-100 rounded transition-colors"
-                      >
-                        <Eye className="w-5 h-5 text-gray-400" />
-                      </button>
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>
@@ -576,6 +706,9 @@ export default function ReservationsPage() {
         open={isDetailsModalOpen}
         onOpenChange={setIsDetailsModalOpen}
         reservation={selectedReservation}
+        availableTables={availableTables}
+        openDineInOrders={openDineInOrders}
+        nowMs={nowMs}
         getStatusColor={getStatusColor}
         canConfirm={canConfirm}
         canSeat={canSeat}
@@ -583,6 +716,14 @@ export default function ReservationsPage() {
         canMarkNoShow={canMarkNoShow}
         canCancel={canCancel}
         canDelete={canDelete}
+        isVerifyingDeposit={verifyDepositMutation.isPending}
+        isApplyingDeposit={applyDepositMutation.isPending}
+        onVerifyDeposit={(id, approved, tableIds, reason) =>
+          verifyDepositMutation.mutate({ id, approved, tableIds, reason })
+        }
+        onApplyDepositToOrder={(reservationId, orderId) =>
+          applyDepositMutation.mutate({ reservationId, orderId })
+        }
         onUpdateStatus={handleUpdateStatus}
         onCancelReservation={handleCancelReservation}
         onDeleteReservation={handleDeleteReservation}

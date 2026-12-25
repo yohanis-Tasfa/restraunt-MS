@@ -751,16 +751,17 @@ enum PromoDiscountType {
 }
 
 model PaymentWebhookLog {
-  id           String   @id @default(uuid())
-  provider     String
-  eventType    String
-  txRef        String?
-  orderId      String?
-  signature    String?
-  payload      Json
-  status       String   @default("RECEIVED")
-  errorMessage String?
-  createdAt    DateTime @default(now())
+  id            String   @id @default(uuid())
+  provider      String
+  eventType     String
+  txRef         String?
+  orderId       String?
+  reservationId String?
+  signature     String?
+  payload       Json
+  status        String   @default("RECEIVED")
+  errorMessage  String?
+  createdAt     DateTime @default(now())
 
   @@index([provider, txRef])
   @@index([createdAt])
@@ -783,10 +784,20 @@ model Reservation {
   table           Table?           @relation(fields: [tableId], references: [id])
   reservationDate DateTime
   guests          Int
-  status          ReservationStatus @default(PENDING)
-  notes           String?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  status                ReservationStatus        @default(PENDING)
+  notes                 String?
+  depositAmount         Float                    @default(0)
+  depositStatus         ReservationDepositStatus @default(NONE)
+  depositMethod         String?
+  depositProofUrl       String?
+  depositTxRef          String?
+  depositGatewayTxRef   String?                  @unique
+  depositVerifiedAt     DateTime?
+  depositVerifiedById   String?
+  appliedOrderId        String?
+  graceExpiresAt        DateTime?
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
   
   // Many-to-many relationship with tables
   reservationTables ReservationTable[]
@@ -794,6 +805,7 @@ model Reservation {
   @@index([customerId])
   @@index([branchId])
   @@index([reservationDate])
+  @@index([depositStatus])
   @@map("reservations")
 }
 
@@ -819,6 +831,15 @@ enum ReservationStatus {
   COMPLETED
   CANCELLED
   NO_SHOW
+}
+
+enum ReservationDepositStatus {
+  NONE
+  PENDING_VERIFICATION
+  PAID
+  APPLIED
+  FORFEITED
+  REFUNDED
 }
 
 // ============================================

@@ -36,7 +36,19 @@ export const getById = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const create = asyncHandler(async (req: Request, res: Response) => {
-  const { customerId, branchId, tableId, tableIds, reservationDate, guests, notes } = req.body;
+  const {
+    customerId,
+    branchId,
+    tableId,
+    tableIds,
+    reservationDate,
+    guests,
+    notes,
+    depositAmount,
+    depositStatus,
+    depositMethod,
+    depositTxRef,
+  } = req.body;
 
   if (!customerId || !branchId || !reservationDate || !guests) {
     throw new ApiError(400, 'CustomerId, branchId, reservationDate, and guests are required');
@@ -50,6 +62,10 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     reservationDate: new Date(reservationDate),
     guests: parseInt(guests),
     notes,
+    depositAmount: depositAmount !== undefined ? parseFloat(depositAmount) : undefined,
+    depositStatus,
+    depositMethod,
+    depositTxRef,
   });
 
   res.status(201).json(
@@ -149,5 +165,47 @@ export const lookupPublicReservation = asyncHandler(async (req: Request, res: Re
   const reservation = await reservationService.lookupPublicReservation(confirmationCode);
   res.status(200).json(
     new ApiResponse(200, reservation, 'Reservation lookup successful')
+  );
+});
+
+export const verifyDeposit = asyncHandler(async (req: Request, res: Response) => {
+  const id = getParam(req, 'id');
+  const { approved, tableIds, reason } = req.body;
+
+  if (typeof approved !== 'boolean') {
+    throw new ApiError(400, 'approved boolean is required');
+  }
+
+  const reservation = await reservationService.verifyDeposit(
+    id,
+    approved,
+    req.user.id,
+    Array.isArray(tableIds) ? tableIds : undefined,
+    reason
+  );
+
+  res.status(200).json(
+    new ApiResponse(
+      200,
+      reservation,
+      approved
+        ? 'Reservation deposit verified and confirmed'
+        : 'Reservation deposit rejected and booking cancelled'
+    )
+  );
+});
+
+export const applyDepositToOrder = asyncHandler(async (req: Request, res: Response) => {
+  const id = getParam(req, 'id');
+  const { orderId } = req.body;
+
+  if (!orderId) {
+    throw new ApiError(400, 'orderId is required');
+  }
+
+  const result = await reservationService.applyDepositToOrder(id, orderId, req.user.id);
+
+  res.status(200).json(
+    new ApiResponse(200, result, 'Reservation deposit credited to dining order')
   );
 });

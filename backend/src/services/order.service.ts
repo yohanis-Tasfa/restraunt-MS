@@ -22,8 +22,10 @@ import { orderSplitTransferService } from './orders/order-split-transfer.service
 import { getDailyOrderStats, getWaiterOrderStats } from './orders/order-analytics';
 import { promoCodeService } from './promo-code.service';
 import { loyaltyService } from './loyalty.service';
+import { ReservationService } from './reservation.service';
 
 const inventoryService = new InventoryService();
+const reservationService = new ReservationService();
 
 export class OrderService {
   async getAll(params: OrderQueryParams = {}) {
@@ -516,10 +518,59 @@ export class OrderService {
         });
       }
 
+      if (data.type === 'DINE_IN' && !isPaidOnCreate && (data.reservationId || data.tableId)) {
+        const applied = await reservationService.findAndApplyEligibleDepositInTx(tx, {
+          reservationId: data.reservationId,
+          tableId: data.tableId,
+          branchId: data.branchId,
+          orderId: created.id,
+          orderTotal: total,
+          staffId: userId,
+        });
+
+        if (applied) {
+          const refreshed = await tx.order.findUnique({
+            where: { id: created.id },
+            include: {
+              items: {
+                include: {
+                  menuItem: {
+                    select: {
+                      id: true,
+                      name: true,
+                      image: true,
+                      kitchenStation: true,
+                      category: { select: { kitchenStation: true } },
+                    },
+                  },
+                },
+              },
+              branch: {
+                select: {
+                  id: true,
+                  name: true,
+                },
+              },
+              table: {
+                select: {
+                  id: true,
+                  number: true,
+                },
+              },
+              payments: true,
+            },
+          });
+
+          if (refreshed) {
+            return refreshed;
+          }
+        }
+      }
+
       return created;
     });
 
-    if (isPaidOnCreate && order.customerId) {
+    if ((isPaidOnCreate || order.paymentStatus === 'PAID') && order.customerId) {
       loyaltyService.awardPointsForPaidOrder(order.id).catch((err) => {
         console.error(`[OrderService] Failed to award loyalty points for ${order.orderNumber}:`, err);
       });

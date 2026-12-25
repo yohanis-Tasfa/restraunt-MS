@@ -34,6 +34,11 @@ export const SettingKeys = {
   PAYMENT_GATEWAY_TEST_MODE: 'payment.gatewayTestMode',
   TELEBIRR_ENABLED: 'payment.telebirr.enabled',
   CBE_BIRR_ENABLED: 'payment.cbeBirr.enabled',
+
+  // Reservation Deposit & Grace Settings
+  RESERVATION_DEPOSIT_REQUIRED: 'reservation.depositRequired',
+  RESERVATION_DEPOSIT_AMOUNT: 'reservation.depositAmount',
+  RESERVATION_GRACE_MINUTES: 'reservation.graceMinutes',
   
   // Loyalty Settings
   LOYALTY_ENABLED: 'loyalty.enabled',
@@ -284,6 +289,11 @@ export class SettingService {
       [SettingKeys.PAYMENT_GATEWAY_TEST_MODE]: true,
       [SettingKeys.TELEBIRR_ENABLED]: true,
       [SettingKeys.CBE_BIRR_ENABLED]: true,
+
+      // Reservation Deposit & Grace Settings
+      [SettingKeys.RESERVATION_DEPOSIT_REQUIRED]: true,
+      [SettingKeys.RESERVATION_DEPOSIT_AMOUNT]: 200,
+      [SettingKeys.RESERVATION_GRACE_MINUTES]: 15,
 
       // Loyalty Settings
       [SettingKeys.LOYALTY_ENABLED]: true,

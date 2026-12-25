@@ -502,6 +502,47 @@ export default function SettingsPage() {
                   Show itemized Tax & VAT breakdown on receipts
                 </label>
               </div>
+
+              <div className="border-t border-gray-200 dark:border-[#143225] pt-5 space-y-4">
+                <div>
+                  <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                    Table Reservation Pre-Payment &amp; Grace Policy
+                  </h3>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    Online bookings always require this deposit upfront (credited to the dining bill; forfeited on No-Show). Guests must call the restaurant to change plans.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                      Required Table Deposit Amount (ETB)
+                    </label>
+                    <Input
+                      type="number"
+                      min="1"
+                      value={kvForm['reservation.depositAmount'] ?? 200}
+                      onChange={(e) =>
+                        setKey('reservation.depositAmount', Math.max(1, parseFloat(e.target.value) || 200))
+                      }
+                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                      Grace Hold Period Before Call/No-Show (mins)
+                    </label>
+                    <Input
+                      type="number"
+                      min="5"
+                      value={kvForm['reservation.graceMinutes'] ?? 15}
+                      onChange={(e) =>
+                        setKey('reservation.graceMinutes', Math.max(5, parseInt(e.target.value, 10) || 15))
+                      }
+                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 

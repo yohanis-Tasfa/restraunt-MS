@@ -17,6 +17,7 @@ export interface CreateOrderData {
   paymentMethod?: 'CASH' | 'CARD' | 'MOBILE' | 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER';
   paymentStatus?: 'UNPAID' | 'PAID';
   callId?: string;
+  reservationId?: string;
 }
 
 export interface CreateOnlinePrepaidOrderData {

@@ -63,6 +63,20 @@ router.post(
   reservationController.cancel
 );
 
+// Verify or reject reservation pre-payment deposit (Manager, Owner, Cashier)
+router.post(
+  '/:id/verify-deposit',
+  authorize('reservations.update', 'payments.create', 'Owner', 'Manager', 'Cashier', 'Super Admin', 'Admin'),
+  reservationController.verifyDeposit
+);
+
+// Apply verified PAID reservation deposit onto an open Dine-In order (Waiter, Cashier, Manager)
+router.post(
+  '/:id/apply-to-order',
+  authorize('reservations.update', 'payments.create', 'Owner', 'Manager', 'Cashier', 'Waiter', 'Super Admin', 'Admin'),
+  reservationController.applyDepositToOrder
+);
+
 // Delete reservation (Manager, Owner only)
 router.delete(
   '/:id',

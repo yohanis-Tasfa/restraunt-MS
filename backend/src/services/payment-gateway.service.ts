@@ -46,6 +46,57 @@ export class PaymentGatewayService {
   }
 
   /**
+   * Shared Chapa checkout initialization helper for both online orders and table reservations.
+   */
+  private async initializeChapaSession(params: {
+    amount: number;
+    txRef: string;
+    customerName?: string | null;
+    customerPhone?: string | null;
+    description: string;
+    meta: Record<string, any>;
+    callbackUrl?: string;
+    returnUrl?: string;
+  }) {
+    const nameParts = (params.customerName || 'Guest Customer').trim().split(/\s+/);
+    const firstName = nameParts[0] || 'Guest';
+    const lastName = nameParts.slice(1).join(' ') || 'Customer';
+
+    const chapaRes = await fetch('https://api.chapa.co/v1/transaction/initialize', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.CHAPA_SECRET_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        amount: String(Number(params.amount.toFixed(2))),
+        currency: 'ETB',
+        phone_number: params.customerPhone || undefined,
+        first_name: firstName,
+        last_name: lastName,
+        tx_ref: params.txRef,
+        callback_url: params.callbackUrl,
+        return_url: params.returnUrl,
+        customization: {
+          title: 'Yoni Restaurant',
+          description: params.description,
+        },
+        meta: params.meta,
+      }),
+    });
+
+    const chapaJson: any = await chapaRes.json().catch(() => ({}));
+    if (!chapaRes.ok || chapaJson.status !== 'success' || !chapaJson.data?.checkout_url) {
+      throw new ApiError(
+        502,
+        chapaJson.message || 'Failed to initialize Chapa payment gateway'
+      );
+    }
+
+    return chapaJson.data.checkout_url as string;
+  }
+
+  /**
    * Initializes an automated payment gateway session for an online order.
    * Uses Chapa API if CHAPA_SECRET_KEY is configured, otherwise provisions a sandbox gateway session.
    */
@@ -82,49 +133,87 @@ export class PaymentGatewayService {
     });
 
     if (provider === 'CHAPA' && process.env.CHAPA_SECRET_KEY) {
-      const nameParts = (order.customerName || 'Guest Customer').trim().split(/\s+/);
-      const firstName = nameParts[0] || 'Guest';
-      const lastName = nameParts.slice(1).join(' ') || 'Customer';
-
-      const chapaRes = await fetch('https://api.chapa.co/v1/transaction/initialize', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.CHAPA_SECRET_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          amount: String(Number(order.total.toFixed(2))),
-          currency: 'ETB',
-          phone_number: order.customerPhone || undefined,
-          first_name: firstName,
-          last_name: lastName,
-          tx_ref: txRef,
-          callback_url: callbackUrl,
-          return_url: returnUrl,
-          customization: {
-            title: 'Yoni Restaurant',
-            description: `Order ${order.orderNumber}`,
-          },
-          meta: {
-            orderId: order.id,
-            orderNumber: order.orderNumber,
-          },
-        }),
+      const checkoutUrl = await this.initializeChapaSession({
+        amount: order.total,
+        txRef,
+        customerName: order.customerName,
+        customerPhone: order.customerPhone,
+        description: `Order ${order.orderNumber}`,
+        meta: { orderId: order.id, orderNumber: order.orderNumber },
+        callbackUrl,
+        returnUrl,
       });
-
-      const chapaJson: any = await chapaRes.json().catch(() => ({}));
-      if (!chapaRes.ok || chapaJson.status !== 'success' || !chapaJson.data?.checkout_url) {
-        throw new ApiError(
-          502,
-          chapaJson.message || 'Failed to initialize Chapa payment gateway'
-        );
-      }
 
       return {
         provider,
         txRef,
         sandbox: false,
-        checkoutUrl: chapaJson.data.checkout_url as string,
+        checkoutUrl,
+      };
+    }
+
+    return {
+      provider,
+      txRef,
+      sandbox: true,
+      checkoutUrl: null,
+    };
+  }
+
+  /**
+   * Initializes an automated payment gateway session for a prepaid table reservation deposit.
+   */
+  async initializeReservationCheckout(
+    reservation: {
+      id: string;
+      confirmationCode?: string | null;
+      depositAmount: number;
+      customer?: {
+        firstName?: string | null;
+        lastName?: string | null;
+        phone?: string | null;
+      } | null;
+    },
+    provider: GatewayProvider,
+    callbackUrl?: string,
+    returnUrl?: string
+  ) {
+    const codePart = reservation.confirmationCode || reservation.id.slice(0, 8).toUpperCase();
+    const txRef = `RMS-RES-${codePart}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+
+    await prisma.reservation.update({
+      where: { id: reservation.id },
+      data: {
+        depositGatewayTxRef: txRef,
+        depositMethod: this.getProviderMethod(provider),
+      },
+    });
+
+    if (provider === 'CHAPA' && process.env.CHAPA_SECRET_KEY) {
+      const fullName = reservation.customer
+        ? `${reservation.customer.firstName || ''} ${reservation.customer.lastName || ''}`.trim()
+        : 'Guest Customer';
+
+      const checkoutUrl = await this.initializeChapaSession({
+        amount: reservation.depositAmount,
+        txRef,
+        customerName: fullName,
+        customerPhone: reservation.customer?.phone,
+        description: `Table Reservation Deposit ${codePart}`,
+        meta: {
+          type: 'RESERVATION_DEPOSIT',
+          reservationId: reservation.id,
+          confirmationCode: codePart,
+        },
+        callbackUrl,
+        returnUrl,
+      });
+
+      return {
+        provider,
+        txRef,
+        sandbox: false,
+        checkoutUrl,
       };
     }
 
@@ -253,11 +342,40 @@ export class PaymentGatewayService {
     });
 
     if (!order) {
+      const reservation = await prisma.reservation.findFirst({
+        where: {
+          OR: [{ depositGatewayTxRef: txRef }, { confirmationCode: txRef }],
+        },
+        include: {
+          customer: {
+            select: { id: true, firstName: true, lastName: true, phone: true, email: true },
+          },
+          branch: {
+            select: { id: true, name: true, address: true, phone: true, restaurantId: true },
+          },
+          table: {
+            select: { id: true, number: true, capacity: true },
+          },
+        },
+      });
+
+      if (reservation) {
+        return this.handleReservationWebhook(
+          reservation,
+          log.id,
+          provider,
+          isSuccess,
+          rawStatus,
+          paidAmount,
+          externalReference
+        );
+      }
+
       await prisma.paymentWebhookLog.update({
         where: { id: log.id },
-        data: { status: 'IGNORED', errorMessage: `No matching order for txRef ${txRef}` },
+        data: { status: 'IGNORED', errorMessage: `No matching order or reservation for txRef ${txRef}` },
       });
-      return { processed: false, reason: 'Order not found for txRef' };
+      return { processed: false, reason: 'Transaction not found for txRef' };
     }
 
     if (order.paymentStatus === 'PAID') {
@@ -358,6 +476,111 @@ export class PaymentGatewayService {
   }
 
   /**
+   * Handles automated webhook settlement for table reservation deposits.
+   */
+  private async handleReservationWebhook(
+    reservation: any,
+    logId: string,
+    provider: string,
+    isSuccess: boolean,
+    rawStatus: string,
+    paidAmount: number,
+    externalReference: string | null
+  ) {
+    if (reservation.depositStatus === 'PAID' || reservation.depositStatus === 'APPLIED') {
+      await prisma.paymentWebhookLog.update({
+        where: { id: logId },
+        data: {
+          reservationId: reservation.id,
+          status: 'IGNORED',
+          errorMessage: 'Reservation deposit already paid',
+        },
+      });
+      return {
+        processed: true,
+        alreadyProcessed: true,
+        type: 'RESERVATION_DEPOSIT',
+        reservationId: reservation.id,
+        confirmationCode: reservation.confirmationCode,
+        status: reservation.status,
+        depositStatus: reservation.depositStatus,
+      };
+    }
+
+    if (!isSuccess) {
+      await prisma.paymentWebhookLog.update({
+        where: { id: logId },
+        data: {
+          reservationId: reservation.id,
+          status: 'FAILED',
+          errorMessage: `Deposit gateway reported ${rawStatus || 'failure'}`,
+        },
+      });
+      return {
+        processed: false,
+        type: 'RESERVATION_DEPOSIT',
+        status: rawStatus,
+        reservationId: reservation.id,
+        confirmationCode: reservation.confirmationCode,
+      };
+    }
+
+    if (paidAmount > 0 && paidAmount < reservation.depositAmount - 0.01) {
+      await prisma.paymentWebhookLog.update({
+        where: { id: logId },
+        data: {
+          reservationId: reservation.id,
+          status: 'FAILED',
+          errorMessage: `Paid deposit ${paidAmount} is less than required ${reservation.depositAmount}`,
+        },
+      });
+      throw new ApiError(400, 'Paid gateway deposit amount is less than required deposit');
+    }
+
+    const updatedReservation = await prisma.reservation.update({
+      where: { id: reservation.id },
+      data: {
+        depositStatus: 'PAID',
+        depositVerifiedAt: new Date(),
+        depositTxRef: externalReference || reservation.depositGatewayTxRef,
+        status: reservation.status === 'PENDING' ? 'CONFIRMED' : reservation.status,
+        notes: `${reservation.notes ? `${reservation.notes}\n` : ''}Pre-paid deposit settled via ${provider}`.trim(),
+      },
+      include: {
+        customer: {
+          select: { id: true, firstName: true, lastName: true, phone: true, email: true },
+        },
+        branch: {
+          select: { id: true, name: true, address: true, phone: true, restaurantId: true },
+        },
+        table: {
+          select: { id: true, number: true, capacity: true },
+        },
+      },
+    });
+
+    await prisma.paymentWebhookLog.update({
+      where: { id: logId },
+      data: { reservationId: reservation.id, status: 'VERIFIED' },
+    });
+
+    websocketService.emitReservationCreated(
+      updatedReservation,
+      reservation.branchId,
+      reservation.branch?.restaurantId || ''
+    );
+
+    return {
+      processed: true,
+      type: 'RESERVATION_DEPOSIT',
+      reservationId: updatedReservation.id,
+      confirmationCode: updatedReservation.confirmationCode,
+      status: updatedReservation.status,
+      depositStatus: updatedReservation.depositStatus,
+    };
+  }
+
+  /**
    * Exercises the real handleWebhook pipeline in Sandbox Test Mode when no live merchant secret is active.
    */
   async simulateSandboxWebhook(
@@ -375,12 +598,39 @@ export class PaymentGatewayService {
       include: { payments: true },
     });
 
-    if (!order) {
+    if (order) {
+      const payment = order.payments.find((p) => p.gatewayProvider);
+      const provider = (providerParam || payment?.gatewayProvider || 'CHAPA').toLowerCase();
+
+      return this.handleWebhook(
+        provider,
+        {
+          event: outcome === 'success' ? 'charge.success' : 'charge.failed',
+          status: outcome === 'success' ? 'success' : 'failed',
+          tx_ref: txRef,
+          amount: order.total,
+          reference: `SANDBOX-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
+        },
+        {},
+        true
+      );
+    }
+
+    const reservation = await prisma.reservation.findFirst({
+      where: { depositGatewayTxRef: txRef },
+    });
+
+    if (!reservation) {
       throw new ApiError(404, 'Sandbox gateway transaction not found');
     }
 
-    const payment = order.payments.find((p) => p.gatewayProvider);
-    const provider = (providerParam || payment?.gatewayProvider || 'CHAPA').toLowerCase();
+    const inferredProvider =
+      reservation.depositMethod === 'TELEBIRR'
+        ? 'telebirr'
+        : reservation.depositMethod === 'CBE_BIRR'
+        ? 'cbe'
+        : 'chapa';
+    const provider = (providerParam || inferredProvider).toLowerCase();
 
     return this.handleWebhook(
       provider,
@@ -388,8 +638,8 @@ export class PaymentGatewayService {
         event: outcome === 'success' ? 'charge.success' : 'charge.failed',
         status: outcome === 'success' ? 'success' : 'failed',
         tx_ref: txRef,
-        amount: order.total,
-        reference: `SANDBOX-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
+        amount: reservation.depositAmount,
+        reference: `SANDBOX-RES-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
       },
       {},
       true

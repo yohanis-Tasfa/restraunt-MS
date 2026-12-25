@@ -1,11 +1,20 @@
 import crypto from 'crypto';
-import { ReservationStatus } from '@prisma/client';
+import {
+  PaymentMethod,
+  Prisma,
+  ReservationDepositStatus,
+  ReservationStatus,
+} from '@prisma/client';
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination';
 import { buildDateRangeFilter } from '../utils/dateRange';
 import { websocketService } from './websocket.service';
 import emailService from './email.service';
+import { GatewayProvider, paymentGatewayService } from './payment-gateway.service';
+import { loyaltyService } from './loyalty.service';
+
+const ALLOWED_DEPOSIT_METHODS = ['TELEBIRR', 'CBE_BIRR', 'BANK_TRANSFER', 'CARD'] as const;
 
 interface CreateReservationData {
   customerId: string;
@@ -15,6 +24,10 @@ interface CreateReservationData {
   reservationDate: Date;
   guests: number;
   notes?: string;
+  depositAmount?: number;
+  depositStatus?: ReservationDepositStatus;
+  depositMethod?: string;
+  depositTxRef?: string;
 }
 
 interface UpdateReservationData extends Partial<Omit<CreateReservationData, 'customerId' | 'branchId'>> {}
@@ -30,6 +43,197 @@ interface QueryParams {
 }
 
 export class ReservationService {
+  /**
+   * Resolves active reservation deposit & grace period settings.
+   * Pre-payment is always enforced for public online bookings.
+   */
+  private async getPolicySettings() {
+    const rows = await prisma.setting.findMany({
+      where: {
+        key: {
+          in: [
+            'reservation.depositRequired',
+            'reservation.depositAmount',
+            'reservation.graceMinutes',
+          ],
+        },
+      },
+    });
+    const map = new Map<string, any>();
+    rows.forEach((r) => map.set(r.key, r.value));
+
+    const rawAmount = Number(map.get('reservation.depositAmount'));
+    const depositAmount = Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount : 200;
+
+    const rawGrace = Number(map.get('reservation.graceMinutes'));
+    const graceMinutes =
+      Number.isFinite(rawGrace) && rawGrace >= 5 ? Math.round(rawGrace) : 15;
+
+    return {
+      depositRequired: true,
+      depositAmount,
+      graceMinutes,
+    };
+  }
+
+  private resolvePaymentMethod(raw?: string | null): PaymentMethod {
+    const upper = String(raw || '').toUpperCase();
+    if (
+      upper === 'CASH' ||
+      upper === 'CARD' ||
+      upper === 'MOBILE' ||
+      upper === 'TELEBIRR' ||
+      upper === 'CBE_BIRR' ||
+      upper === 'BANK_TRANSFER'
+    ) {
+      return upper as PaymentMethod;
+    }
+    return 'TELEBIRR';
+  }
+
+  /**
+   * Shared transactional helper: credits a verified PAID reservation deposit onto a dining order.
+   */
+  async applyDepositInTx(
+    tx: Prisma.TransactionClient,
+    reservation: {
+      id: string;
+      confirmationCode?: string | null;
+      depositAmount: number;
+      depositStatus: ReservationDepositStatus;
+      depositMethod?: string | null;
+      depositTxRef?: string | null;
+      depositGatewayTxRef?: string | null;
+      depositVerifiedAt?: Date | null;
+      depositVerifiedById?: string | null;
+      appliedOrderId?: string | null;
+      status: ReservationStatus;
+    },
+    order: { id: string; total: number },
+    staffId?: string
+  ) {
+    if (
+      reservation.depositStatus !== 'PAID' ||
+      reservation.depositAmount <= 0 ||
+      reservation.appliedOrderId
+    ) {
+      return null;
+    }
+
+    const completedPayments = await tx.payment.findMany({
+      where: { orderId: order.id, status: 'completed' },
+      select: { amount: true },
+    });
+    const paidSoFar = completedPayments.reduce((sum, p) => sum + p.amount, 0);
+    const remainingDue = Math.max(0, Math.round((order.total - paidSoFar) * 100) / 100);
+
+    if (remainingDue <= 0.01) {
+      return null;
+    }
+
+    const creditAmount = Math.round(Math.min(reservation.depositAmount, remainingDue) * 100) / 100;
+    const method = this.resolvePaymentMethod(reservation.depositMethod);
+    const codeLabel = reservation.confirmationCode || reservation.id.slice(0, 8).toUpperCase();
+
+    const payment = await tx.payment.create({
+      data: {
+        orderId: order.id,
+        amount: creditAmount,
+        method,
+        status: 'completed',
+        reference: reservation.confirmationCode || codeLabel,
+        transactionRef:
+          reservation.depositTxRef || reservation.depositGatewayTxRef || codeLabel,
+        verifiedById: staffId || reservation.depositVerifiedById || undefined,
+        verifiedAt: reservation.depositVerifiedAt || new Date(),
+        notes: `Table reservation deposit credit (${codeLabel})`,
+      },
+    });
+
+    await tx.reservation.update({
+      where: { id: reservation.id },
+      data: {
+        depositStatus: 'APPLIED',
+        appliedOrderId: order.id,
+        status:
+          reservation.status === 'CONFIRMED' || reservation.status === 'PENDING'
+            ? 'SEATED'
+            : reservation.status,
+      },
+    });
+
+    const settledInFull = paidSoFar + creditAmount >= order.total - 0.01;
+    if (settledInFull) {
+      await tx.order.update({
+        where: { id: order.id },
+        data: {
+          paymentStatus: 'PAID',
+          paymentMethod: method,
+        },
+      });
+    }
+
+    return { payment, creditAmount, settledInFull };
+  }
+
+  /**
+   * Automatically finds and applies an eligible pre-paid deposit for an explicit reservationId or tableId.
+   */
+  async findAndApplyEligibleDepositInTx(
+    tx: Prisma.TransactionClient,
+    params: {
+      reservationId?: string;
+      tableId?: string;
+      branchId: string;
+      orderId: string;
+      orderTotal: number;
+      staffId?: string;
+    }
+  ) {
+    let candidate: any = null;
+
+    if (params.reservationId) {
+      candidate = await tx.reservation.findFirst({
+        where: {
+          id: params.reservationId,
+          branchId: params.branchId,
+          depositStatus: 'PAID',
+          depositAmount: { gt: 0 },
+          appliedOrderId: null,
+        },
+      });
+    } else if (params.tableId) {
+      const windowStart = new Date(Date.now() - 6 * 60 * 60 * 1000);
+      const windowEnd = new Date(Date.now() + 6 * 60 * 60 * 1000);
+      candidate = await tx.reservation.findFirst({
+        where: {
+          branchId: params.branchId,
+          depositStatus: 'PAID',
+          depositAmount: { gt: 0 },
+          appliedOrderId: null,
+          status: { in: ['CONFIRMED', 'SEATED'] },
+          reservationDate: { gte: windowStart, lte: windowEnd },
+          OR: [
+            { tableId: params.tableId },
+            { reservationTables: { some: { tableId: params.tableId } } },
+          ],
+        },
+        orderBy: { reservationDate: 'asc' },
+      });
+    }
+
+    if (!candidate) {
+      return null;
+    }
+
+    return this.applyDepositInTx(
+      tx,
+      candidate,
+      { id: params.orderId, total: params.orderTotal },
+      params.staffId
+    );
+  }
+
   async getAll(params: QueryParams = {}) {
     const { page: rawPage, limit: rawLimit, branchId, customerId, status, startDate, endDate } = params;
     const { page, limit, skip } = parsePagination(rawPage, rawLimit, 20);
@@ -229,6 +433,9 @@ export class ReservationService {
     }
 
     const confirmationCode = `RES-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    const policy = await this.getPolicySettings();
+    const resDate = new Date(data.reservationDate);
+    const graceExpiresAt = new Date(resDate.getTime() + policy.graceMinutes * 60 * 1000);
 
     // Create reservation with multiple tables
     const reservation = await prisma.reservation.create({
@@ -238,10 +445,15 @@ export class ReservationService {
         customerId: data.customerId,
         branchId: data.branchId,
         tableId: tableIds[0] || null, // Keep first table for backward compatibility
-        reservationDate: new Date(data.reservationDate),
+        reservationDate: resDate,
+        graceExpiresAt,
         guests: data.guests,
         notes: data.notes,
         status: 'PENDING',
+        depositAmount: data.depositAmount ?? 0,
+        depositStatus: data.depositStatus ?? 'NONE',
+        depositMethod: data.depositMethod || null,
+        depositTxRef: data.depositTxRef || null,
         reservationTables: {
           create: tableIds.map(tableId => ({
             tableId,
@@ -421,9 +633,19 @@ export class ReservationService {
       throw new ApiError(400, `Invalid status. Must be one of: ${validStatuses.join(', ')}`);
     }
 
+    let nextDepositStatus = reservation.depositStatus;
+    if (status === 'NO_SHOW' && reservation.depositStatus === 'PAID') {
+      nextDepositStatus = 'FORFEITED';
+    } else if (status === 'CANCELLED' && reservation.depositStatus === 'PENDING_VERIFICATION') {
+      nextDepositStatus = 'NONE';
+    }
+
     const updated = await prisma.reservation.update({
       where: { id },
-      data: { status: status as ReservationStatus },
+      data: {
+        status: status as ReservationStatus,
+        depositStatus: nextDepositStatus,
+      },
     });
 
     // Get all table IDs for this reservation
@@ -684,6 +906,8 @@ export class ReservationService {
       });
     }
 
+    const policy = await this.getPolicySettings();
+
     return {
       branch: {
         id: branch.id,
@@ -693,6 +917,9 @@ export class ReservationService {
         openingTime: branch.openingTime || '08:00',
         closingTime: branch.closingTime || '22:00',
       },
+      depositRequired: policy.depositRequired,
+      depositAmount: policy.depositAmount,
+      graceMinutes: policy.graceMinutes,
       date: dateStr,
       guests,
       slots,
@@ -700,7 +927,8 @@ export class ReservationService {
   }
 
   /**
-   * Public endpoint: submits a table reservation request from the landing page.
+   * Public endpoint: creates a table reservation with mandatory pre-payment deposit.
+   * No per-phone duplicate limits or repeat no-show blocks apply as long as deposit is submitted.
    */
   async createPublicReservation(data: {
     customerName: string;
@@ -710,6 +938,13 @@ export class ReservationService {
     reservationDate: string;
     guests: number;
     notes?: string;
+    paymentMode?: 'MANUAL_PROOF' | 'GATEWAY';
+    paymentMethod?: 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER' | 'CARD';
+    proofImageUrl?: string;
+    transactionRef?: string;
+    provider?: GatewayProvider;
+    callbackUrl?: string;
+    returnUrl?: string;
   }) {
     if (!data.customerName?.trim() || !data.customerPhone?.trim()) {
       throw new ApiError(400, 'Full name and phone number are required');
@@ -725,6 +960,28 @@ export class ReservationService {
       throw new ApiError(400, 'Party size must be between 1 and 20 guests');
     }
 
+    const isGateway = data.paymentMode === 'GATEWAY';
+    const provider: GatewayProvider = data.provider || 'CHAPA';
+    const cleanProof = data.proofImageUrl?.trim() || null;
+    const cleanTxRef = data.transactionRef?.trim() || null;
+
+    if (!isGateway && !cleanProof && !cleanTxRef) {
+      throw new ApiError(
+        400,
+        'Table reservation deposit proof or transaction reference is required'
+      );
+    }
+
+    const resolvedMethod = isGateway
+      ? provider === 'TELEBIRR_API'
+        ? 'TELEBIRR'
+        : provider === 'CBE_BIRR_API'
+        ? 'CBE_BIRR'
+        : 'CARD'
+      : ALLOWED_DEPOSIT_METHODS.includes((data.paymentMethod || 'TELEBIRR') as any)
+      ? (data.paymentMethod as string)
+      : 'TELEBIRR';
+
     const branch = data.branchId
       ? await prisma.branch.findUnique({ where: { id: data.branchId } })
       : await prisma.branch.findFirst({
@@ -736,6 +993,8 @@ export class ReservationService {
       throw new ApiError(404, 'Restaurant branch is not accepting reservations');
     }
 
+    const policy = await this.getPolicySettings();
+    const graceExpiresAt = new Date(resDate.getTime() + policy.graceMinutes * 60 * 1000);
     const cleanPhone = data.customerPhone.trim();
     const cleanEmail = data.customerEmail?.trim() || undefined;
     const confirmationCode = `RES-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
@@ -771,9 +1030,15 @@ export class ReservationService {
           customerId: customer.id,
           branchId: branch.id,
           reservationDate: resDate,
+          graceExpiresAt,
           guests,
           notes: data.notes?.trim() || null,
           status: 'PENDING',
+          depositAmount: policy.depositAmount,
+          depositStatus: 'PENDING_VERIFICATION',
+          depositMethod: resolvedMethod,
+          depositProofUrl: cleanProof,
+          depositTxRef: cleanTxRef,
         },
         include: {
           customer: {
@@ -798,6 +1063,27 @@ export class ReservationService {
       });
     });
 
+    let gateway: {
+      provider: GatewayProvider;
+      txRef: string;
+      sandbox: boolean;
+      checkoutUrl: string | null;
+    } | null = null;
+
+    if (isGateway) {
+      try {
+        gateway = await paymentGatewayService.initializeReservationCheckout(
+          reservation,
+          provider,
+          data.callbackUrl,
+          data.returnUrl
+        );
+      } catch (err) {
+        await prisma.reservation.delete({ where: { id: reservation.id } }).catch(() => {});
+        throw err;
+      }
+    }
+
     websocketService.emitReservationCreated(
       reservation,
       branch.id,
@@ -810,11 +1096,169 @@ export class ReservationService {
         .catch(() => {});
     }
 
-    return reservation;
+    return {
+      ...reservation,
+      depositGatewayTxRef: gateway?.txRef || reservation.depositGatewayTxRef,
+      gateway,
+    };
   }
 
   /**
-   * Public endpoint: checks booking status by confirmation code.
+   * Staff action: verifies or rejects a table reservation pre-payment deposit and optionally assigns tables.
+   */
+  async verifyDeposit(
+    id: string,
+    approved: boolean,
+    verifierId: string,
+    tableIds?: string[],
+    reason?: string
+  ) {
+    const reservation = await prisma.reservation.findUnique({
+      where: { id },
+      include: {
+        reservationTables: { select: { tableId: true } },
+        customer: { select: { id: true, firstName: true, lastName: true, phone: true } },
+        branch: { select: { id: true, name: true, phone: true, restaurantId: true } },
+      },
+    });
+
+    if (!reservation) {
+      throw new ApiError(404, 'Reservation not found');
+    }
+
+    if (reservation.depositStatus === 'PAID' || reservation.depositStatus === 'APPLIED') {
+      throw new ApiError(400, 'Reservation deposit has already been verified');
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const existingTableIds = reservation.reservationTables.map((rt) => rt.tableId);
+      if (existingTableIds.length === 0 && reservation.tableId) {
+        existingTableIds.push(reservation.tableId);
+      }
+
+      if (approved) {
+        const cleanTableIds = Array.isArray(tableIds) ? tableIds.filter(Boolean) : [];
+        let targetTableIds = existingTableIds;
+
+        if (cleanTableIds.length > 0) {
+          const validTables = await tx.table.findMany({
+            where: { id: { in: cleanTableIds }, branchId: reservation.branchId },
+          });
+          if (validTables.length !== cleanTableIds.length) {
+            throw new ApiError(400, 'One or more selected tables are invalid for this branch');
+          }
+
+          await tx.reservationTable.deleteMany({ where: { reservationId: id } });
+          await tx.reservationTable.createMany({
+            data: cleanTableIds.map((tableId) => ({ reservationId: id, tableId })),
+          });
+          targetTableIds = cleanTableIds;
+        }
+
+        if (targetTableIds.length > 0) {
+          await tx.table.updateMany({
+            where: { id: { in: targetTableIds } },
+            data: { status: 'RESERVED' },
+          });
+        }
+
+        return tx.reservation.update({
+          where: { id },
+          data: {
+            depositStatus: 'PAID',
+            status: reservation.status === 'PENDING' ? 'CONFIRMED' : reservation.status,
+            depositVerifiedAt: new Date(),
+            depositVerifiedById: verifierId,
+            tableId: targetTableIds[0] || reservation.tableId,
+            notes: reason
+              ? `${reservation.notes ? `${reservation.notes}\n` : ''}Deposit verified: ${reason}`.trim()
+              : reservation.notes,
+          },
+          include: {
+            customer: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
+            branch: { select: { id: true, name: true, phone: true } },
+            table: { select: { id: true, number: true, capacity: true } },
+            reservationTables: {
+              include: { table: { select: { id: true, number: true, capacity: true } } },
+            },
+          },
+        });
+      }
+
+      if (existingTableIds.length > 0) {
+        await tx.table.updateMany({
+          where: { id: { in: existingTableIds } },
+          data: { status: 'AVAILABLE' },
+        });
+      }
+
+      return tx.reservation.update({
+        where: { id },
+        data: {
+          depositStatus: 'NONE',
+          status: 'CANCELLED',
+          notes: `${reservation.notes ? `${reservation.notes}\n` : ''}Deposit rejected${reason ? `: ${reason}` : ''}`.trim(),
+        },
+        include: {
+          customer: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
+          branch: { select: { id: true, name: true, phone: true } },
+          table: { select: { id: true, number: true, capacity: true } },
+          reservationTables: {
+            include: { table: { select: { id: true, number: true, capacity: true } } },
+          },
+        },
+      });
+    });
+
+    return updated;
+  }
+
+  /**
+   * Staff action: manually applies a PAID reservation deposit onto an open unpaid dining order.
+   */
+  async applyDepositToOrder(reservationId: string, orderId: string, staffId?: string) {
+    const result = await prisma.$transaction(async (tx) => {
+      const reservation = await tx.reservation.findUnique({ where: { id: reservationId } });
+      if (!reservation) {
+        throw new ApiError(404, 'Reservation not found');
+      }
+      if (reservation.depositStatus !== 'PAID' || reservation.depositAmount <= 0 || reservation.appliedOrderId) {
+        throw new ApiError(400, 'Reservation does not have an unapplied paid deposit');
+      }
+
+      const order = await tx.order.findUnique({ where: { id: orderId } });
+      if (!order) {
+        throw new ApiError(404, 'Order not found');
+      }
+      if (order.branchId !== reservation.branchId) {
+        throw new ApiError(400, 'Reservation and order must belong to the same branch');
+      }
+      if (order.paymentStatus === 'PAID') {
+        throw new ApiError(400, 'Order is already fully paid');
+      }
+
+      const applied = await this.applyDepositInTx(
+        tx,
+        reservation,
+        { id: order.id, total: order.total },
+        staffId
+      );
+      if (!applied) {
+        throw new ApiError(400, 'Order has no remaining balance to credit deposit against');
+      }
+
+      return { ...applied, orderId: order.id, customerId: order.customerId };
+    });
+
+    if (result.settledInFull && result.customerId) {
+      loyaltyService.awardPointsForPaidOrder(result.orderId).catch(() => {});
+    }
+
+    return result;
+  }
+
+  /**
+   * Public endpoint: checks booking status by confirmation code (read-only; no self-cancellation).
    */
   async lookupPublicReservation(confirmationCode: string) {
     const cleanCode = confirmationCode?.trim().toUpperCase();
@@ -846,8 +1290,15 @@ export class ReservationService {
       status: reservation.status,
       source: reservation.source,
       reservationDate: reservation.reservationDate,
+      graceExpiresAt: reservation.graceExpiresAt,
       guests: reservation.guests,
       notes: reservation.notes,
+      depositAmount: reservation.depositAmount,
+      depositStatus: reservation.depositStatus,
+      depositMethod: reservation.depositMethod,
+      depositTxRef: reservation.depositTxRef,
+      depositVerifiedAt: reservation.depositVerifiedAt,
+      appliedOrderId: reservation.appliedOrderId,
       customerName: `${reservation.customer.firstName} ${reservation.customer.lastName}`.trim(),
       branch: reservation.branch,
       tableNumber: reservation.table?.number || null,
