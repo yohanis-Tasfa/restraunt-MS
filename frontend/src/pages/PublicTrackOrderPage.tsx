@@ -243,6 +243,20 @@ export default function PublicTrackOrderPage() {
                 {stepInfo.desc}
               </p>
 
+              {order.type === 'DELIVERY' && order.deliveryPin && !order.customerConfirmedAt && (
+                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/40 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <p className="font-bold text-amber-300">Delivery Confirmation PIN</p>
+                    <p className="text-[11px] text-white/75">
+                      Share this code with your rider ONLY after you receive your food.
+                    </p>
+                  </div>
+                  <span className="px-3 py-1.5 rounded-lg bg-[#031d13] border border-amber-400/50 font-mono text-lg font-extrabold text-amber-300 tracking-widest shrink-0">
+                    {order.deliveryPin}
+                  </span>
+                </div>
+              )}
+
               {order.type === 'DELIVERY' &&
                 (order.deliveryAddress ||
                   order.deliveryMapUrl ||
@@ -300,29 +314,37 @@ export default function PublicTrackOrderPage() {
                         <span>You confirmed receipt of this order. Enjoy your meal!</span>
                       </div>
                     ) : (
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          type="button"
-                          onClick={handleConfirmDelivery}
-                          disabled={isConfirmingDelivery}
-                          className="flex-1 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold rounded-xl cursor-pointer"
-                        >
-                          {isConfirmingDelivery ? (
-                            <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                          ) : (
-                            <CheckCircle2 className="w-4 h-4 mr-1.5" />
-                          )}
-                          I Received My Order
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => setShowIssueForm((prev) => !prev)}
-                          className="border-rose-500/50 text-rose-300 hover:bg-rose-500/15 hover:text-white rounded-xl cursor-pointer"
-                        >
-                          <AlertTriangle className="w-4 h-4 mr-1.5 text-rose-400" />
-                          Not Received / Issue
-                        </Button>
+                      <div className="space-y-2.5">
+                        {order.status === 'COMPLETED' && (
+                          <div className="p-2.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-amber-200 text-[11px] font-medium">
+                            Rider marked this order as delivered. Please tap{' '}
+                            <strong>I Received My Order</strong> if it arrived, or report an issue immediately if you did not receive it.
+                          </div>
+                        )}
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            type="button"
+                            onClick={handleConfirmDelivery}
+                            disabled={isConfirmingDelivery}
+                            className="flex-1 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold rounded-xl cursor-pointer"
+                          >
+                            {isConfirmingDelivery ? (
+                              <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                            ) : (
+                              <CheckCircle2 className="w-4 h-4 mr-1.5" />
+                            )}
+                            I Received My Order
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setShowIssueForm((prev) => !prev)}
+                            className="border-rose-500/50 text-rose-300 hover:bg-rose-500/15 hover:text-white rounded-xl cursor-pointer"
+                          >
+                            <AlertTriangle className="w-4 h-4 mr-1.5 text-rose-400" />
+                            Not Received / Issue
+                          </Button>
+                        </div>
                       </div>
                     )}
 

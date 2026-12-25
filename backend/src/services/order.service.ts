@@ -201,7 +201,10 @@ export class OrderService {
     });
 
     return {
-      data: orders,
+      data: orders.map(({ deliveryPin, ...rest }) => ({
+        ...rest,
+        hasDeliveryPin: Boolean(deliveryPin),
+      })),
       pagination: buildPaginationMeta(total, page, limit),
     };
   }
@@ -301,7 +304,11 @@ export class OrderService {
       throw new ApiError(404, 'Order not found');
     }
 
-    return order;
+    const { deliveryPin, ...safeOrder } = order;
+    return {
+      ...safeOrder,
+      hasDeliveryPin: Boolean(deliveryPin),
+    };
   }
 
   private calculateCharges = calculateCharges;
@@ -1106,7 +1113,7 @@ export class OrderService {
     const roleName = user?.role?.name || '';
     const isDriverOnly = roleName === 'Driver';
 
-    return prisma.order.findMany({
+    const list = await prisma.order.findMany({
       where: {
         type: 'DELIVERY',
         status: { in: ['READY', 'HANDED_OVER', 'COMPLETED'] },
@@ -1125,9 +1132,19 @@ export class OrderService {
       orderBy: [{ status: 'asc' }, { handedOverAt: 'desc' }, { createdAt: 'desc' }],
       take: 100,
     });
+
+    return list.map(({ deliveryPin, ...rest }) => ({
+      ...rest,
+      hasDeliveryPin: Boolean(deliveryPin),
+    }));
   }
 
-  async completeDriverDelivery(orderId: string, user: any) {
+  async completeDriverDelivery(
+    orderId: string,
+    user: any,
+    deliveryPin?: string,
+    allowUnverifiedFallback = false
+  ) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: { branch: { select: { id: true, restaurantId: true } } },
@@ -1152,13 +1169,35 @@ export class OrderService {
       throw new ApiError(400, `Order is already ${order.status}`);
     }
 
+    const cleanPin = deliveryPin?.trim();
+    let pinVerified = false;
+
+    if (cleanPin) {
+      if (order.deliveryPin && cleanPin !== order.deliveryPin) {
+        throw new ApiError(
+          400,
+          'Incorrect 4-digit customer Delivery PIN — ask the customer to check their tracking page'
+        );
+      }
+      pinVerified = Boolean(order.deliveryPin && cleanPin === order.deliveryPin);
+    } else if (order.deliveryPin && !allowUnverifiedFallback) {
+      throw new ApiError(
+        400,
+        'Enter the customer 4-digit Delivery PIN or confirm with Pending Customer Approval'
+      );
+    }
+
     const actor = `${user.firstName || ''} ${user.lastName || ''}`.trim();
     const updated = await prisma.order.update({
       where: { id: orderId },
       data: {
         status: 'COMPLETED',
         completedAt: new Date(),
-        customerConfirmedAt: order.customerConfirmedAt || new Date(),
+        ...(pinVerified
+          ? {
+              customerConfirmedAt: order.customerConfirmedAt || new Date(),
+            }
+          : {}),
         deliveryDriverId: order.deliveryDriverId || user.id,
         deliveryDriverName: order.deliveryDriverName || actor,
       },
@@ -1174,12 +1213,18 @@ export class OrderService {
       order.branchId,
       order.branch?.restaurantId || ''
     );
-    websocketService.emitDeliveryConfirmed(
-      updated,
-      order.branchId,
-      order.branch?.restaurantId || ''
-    );
+    if (pinVerified) {
+      websocketService.emitDeliveryConfirmed(
+        updated,
+        order.branchId,
+        order.branch?.restaurantId || ''
+      );
+    }
 
-    return updated;
+    const { deliveryPin: hiddenPin, ...safeUpdated } = updated;
+    return {
+      ...safeUpdated,
+      hasDeliveryPin: Boolean(hiddenPin),
+    };
   }
 }

@@ -9,6 +9,8 @@ import {
   Clock,
   Package,
   RefreshCw,
+  KeyRound,
+  AlertTriangle,
 } from 'lucide-react';
 import { ordersApi, OrderStatus, type Order } from '../api/orders';
 import { useAuthStore } from '../store/authStore';
@@ -23,6 +25,8 @@ export default function MyDeliveriesPage() {
   const { socket, isConnected } = useWebSocket();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<'ACTIVE' | 'COMPLETED'>('ACTIVE');
+  const [pinEntryOrderId, setPinEntryOrderId] = useState<string | null>(null);
+  const [pinValue, setPinValue] = useState('');
 
   const { data: deliveries = [], isLoading, refetch, isFetching } = useQuery({
     queryKey: ['my-deliveries', user?.branch?.id, user?.id],
@@ -48,9 +52,23 @@ export default function MyDeliveriesPage() {
   }, [socket, queryClient]);
 
   const completeMutation = useMutation({
-    mutationFn: (orderId: string) => ordersApi.completeDriverDelivery(orderId),
+    mutationFn: ({
+      orderId,
+      deliveryPin,
+      allowUnverifiedFallback,
+    }: {
+      orderId: string;
+      deliveryPin?: string;
+      allowUnverifiedFallback?: boolean;
+    }) => ordersApi.completeDriverDelivery(orderId, { deliveryPin, allowUnverifiedFallback }),
     onSuccess: (updated) => {
-      toast.success(`Order #${updated.orderNumber} marked delivered!`);
+      setPinEntryOrderId(null);
+      setPinValue('');
+      toast.success(
+        updated.customerConfirmedAt
+          ? `Order #${updated.orderNumber} verified with Customer PIN!`
+          : `Order #${updated.orderNumber} marked delivered (awaiting customer confirm).`
+      );
       queryClient.invalidateQueries({ queryKey: ['my-deliveries'] });
       queryClient.invalidateQueries({ queryKey: ['orders'] });
     },
@@ -217,29 +235,116 @@ export default function MyDeliveriesPage() {
                   </div>
                 </div>
 
-                <div className="flex gap-2 pt-2 border-t border-gray-100 dark:border-[#143225]">
-                  {mapUrl && (
-                    <a
-                      href={mapUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#0c2219] text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#123627] text-xs font-semibold"
+                <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-[#143225]">
+                  {order.status === OrderStatus.COMPLETED ? (
+                    <div
+                      className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
+                        order.customerConfirmedAt
+                          ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-[#00e676] border border-emerald-200 dark:border-[#145d3e]'
+                          : 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50'
+                      }`}
                     >
-                      <Navigation className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
-                      Navigate
-                    </a>
-                  )}
+                      {order.customerConfirmedAt ? (
+                        <>
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span>Customer Approved Handover</span>
+                        </>
+                      ) : (
+                        <>
+                          <AlertTriangle className="w-4 h-4 shrink-0" />
+                          <span>Delivered — Awaiting Customer Confirm</span>
+                        </>
+                      )}
+                    </div>
+                  ) : pinEntryOrderId === order.id ? (
+                    <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-[#071a12] border border-emerald-200 dark:border-[#145d3e] space-y-2.5">
+                      <label className="text-xs font-bold text-gray-800 dark:text-white flex items-center gap-1.5">
+                        <KeyRound className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
+                        Ask Customer for 4-Digit Delivery PIN
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={4}
+                        placeholder="e.g. 4829"
+                        value={pinValue}
+                        onChange={(e) => setPinValue(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#091a13] text-center font-mono text-base font-extrabold tracking-widest text-gray-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                      />
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          disabled={completeMutation.isPending || pinValue.length < 4}
+                          onClick={() =>
+                            completeMutation.mutate({
+                              orderId: order.id,
+                              deliveryPin: pinValue,
+                            })
+                          }
+                          className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                        >
+                          {completeMutation.isPending ? 'Verifying...' : 'Verify PIN & Deliver'}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            setPinEntryOrderId(null);
+                            setPinValue('');
+                          }}
+                          className="text-xs cursor-pointer"
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={completeMutation.isPending}
+                        onClick={() =>
+                          completeMutation.mutate({
+                            orderId: order.id,
+                            allowUnverifiedFallback: true,
+                          })
+                        }
+                        className="w-full text-center text-[11px] text-amber-700 dark:text-amber-300 hover:underline cursor-pointer pt-0.5"
+                      >
+                        Customer has no PIN? Mark delivered (requires customer approval on /track)
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      {mapUrl && (
+                        <a
+                          href={mapUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#0c2219] text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#123627] text-xs font-semibold"
+                        >
+                          <Navigation className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
+                          Navigate
+                        </a>
+                      )}
 
-                  {order.status !== OrderStatus.COMPLETED && (
-                    <Button
-                      type="button"
-                      disabled={completeMutation.isPending}
-                      onClick={() => completeMutation.mutate(order.id)}
-                      className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold gap-1.5 cursor-pointer"
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      Mark Delivered
-                    </Button>
+                      <Button
+                        type="button"
+                        disabled={completeMutation.isPending}
+                        onClick={() => {
+                          if (order.hasDeliveryPin) {
+                            setPinEntryOrderId(order.id);
+                            setPinValue('');
+                          } else {
+                            completeMutation.mutate({
+                              orderId: order.id,
+                              allowUnverifiedFallback: true,
+                            });
+                          }
+                        }}
+                        className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold gap-1.5 cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        {order.hasDeliveryPin ? 'Enter Customer PIN & Deliver' : 'Mark Delivered'}
+                      </Button>
+                    </div>
                   )}
                 </div>
               </div>

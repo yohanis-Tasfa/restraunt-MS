@@ -254,8 +254,14 @@ export const getMyDeliveries = asyncHandler(async (req: Request, res: Response) 
 
 export const completeDriverDelivery = asyncHandler(async (req: Request, res: Response) => {
   const id = req.params.id as string;
-  const order = await orderService.completeDriverDelivery(id, req.user);
-  res.status(200).json(new ApiResponse(200, order, 'Delivery marked completed'));
+  const { deliveryPin, allowUnverifiedFallback } = req.body || {};
+  const order = await orderService.completeDriverDelivery(
+    id,
+    req.user,
+    deliveryPin ? String(deliveryPin) : undefined,
+    Boolean(allowUnverifiedFallback)
+  );
+  res.status(200).json(new ApiResponse(200, order, 'Delivery status updated'));
 });
 
 export const notifyWaiter = asyncHandler(async (req: Request, res: Response) => {

@@ -61,6 +61,8 @@ export interface Order {
   deliveryLatitude?: number;
   deliveryLongitude?: number;
   deliveryMapUrl?: string;
+  deliveryPin?: string;
+  hasDeliveryPin?: boolean;
   deliveryDriverId?: string;
   deliveryDriver?: {
     id: string;
@@ -298,9 +300,12 @@ export const ordersApi = {
     return response.data || [];
   },
 
-  // Driver marks delivery completed
-  completeDriverDelivery: async (orderId: string): Promise<Order> => {
-    const response = await apiClient.patch(`/orders/${orderId}/delivery-complete`);
+  // Driver marks delivery completed (verifies 4-digit customer Delivery PIN or records unconfirmed fallback)
+  completeDriverDelivery: async (
+    orderId: string,
+    payload?: { deliveryPin?: string; allowUnverifiedFallback?: boolean }
+  ): Promise<Order> => {
+    const response = await apiClient.patch(`/orders/${orderId}/delivery-complete`, payload || {});
     return response.data;
   },
 

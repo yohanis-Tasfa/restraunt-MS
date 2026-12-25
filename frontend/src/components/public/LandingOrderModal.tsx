@@ -209,18 +209,15 @@ export default function LandingOrderModal({
       toast.error('Please enter your delivery address');
       return;
     }
-    if (!proofFile && !transactionRef.trim()) {
-      toast.error('Please upload your transfer screenshot or enter the transaction reference');
+    if (!proofFile) {
+      toast.error('Please upload your payment receipt screenshot');
       return;
     }
 
     setIsSubmittingOnline(true);
     try {
-      let proofImageUrl: string | undefined;
-      if (proofFile) {
-        const uploaded = await ordersApi.uploadPublicProof(proofFile);
-        proofImageUrl = uploaded.url;
-      }
+      const uploaded = await ordersApi.uploadPublicProof(proofFile);
+      const proofImageUrl = uploaded.url;
 
       const order: any = await ordersApi.createPublicPrepaid({
         type: fulfillment,
@@ -620,7 +617,7 @@ export default function LandingOrderModal({
 
                 <input
                   type="text"
-                  placeholder="Transaction Reference # (or upload screenshot below)"
+                  placeholder="Transaction Reference # (Optional)"
                   value={transactionRef}
                   onChange={(e) => setTransactionRef(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white font-mono focus:border-[#00e676] focus:outline-none"
@@ -638,10 +635,10 @@ export default function LandingOrderModal({
                   {!proofPreview ? (
                     <label
                       htmlFor="public-proof-file"
-                      className="flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-[#145d3e] hover:border-[#00e676] bg-[#031d13] cursor-pointer text-white/80"
+                      className="flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-[#00e676]/60 hover:border-[#00e676] bg-[#031d13] cursor-pointer text-white/90"
                     >
                       <Upload className="w-4 h-4 text-[#00e676]" />
-                      <span>Upload Payment Screenshot (Optional if Ref entered)</span>
+                      <span>Upload Payment Receipt Screenshot * (Required)</span>
                     </label>
                   ) : (
                     <div className="relative">
@@ -699,6 +696,16 @@ export default function LandingOrderModal({
               <p className="text-xs text-white/70">
                 Order #{createdOrder.orderNumber} &bull; {Number(createdOrder.total || 0).toFixed(2)} ETB
               </p>
+              {createdOrder.deliveryPin && (
+                <div className="mt-2 pt-2 border-t border-[#145d3e]">
+                  <p className="text-[10px] uppercase tracking-wider text-white/60">
+                    Delivery Confirmation PIN (Give to Rider Only on Arrival)
+                  </p>
+                  <p className="text-xl font-mono font-extrabold text-amber-300 tracking-widest">
+                    {createdOrder.deliveryPin}
+                  </p>
+                </div>
+              )}
               {createdOrder.deliveryMapUrl && (
                 <p className="text-[11px] text-[#00e676] pt-1">
                   Delivery map pin attached for the rider

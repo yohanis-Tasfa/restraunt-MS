@@ -42,10 +42,10 @@ export class OnlineOrderService {
       throw new ApiError(400, 'Delivery address is required for delivery orders');
     }
 
-    if (!data.proofImageUrl && !data.transactionRef?.trim()) {
+    if (!data.proofImageUrl?.trim()) {
       throw new ApiError(
         400,
-        'Please provide either a payment screenshot or transaction reference number'
+        'Payment receipt screenshot is required for online orders'
       );
     }
 
@@ -69,6 +69,8 @@ export class OnlineOrderService {
 
     const orderNumber = await generateOrderNumber(branch.id);
     const trackingToken = crypto.randomBytes(4).toString('hex').toUpperCase();
+    const deliveryPin =
+      data.type === 'DELIVERY' ? String(Math.floor(1000 + Math.random() * 9000)) : null;
 
     let validLat: number | null = null;
     let validLng: number | null = null;
@@ -139,6 +141,7 @@ export class OnlineOrderService {
           deliveryLatitude: validLat,
           deliveryLongitude: validLng,
           deliveryMapUrl: resolvedMapUrl,
+          deliveryPin,
           pickupTime: data.pickupTime?.trim() || `~${maxPrepTime + 10} mins`,
           deliveryFee,
           subtotal,
@@ -346,6 +349,7 @@ export class OnlineOrderService {
       deliveryLatitude: order.deliveryLatitude,
       deliveryLongitude: order.deliveryLongitude,
       deliveryMapUrl: order.deliveryMapUrl,
+      deliveryPin: order.deliveryPin,
       deliveryDriverName: order.deliveryDriverName,
       handedOverAt: order.handedOverAt,
       customerConfirmedAt: order.customerConfirmedAt,

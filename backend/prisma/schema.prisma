@@ -325,6 +325,7 @@ model Order {
   deliveryLatitude  Float?
   deliveryLongitude Float?
   deliveryMapUrl    String?
+  deliveryPin       String?
   deliveryDriverId  String?
   deliveryDriver    User?        @relation("OrderDriver", fields: [deliveryDriverId], references: [id], onDelete: SetNull)
   deliveryDriverName    String?

@@ -29,7 +29,7 @@ interface OrdersTableProps {
   isUpdatingStatus: boolean;
   isMarkingServed: boolean;
   getBillRequestForOrder: (orderId: string) => any;
-  onViewDetails: (order: Order) => void;
+  onViewDetails: (order: Order, openProofReview?: boolean) => void;
   onOpenPrintSlip: (order: Order, mode: 'BILL' | 'RECEIPT') => void;
   onStatusChange: (orderId: string, status: OrderStatus) => void;
   onMarkAsServed: (orderId: string) => void;
@@ -103,12 +103,12 @@ export function OrdersTable({
                             size="sm"
                             onClick={(e) => {
                               e.stopPropagation();
-                              onViewDetails(order);
+                              onViewDetails(order, true);
                             }}
                             className="bg-amber-600 hover:bg-amber-700 text-white text-xs h-7 px-2.5 gap-1 font-semibold shadow-xs"
                           >
                             <ShieldCheck className="w-3.5 h-3.5" />
-                            Verify Proof
+                            Verify &amp; Send to Kitchen
                           </Button>
                         ) : (
                           <>
@@ -175,12 +175,12 @@ export function OrdersTable({
                             size="sm"
                             onClick={(e) => {
                               e.stopPropagation();
-                              onViewDetails(order);
+                              onViewDetails(order, true);
                             }}
                             className="bg-amber-600 hover:bg-amber-700 text-white text-xs h-7 px-2 font-semibold shadow-xs"
                           >
                             <ShieldCheck className="w-3.5 h-3.5 mr-1" />
-                            Verify
+                            Verify &amp; Send to Kitchen
                           </Button>
                         )}
 
@@ -226,7 +226,11 @@ export function OrdersTable({
                         </Button>
                       )}
 
-                      {(billReady || (isUnpaid && !billRequest && !canRequestBill)) && (
+                      {(billReady ||
+                        (isUnpaid &&
+                          !billRequest &&
+                          !canRequestBill &&
+                          order.status !== OrderStatus.AWAITING_VERIFICATION)) && (
                         <Button
                           size="sm"
                           onClick={(e) => {
@@ -296,11 +300,15 @@ export function OrdersTable({
                         Late {getTransitMinutes(order)}m
                       </span>
                     )}
-                    {order.customerConfirmedAt && (
+                    {order.customerConfirmedAt ? (
                       <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">
                         Customer Confirmed
                       </span>
-                    )}
+                    ) : order.status === OrderStatus.COMPLETED ? (
+                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-300">
+                        Needs Customer Confirm
+                      </span>
+                    ) : null}
                   </div>
                 )}
               </div>

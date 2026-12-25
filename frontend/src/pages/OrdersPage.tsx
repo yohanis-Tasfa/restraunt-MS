@@ -63,6 +63,7 @@ export default function OrdersPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const [openProofReview, setOpenProofReview] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [orderToPrint, setOrderToPrint] = useState<{ order: Order; type: 'BILL' | 'RECEIPT' } | null>(null);
   const [refundModalOrder, setRefundModalOrder] = useState<Order | null>(null);
@@ -365,10 +366,11 @@ export default function OrdersPage() {
     },
   });
 
-  const handleViewDetails = async (order: Order) => {
+  const handleViewDetails = async (order: Order, reviewProof = false) => {
     try {
       // Mark notification as read when waiter inspects order
       markOrderAsRead(order.id);
+      setOpenProofReview(reviewProof);
       // Fetch full order details with all items
       const fullOrder = await ordersApi.getOrder(order.id);
       setSelectedOrder(fullOrder);
@@ -853,6 +855,7 @@ export default function OrdersPage() {
       <OrderDetailsModal
         open={isDetailsModalOpen}
         order={selectedOrder}
+        initialReviewProof={openProofReview}
         billRequest={selectedOrder ? getBillRequestForOrder(selectedOrder.id) : null}
         isCashier={isCashier}
         isWaiter={isWaiter}
