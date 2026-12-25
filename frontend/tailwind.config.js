@@ -1,4 +1,4 @@
-import daisyui from 'daisyui';
+import defaultTheme from 'tailwindcss/defaultTheme';
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -8,8 +8,23 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    screens: {
+      xs: '480px',
+      ...defaultTheme.screens,
+    },
     extend: {
       colors: {
+        ring: 'rgb(var(--ring) / <alpha-value>)',
+        'base-100': 'rgb(var(--base-100) / <alpha-value>)',
+        'base-200': 'rgb(var(--base-200) / <alpha-value>)',
+        'base-300': 'rgb(var(--base-300) / <alpha-value>)',
+        'base-content': 'rgb(var(--base-content) / <alpha-value>)',
+        surface: {
+          DEFAULT: 'rgb(var(--rms-surface) / <alpha-value>)',
+          muted: 'rgb(var(--rms-surface-muted) / <alpha-value>)',
+          border: 'rgb(var(--rms-border) / <alpha-value>)',
+          canvas: 'rgb(var(--rms-canvas) / <alpha-value>)',
+        },
         primary: {
           DEFAULT: '#00e676',
           foreground: '#032314',
@@ -23,35 +38,14 @@ export default {
           foreground: '#ffffff',
         },
       },
+      boxShadow: {
+        '2xs': '0 1px 0 0 rgb(0 0 0 / 0.04)',
+        xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+      },
+      backdropBlur: {
+        xs: '3px',
+      },
     },
   },
-  plugins: [daisyui],
-  daisyui: {
-    themes: [
-      {
-        light: {
-          "primary": "#00e676",
-          "primary-content": "#032314",
-          "secondary": "#f3f4f6",
-          "accent": "#00e676",
-          "neutral": "#1f2937",
-          "base-100": "#ffffff",
-          "base-200": "#f5f8f6",
-          "base-300": "#e4ebe6",
-          "base-content": "#0f172a",
-        },
-        dark: {
-          "primary": "#00e676",
-          "primary-content": "#032314",
-          "secondary": "#1f2937",
-          "accent": "#00e676",
-          "neutral": "#091712",
-          "base-100": "#040c08",
-          "base-200": "#020704",
-          "base-300": "#0a1c14",
-          "base-content": "#f8fafc",
-        },
-      },
-    ],
-  },
-}
+  plugins: [],
+};

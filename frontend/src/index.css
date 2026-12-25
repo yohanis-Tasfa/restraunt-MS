@@ -2,11 +2,188 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+/* ==========================================================================
+   Base Theme Tokens & Root Defaults
+   ========================================================================== */
+@layer base {
+  :root {
+    --base-100: 255 255 255;       /* #ffffff */
+    --base-200: 245 248 246;       /* #f5f8f6 */
+    --base-300: 228 235 230;       /* #e4ebe6 */
+    --base-content: 15 23 42;      /* #0f172a */
+    --ring: 34 197 94;             /* #22c55e */
+
+    --rms-canvas: 249 250 251;     /* #f9fafb */
+    --rms-surface: 255 255 255;    /* #ffffff */
+    --rms-surface-muted: 243 244 246; /* #f3f4f6 */
+    --rms-border: 229 231 235;     /* #e5e7eb */
+  }
+
+  .dark,
+  [data-theme='dark'] {
+    --base-100: 4 12 8;            /* #040c08 */
+    --base-200: 2 7 4;             /* #020704 */
+    --base-300: 10 28 20;          /* #0a1c14 */
+    --base-content: 248 250 252;   /* #f8fafc */
+    --ring: 0 230 118;             /* #00e676 */
+
+    --rms-canvas: 7 19 14;         /* #07130e */
+    --rms-surface: 9 26 19;        /* #091a13 */
+    --rms-surface-muted: 12 34 25; /* #0c2219 */
+    --rms-border: 20 50 37;        /* #143225 */
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background-color: rgb(var(--base-100));
+    color: rgb(var(--base-content));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 }
 
+/* ==========================================================================
+   Keyframes (Enter / Exit Transitions & Notification Toasts)
+   Uses individual CSS `translate` and `scale` properties so Tailwind `transform`
+   positioning (e.g., centered Radix dialogs with translate-[-50%]) is preserved.
+   ========================================================================== */
+@keyframes rms-enter {
+  from {
+    opacity: var(--tw-enter-opacity, 1);
+    translate: var(--tw-enter-translate-x, 0) var(--tw-enter-translate-y, 0);
+    scale: var(--tw-enter-scale, 1);
+  }
+}
+
+@keyframes rms-exit {
+  to {
+    opacity: var(--tw-exit-opacity, 1);
+    translate: var(--tw-exit-translate-x, 0) var(--tw-exit-translate-y, 0);
+    scale: var(--tw-exit-scale, 1);
+  }
+}
+
+@keyframes rms-toast-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rms-toast-leave {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.96);
+  }
+}
+
+/* ==========================================================================
+   Custom Utilities (Variant-aware via @layer utilities)
+   ========================================================================== */
+@layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .animate-enter {
+    animation: rms-toast-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .animate-leave {
+    animation: rms-toast-leave 160ms ease-in forwards;
+  }
+
+  .animate-in {
+    --tw-enter-opacity: initial;
+    --tw-enter-scale: initial;
+    --tw-enter-translate-x: initial;
+    --tw-enter-translate-y: initial;
+    animation: rms-enter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .animate-out {
+    --tw-exit-opacity: initial;
+    --tw-exit-scale: initial;
+    --tw-exit-translate-x: initial;
+    --tw-exit-translate-y: initial;
+    animation: rms-exit 150ms cubic-bezier(0.4, 0, 1, 1);
+  }
+
+  .fade-in,
+  .fade-in-0 {
+    --tw-enter-opacity: 0;
+  }
+
+  .fade-out-0 {
+    --tw-exit-opacity: 0;
+  }
+
+  .zoom-in-95 {
+    --tw-enter-scale: 0.95;
+  }
+
+  .zoom-out-95 {
+    --tw-exit-scale: 0.95;
+  }
+
+  .slide-in-from-top-2 {
+    --tw-enter-translate-y: -0.5rem;
+  }
+
+  .slide-in-from-top-4 {
+    --tw-enter-translate-y: -1rem;
+  }
+
+  .slide-in-from-bottom {
+    --tw-enter-translate-y: 100%;
+  }
+
+  .slide-in-from-bottom-2 {
+    --tw-enter-translate-y: 0.5rem;
+  }
+
+  .slide-in-from-left-2 {
+    --tw-enter-translate-x: -0.5rem;
+  }
+
+  .slide-in-from-right-2 {
+    --tw-enter-translate-x: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-in,
+  .animate-out,
+  .animate-enter,
+  .animate-leave {
+    animation-duration: 1ms !important;
+  }
+}
+
+/* ==========================================================================
+   Thermal Receipt & Report Print Isolation
+   ========================================================================== */
 @media print {
   @page {
     margin: 8mm;
@@ -21,7 +198,7 @@ html {
     visibility: hidden !important;
   }
 
-  [role="dialog"],
+  [role='dialog'],
   .fixed {
     position: static !important;
     transform: none !important;

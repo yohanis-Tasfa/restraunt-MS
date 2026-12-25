@@ -428,7 +428,6 @@ export default function MenuPreviewSection() {
               onMouseUp={handleMouseUpOrLeave}
               onMouseLeave={handleMouseUpOrLeave}
               className="flex items-start gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2 px-1 no-scrollbar cursor-grab active:cursor-grabbing select-none"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
               {slides.map((slideItems, slideIdx) => (
                 <div
@@ -472,7 +471,7 @@ export default function MenuPreviewSection() {
                       </div>
 
                       {/* Content: Title, Amount & Add to Order tightly grouped as one compact box */}
-                      <div className="p-2 sm:p-3 sm:p-3.5 space-y-1.5 sm:space-y-2">
+                      <div className="p-2 sm:p-3.5 space-y-1.5 sm:space-y-2">
                         {/* Title */}
                         <h3
                           className="text-xs sm:text-base md:text-lg font-bold text-base-content group-hover:text-[#00c853] dark:group-hover:text-[#00e676] transition-colors duration-200 line-clamp-1"
