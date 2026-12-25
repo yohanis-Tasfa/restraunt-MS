@@ -75,21 +75,21 @@ export default function FloatingCart({
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
 
-          <div className="relative w-full md:w-96 h-full md:h-auto md:max-h-[90vh] bg-[#042417] border-l border-[#145d3e] md:rounded-tl-2xl md:rounded-bl-2xl shadow-2xl flex flex-col">
-            <div className="p-4 border-b border-[#145d3e] flex items-center justify-between">
+          <div className="relative w-full md:w-96 h-full md:h-auto md:max-h-[90vh] bg-white dark:bg-[#042417] text-gray-900 dark:text-white border-l border-gray-200 dark:border-[#145d3e] md:rounded-tl-2xl md:rounded-bl-2xl shadow-2xl flex flex-col">
+            <div className="p-4 border-b border-gray-200 dark:border-[#145d3e] flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-bold text-white">Your Order</h2>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Your Order</h2>
                 {tableNumber ? (
-                  <p className="text-xs text-[#00e676] font-semibold">Table {tableNumber}</p>
+                  <p className="text-xs text-emerald-600 dark:text-[#00e676] font-semibold">Table {tableNumber}</p>
                 ) : (
-                  <p className="text-xs text-white/60">Dine-In (Table PIN) or Pre-Paid Takeaway</p>
+                  <p className="text-xs text-gray-500 dark:text-white/60">Dine-In (Table PIN) or Pre-Paid Takeaway</p>
                 )}
               </div>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-2 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                className="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
               >
-                <X className="w-5 h-5 text-white" />
+                <X className="w-5 h-5 text-gray-700 dark:text-white" />
               </button>
             </div>
 
@@ -97,7 +97,7 @@ export default function FloatingCart({
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-[#083a26] rounded-xl p-3 border border-[#145d3e]"
+                  className="bg-gray-50 dark:bg-[#083a26] rounded-xl p-3 border border-gray-200 dark:border-[#145d3e]"
                 >
                   <div className="flex gap-3">
                     {item.image ? (
@@ -107,44 +107,44 @@ export default function FloatingCart({
                         className="w-16 h-16 rounded-lg object-cover"
                       />
                     ) : (
-                      <div className="w-16 h-16 rounded-lg bg-[#042417] flex items-center justify-center">
-                        <Utensils className="w-6 h-6 text-[#00e676]/60" />
+                      <div className="w-16 h-16 rounded-lg bg-gray-100 dark:bg-[#042417] flex items-center justify-center">
+                        <Utensils className="w-6 h-6 text-emerald-600/60 dark:text-[#00e676]/60" />
                       </div>
                     )}
 
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-white text-sm truncate">{item.name}</h3>
+                      <h3 className="font-semibold text-gray-900 dark:text-white text-sm truncate">{item.name}</h3>
                       {item.variant && (
-                        <p className="text-xs text-[#00e676]">{item.variant.name}</p>
+                        <p className="text-xs text-emerald-600 dark:text-[#00e676]">{item.variant.name}</p>
                       )}
                       {item.addons && item.addons.length > 0 && (
-                        <p className="text-xs text-white/70 truncate">
+                        <p className="text-xs text-gray-500 dark:text-white/70 truncate">
                           + {item.addons.map((a) => a.name).join(', ')}
                         </p>
                       )}
                       {item.notes && (
-                        <p className="text-xs text-amber-300 italic mt-0.5">Note: {item.notes}</p>
+                        <p className="text-xs text-amber-600 dark:text-amber-300 italic mt-0.5">Note: {item.notes}</p>
                       )}
 
                       <div className="flex items-center justify-between mt-2">
-                        <div className="flex items-center gap-1 bg-[#042417] border border-[#145d3e] rounded-lg p-1">
+                        <div className="flex items-center gap-1 bg-white dark:bg-[#042417] border border-gray-200 dark:border-[#145d3e] rounded-lg p-1">
                           <button
                             onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-                            className="p-1 hover:bg-white/10 rounded cursor-pointer"
+                            className="p-1 hover:bg-gray-100 dark:hover:bg-white/10 rounded cursor-pointer"
                           >
-                            <Minus className="w-3 h-3 text-white" />
+                            <Minus className="w-3 h-3 text-gray-700 dark:text-white" />
                           </button>
-                          <span className="px-2 text-sm font-semibold text-white">
+                          <span className="px-2 text-sm font-semibold text-gray-900 dark:text-white">
                             {item.quantity}
                           </span>
                           <button
                             onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-                            className="p-1 hover:bg-white/10 rounded cursor-pointer"
+                            className="p-1 hover:bg-gray-100 dark:hover:bg-white/10 rounded cursor-pointer"
                           >
-                            <Plus className="w-3 h-3 text-white" />
+                            <Plus className="w-3 h-3 text-gray-700 dark:text-white" />
                           </button>
                         </div>
-                        <span className="text-sm font-bold text-[#00e676]">
+                        <span className="text-sm font-bold text-emerald-600 dark:text-[#00e676]">
                           {formatPrice(item.subtotal)}
                         </span>
                       </div>
@@ -152,7 +152,7 @@ export default function FloatingCart({
 
                     <button
                       onClick={() => onRemoveItem(item.id)}
-                      className="text-red-400 hover:text-red-300 transition-colors cursor-pointer self-start"
+                      className="text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 transition-colors cursor-pointer self-start"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -161,10 +161,10 @@ export default function FloatingCart({
               ))}
             </div>
 
-            <div className="p-4 border-t border-[#145d3e] bg-[#031d13] space-y-3">
+            <div className="p-4 border-t border-gray-200 dark:border-[#145d3e] bg-gray-50 dark:bg-[#031d13] space-y-3">
               <div className="flex items-center justify-between text-base font-bold">
-                <span className="text-white/80">Items Subtotal</span>
-                <span className="text-[#00e676] text-lg">{formatPrice(totalPrice)}</span>
+                <span className="text-gray-600 dark:text-white/80">Items Subtotal</span>
+                <span className="text-emerald-600 dark:text-[#00e676] text-lg">{formatPrice(totalPrice)}</span>
               </div>
 
               <button
@@ -178,7 +178,7 @@ export default function FloatingCart({
                 <ArrowRight className="w-4 h-4" />
               </button>
 
-              <p className="text-xs text-white/60 text-center">
+              <p className="text-xs text-gray-500 dark:text-white/60 text-center">
                 {helperText || 'Choose Table Dine-In (with Table PIN) or Pre-Paid Pickup / Delivery'}
               </p>
             </div>

@@ -270,7 +270,7 @@ export default function Sidebar({ isOpen, onClose, isCollapsed = false }: Sideba
       {/* Sidebar */}
       <div
         className={cn(
-          'fixed lg:static inset-y-0 left-0 z-50 bg-white dark:bg-[#091a13] border-r border-gray-200 dark:border-[#143225] flex flex-col h-screen transition-all duration-300 ease-in-out',
+          'fixed lg:static inset-y-0 left-0 z-50 bg-white dark:bg-[#091a13] border-r border-gray-200 dark:border-[#143225] flex flex-col h-screen transition-[width,transform] duration-300 ease-in-out',
           // Mobile: slide in/out
           isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
           // Desktop/Tablet: collapse to icon-only
@@ -386,7 +386,7 @@ export default function Sidebar({ isOpen, onClose, isCollapsed = false }: Sideba
                   </>
                 )}
                 {isCollapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white" />
+                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#091a13]" />
                 )}
               </button>
             ))}
@@ -422,7 +422,7 @@ export default function Sidebar({ isOpen, onClose, isCollapsed = false }: Sideba
                   </>
                 )}
                 {isCollapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white" />
+                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#091a13]" />
                 )}
               </button>
             ))}
@@ -458,7 +458,7 @@ export default function Sidebar({ isOpen, onClose, isCollapsed = false }: Sideba
                   </>
                 )}
                 {isCollapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white" />
+                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#091a13]" />
                 )}
               </button>
             ))}

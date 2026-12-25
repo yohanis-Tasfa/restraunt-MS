@@ -1,20 +1,61 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 
-type Theme = 'light' | 'dark';
+export type Theme = 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark' | 'system';
 
 interface ThemeContextType {
+  /** Resolved active theme ('light' | 'dark') */
   theme: Theme;
+  /** User preference ('light' | 'dark' | 'system') */
+  themeMode: ThemeMode;
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
+  setThemeMode: (mode: ThemeMode) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+function resolveTheme(mode: ThemeMode): Theme {
+  if (mode === 'system') {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    return 'dark';
+  }
+  return mode;
+}
+
+function applyThemeToDocument(resolved: Theme, disableTransitions = false) {
+  try {
+    const root = window.document.documentElement;
+    if (disableTransitions) {
+      root.classList.add('theme-switching');
+    }
+
+    root.classList.remove('light', 'dark');
+    root.classList.add(resolved);
+    root.setAttribute('data-theme', resolved);
+    root.style.colorScheme = resolved;
+
+    if (disableTransitions) {
+      // Force style recalculation so every subtree updates synchronously on the same frame
+      void window.getComputedStyle(root).color;
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          root.classList.remove('theme-switching');
+        });
+      });
+    }
+  } catch {
+    // Ignore storage/DOM access errors
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() => {
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {
     try {
       const saved = localStorage.getItem('theme');
-      if (saved === 'dark' || saved === 'light') {
+      if (saved === 'dark' || saved === 'light' || saved === 'system') {
         return saved;
       }
     } catch {
@@ -23,49 +64,54 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return 'dark';
   });
 
-  const applyTheme = (currentTheme: Theme) => {
+  const [resolvedTheme, setResolvedTheme] = useState<Theme>(() => resolveTheme(themeMode));
+
+  // Sync resolved theme whenever mode changes or OS preference updates
+  useEffect(() => {
+    const next = resolveTheme(themeMode);
+    setResolvedTheme(next);
+    applyThemeToDocument(next, true);
     try {
-      const root = window.document.documentElement;
-      const body = window.document.body;
-
-      if (currentTheme === 'dark') {
-        root.classList.add('dark');
-        root.classList.remove('light');
-        body.classList.add('dark');
-        body.classList.remove('light');
-        root.setAttribute('data-theme', 'dark');
-        body.setAttribute('data-theme', 'dark');
-        root.style.colorScheme = 'dark';
-      } else {
-        root.classList.remove('dark');
-        root.classList.add('light');
-        body.classList.remove('dark');
-        body.classList.add('light');
-        root.setAttribute('data-theme', 'light');
-        body.setAttribute('data-theme', 'light');
-        root.style.colorScheme = 'light';
-      }
-
-      localStorage.setItem('theme', currentTheme);
+      localStorage.setItem('theme', themeMode);
     } catch {
       // Ignore
     }
-  };
+  }, [themeMode]);
 
   useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+    if (themeMode !== 'system' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => {
+      const next = mq.matches ? 'dark' : 'light';
+      setResolvedTheme(next);
+      applyThemeToDocument(next, true);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [themeMode]);
 
-  const toggleTheme = () => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
+  const toggleTheme = useCallback(() => {
+    setThemeModeState((prev) => (resolveTheme(prev) === 'dark' ? 'light' : 'dark'));
+  }, []);
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-  };
+  const setTheme = useCallback((newTheme: Theme) => {
+    setThemeModeState(newTheme);
+  }, []);
+
+  const setThemeMode = useCallback((newMode: ThemeMode) => {
+    setThemeModeState(newMode);
+  }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
+    <ThemeContext.Provider
+      value={{
+        theme: resolvedTheme,
+        themeMode,
+        toggleTheme,
+        setTheme,
+        setThemeMode,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

@@ -38,6 +38,13 @@
     scroll-padding-top: 5rem;
   }
 
+  /* Synchronizes theme toggles across sidebar, header, cards, and main content in one frame */
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
+  }
+
   body {
     background-color: rgb(var(--base-100));
     color: rgb(var(--base-content));

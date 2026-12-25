@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Menu, X, Sun, Moon } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { useTheme } from '../../contexts/ThemeContext';
+import { ThemeToggle } from '../ui/ThemeToggle';
 
 interface NavItem {
   label: string;
@@ -18,7 +18,7 @@ interface PublicNavbarProps {
 export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { theme, toggleTheme } = useTheme();
+  const navigate = useNavigate();
 
   // Detect scroll for sticky navbar styling
   useEffect(() => {
@@ -46,6 +46,8 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
       const element = document.getElementById(section);
       if (element) {
         element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        navigate(`/?section=${section}`);
       }
     }
   };
@@ -53,26 +55,28 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
   return (
     <nav
       className={cn(
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-[#042417] border-b border-[#0e442d] shadow-lg shadow-black/20',
+        'fixed top-0 left-0 right-0 z-50 transition-[padding] duration-200 border-b',
+        'bg-white/95 border-gray-200 text-slate-900 shadow-sm',
+        'dark:bg-[#042417]/95 dark:border-[#0e442d] dark:text-white dark:shadow-lg dark:shadow-black/20',
         isScrolled
-          ? 'py-3 backdrop-blur-xl bg-[#042417]/95'
-          : 'py-4 sm:py-5 backdrop-blur-md bg-[#042417]/90'
+          ? 'py-3 backdrop-blur-xl'
+          : 'py-4 sm:py-5 backdrop-blur-md'
       )}
     >
       <div className="w-full max-w-[95%] xl:max-w-[1650px] 2xl:max-w-[1750px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           {/* Logo / Brand Name */}
           <Link to="/" className="flex flex-col leading-none group py-1">
-            <span className="font-serif italic font-bold text-xl sm:text-2xl tracking-wide text-white group-hover:text-[#00e676] transition-colors">
+            <span className="font-serif italic font-bold text-xl sm:text-2xl tracking-wide text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-[#00e676]">
               Yoni
             </span>
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#00e676] drop-shadow-[0_0_8px_rgba(0,230,118,0.5)]">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-[#00e676] dark:drop-shadow-[0_0_8px_rgba(0,230,118,0.5)]">
               Restaurant
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-7">
             {navItems.map((item) => {
               const isActive = activeSection === item.section;
               return (
@@ -81,46 +85,34 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
                   href={item.href}
                   onClick={(e) => handleNavClick(e, item.section!)}
                   className={cn(
-                    'text-sm font-medium transition-all relative py-1 cursor-pointer',
+                    'text-sm font-medium relative py-1 cursor-pointer',
                     isActive
-                      ? 'text-[#00e676] font-bold'
-                      : 'text-white/90 hover:text-[#00e676]'
+                      ? 'text-emerald-600 dark:text-[#00e676] font-bold'
+                      : 'text-slate-700 dark:text-white/90 hover:text-emerald-600 dark:hover:text-[#00e676]'
                   )}
                 >
                   {item.label}
                   {isActive && (
-                    <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#00e676] rounded-full shadow-[0_0_8px_#00e676]" />
+                    <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-emerald-600 dark:bg-[#00e676] rounded-full dark:shadow-[0_0_8px_#00e676]" />
                   )}
                 </a>
               );
             })}
+            <Link
+              to="/track"
+              className="text-sm font-medium text-slate-700 dark:text-white/90 hover:text-emerald-600 dark:hover:text-[#00e676] py-1"
+            >
+              Track Order
+            </Link>
           </div>
 
           {/* Actions & Staff Login */}
           <div className="hidden md:flex items-center gap-3">
-            {/* Dark / Light Mode Toggle Button */}
-            <button
-              onClick={toggleTheme}
-              aria-label="Toggle dark and light mode"
-              className="px-3 py-1.5 rounded-xl border border-[#145d3e] bg-[#083a26] hover:bg-[#0c4d33] hover:border-[#00e676] text-white transition-all duration-200 cursor-pointer flex items-center gap-1.5 text-xs font-semibold shadow-sm"
-              title={theme === 'dark' ? 'Dark mode enabled (click for light)' : 'Light mode enabled (click for dark)'}
-            >
-              {theme === 'dark' ? (
-                <>
-                  <Moon className="w-4 h-4 text-[#00e676]" />
-                  <span className="hidden xl:inline text-xs text-white">Dark</span>
-                </>
-              ) : (
-                <>
-                  <Sun className="w-4 h-4 text-amber-400" />
-                  <span className="hidden xl:inline text-xs text-white">Light</span>
-                </>
-              )}
-            </button>
+            <ThemeToggle variant="pill" size="md" />
 
             <Link
               to="/admin/login"
-              className="px-4 py-2 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold rounded-xl text-xs sm:text-sm shadow-[0_0_15px_rgba(0,230,118,0.3)] hover:shadow-[0_0_25px_rgba(0,230,118,0.5)] transition duration-200"
+              className="px-4 py-2 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold rounded-xl text-xs sm:text-sm shadow-sm dark:shadow-[0_0_15px_rgba(0,230,118,0.3)] dark:hover:shadow-[0_0_25px_rgba(0,230,118,0.5)]"
             >
               Staff Portal
             </Link>
@@ -128,17 +120,7 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
 
           {/* Mobile Menu & Theme Button */}
           <div className="md:hidden flex items-center gap-2">
-            <button
-              onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="p-2 rounded-xl bg-[#083a26] border border-[#145d3e] text-white hover:bg-[#0c4d33] transition-colors"
-            >
-              {theme === 'dark' ? (
-                <Moon className="w-4 h-4 text-[#00e676]" />
-              ) : (
-                <Sun className="w-4 h-4 text-amber-400" />
-              )}
-            </button>
+            <ThemeToggle variant="icon" size="sm" />
 
             <Link
               to="/admin/login"
@@ -148,8 +130,10 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
             </Link>
 
             <button
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 rounded-xl bg-[#083a26] border border-[#145d3e] text-white hover:bg-[#0c4d33] transition-colors"
+              aria-label="Toggle mobile menu"
+              className="p-2 rounded-xl bg-gray-100 dark:bg-[#083a26] border border-gray-200 dark:border-[#145d3e] text-slate-700 dark:text-white hover:bg-gray-200 dark:hover:bg-[#0c4d33] cursor-pointer"
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -159,26 +143,33 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
 
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-[#0e442d] bg-[#042417] backdrop-blur-2xl shadow-2xl animate-in slide-in-from-top-2 duration-150">
-          <div className="px-5 py-5 space-y-3">
+        <div className="md:hidden border-t border-gray-200 dark:border-[#0e442d] bg-white dark:bg-[#042417] backdrop-blur-2xl shadow-2xl animate-in slide-in-from-top-2 duration-150">
+          <div className="px-5 py-5 space-y-2.5">
             {navItems.map((item) => (
               <a
                 key={item.section}
                 href={item.href}
                 onClick={(e) => handleNavClick(e, item.section!)}
                 className={cn(
-                  'block px-4 py-2.5 rounded-xl text-sm font-medium transition-colors',
+                  'block px-4 py-2.5 rounded-xl text-sm font-medium',
                   activeSection === item.section
                     ? 'bg-[#00e676] text-[#032314] font-bold shadow-md'
-                    : 'text-white/90 hover:bg-[#083a26] hover:text-[#00e676]'
+                    : 'text-slate-700 dark:text-white/90 hover:bg-gray-100 dark:hover:bg-[#083a26] hover:text-emerald-600 dark:hover:text-[#00e676]'
                 )}
               >
                 {item.label}
               </a>
             ))}
+            <Link
+              to="/track"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-white/90 hover:bg-gray-100 dark:hover:bg-[#083a26] hover:text-emerald-600 dark:hover:text-[#00e676]"
+            >
+              Track Order
+            </Link>
 
-            <div className="pt-3 border-t border-[#0e442d] flex items-center justify-center text-xs text-white/70">
-              <span className="text-[#00e676] font-semibold">Bole, Addis Ababa</span>
+            <div className="pt-3 border-t border-gray-200 dark:border-[#0e442d] flex items-center justify-center text-xs text-slate-500 dark:text-white/70">
+              <span className="text-emerald-600 dark:text-[#00e676] font-semibold">Bole, Addis Ababa</span>
             </div>
           </div>
         </div>

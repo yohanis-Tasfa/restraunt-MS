@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import toast from 'react-hot-toast';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 
 const DELIVERY_ISSUE_REASONS = [
   'Order has not arrived yet (very late)',
@@ -180,36 +181,39 @@ export default function PublicTrackOrderPage() {
   const stepInfo = order ? getStepInfo(order.status) : null;
 
   return (
-    <div className="min-h-screen bg-[#040c08] text-white p-4 sm:p-6">
+    <div className="min-h-screen bg-base-100 text-base-content dark:bg-[#040c08] dark:text-white p-4 sm:p-6">
       <div className="max-w-2xl mx-auto space-y-6 pt-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-[#00e676] hover:underline"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-[#00e676] hover:underline"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Restaurant Menu
           </Link>
-          <span className="font-serif italic font-bold text-lg text-white">Yoni Restaurant</span>
+          <div className="flex items-center gap-3">
+            <ThemeToggle variant="pill" size="sm" />
+            <span className="font-serif italic font-bold text-lg text-gray-900 dark:text-white">Yoni Restaurant</span>
+          </div>
         </div>
 
-        <div className="bg-[#042417] border border-[#145d3e] rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xl">
+        <div className="bg-white dark:bg-[#042417] border border-gray-200 dark:border-[#145d3e] rounded-2xl p-5 sm:p-6 space-y-4 shadow-lg dark:shadow-2xl">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white">Track Online Order</h1>
-            <p className="text-xs text-white/70 mt-1">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Track Online Order</h1>
+            <p className="text-xs text-gray-500 dark:text-white/70 mt-1">
               Enter your 8-character Tracking Code or Order Number to check real-time preparation progress.
             </p>
           </div>
 
           <form onSubmit={handleSearch} className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-gray-400 dark:text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={inputCode}
                 onChange={(e) => setInputCode(e.target.value)}
                 placeholder="e.g. A4F9B2C1 or MAIN-2026..."
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#031d13] border border-[#145d3e] text-white text-sm font-mono focus:border-[#00e676] focus:outline-none"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-gray-50 dark:bg-[#031d13] border border-gray-200 dark:border-[#145d3e] text-gray-900 dark:text-white text-sm font-mono focus:border-emerald-500 dark:focus:border-[#00e676] focus:outline-none"
               />
             </div>
             <Button
@@ -222,36 +226,36 @@ export default function PublicTrackOrderPage() {
           </form>
 
           {error && (
-            <div className="p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-xs text-red-300">
+            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/40 text-xs text-red-700 dark:text-red-300">
               {error}
             </div>
           )}
 
           {order && stepInfo && (
-            <div className="space-y-4 pt-2 border-t border-[#145d3e]">
+            <div className="space-y-4 pt-2 border-t border-gray-200 dark:border-[#145d3e]">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
-                  <span className="text-xs text-white/60">Order #{order.orderNumber}</span>
-                  <h2 className="text-lg font-bold text-[#00e676]">{stepInfo.label}</h2>
+                  <span className="text-xs text-gray-500 dark:text-white/60">Order #{order.orderNumber}</span>
+                  <h2 className="text-lg font-bold text-emerald-600 dark:text-[#00e676]">{stepInfo.label}</h2>
                 </div>
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#083a26] border border-[#145d3e] text-white">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 dark:bg-[#083a26] border border-gray-200 dark:border-[#145d3e] text-gray-800 dark:text-white">
                   {order.type} &bull; {order.paymentStatus}
                 </span>
               </div>
 
-              <p className="text-xs text-white/80 bg-[#083a26] border border-[#145d3e] rounded-xl p-3">
+              <p className="text-xs text-gray-700 dark:text-white/80 bg-gray-50 dark:bg-[#083a26] border border-gray-200 dark:border-[#145d3e] rounded-xl p-3">
                 {stepInfo.desc}
               </p>
 
               {order.type === 'DELIVERY' && order.deliveryPin && !order.customerConfirmedAt && (
-                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/40 flex items-center justify-between gap-2 text-xs">
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-400/40 flex items-center justify-between gap-2 text-xs">
                   <div>
-                    <p className="font-bold text-amber-300">Delivery Confirmation PIN</p>
-                    <p className="text-[11px] text-white/75">
+                    <p className="font-bold text-amber-700 dark:text-amber-300">Delivery Confirmation PIN</p>
+                    <p className="text-[11px] text-gray-600 dark:text-white/75">
                       Share this code with your rider ONLY after you receive your food.
                     </p>
                   </div>
-                  <span className="px-3 py-1.5 rounded-lg bg-[#031d13] border border-amber-400/50 font-mono text-lg font-extrabold text-amber-300 tracking-widest shrink-0">
+                  <span className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#031d13] border border-amber-300 dark:border-amber-400/50 font-mono text-lg font-extrabold text-amber-700 dark:text-amber-300 tracking-widest shrink-0">
                     {order.deliveryPin}
                   </span>
                 </div>
@@ -261,17 +265,17 @@ export default function PublicTrackOrderPage() {
                 (order.deliveryAddress ||
                   order.deliveryMapUrl ||
                   (order.deliveryLatitude != null && order.deliveryLongitude != null)) && (
-                  <div className="bg-[#083a26] border border-[#145d3e] rounded-xl p-3 flex items-center justify-between gap-2 flex-wrap text-xs">
+                  <div className="bg-gray-50 dark:bg-[#083a26] border border-gray-200 dark:border-[#145d3e] rounded-xl p-3 flex items-center justify-between gap-2 flex-wrap text-xs">
                     <div className="space-y-0.5 min-w-0">
-                      <p className="font-bold text-[#00e676] flex items-center gap-1.5">
+                      <p className="font-bold text-emerald-600 dark:text-[#00e676] flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 shrink-0" />
                         Delivery Location
                       </p>
                       {order.deliveryAddress && (
-                        <p className="text-white/85 break-words">{order.deliveryAddress}</p>
+                        <p className="text-gray-800 dark:text-white/85 break-words">{order.deliveryAddress}</p>
                       )}
                       {order.deliveryLatitude != null && order.deliveryLongitude != null && (
-                        <p className="text-[11px] font-mono text-white/60">
+                        <p className="text-[11px] font-mono text-gray-500 dark:text-white/60">
                           Pin: {Number(order.deliveryLatitude).toFixed(6)},{' '}
                           {Number(order.deliveryLongitude).toFixed(6)}
                         </p>
@@ -298,25 +302,25 @@ export default function PublicTrackOrderPage() {
               {/* Driver Assigned + Customer Confirmation / Report Issue */}
               {(order.type === 'DELIVERY' || order.type === 'TAKEAWAY') &&
                 ['READY', 'HANDED_OVER', 'SERVED', 'COMPLETED'].includes(order.status) && (
-                  <div className="bg-[#083a26] border border-[#145d3e] rounded-xl p-3.5 space-y-3 text-xs">
+                  <div className="bg-gray-50 dark:bg-[#083a26] border border-gray-200 dark:border-[#145d3e] rounded-xl p-3.5 space-y-3 text-xs">
                     {order.deliveryDriverName && (
-                      <div className="flex items-center gap-2 text-white/90">
-                        <Truck className="w-4 h-4 text-[#00e676] shrink-0" />
+                      <div className="flex items-center gap-2 text-gray-700 dark:text-white/90">
+                        <Truck className="w-4 h-4 text-emerald-600 dark:text-[#00e676] shrink-0" />
                         <span>
-                          Assigned Driver: <strong className="text-white">{order.deliveryDriverName}</strong>
+                          Assigned Driver: <strong className="text-gray-900 dark:text-white">{order.deliveryDriverName}</strong>
                         </span>
                       </div>
                     )}
 
                     {order.customerConfirmedAt ? (
-                      <div className="p-2.5 rounded-lg bg-[#00e676]/15 border border-[#00e676]/40 text-[#00e676] font-semibold flex items-center gap-2">
+                      <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-[#00e676]/15 border border-emerald-200 dark:border-[#00e676]/40 text-emerald-700 dark:text-[#00e676] font-semibold flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
                         <span>You confirmed receipt of this order. Enjoy your meal!</span>
                       </div>
                     ) : (
                       <div className="space-y-2.5">
                         {order.status === 'COMPLETED' && (
-                          <div className="p-2.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-amber-200 text-[11px] font-medium">
+                          <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-400/50 text-amber-800 dark:text-amber-200 text-[11px] font-medium">
                             Rider marked this order as delivered. Please tap{' '}
                             <strong>I Received My Order</strong> if it arrived, or report an issue immediately if you did not receive it.
                           </div>
@@ -339,9 +343,9 @@ export default function PublicTrackOrderPage() {
                             type="button"
                             variant="outline"
                             onClick={() => setShowIssueForm((prev) => !prev)}
-                            className="border-rose-500/50 text-rose-300 hover:bg-rose-500/15 hover:text-white rounded-xl cursor-pointer"
+                            className="border-rose-300 dark:border-rose-500/50 text-rose-600 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-700 dark:hover:text-white rounded-xl cursor-pointer"
                           >
-                            <AlertTriangle className="w-4 h-4 mr-1.5 text-rose-400" />
+                            <AlertTriangle className="w-4 h-4 mr-1.5 text-rose-500 dark:text-rose-400" />
                             Not Received / Issue
                           </Button>
                         </div>
@@ -352,8 +356,8 @@ export default function PublicTrackOrderPage() {
                       <div
                         className={`p-2.5 rounded-lg border text-[11px] ${
                           order.deliveryIssueResolved
-                            ? 'bg-emerald-950/40 border-[#145d3e] text-[#00e676]'
-                            : 'bg-rose-950/40 border-rose-500/40 text-rose-200'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-[#145d3e] text-emerald-700 dark:text-[#00e676]'
+                            : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-500/40 text-rose-700 dark:text-rose-200'
                         }`}
                       >
                         {order.deliveryIssueResolved
@@ -365,9 +369,9 @@ export default function PublicTrackOrderPage() {
                     {showIssueForm && !order.customerConfirmedAt && (
                       <form
                         onSubmit={handleReportIssue}
-                        className="p-3 rounded-xl bg-[#042417] border border-rose-500/40 space-y-2.5"
+                        className="p-3 rounded-xl bg-white dark:bg-[#042417] border border-rose-200 dark:border-rose-500/40 space-y-2.5"
                       >
-                        <p className="font-bold text-white">Report Non-Delivery or Issue</p>
+                        <p className="font-bold text-gray-900 dark:text-white">Report Non-Delivery or Issue</p>
                         <div className="flex flex-wrap gap-1.5">
                           {DELIVERY_ISSUE_REASONS.map((r) => (
                             <button
@@ -379,8 +383,8 @@ export default function PublicTrackOrderPage() {
                               }}
                               className={`px-2.5 py-1 rounded-lg text-[11px] border cursor-pointer ${
                                 issueReason === r && !customIssue.trim()
-                                  ? 'bg-rose-500/25 border-rose-400 text-white'
-                                  : 'bg-[#083a26] border-[#145d3e] text-white/75'
+                                  ? 'bg-rose-50 border-rose-400 text-rose-700 dark:bg-rose-500/25 dark:border-rose-400 dark:text-white'
+                                  : 'bg-gray-50 border-gray-200 text-gray-700 dark:bg-[#083a26] dark:border-[#145d3e] dark:text-white/75'
                               }`}
                             >
                               {r}
@@ -392,7 +396,7 @@ export default function PublicTrackOrderPage() {
                           value={customIssue}
                           onChange={(e) => setCustomIssue(e.target.value)}
                           placeholder="Or describe what happened..."
-                          className="w-full px-3 py-2 rounded-lg bg-[#031d13] border border-[#145d3e] text-white placeholder:text-white/40 focus:border-rose-400 focus:outline-none"
+                          className="w-full px-3 py-2 rounded-lg bg-gray-50 dark:bg-[#031d13] border border-gray-200 dark:border-[#145d3e] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/40 focus:border-rose-400 focus:outline-none"
                         />
                         <Button
                           type="submit"
@@ -417,10 +421,10 @@ export default function PublicTrackOrderPage() {
                     <div key={lbl} className="space-y-1">
                       <div
                         className={`h-2 rounded-full ${
-                          idx <= stepInfo.idx ? 'bg-[#00e676]' : 'bg-[#083a26]'
+                          idx <= stepInfo.idx ? 'bg-emerald-500 dark:bg-[#00e676]' : 'bg-gray-200 dark:bg-[#083a26]'
                         }`}
                       />
-                      <span className={idx <= stepInfo.idx ? 'text-[#00e676] font-bold' : 'text-white/40'}>
+                      <span className={idx <= stepInfo.idx ? 'text-emerald-600 dark:text-[#00e676] font-bold' : 'text-gray-400 dark:text-white/40'}>
                         {lbl}
                       </span>
                     </div>
@@ -428,28 +432,28 @@ export default function PublicTrackOrderPage() {
                 </div>
               )}
 
-              <div className="bg-[#083a26] border border-[#145d3e] rounded-xl p-3.5 space-y-2 text-xs">
-                <p className="font-bold uppercase tracking-wider text-white/60">Items Summary</p>
+              <div className="bg-gray-50 dark:bg-[#083a26] border border-gray-200 dark:border-[#145d3e] rounded-xl p-3.5 space-y-2 text-xs">
+                <p className="font-bold uppercase tracking-wider text-gray-500 dark:text-white/60">Items Summary</p>
                 {(order.items || []).map((item: any, idx: number) => (
                   <div key={idx} className="flex justify-between">
                     <span>
                       {item.quantity}x {item.menuItem?.name || 'Dish'}
                       {item.variantName ? ` (${item.variantName})` : ''}
                     </span>
-                    <span className="font-semibold text-[#00e676]">
+                    <span className="font-semibold text-emerald-600 dark:text-[#00e676]">
                       {Number(item.subtotal).toFixed(2)} ETB
                     </span>
                   </div>
                 ))}
                 {Number(order.discount || 0) > 0 && (
-                  <div className="flex justify-between text-[#00e676]">
+                  <div className="flex justify-between text-emerald-600 dark:text-[#00e676]">
                     <span>Discount</span>
                     <span>-{Number(order.discount).toFixed(2)} ETB</span>
                   </div>
                 )}
-                <div className="border-t border-[#145d3e] pt-2 flex justify-between font-bold text-sm">
+                <div className="border-t border-gray-200 dark:border-[#145d3e] pt-2 flex justify-between font-bold text-sm">
                   <span>Total ({order.paymentMethod || 'Pre-Paid'})</span>
-                  <span className="text-[#00e676]">{Number(order.total).toFixed(2)} ETB</span>
+                  <span className="text-emerald-600 dark:text-[#00e676]">{Number(order.total).toFixed(2)} ETB</span>
                 </div>
               </div>
             </div>

@@ -110,7 +110,7 @@ export default function PublicLandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-base-100 text-base-content dark:bg-[#040c08] dark:text-white selection:bg-[#00e676] selection:text-black overflow-x-hidden transition-colors duration-300">
+    <div className="min-h-screen bg-base-100 text-base-content dark:bg-[#040c08] dark:text-white selection:bg-[#00e676] selection:text-black overflow-x-hidden">
       {/* Dynamic Scroll Progress Bar */}
       <div
         className="fixed top-0 left-0 z-50 h-[3px] bg-gradient-to-r from-[#00e676] via-[#69f0ae] to-[#00c853] shadow-[0_0_12px_rgba(0,230,118,0.8)] pointer-events-none transition-all duration-75 ease-out"

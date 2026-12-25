@@ -6,6 +6,7 @@ import { useWebSocket } from '../contexts/WebSocketContext';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 import {
   KitchenHistoryModal,
   DeliveryHandoverModal,
@@ -422,6 +423,9 @@ export default function KitchenPage() {
                 <span>Recall</span>
               </Button>
 
+              {/* Theme Toggle */}
+              <ThemeToggle size="sm" className="h-7 sm:h-8 w-7 sm:w-8 p-0 border border-gray-300 dark:border-[#143225]" />
+
               {/* Fullscreen Button */}
               <Button
                 variant="outline"
@@ -453,7 +457,7 @@ export default function KitchenPage() {
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
               <div className="animate-spin rounded-full h-14 w-14 border-4 border-amber-200 border-t-amber-600 mx-auto mb-4" />
-              <p className="text-base font-bold text-gray-700">Connecting to Kitchen Stream...</p>
+              <p className="text-base font-bold text-gray-700 dark:text-gray-300">Connecting to Kitchen Stream...</p>
             </div>
           </div>
         ) : activeOrders.length === 0 ? (

@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Dialog, DialogContent } from '../components/ui/dialog';
 import { LogOut, ShoppingCart, User, Bell } from 'lucide-react';
 import MenuSection from '../components/pos/MenuSection';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 import CartSection from '../components/pos/CartSection';
 import CheckoutDialog from '../components/pos/CheckoutDialog';
 import ActiveCallsPanel from '../components/pos/ActiveCallsPanel';
@@ -218,7 +219,7 @@ export default function POSPage() {
   return (
     <div className="h-screen flex flex-col bg-gray-50 dark:bg-[#07130e] text-gray-900 dark:text-gray-100">
       {/* Header */}
-      <header className="bg-white dark:bg-[#091a13] border-b border-gray-200 dark:border-[#143225] px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm transition-colors duration-200 shrink-0">
+      <header className="bg-white dark:bg-[#091a13] border-b border-gray-200 dark:border-[#143225] px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <div>
@@ -248,6 +249,8 @@ export default function POSPage() {
 
             {/* Active Calls Indicator */}
             <ActiveCallsIndicator />
+
+            <ThemeToggle size="sm" />
             
             <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-gray-50 dark:bg-[#0c2219] border border-transparent dark:border-[#143225] rounded-lg">
               <User className="w-4 h-4 text-gray-600 dark:text-[#00e676]" />

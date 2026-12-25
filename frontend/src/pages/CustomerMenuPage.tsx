@@ -28,6 +28,7 @@ import {
 import toast from 'react-hot-toast';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 import {
   Dialog,
   DialogContent,
@@ -335,10 +336,10 @@ export default function CustomerMenuPage() {
   // Loading state
   if (isLoadingSession) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#040c08] text-white">
+      <div className="min-h-screen flex items-center justify-center bg-base-100 text-base-content dark:bg-[#040c08] dark:text-white">
         <div className="text-center space-y-3">
-          <Loader2 className="w-12 h-12 animate-spin text-[#00e676] mx-auto" />
-          <p className="text-sm font-medium text-white/80">Connecting to Table...</p>
+          <Loader2 className="w-12 h-12 animate-spin text-emerald-600 dark:text-[#00e676] mx-auto" />
+          <p className="text-sm font-medium text-gray-600 dark:text-white/80">Connecting to Table...</p>
         </div>
       </div>
     );
@@ -347,11 +348,11 @@ export default function CustomerMenuPage() {
   // Error state
   if (sessionError && !showGuestModal && !session) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#040c08] text-white p-4">
-        <div className="p-8 max-w-md w-full text-center bg-[#042417] border border-red-500/40 rounded-3xl shadow-2xl space-y-4">
-          <AlertCircle className="w-16 h-16 text-red-400 mx-auto" />
-          <h2 className="text-2xl font-bold font-serif text-white">Unable to Load Table</h2>
-          <p className="text-sm text-white/70">
+      <div className="min-h-screen flex items-center justify-center bg-base-100 text-base-content dark:bg-[#040c08] dark:text-white p-4">
+        <div className="p-8 max-w-md w-full text-center bg-white dark:bg-[#042417] border border-red-200 dark:border-red-500/40 rounded-3xl shadow-2xl space-y-4">
+          <AlertCircle className="w-16 h-16 text-red-500 dark:text-red-400 mx-auto" />
+          <h2 className="text-2xl font-bold font-serif text-gray-900 dark:text-white">Unable to Load Table</h2>
+          <p className="text-sm text-gray-600 dark:text-white/70">
             {sessionError.message || 'Please make sure you have scanned a valid table QR code.'}
           </p>
           <div className="pt-2 flex flex-col gap-2">
@@ -361,7 +362,7 @@ export default function CustomerMenuPage() {
             >
               Retry
             </Button>
-            <Link to="/" className="text-xs text-[#00e676] hover:underline pt-2">
+            <Link to="/" className="text-xs text-emerald-600 dark:text-[#00e676] hover:underline pt-2">
               Browse Public Menu Instead
             </Link>
           </div>
@@ -373,14 +374,14 @@ export default function CustomerMenuPage() {
   // Guest count modal
   if (showGuestModal && !session && !isLoadingSession) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#040c08] text-white p-4">
-        <div className="p-8 max-w-md w-full text-center bg-[#042417] border border-[#145d3e] rounded-3xl shadow-2xl space-y-6">
-          <div className="w-16 h-16 bg-[#00e676]/15 border border-[#00e676]/40 rounded-2xl flex items-center justify-center mx-auto text-[#00e676] shadow-[0_0_20px_rgba(0,230,118,0.3)]">
+      <div className="min-h-screen flex items-center justify-center bg-base-100 text-base-content dark:bg-[#040c08] dark:text-white p-4">
+        <div className="p-8 max-w-md w-full text-center bg-white dark:bg-[#042417] border border-gray-200 dark:border-[#145d3e] rounded-3xl shadow-2xl space-y-6">
+          <div className="w-16 h-16 bg-emerald-50 dark:bg-[#00e676]/15 border border-emerald-200 dark:border-[#00e676]/40 rounded-2xl flex items-center justify-center mx-auto text-emerald-600 dark:text-[#00e676] dark:shadow-[0_0_20px_rgba(0,230,118,0.3)]">
             <Users className="w-8 h-8" />
           </div>
           <div>
-            <h2 className="text-3xl font-serif italic font-bold text-white">Welcome!</h2>
-            <p className="text-sm text-white/70 mt-1">How many guests are dining at this table?</p>
+            <h2 className="text-3xl font-serif italic font-bold text-gray-900 dark:text-white">Welcome!</h2>
+            <p className="text-sm text-gray-600 dark:text-white/70 mt-1">How many guests are dining at this table?</p>
           </div>
 
           <div className="space-y-4">
@@ -388,17 +389,17 @@ export default function CustomerMenuPage() {
               <button
                 type="button"
                 onClick={() => setGuestCount(Math.max(1, guestCount - 1))}
-                className="w-12 h-12 rounded-xl bg-[#083a26] border border-[#145d3e] hover:border-[#00e676] text-white flex items-center justify-center text-xl font-bold cursor-pointer transition-colors"
+                className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-[#083a26] border border-gray-300 dark:border-[#145d3e] hover:border-emerald-500 dark:hover:border-[#00e676] text-gray-900 dark:text-white flex items-center justify-center text-xl font-bold cursor-pointer transition-colors"
               >
                 <Minus className="w-5 h-5" />
               </button>
-              <span className="text-4xl font-extrabold text-[#00e676] w-16 text-center font-mono">
+              <span className="text-4xl font-extrabold text-emerald-600 dark:text-[#00e676] w-16 text-center font-mono">
                 {guestCount}
               </span>
               <button
                 type="button"
                 onClick={() => setGuestCount(guestCount + 1)}
-                className="w-12 h-12 rounded-xl bg-[#083a26] border border-[#145d3e] hover:border-[#00e676] text-white flex items-center justify-center text-xl font-bold cursor-pointer transition-colors"
+                className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-[#083a26] border border-gray-300 dark:border-[#145d3e] hover:border-emerald-500 dark:hover:border-[#00e676] text-gray-900 dark:text-white flex items-center justify-center text-xl font-bold cursor-pointer transition-colors"
               >
                 <Plus className="w-5 h-5" />
               </button>
@@ -429,48 +430,50 @@ export default function CustomerMenuPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#040c08] text-white pb-24 selection:bg-[#00e676] selection:text-black">
+    <div className="min-h-screen bg-base-100 text-base-content dark:bg-[#040c08] dark:text-white pb-24 selection:bg-[#00e676] selection:text-black">
       {/* Sticky Table Header */}
-      <header className="sticky top-0 z-40 bg-[#042417]/95 backdrop-blur-xl border-b border-[#0e442d] shadow-lg">
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#042417]/95 backdrop-blur-xl border-b border-gray-200 dark:border-[#0e442d] shadow-sm dark:shadow-lg">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link to="/" className="flex flex-col leading-none hover:opacity-85 transition-opacity flex-shrink-0" title="Back to Restaurant Landing Page">
-              <span className="font-serif italic font-black text-base sm:text-lg text-white">Yoni</span>
-              <span className="text-[8px] sm:text-[9px] uppercase font-bold text-[#00e676] tracking-wider">Restaurant</span>
+              <span className="font-serif italic font-black text-base sm:text-lg text-gray-900 dark:text-white">Yoni</span>
+              <span className="text-[8px] sm:text-[9px] uppercase font-bold text-emerald-600 dark:text-[#00e676] tracking-wider">Restaurant</span>
             </Link>
-            <span className="h-5 sm:h-6 w-px bg-white/20 flex-shrink-0" />
+            <span className="h-5 sm:h-6 w-px bg-gray-300 dark:bg-white/20 flex-shrink-0" />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="text-xs sm:text-base font-extrabold text-[#00e676] truncate">
+                <span className="text-xs sm:text-base font-extrabold text-emerald-600 dark:text-[#00e676] truncate">
                   Table {session.table.number}
                 </span>
-                <span className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full bg-[#083a26] border border-[#145d3e] text-white/80 font-semibold flex-shrink-0">
+                <span className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-[#083a26] border border-emerald-200 dark:border-[#145d3e] text-emerald-800 dark:text-white/80 font-semibold flex-shrink-0">
                   {session.guestCount} {session.guestCount === 1 ? 'Guest' : 'Guests'}
                 </span>
               </div>
               {session.table.assignedWaiter && (
-                <p className="text-[10px] sm:text-[11px] text-white/60 truncate">
-                  Waiter: <span className="text-white font-medium">{session.table.assignedWaiter.firstName}</span>
+                <p className="text-[10px] sm:text-[11px] text-gray-500 dark:text-white/60 truncate">
+                  Waiter: <span className="text-gray-900 dark:text-white font-medium">{session.table.assignedWaiter.firstName}</span>
                 </p>
               )}
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+            <ThemeToggle size="sm" className="border border-gray-200 dark:border-[#145d3e]" />
+
             {/* Direct Button to Restaurant Landing Page */}
             <Link
               to="/"
-              className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-[#083a26] hover:bg-[#0c4d33] border border-[#145d3e] hover:border-[#00e676]/60 text-white hover:text-[#00e676] text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+              className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-[#083a26] dark:hover:bg-[#0c4d33] border border-gray-200 dark:border-[#145d3e] hover:border-emerald-500/60 dark:hover:border-[#00e676]/60 text-gray-800 dark:text-white hover:text-emerald-700 dark:hover:text-[#00e676] text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
               title="Visit Restaurant Landing Page, Story & About"
             >
-              <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#00e676]" />
+              <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 dark:text-[#00e676]" />
               <span className="hidden sm:inline">Restaurant Home</span>
             </Link>
 
             {/* Call Waiter General Button */}
             <button
               onClick={() => setIsCallWaiterOpen(true)}
-              className="p-2 sm:p-2.5 rounded-xl bg-[#083a26] border border-[#145d3e] hover:border-[#00e676] text-[#00e676] transition-colors cursor-pointer"
+              className="p-2 sm:p-2.5 rounded-xl bg-gray-100 dark:bg-[#083a26] border border-gray-200 dark:border-[#145d3e] hover:border-emerald-500 dark:hover:border-[#00e676] text-emerald-600 dark:text-[#00e676] transition-colors cursor-pointer"
               title="Call Waiter"
             >
               <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -501,7 +504,7 @@ export default function CustomerMenuPage() {
               placeholder="Search dishes, ingredients..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 sm:pl-10 pr-3.5 py-1.5 sm:py-2 bg-[#083a26] border border-[#145d3e] focus:border-[#00e676] text-white text-xs sm:text-sm rounded-xl focus:outline-none focus:ring-1 focus:ring-[#00e676]"
+              className="w-full pl-9 sm:pl-10 pr-3.5 py-1.5 sm:py-2 bg-gray-50 dark:bg-[#083a26] border border-gray-200 dark:border-[#145d3e] focus:border-emerald-500 dark:focus:border-[#00e676] text-gray-900 dark:text-white text-xs sm:text-sm rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:focus:ring-[#00e676]"
             />
           </div>
         </div>
@@ -513,7 +516,7 @@ export default function CustomerMenuPage() {
             className={`px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
               selectedCategory === 'all'
                 ? 'bg-[#00e676] text-[#032314] shadow-[0_0_12px_rgba(0,230,118,0.4)]'
-                : 'bg-[#083a26] text-white/80 border border-[#145d3e] hover:border-white/30'
+                : 'bg-gray-100 dark:bg-[#083a26] text-gray-700 dark:text-white/80 border border-gray-200 dark:border-[#145d3e] hover:border-gray-400 dark:hover:border-white/30'
             }`}
           >
             All Dishes
@@ -525,7 +528,7 @@ export default function CustomerMenuPage() {
               className={`px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 selectedCategory === cat.id
                   ? 'bg-[#00e676] text-[#032314] shadow-[0_0_12px_rgba(0,230,118,0.4)]'
-                  : 'bg-[#083a26] text-white/80 border border-[#145d3e] hover:border-white/30'
+                  : 'bg-gray-100 dark:bg-[#083a26] text-gray-700 dark:text-white/80 border border-gray-200 dark:border-[#145d3e] hover:border-gray-400 dark:hover:border-white/30'
               }`}
             >
               {cat.name}
@@ -537,15 +540,15 @@ export default function CustomerMenuPage() {
       {/* Main Dishes Grid */}
       <main className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
         {isLoadingMenu ? (
-          <div className="text-center py-16 text-white/60 space-y-3">
-            <Loader2 className="w-8 h-8 animate-spin mx-auto text-[#00e676]" />
+          <div className="text-center py-16 text-gray-500 dark:text-white/60 space-y-3">
+            <Loader2 className="w-8 h-8 animate-spin mx-auto text-emerald-600 dark:text-[#00e676]" />
             <p className="text-sm">Loading delicious food...</p>
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="text-center py-16 bg-[#042417] border border-[#145d3e] rounded-3xl p-8 max-w-md mx-auto">
-            <Utensils className="w-10 h-10 mb-2 mx-auto text-[#00e676]/60" />
-            <h3 className="text-lg font-bold text-white mb-1">No dishes found</h3>
-            <p className="text-xs text-white/60">Try searching for another dish or choose a different category.</p>
+          <div className="text-center py-16 bg-white dark:bg-[#042417] border border-gray-200 dark:border-[#145d3e] rounded-3xl p-8 max-w-md mx-auto">
+            <Utensils className="w-10 h-10 mb-2 mx-auto text-emerald-600/60 dark:text-[#00e676]/60" />
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">No dishes found</h3>
+            <p className="text-xs text-gray-500 dark:text-white/60">Try searching for another dish or choose a different category.</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4 md:gap-5">
@@ -553,9 +556,9 @@ export default function CustomerMenuPage() {
               <div
                 key={item.id}
                 onClick={() => handleOpenItemModal(item)}
-                className="group bg-[#042417] border border-[#145d3e] hover:border-[#00e676]/70 rounded-xl sm:rounded-2xl overflow-hidden shadow-md sm:shadow-lg transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col active:scale-[0.98]"
+                className="group bg-white dark:bg-[#042417] border border-gray-200 dark:border-[#145d3e] hover:border-emerald-500/70 dark:hover:border-[#00e676]/70 rounded-xl sm:rounded-2xl overflow-hidden shadow-sm sm:shadow-md dark:shadow-lg transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col active:scale-[0.98]"
               >
-                <div className="relative aspect-[4/3] sm:h-36 md:h-40 overflow-hidden bg-black/40">
+                <div className="relative aspect-[4/3] sm:h-36 md:h-40 overflow-hidden bg-gray-100 dark:bg-black/40">
                   {item.image ? (
                     <img
                       src={item.image}
@@ -563,7 +566,7 @@ export default function CustomerMenuPage() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-white/40">
+                    <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-white/40">
                       <Utensils className="w-8 h-8 sm:w-10 sm:h-10" />
                     </div>
                   )}
@@ -576,18 +579,18 @@ export default function CustomerMenuPage() {
 
                 <div className="p-2.5 sm:p-3 md:p-3.5 flex-1 flex flex-col justify-between space-y-1.5 sm:space-y-2.5">
                   <div>
-                    <h3 className="font-bold text-xs sm:text-sm md:text-base text-white group-hover:text-[#00e676] transition-colors line-clamp-1" title={item.name}>
+                    <h3 className="font-bold text-xs sm:text-sm md:text-base text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-[#00e676] transition-colors line-clamp-1" title={item.name}>
                       {item.name}
                     </h3>
                     {item.description && (
-                      <p className="text-[11px] sm:text-xs text-white/60 line-clamp-1 mt-0.5 hidden xs:block">
+                      <p className="text-[11px] sm:text-xs text-gray-500 dark:text-white/60 line-clamp-1 mt-0.5 hidden xs:block">
                         {item.description}
                       </p>
                     )}
                   </div>
 
                   <div className="flex items-center justify-between pt-1 gap-1">
-                    <span className="text-xs sm:text-sm md:text-base font-extrabold text-[#00e676] truncate">
+                    <span className="text-xs sm:text-sm md:text-base font-extrabold text-emerald-600 dark:text-[#00e676] truncate">
                       {item.price.toFixed(2)} ETB
                     </span>
                     <button
@@ -631,14 +634,14 @@ export default function CustomerMenuPage() {
         )}
 
         {/* Restaurant Heritage & Story Section link */}
-        <div className="mt-14 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#042417] via-[#083a26] to-[#031d13] border border-[#145d3e] text-center space-y-3 shadow-2xl">
-          <p className="text-[11px] uppercase tracking-widest font-extrabold text-[#00e676]">
+        <div className="mt-14 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-emerald-100/60 dark:from-[#042417] dark:via-[#083a26] dark:to-[#031d13] border border-emerald-200 dark:border-[#145d3e] text-center space-y-3 shadow-lg dark:shadow-2xl">
+          <p className="text-[11px] uppercase tracking-widest font-extrabold text-emerald-600 dark:text-[#00e676]">
             Authentic Ethiopian Fine Dining
           </p>
-          <h3 className="text-xl sm:text-2xl font-serif font-black text-white italic">
+          <h3 className="text-xl sm:text-2xl font-serif font-black text-gray-900 dark:text-white italic">
             Experience the Heritage of Yoni Restaurant
           </h3>
-          <p className="text-xs sm:text-sm text-white/70 max-w-xl mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm text-gray-600 dark:text-white/70 max-w-xl mx-auto leading-relaxed">
             Discover our culinary story, chef philosophy, dining atmosphere, and operating hours.
           </p>
           <div className="pt-2">
@@ -671,16 +674,16 @@ export default function CustomerMenuPage() {
 
       {/* Cart Drawer */}
       <Dialog open={isCartOpen} onOpenChange={setIsCartOpen}>
-        <DialogContent className="sm:max-w-md max-h-[85vh] p-0 bg-[#042417] text-white border border-[#145d3e] overflow-hidden flex flex-col">
-          <DialogHeader className="p-4 border-b border-[#0e442d]">
-            <DialogTitle className="flex items-center justify-between text-lg font-bold text-white">
+        <DialogContent className="sm:max-w-md max-h-[85vh] p-0 bg-white text-gray-900 border border-gray-200 dark:bg-[#042417] dark:text-white dark:border-[#145d3e] overflow-hidden flex flex-col">
+          <DialogHeader className="p-4 border-b border-gray-200 dark:border-[#0e442d]">
+            <DialogTitle className="flex items-center justify-between text-lg font-bold text-gray-900 dark:text-white">
               <span className="flex items-center gap-2">
-                <ShoppingCart className="w-5 h-5 text-[#00e676]" />
+                <ShoppingCart className="w-5 h-5 text-emerald-600 dark:text-[#00e676]" />
                 Your Cart • Table {session.table.number}
               </span>
               <button
                 onClick={() => setIsCartOpen(false)}
-                className="p-1 text-white/60 hover:text-white"
+                className="p-1 text-gray-500 hover:text-gray-900 dark:text-white/60 dark:hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -689,34 +692,34 @@ export default function CustomerMenuPage() {
 
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
             {cart.length === 0 ? (
-              <div className="text-center py-12 text-white/60 space-y-2">
-                <ShoppingCart className="w-12 h-12 mx-auto text-white/20" />
+              <div className="text-center py-12 text-gray-500 dark:text-white/60 space-y-2">
+                <ShoppingCart className="w-12 h-12 mx-auto text-gray-300 dark:text-white/20" />
                 <p className="text-sm font-medium">Your cart is empty</p>
-                <p className="text-xs text-white/40">Select dishes from the menu to get started</p>
+                <p className="text-xs text-gray-400 dark:text-white/40">Select dishes from the menu to get started</p>
               </div>
             ) : (
               <div className="space-y-2.5">
                 {cart.map((ci) => (
                   <div
                     key={ci.id}
-                    className="p-3 rounded-xl bg-[#083a26] border border-[#145d3e] flex items-center justify-between gap-3"
+                    className="p-3 rounded-xl bg-gray-50 dark:bg-[#083a26] border border-gray-200 dark:border-[#145d3e] flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-bold text-white truncate">
+                      <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">
                         {ci.menuItem.name}
                       </p>
                       {ci.variant && (
-                        <p className="text-[11px] text-[#00e676]">Size/Type: {ci.variant.name}</p>
+                        <p className="text-[11px] text-emerald-600 dark:text-[#00e676]">Size/Type: {ci.variant.name}</p>
                       )}
                       {ci.addons && ci.addons.length > 0 && (
-                        <p className="text-[10px] text-white/60 truncate">
+                        <p className="text-[10px] text-gray-500 dark:text-white/60 truncate">
                           Addons: {ci.addons.map(a => a.name).join(', ')}
                         </p>
                       )}
                       {ci.notes && (
-                        <p className="text-[10px] text-amber-300 italic">Note: {ci.notes}</p>
+                        <p className="text-[10px] text-amber-600 dark:text-amber-300 italic">Note: {ci.notes}</p>
                       )}
-                      <p className="text-xs font-extrabold text-[#00e676] mt-0.5">
+                      <p className="text-xs font-extrabold text-emerald-600 dark:text-[#00e676] mt-0.5">
                         {ci.subtotal.toFixed(2)} ETB
                       </p>
                     </div>
@@ -724,20 +727,20 @@ export default function CustomerMenuPage() {
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button
                         onClick={() => updateQuantity(ci.id, -1)}
-                        className="w-7 h-7 rounded-lg bg-[#042417] border border-[#145d3e] flex items-center justify-center text-white cursor-pointer"
+                        className="w-7 h-7 rounded-lg bg-white dark:bg-[#042417] border border-gray-200 dark:border-[#145d3e] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
                       <span className="text-xs font-bold w-4 text-center">{ci.quantity}</span>
                       <button
                         onClick={() => updateQuantity(ci.id, 1)}
-                        className="w-7 h-7 rounded-lg bg-[#042417] border border-[#145d3e] flex items-center justify-center text-white cursor-pointer"
+                        className="w-7 h-7 rounded-lg bg-white dark:bg-[#042417] border border-gray-200 dark:border-[#145d3e] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => removeFromCart(ci.id)}
-                        className="p-1 text-red-400 hover:text-red-300 ml-1 cursor-pointer"
+                        className="p-1 text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 ml-1 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -749,10 +752,10 @@ export default function CustomerMenuPage() {
           </div>
 
           {cart.length > 0 && (
-            <div className="p-4 border-t border-[#0e442d] bg-[#031d13] space-y-3">
+            <div className="p-4 border-t border-gray-200 dark:border-[#0e442d] bg-gray-50 dark:bg-[#031d13] space-y-3">
               <div className="flex justify-between items-center text-sm font-bold">
-                <span className="text-white/80">Total Amount</span>
-                <span className="text-xl font-extrabold text-[#00e676]">
+                <span className="text-gray-600 dark:text-white/80">Total Amount</span>
+                <span className="text-xl font-extrabold text-emerald-600 dark:text-[#00e676]">
                   {cartTotal.toFixed(2)} ETB
                 </span>
               </div>
@@ -771,13 +774,13 @@ export default function CustomerMenuPage() {
 
       {/* Call Waiter Modal */}
       <Dialog open={isCallWaiterOpen} onOpenChange={setIsCallWaiterOpen}>
-        <DialogContent className="sm:max-w-md bg-[#042417] text-white border border-[#145d3e]">
+        <DialogContent className="sm:max-w-md bg-white text-gray-900 border border-gray-200 dark:bg-[#042417] dark:text-white dark:border-[#145d3e]">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-lg font-bold text-white">
-              <Bell className="w-5 h-5 text-[#00e676]" />
+            <DialogTitle className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
+              <Bell className="w-5 h-5 text-emerald-600 dark:text-[#00e676]" />
               Need Assistance? • Table {session.table.number}
             </DialogTitle>
-            <DialogDescription className="text-xs text-white/70">
+            <DialogDescription className="text-xs text-gray-500 dark:text-white/70">
               Your waiter will be notified immediately to assist your table.
             </DialogDescription>
           </DialogHeader>
@@ -793,13 +796,13 @@ export default function CustomerMenuPage() {
                 setIsCallWaiterOpen(false);
                 toast.success('Waiter called! Someone will be with you shortly.');
               }}
-              className="w-full p-3.5 rounded-xl bg-[#083a26] border border-[#145d3e] hover:border-[#00e676] text-left transition-all cursor-pointer flex items-center justify-between"
+              className="w-full p-3.5 rounded-xl bg-gray-50 dark:bg-[#083a26] border border-gray-200 dark:border-[#145d3e] hover:border-emerald-500 dark:hover:border-[#00e676] text-left transition-all cursor-pointer flex items-center justify-between"
             >
               <div>
-                <p className="text-sm font-bold text-white">Call Waiter</p>
-                <p className="text-xs text-white/60">Water, napkins, questions, or help</p>
+                <p className="text-sm font-bold text-gray-900 dark:text-white">Call Waiter</p>
+                <p className="text-xs text-gray-500 dark:text-white/60">Water, napkins, questions, or help</p>
               </div>
-              <ArrowRight className="w-4 h-4 text-[#00e676]" />
+              <ArrowRight className="w-4 h-4 text-emerald-600 dark:text-[#00e676]" />
             </button>
 
             <button
@@ -807,13 +810,13 @@ export default function CustomerMenuPage() {
                 setIsCallWaiterOpen(false);
                 setIsBillDialogOpen(true);
               }}
-              className="w-full p-3.5 rounded-xl bg-[#083a26] border border-[#145d3e] hover:border-[#00e676] text-left transition-all cursor-pointer flex items-center justify-between"
+              className="w-full p-3.5 rounded-xl bg-gray-50 dark:bg-[#083a26] border border-gray-200 dark:border-[#145d3e] hover:border-emerald-500 dark:hover:border-[#00e676] text-left transition-all cursor-pointer flex items-center justify-between"
             >
               <div>
-                <p className="text-sm font-bold text-white">Request Bill & Pay</p>
-                <p className="text-xs text-white/60">Ready to pay cash, Telebirr, CBE, or card</p>
+                <p className="text-sm font-bold text-gray-900 dark:text-white">Request Bill & Pay</p>
+                <p className="text-xs text-gray-500 dark:text-white/60">Ready to pay cash, Telebirr, CBE, or card</p>
               </div>
-              <ArrowRight className="w-4 h-4 text-[#00e676]" />
+              <ArrowRight className="w-4 h-4 text-emerald-600 dark:text-[#00e676]" />
             </button>
           </div>
         </DialogContent>

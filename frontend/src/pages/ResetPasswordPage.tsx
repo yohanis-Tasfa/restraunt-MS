@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff, ShieldCheck, CheckCircle2, AlertCircle, ArrowLeft, Lock } from 'lucide-react';
 import { authApi } from '../api/auth';
 import toast from 'react-hot-toast';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -50,26 +51,29 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 via-white to-orange-50 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="min-h-screen relative flex items-center justify-center bg-gradient-to-br from-green-50 via-white to-orange-50 dark:from-[#040c08] dark:via-[#07130e] dark:to-[#042417] px-4 py-8 sm:px-6 lg:px-8">
+      <div className="fixed top-4 right-4 z-20">
+        <ThemeToggle variant="pill" size="sm" />
+      </div>
       <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100">
+        <div className="bg-white dark:bg-[#091a13] rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100 dark:border-[#143225]">
           {/* Header */}
           <div className="text-center mb-6">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 to-green-700 text-white mb-3 shadow-md shadow-green-600/20">
               <ShieldCheck className="w-8 h-8" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900">Yoni Restaurant</h1>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1">Staff Portal &bull; Password Reset</p>
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Yoni Restaurant</h1>
+            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">Staff Portal &bull; Password Reset</p>
           </div>
 
           {!token ? (
             <div className="text-center py-4 space-y-4">
-              <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 mx-auto flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-950/50 text-red-600 dark:text-red-400 mx-auto flex items-center justify-center">
                 <AlertCircle className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-gray-900">Invalid Reset Link</h3>
-                <p className="text-xs text-gray-500 mt-1">
+                <h3 className="text-base font-bold text-gray-900 dark:text-white">Invalid Reset Link</h3>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                   This reset link is either missing a security token or has already been used.
                 </p>
               </div>
@@ -82,12 +86,12 @@ export default function ResetPasswordPage() {
             </div>
           ) : isSuccess ? (
             <div className="text-center py-4 space-y-4">
-              <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-[#00e676] mx-auto flex items-center justify-center">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-gray-900">Password Updated!</h3>
-                <p className="text-xs text-gray-500 mt-1">
+                <h3 className="text-base font-bold text-gray-900 dark:text-white">Password Updated!</h3>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                   Your new password has been set. Redirecting you to the staff sign-in page...
                 </p>
               </div>
@@ -101,7 +105,7 @@ export default function ResetPasswordPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1.5">
+                <label className="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                   New Password
                 </label>
                 <div className="relative">
@@ -111,12 +115,12 @@ export default function ResetPasswordPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     placeholder="Enter at least 6 characters"
-                    className="w-full pl-3.5 pr-10 py-2.5 sm:py-3 text-sm text-gray-900 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition font-mono"
+                    className="w-full pl-3.5 pr-10 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-white bg-white dark:bg-[#071a12] border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition font-mono"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -124,7 +128,7 @@ export default function ResetPasswordPage() {
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1.5">
+                <label className="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                   Confirm New Password
                 </label>
                 <input
@@ -133,7 +137,7 @@ export default function ResetPasswordPage() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
                   placeholder="Repeat your new password"
-                  className="w-full px-3.5 py-2.5 sm:py-3 text-sm text-gray-900 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition font-mono"
+                  className="w-full px-3.5 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-white bg-white dark:bg-[#071a12] border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition font-mono"
                 />
               </div>
 
@@ -151,7 +155,7 @@ export default function ResetPasswordPage() {
               <div className="text-center pt-2">
                 <Link
                   to="/admin/login"
-                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-emerald-700 font-medium"
+                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-emerald-700 dark:text-gray-400 dark:hover:text-[#00e676] font-medium"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
                 </Link>

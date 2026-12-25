@@ -10,7 +10,7 @@ import DashboardLayout from './components/layout/DashboardLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import { useAuthStore } from './store/authStore';
 import { WebSocketProvider } from './contexts/WebSocketContext';
-import { ThemeProvider } from './contexts/ThemeContext';
+import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import ErrorBoundary from './components/common/ErrorBoundary';
 
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
@@ -49,6 +49,30 @@ function PageLoader() {
         <span className="text-xs font-medium tracking-wide uppercase">Loading module...</span>
       </div>
     </div>
+  );
+}
+
+function ThemedToaster() {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+
+  return (
+    <Toaster
+      position="top-right"
+      toastOptions={{
+        style: isDark
+          ? {
+              background: '#091a13',
+              color: '#f8fafc',
+              border: '1px solid #143225',
+            }
+          : {
+              background: '#ffffff',
+              color: '#0f172a',
+              border: '1px solid #e5e7eb',
+            },
+      }}
+    />
   );
 }
 
@@ -361,7 +385,7 @@ function App() {
               </Suspense>
             </ErrorBoundary>
           </BrowserRouter>
-          <Toaster position="top-right" />
+          <ThemedToaster />
         </WebSocketProvider>
       </QueryClientProvider>
     </ThemeProvider>
