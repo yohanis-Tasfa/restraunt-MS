@@ -1,6 +1,8 @@
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import { websocketService } from './websocket.service';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
+import { buildDateRangeFilter } from '../utils/dateRange';
 import {
   CreateBillRequestData,
   UpdateBillRequestData,
@@ -12,8 +14,8 @@ import {
 export class BillRequestService {
   async getAll(params: BillRequestQueryParams = {}) {
     const {
-      page = 1,
-      limit = 20,
+      page: rawPage,
+      limit: rawLimit,
       status,
       requestedById,
       processedById,
@@ -21,7 +23,7 @@ export class BillRequestService {
       startDate,
       endDate,
     } = params;
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 20);
 
     console.log('BillRequestService.getAll called with:', params);
 
@@ -47,14 +49,9 @@ export class BillRequestService {
       };
     }
 
-    if (startDate || endDate) {
-      where.requestedAt = {};
-      if (startDate) {
-        where.requestedAt.gte = new Date(startDate);
-      }
-      if (endDate) {
-        where.requestedAt.lte = new Date(endDate);
-      }
+    const requestedAtFilter = buildDateRangeFilter(startDate, endDate);
+    if (requestedAtFilter) {
+      where.requestedAt = requestedAtFilter;
     }
 
     console.log('Prisma where clause:', JSON.stringify(where, null, 2));
@@ -123,12 +120,7 @@ export class BillRequestService {
 
     const result = {
       data: billRequests,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
 
     console.log('Returning result:', {

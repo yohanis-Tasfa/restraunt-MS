@@ -1,5 +1,7 @@
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
+import { buildDateRangeFilter } from '../utils/dateRange';
 
 interface CreatePurchaseOrderData {
   supplierId: string;
@@ -30,8 +32,8 @@ interface QueryParams {
 
 export class PurchaseOrderService {
   async getAll(params: QueryParams = {}) {
-    const { page = 1, limit = 20, supplierId, status, startDate, endDate } = params;
-    const skip = (page - 1) * limit;
+    const { page: rawPage, limit: rawLimit, supplierId, status, startDate, endDate } = params;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 20);
 
     const where: any = {};
 
@@ -43,14 +45,9 @@ export class PurchaseOrderService {
       where.status = status;
     }
 
-    if (startDate || endDate) {
-      where.createdAt = {};
-      if (startDate) {
-        where.createdAt.gte = new Date(startDate);
-      }
-      if (endDate) {
-        where.createdAt.lte = new Date(endDate);
-      }
+    const createdAtFilter = buildDateRangeFilter(startDate, endDate);
+    if (createdAtFilter) {
+      where.createdAt = createdAtFilter;
     }
 
     const total = await prisma.purchaseOrder.count({ where });
@@ -79,12 +76,7 @@ export class PurchaseOrderService {
 
     return {
       data: orders,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 

@@ -1,5 +1,7 @@
 import prisma from '../config/database';
 import { ApiError } from '../utils/ApiError';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
+import { buildDateRangeFilter } from '../utils/dateRange';
 
 interface CreateExpenseData {
   category: string;
@@ -34,8 +36,8 @@ interface QueryParams {
 
 export const expenseService = {
   async getAll(params: QueryParams = {}) {
-    const { page = 1, limit = 20, category, status, startDate, endDate, search } = params;
-    const skip = (page - 1) * limit;
+    const { page: rawPage, limit: rawLimit, category, status, startDate, endDate, search } = params;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 20);
 
     const where: any = {};
 
@@ -47,14 +49,9 @@ export const expenseService = {
       where.status = status;
     }
 
-    if (startDate || endDate) {
-      where.date = {};
-      if (startDate) {
-        where.date.gte = new Date(startDate);
-      }
-      if (endDate) {
-        where.date.lte = new Date(endDate);
-      }
+    const dateFilter = buildDateRangeFilter(startDate, endDate);
+    if (dateFilter) {
+      where.date = dateFilter;
     }
 
     if (search) {
@@ -85,12 +82,7 @@ export const expenseService = {
 
     return {
       data: expenses,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   },
 

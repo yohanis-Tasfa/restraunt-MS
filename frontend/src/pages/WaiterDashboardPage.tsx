@@ -4,27 +4,12 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
+import { WaiterChartsGrid } from '../components/dashboard/WaiterChartsGrid';
+import { WaiterReconciliationSection } from '../components/dashboard/WaiterReconciliationSection';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '../components/ui/dialog';
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
-  PieChart,
-  Pie,
-  Cell,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from 'recharts';
+  WaiterOrderDetailsModal,
+  WaiterShiftHandoverModal,
+} from '../components/dashboard/WaiterModals';
 import {
   Bell,
   ShoppingBag,
@@ -35,23 +20,15 @@ import {
   TrendingUp,
   AlertCircle,
   DollarSign,
-  Receipt,
   ArrowRight,
   RefreshCw,
   CreditCard,
   Banknote,
   Utensils,
   Sparkles,
-  PieChart as PieIcon,
-  BarChart3,
   Award,
   Smartphone,
-  Printer,
-  FileCheck,
-  Filter,
   ArrowDownToLine,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useActiveCalls } from '../hooks/useWaiterCalls';
@@ -561,677 +538,42 @@ export default function WaiterDashboardPage() {
         </Card>
       </div>
 
-      {/* ========================================================================= */}
-      {/* CHARTS ROW 1: SALES & TIPS TREND (LINE/AREA) + PAYMENT BREAKDOWN (PIE)    */}
-      {/* ========================================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        {/* Sales & Tips Performance Trend (Area Chart) - 2 Columns */}
-        <Card className="lg:col-span-2 border-gray-200/80 dark:border-[#143225] bg-white dark:bg-[#091a13] shadow-xs">
-          <CardHeader className="pb-2">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <div>
-                <CardTitle className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  Sales & Tips Performance Trend ({periodLabel})
-                </CardTitle>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                  Revenue and tip accumulation curve across {periodLabel.toLowerCase()}
-                </p>
-              </div>
-              <div className="flex items-center gap-3 text-xs">
-                <span className="flex items-center gap-1.5 font-medium text-gray-700 dark:text-gray-300">
-                  <span className="w-3 h-3 rounded-sm bg-blue-600" />
-                  Sales (ETB)
-                </span>
-                <span className="flex items-center gap-1.5 font-medium text-gray-700 dark:text-gray-300">
-                  <span className="w-3 h-3 rounded-sm bg-emerald-500" />
-                  Tips (ETB)
-                </span>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <div className="h-[270px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={effectiveStats.trend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="salesGradient" x1="0" y1="0" x2="0" y2="100%">
-                      <stop offset="5%" stopColor="#2563eb" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#2563eb" stopOpacity={0.0} />
-                    </linearGradient>
-                    <linearGradient id="tipsGradient" x1="0" y1="0" x2="0" y2="100%">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#2a3f35" opacity={0.3} />
-                  <XAxis dataKey="time" tick={{ fontSize: 11, fill: '#8899a6' }} axisLine={false} tickLine={false} />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: '#8899a6' }}
-                    axisLine={false}
-                    tickLine={false}
-                    tickFormatter={(v) => `Br ${v}`}
-                  />
-                  <Tooltip
-                    formatter={(value: any, name: any) => [`Br ${Number(value).toLocaleString()}`, name]}
-                    contentStyle={{
-                      backgroundColor: '#091a13',
-                      borderRadius: '10px',
-                      border: '1px solid #143225',
-                      color: '#ffffff',
-                      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.4)',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="sales"
-                    name="Sales"
-                    stroke="#2563eb"
-                    strokeWidth={2.5}
-                    fillOpacity={1}
-                    fill="url(#salesGradient)"
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="tips"
-                    name="Tips"
-                    stroke="#10b981"
-                    strokeWidth={2}
-                    fillOpacity={1}
-                    fill="url(#tipsGradient)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
+      <WaiterChartsGrid
+        periodLabel={periodLabel}
+        effectiveStats={effectiveStats}
+        effectiveTables={effectiveTables}
+        onNavigateTables={() => navigate('/admin/tables')}
+      />
 
-        {/* Payment Methods Breakdown (Pie / Donut Chart) - 1 Column */}
-        <Card className="border-gray-200/80 dark:border-[#143225] bg-white dark:bg-[#091a13] shadow-xs flex flex-col justify-between">
-          <CardHeader className="pb-1">
-            <CardTitle className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <PieIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-              Payment Methods Breakdown
-            </CardTitle>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Distribution across Telebirr, CBE Birr & Cash</p>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <div className="h-[180px] w-full relative">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={effectiveStats.payments}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={50}
-                    outerRadius={75}
-                    paddingAngle={3}
-                    dataKey="value"
-                    nameKey="name"
-                  >
-                    {effectiveStats.payments.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(value: any) => [`Br ${Number(value).toLocaleString()}`, 'Total Paid']}
-                    contentStyle={{
-                      backgroundColor: '#091a13',
-                      borderRadius: '8px',
-                      border: '1px solid #143225',
-                      color: '#ffffff',
-                      fontSize: '12px',
-                    }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-              {/* Center Donut Label */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className="text-[10px] text-gray-400 font-medium">TOTAL PAID</span>
-                <span className="text-sm font-bold text-gray-800 dark:text-white">
-                  Br {(effectiveStats.totalSales / 1000).toFixed(1)}k
-                </span>
-              </div>
-            </div>
-
-            {/* Custom Payment Legend with Badges */}
-            <div className="grid grid-cols-2 gap-2 mt-3 pt-2 border-t border-gray-100 dark:border-[#143225]">
-              {effectiveStats.payments.map((item, i) => (
-                <div key={i} className="flex items-center justify-between p-1.5 rounded-lg bg-gray-50/80 dark:bg-[#071a12] text-xs border border-transparent dark:border-[#143225]">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                    <span className="font-medium text-gray-700 dark:text-gray-300 truncate text-[11px]">{item.name}</span>
-                  </div>
-                  <span className="font-bold text-gray-900 dark:text-white text-[11px]">{item.percentage}%</span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* CHARTS ROW 2: TOP DISHES BAR GRAPH + MY ASSIGNED STATIONS                */}
-      {/* ========================================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        {/* Top Selling Dishes Served (Horizontal Bar Chart) - 2 Columns */}
-        <Card className="lg:col-span-2 border-gray-200/80 dark:border-[#143225] bg-white dark:bg-[#091a13] shadow-xs">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                  Top Selling Dishes You Served ({periodLabel})
-                </CardTitle>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                  Best performing Ethiopian menu items on your station tickets
-                </p>
-              </div>
-              <Badge variant="outline" className="text-xs bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900/50">
-                Top 5 Dishes
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-3">
-            <div className="h-[210px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={effectiveStats.dishes}
-                  layout="vertical"
-                  margin={{ top: 5, right: 30, left: 15, bottom: 5 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#2a3f35" opacity={0.3} />
-                  <XAxis
-                    type="number"
-                    tick={{ fontSize: 11, fill: '#8899a6' }}
-                    tickFormatter={(v) => `Br ${v}`}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={130}
-                    tick={{ fontSize: 11, fill: '#8899a6', fontWeight: 500 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    formatter={(value: any, name: any, item: any) => [
-                      `Br ${Number(value).toLocaleString()} (${item.payload.orders} orders)`,
-                      'Revenue',
-                    ]}
-                    contentStyle={{
-                      backgroundColor: '#091a13',
-                      borderRadius: '8px',
-                      border: '1px solid #143225',
-                      color: '#ffffff',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Bar dataKey="revenue" radius={[0, 6, 6, 0]}>
-                    {effectiveStats.dishes.map((_, index) => (
-                      <Cell
-                        key={`bar-${index}`}
-                        fill={['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'][index % 5]}
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* My Station Tables - 1 Column */}
-        <Card className="border-gray-200/80 dark:border-[#143225] bg-white dark:bg-[#091a13] shadow-xs flex flex-col justify-between">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                  <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  My Station Tables
-                </CardTitle>
-                <p className="text-xs text-gray-500 dark:text-gray-400">Currently assigned tables</p>
-              </div>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => navigate('/admin/tables')}
-                className="text-xs h-7 px-2 dark:border-[#143225] dark:text-gray-200 dark:hover:bg-[#12281d]"
-              >
-                View Map
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <div className="space-y-2.5">
-              {effectiveTables.slice(0, 4).map((table: any) => (
-                <div
-                  key={table.id}
-                  onClick={() => navigate('/admin/tables')}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-gray-50 dark:bg-[#071a12] hover:bg-gray-100 dark:hover:bg-[#0d2e20] transition-colors cursor-pointer border border-gray-100 dark:border-[#143225]"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-950/60 flex items-center justify-center font-bold text-blue-800 dark:text-blue-300 text-xs">
-                      T{table.number}
-                    </div>
-                    <div>
-                      <span className="text-xs font-semibold text-gray-900 dark:text-white">Table {table.number}</span>
-                      <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                        {table.guests > 0 ? `${table.guests} guests • ${table.timeElapsed}` : `Capacity: ${table.capacity}`}
-                      </p>
-                    </div>
-                  </div>
-                  <div>
-                    <Badge
-                      className={`text-[11px] font-normal ${
-                        table.status === TableStatus.OCCUPIED
-                          ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-900/50'
-                          : table.status === TableStatus.RESERVED
-                          ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-900/50'
-                          : 'bg-green-100 dark:bg-emerald-950/60 text-green-800 dark:text-emerald-300 border-green-300 dark:border-emerald-900/50'
-                      }`}
-                    >
-                      {table.status}
-                    </Badge>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* CASHIER RECONCILIATION & HANDOVER SUMMARY BANNER                          */}
-      {/* Used by Waiter & Cashier at end of shift/day to settle Cash vs Transfers  */}
-      {/* ========================================================================= */}
-      <div className="bg-gradient-to-r from-emerald-50 dark:from-[#042417] via-teal-50/50 dark:via-[#072c1c] to-blue-50 dark:to-[#042417] border border-emerald-200/90 dark:border-[#145d3e] rounded-2xl p-4 sm:p-5 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
-              <Banknote className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                Cashier Handover & Reconciliation ({periodLabel})
-                <Badge className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-[#00e676] border-emerald-300 dark:border-emerald-800 text-[10px] font-semibold">
-                  Shift Settle
-                </Badge>
-              </h3>
-              <p className="text-xs text-gray-600 dark:text-gray-400">
-                Track physical cash collected to surrender to cashier vs. direct digital customer transfers
-              </p>
-            </div>
-          </div>
-
-          <Button
-            size="sm"
-            onClick={() => setIsHandoverModalOpen(true)}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs h-8 gap-1.5 shadow-xs self-start sm:self-auto cursor-pointer"
-          >
-            <FileCheck className="w-3.5 h-3.5" />
-            Cashier Handover Slip
-          </Button>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
-          {/* Card 1: Physical Cash to Hand Over */}
-          <div className="bg-white/95 dark:bg-[#091a13] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-emerald-200 dark:border-[#143225] shadow-2xs">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
-                <Banknote className="w-4 h-4 text-emerald-600 dark:text-[#00e676] shrink-0" />
-                Cash in Hand
-              </span>
-              <Badge className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800 text-[10px] font-bold">
-                {cashOrders.length}
-              </Badge>
-            </div>
-            <div className="text-base sm:text-2xl font-extrabold text-emerald-700 dark:text-[#00e676] mt-2 truncate">
-              Br {totalCashAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </div>
-            <p className="text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400 mt-1 truncate">
-              Physical cash to handover
-            </p>
-          </div>
-
-          {/* Card 2: Digital Transfers Verified */}
-          <div className="bg-white/95 dark:bg-[#091a13] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-blue-200 dark:border-[#143225] shadow-2xs">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-blue-800 dark:text-blue-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
-                <Smartphone className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-                Transfers
-              </span>
-              <Badge className="bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800 text-[10px] font-bold">
-                {transferOrders.length}
-              </Badge>
-            </div>
-            <div className="text-base sm:text-2xl font-extrabold text-blue-700 dark:text-blue-400 mt-2 truncate">
-              Br {totalTransferAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </div>
-            <div className="text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1 sm:gap-2 truncate">
-              <span>Telebirr: <b>Br {totalTelebirrAmount.toFixed(0)}</b></span>
-              <span>•</span>
-              <span>CBE: <b>Br {totalCbeAmount.toFixed(0)}</b></span>
-            </div>
-          </div>
-
-          {/* Card 3: Total Shift Sales */}
-          <div className="col-span-2 sm:col-span-1 bg-white/95 dark:bg-[#091a13] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-gray-200 dark:border-[#143225] shadow-2xs">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider flex items-center gap-1.5 truncate">
-                <Receipt className="w-4 h-4 text-gray-600 dark:text-gray-400 shrink-0" />
-                Total Shift Sales
-              </span>
-              <Badge variant="outline" className="text-[10px] font-semibold dark:border-[#143225] dark:text-gray-300">
-                {effectivePaidOrders.length} orders
-              </Badge>
-            </div>
-            <div className="text-base sm:text-2xl font-extrabold text-gray-900 dark:text-white mt-2 truncate">
-              Br {(totalCashAmount + totalTransferAmount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </div>
-            <p className="text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400 mt-1 truncate">
-              Combined Cash + Digital payment receipts
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* MY PAID ORDERS FOR THIS PERIOD (WITH CASH & TRANSFER FILTERS)             */}
-      {/* ========================================================================= */}
-      <Card className="border-gray-200/80 dark:border-[#143225] bg-white dark:bg-[#091a13] shadow-xs overflow-hidden">
-        <CardHeader className="bg-gray-50/60 dark:bg-[#071a12] border-b border-gray-100 dark:border-[#143225] py-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <CardTitle className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                <Receipt className="w-4.5 h-4.5 text-emerald-600 dark:text-[#00e676]" />
-                My Paid Orders ({periodLabel})
-              </CardTitle>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Completed & paid tickets attributed to your service station
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate('/admin/orders')}
-              className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 dark:border-[#143225] h-8 self-start sm:self-auto cursor-pointer"
-            >
-              All Orders Page &rarr;
-            </Button>
-          </div>
-
-          {/* Filter Pills: All | Cash Only | Transfers | Telebirr | CBE Birr */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 mt-3.5 pt-3 border-t border-gray-100 dark:border-[#143225]">
-            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 flex items-center gap-1 shrink-0">
-              <Filter className="w-3.5 h-3.5" />
-              Filter by:
-            </span>
-            <button
-              type="button"
-              onClick={() => setPaymentTypeFilter('all')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all shrink-0 cursor-pointer ${
-                paymentTypeFilter === 'all'
-                  ? 'bg-gray-900 dark:bg-[#00e676] text-white dark:text-[#032314] shadow-xs font-bold'
-                  : 'bg-gray-100 dark:bg-[#071a12] text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#12281d]'
-              }`}
-            >
-              All Paid ({effectivePaidOrders.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaymentTypeFilter('cash')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
-                paymentTypeFilter === 'cash'
-                  ? 'bg-emerald-600 text-white shadow-xs font-bold'
-                  : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200/70 dark:border-emerald-800/60'
-              }`}
-            >
-              <Banknote className="w-3.5 h-3.5" />
-              Cash Handover ({cashOrders.length} • Br {totalCashAmount.toFixed(0)})
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaymentTypeFilter('transfer')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
-                paymentTypeFilter === 'transfer'
-                  ? 'bg-blue-600 text-white shadow-xs font-bold'
-                  : 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 border border-blue-200/70 dark:border-blue-800/60'
-              }`}
-            >
-              <Smartphone className="w-3.5 h-3.5" />
-              All Transfers ({transferOrders.length} • Br {totalTransferAmount.toFixed(0)})
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaymentTypeFilter('telebirr')}
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all shrink-0 flex items-center gap-1 cursor-pointer ${
-                paymentTypeFilter === 'telebirr'
-                  ? 'bg-[#00A3E0] text-white shadow-xs font-bold'
-                  : 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300 hover:bg-cyan-100 dark:hover:bg-cyan-900/50 border border-cyan-200/70 dark:border-cyan-800/60'
-              }`}
-            >
-              <span className="w-2 h-2 rounded-full bg-[#00A3E0] inline-block" />
-              Telebirr ({telebirrOrders.length} • Br {totalTelebirrAmount.toFixed(0)})
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaymentTypeFilter('cbe')}
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all shrink-0 flex items-center gap-1 cursor-pointer ${
-                paymentTypeFilter === 'cbe'
-                  ? 'bg-purple-700 text-white shadow-xs font-bold'
-                  : 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/50 border border-purple-200/70 dark:border-purple-800/60'
-              }`}
-            >
-              <span className="w-2 h-2 rounded-full bg-purple-700 inline-block" />
-              CBE Birr ({cbeOrders.length} • Br {totalCbeAmount.toFixed(0)})
-            </button>
-          </div>
-        </CardHeader>
-
-        <CardContent className="p-0">
-          {filteredPaidOrders.length === 0 ? (
-            <div className="p-8 text-center text-gray-500 dark:text-gray-400 text-xs">
-              <Receipt className="w-8 h-8 text-gray-300 dark:text-gray-600 mx-auto mb-2" />
-              <p className="font-semibold text-gray-700 dark:text-gray-300 text-sm">
-                No {paymentTypeFilter === 'cash' ? 'cash' : paymentTypeFilter === 'transfer' ? 'digital transfer' : paymentTypeFilter} orders found for {periodLabel.toLowerCase()}.
-              </p>
-              <button
-                type="button"
-                onClick={() => setPaymentTypeFilter('all')}
-                className="text-blue-600 dark:text-blue-400 text-xs font-medium hover:underline mt-2 cursor-pointer"
-              >
-                Clear filter & show all ({effectivePaidOrders.length}) orders
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200 dark:divide-[#143225] text-left">
-                  <thead className="bg-gray-50 dark:bg-[#071a12] border-b border-gray-200 dark:border-[#143225]">
-                    <tr>
-                      <th className="px-5 py-3.5 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                        Table
-                      </th>
-                      <th className="px-5 py-3.5 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                        Order Total
-                      </th>
-                      <th className="px-5 py-3.5 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                        Payment Method
-                      </th>
-                      <th className="px-5 py-3.5 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                        Items Ordered
-                      </th>
-                      <th className="px-5 py-3.5 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                        Date &amp; Time
-                      </th>
-                      <th className="px-5 py-3.5 text-right text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                        Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200 dark:divide-[#143225] bg-white dark:bg-[#091a13]">
-                    {paginatedPaidOrders.map((order: any) => (
-                      <tr key={order.id} className="hover:bg-gray-50/80 dark:hover:bg-[#0d2a1d] transition-colors">
-                        {/* Table */}
-                        <td className="px-5 py-3.5 whitespace-nowrap">
-                          <div className="flex flex-col items-start">
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-gray-100 dark:bg-[#0c2219] text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-[#143225]">
-                              {order.table?.number
-                                ? (String(order.table.number).toLowerCase().startsWith('t')
-                                    ? order.table.number
-                                    : `Table ${order.table.number}`)
-                                : 'Walk-in'}
-                            </span>
-                            {order.customer?.firstName && (
-                              <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium mt-1 truncate max-w-[120px]">
-                                {order.customer.firstName} {order.customer.lastName || ''}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* Order Total */}
-                        <td className="px-5 py-3.5 whitespace-nowrap">
-                          <span className="text-sm font-bold text-gray-900 dark:text-white">
-                            Br {Number(order.total).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                          </span>
-                        </td>
-
-                        {/* Payment Method */}
-                        <td className="px-5 py-3.5 whitespace-nowrap">
-                          {getPaymentMethodBadge(order.paymentMethod)}
-                        </td>
-
-                        {/* Dish Preview Chips */}
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-1.5 flex-wrap max-w-md">
-                            {(order.items || []).map((item: any, idx: number) => (
-                              <span
-                                key={idx}
-                                className="bg-gray-100/90 dark:bg-[#0c2219] text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-200/60 dark:border-[#143225] whitespace-nowrap"
-                              >
-                                <span className="font-bold text-gray-900 dark:text-white mr-1">{item.quantity}x</span>
-                                {item.menuItem?.name || item.name || 'Dish'}
-                              </span>
-                            ))}
-                            {(!order.items || order.items.length === 0) && (
-                              <span className="text-xs text-gray-400 italic">No items recorded</span>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* Date & Time */}
-                        <td className="px-5 py-3.5 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
-                          <div className="font-medium text-gray-900 dark:text-white">
-                            {order.createdAt ? format(new Date(order.createdAt), 'MMM dd, yyyy') : 'Recent'}
-                          </div>
-                          <div className="text-xs text-gray-400 dark:text-gray-500">
-                            {order.createdAt ? format(new Date(order.createdAt), 'hh:mm a') : ''}
-                          </div>
-                        </td>
-
-                        {/* Action */}
-                        <td className="px-5 py-3.5 whitespace-nowrap text-right">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setSelectedOrderForDetails(order);
-                              setIsOrderDetailsOpen(true);
-                            }}
-                            className="text-xs font-semibold h-8 px-3 border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#12281d] shadow-2xs cursor-pointer"
-                          >
-                            View
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Pagination Footer */}
-              <div className="px-5 py-3.5 bg-gray-50/70 dark:bg-[#071a12] border-t border-gray-200/80 dark:border-[#143225] flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div className="text-xs text-gray-600 dark:text-gray-400 font-medium">
-                  Showing <span className="font-bold text-gray-900 dark:text-white">{totalPaidOrders === 0 ? 0 : startOrderIndex + 1}</span> to{' '}
-                  <span className="font-bold text-gray-900 dark:text-white">{endOrderIndex}</span> of{' '}
-                  <span className="font-bold text-gray-900 dark:text-white">{totalPaidOrders}</span> orders
-                  {totalPaidPages > 1 && (
-                    <span className="ml-1.5 text-gray-400 font-normal">
-                      (Page {currentPaidPage} of {totalPaidPages})
-                    </span>
-                  )}
-                </div>
-
-                {totalPaidPages > 1 && (
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPaidOrdersPage((p) => Math.max(1, p - 1))}
-                      disabled={currentPaidPage === 1}
-                      className="h-8 px-2.5 text-xs font-semibold gap-1 border-gray-300 dark:border-[#143225] dark:text-gray-200 dark:hover:bg-[#12281d] disabled:opacity-40 cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                      <span>Prev</span>
-                    </Button>
-
-                    <div className="flex items-center gap-1 px-1">
-                      {Array.from({ length: totalPaidPages }, (_, i) => i + 1).map((pageNum) => {
-                        if (
-                          totalPaidPages > 7 &&
-                          pageNum !== 1 &&
-                          pageNum !== totalPaidPages &&
-                          Math.abs(pageNum - currentPaidPage) > 1
-                        ) {
-                          if (pageNum === 2 && currentPaidPage > 3) {
-                            return <span key="ellipsis-start" className="px-1 text-xs text-gray-400">...</span>;
-                          }
-                          if (pageNum === totalPaidPages - 1 && currentPaidPage < totalPaidPages - 2) {
-                            return <span key="ellipsis-end" className="px-1 text-xs text-gray-400">...</span>;
-                          }
-                          return null;
-                        }
-
-                        const isActive = pageNum === currentPaidPage;
-                        return (
-                          <button
-                            key={pageNum}
-                            type="button"
-                            onClick={() => setPaidOrdersPage(pageNum)}
-                            className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition-all flex items-center justify-center cursor-pointer ${
-                              isActive
-                                ? 'bg-emerald-600 text-white shadow-xs'
-                                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-200/70 dark:hover:bg-[#12281d]'
-                            }`}
-                          >
-                            {pageNum}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPaidOrdersPage((p) => Math.min(totalPaidPages, p + 1))}
-                      disabled={currentPaidPage === totalPaidPages}
-                      className="h-8 px-2.5 text-xs font-semibold gap-1 border-gray-300 dark:border-[#143225] dark:text-gray-200 dark:hover:bg-[#12281d] disabled:opacity-40 cursor-pointer"
-                    >
-                      <span>Next</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+      <WaiterReconciliationSection
+        periodLabel={periodLabel}
+        cashOrders={cashOrders}
+        transferOrders={transferOrders}
+        telebirrOrders={telebirrOrders}
+        cbeOrders={cbeOrders}
+        effectivePaidOrders={effectivePaidOrders}
+        filteredPaidOrders={filteredPaidOrders}
+        paginatedPaidOrders={paginatedPaidOrders}
+        totalCashAmount={totalCashAmount}
+        totalTransferAmount={totalTransferAmount}
+        totalTelebirrAmount={totalTelebirrAmount}
+        totalCbeAmount={totalCbeAmount}
+        paymentTypeFilter={paymentTypeFilter}
+        setPaymentTypeFilter={setPaymentTypeFilter}
+        totalPaidOrders={totalPaidOrders}
+        startOrderIndex={startOrderIndex}
+        endOrderIndex={endOrderIndex}
+        totalPaidPages={totalPaidPages}
+        currentPaidPage={currentPaidPage}
+        setPaidOrdersPage={setPaidOrdersPage}
+        getPaymentMethodBadge={getPaymentMethodBadge}
+        onOpenHandoverModal={() => setIsHandoverModalOpen(true)}
+        onViewOrderDetails={(order) => {
+          setSelectedOrderForDetails(order);
+          setIsOrderDetailsOpen(true);
+        }}
+        onViewAllOrders={() => navigate('/admin/orders')}
+      />
 
       {/* ========================================================================= */}
       {/* QUICK ACTIONS BAR                                                         */}
@@ -1278,211 +620,32 @@ export default function WaiterDashboardPage() {
         </CardContent>
       </Card>
 
-      {/* ========================================================================= */}
-      {/* CASHIER SHIFT HANDOVER SLIP MODAL DIALOG                                  */}
-      {/* ========================================================================= */}
-      <Dialog open={isHandoverModalOpen} onOpenChange={setIsHandoverModalOpen}>
-        <DialogContent className="max-w-lg p-6 bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] text-gray-900 dark:text-white" hideCloseButton>
-          <DialogHeader>
-            <DialogTitle className="text-lg font-bold flex items-center justify-between text-gray-900 dark:text-white">
-              <span className="flex items-center gap-2">
-                <FileCheck className="w-5 h-5 text-emerald-600 dark:text-[#00e676]" />
-                Cashier Shift Handover Slip
-              </span>
-              <Badge className="bg-emerald-100 dark:bg-[#123627] text-emerald-800 dark:text-[#00e676] border-none font-semibold text-xs">
-                {periodLabel}
-              </Badge>
-            </DialogTitle>
-            <DialogDescription className="text-xs text-gray-500 dark:text-gray-400">
-              Official shift reconciliation slip showing physical cash in hand to surrender to cashier vs. customer transfer confirmations.
-            </DialogDescription>
-          </DialogHeader>
+      <WaiterShiftHandoverModal
+        open={isHandoverModalOpen}
+        onOpenChange={setIsHandoverModalOpen}
+        periodLabel={periodLabel}
+        waiterName={`${user?.firstName || 'Server'} ${user?.lastName || 'Waiter'}`}
+        branchName={user?.branch?.name || 'Bole Main Branch'}
+        totalCashAmount={totalCashAmount}
+        cashOrdersCount={cashOrders.length}
+        totalTransferAmount={totalTransferAmount}
+        transferOrdersCount={transferOrders.length}
+        totalTelebirrAmount={totalTelebirrAmount}
+        telebirrOrdersCount={telebirrOrders.length}
+        totalCbeAmount={totalCbeAmount}
+        cbeOrdersCount={cbeOrders.length}
+      />
 
-          <div className="print-slip print-slip-wide space-y-4 pt-2">
-            {/* Meta info */}
-            <div className="bg-gray-50 dark:bg-[#071a12] p-3.5 rounded-xl border border-gray-200 dark:border-[#143225] text-xs space-y-1.5">
-              <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400 font-medium">Waiter / Server:</span>
-                <span className="font-bold text-gray-900 dark:text-white">{user?.firstName || 'Server'} {user?.lastName || 'Waiter'}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400 font-medium">Branch Location:</span>
-                <span className="font-semibold text-gray-900 dark:text-white">{user?.branch?.name || 'Bole Main Branch'}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400 font-medium">Settlement Time:</span>
-                <span className="font-medium text-gray-800 dark:text-gray-200">{format(new Date(), 'EEEE, MMM d, yyyy • h:mm a')}</span>
-              </div>
-            </div>
-
-            {/* Reconciliation Breakdown */}
-            <div className="border border-gray-200 dark:border-[#143225] rounded-xl overflow-hidden divide-y divide-gray-100 dark:divide-[#143225] text-xs">
-              {/* Cash Section */}
-              <div className="p-3.5 bg-emerald-50/70 dark:bg-[#0c2219] flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-200/80 dark:bg-[#143d2c] flex items-center justify-center text-emerald-800 dark:text-[#00e676]">
-                    <Banknote className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="font-bold text-emerald-950 dark:text-[#00e676] text-xs">1. Physical Cash in Hand</span>
-                    <p className="text-[11px] text-emerald-700 dark:text-emerald-400">Must physically surrender to cashier</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="font-extrabold text-base text-emerald-700 dark:text-[#00e676]">
-                    Br {totalCashAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </div>
-                  <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">{cashOrders.length} cash orders</span>
-                </div>
-              </div>
-
-              {/* Digital Transfers Section */}
-              <div className="p-3.5 bg-blue-50/70 dark:bg-[#081a2e] flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-blue-200/80 dark:bg-[#0f2d4f] flex items-center justify-center text-blue-800 dark:text-blue-300">
-                    <Smartphone className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="font-bold text-blue-950 dark:text-blue-200 text-xs">2. Customer Digital Transfers</span>
-                    <p className="text-[11px] text-blue-700 dark:text-blue-400">Telebirr, CBE Birr customer screenshots</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="font-extrabold text-base text-blue-700 dark:text-blue-400">
-                    Br {totalTransferAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </div>
-                  <span className="text-[10px] text-blue-700 dark:text-blue-400 font-medium">{transferOrders.length} transfers verified</span>
-                </div>
-              </div>
-
-              {/* Transfer Details Sub-rows */}
-              <div className="p-3 bg-gray-50/90 dark:bg-[#071a12] pl-6 space-y-1.5 text-[11px] text-gray-600 dark:text-gray-400">
-                <div className="flex justify-between items-center">
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#00A3E0]" />
-                    Telebirr Direct Payments:
-                  </span>
-                  <span className="font-bold text-gray-900 dark:text-white">Br {totalTelebirrAmount.toFixed(2)} ({telebirrOrders.length} orders)</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-purple-700" />
-                    CBE Birr Direct Payments:
-                  </span>
-                  <span className="font-bold text-gray-900 dark:text-white">Br {totalCbeAmount.toFixed(2)} ({cbeOrders.length} orders)</span>
-                </div>
-              </div>
-
-              {/* Total Summary */}
-              <div className="p-3.5 bg-gray-100 dark:bg-[#0c2219] flex items-center justify-between font-bold text-sm text-gray-900 dark:text-white">
-                <span>Total Shift Revenue Reconciled</span>
-                <span className="text-base text-emerald-700 dark:text-[#00e676]">
-                  Br {(totalCashAmount + totalTransferAmount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </span>
-              </div>
-            </div>
-
-            {/* Signature Block */}
-            <div className="grid grid-cols-2 gap-3 pt-2 text-xs">
-              <div className="border border-dashed border-gray-300 dark:border-[#143225] rounded-xl p-3 text-center bg-gray-50/50 dark:bg-[#071a12]">
-                <div className="h-10 border-b border-gray-300 dark:border-[#143225] mb-1.5"></div>
-                <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold">Waiter Signature</span>
-              </div>
-              <div className="border border-dashed border-gray-300 dark:border-[#143225] rounded-xl p-3 text-center bg-gray-50/50 dark:bg-[#071a12]">
-                <div className="h-10 border-b border-gray-300 dark:border-[#143225] mb-1.5"></div>
-                <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold">Cashier Received By</span>
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div className="no-print flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-[#143225]">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setIsHandoverModalOpen(false)}
-                className="text-xs dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219] cursor-pointer"
-              >
-                Close
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => window.print()}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-1.5 shadow-xs cursor-pointer font-bold"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                Print Handover Slip
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* ========================================================================= */}
-      {/* PAID ORDER DETAILS POPUP MODAL                                            */}
-      {/* ========================================================================= */}
-      <Dialog open={isOrderDetailsOpen} onOpenChange={setIsOrderDetailsOpen}>
-        <DialogContent className="max-w-md p-6 bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] text-gray-900 dark:text-white" hideCloseButton>
-          <DialogHeader>
-            <DialogTitle className="text-base font-bold flex items-center justify-between text-gray-900 dark:text-white">
-              <span className="flex items-center gap-2">
-                <Receipt className="w-4.5 h-4.5 text-emerald-600 dark:text-[#00e676]" />
-                Table {selectedOrderForDetails?.table?.number || 'Walk-in'} Receipt
-              </span>
-              {selectedOrderForDetails && getPaymentMethodBadge(selectedOrderForDetails.paymentMethod)}
-            </DialogTitle>
-            <DialogDescription className="text-xs text-gray-500 dark:text-gray-400">
-              Paid ticket • {selectedOrderForDetails?.createdAt ? format(new Date(selectedOrderForDetails.createdAt), 'MMM d, yyyy • h:mm a') : 'Recent'}
-            </DialogDescription>
-          </DialogHeader>
-
-          {selectedOrderForDetails && (
-            <div className="space-y-4 pt-2">
-              <div className="border border-gray-200 dark:border-[#143225] rounded-xl divide-y divide-gray-100 dark:divide-[#143225] overflow-hidden text-xs">
-                {(selectedOrderForDetails.items || []).map((item: any, idx: number) => (
-                  <div key={idx} className="p-3 flex items-center justify-between bg-white dark:bg-[#071a12]">
-                    <div>
-                      <span className="font-semibold text-gray-900 dark:text-white">
-                        {item.quantity}x {item.menuItem?.name || item.name || 'Dish'}
-                      </span>
-                      {item.price && (
-                        <p className="text-[11px] text-gray-500 dark:text-gray-400">Br {Number(item.price).toFixed(2)} each</p>
-                      )}
-                    </div>
-                    <span className="font-bold text-gray-900 dark:text-[#00e676]">
-                      Br {(Number(item.quantity || 1) * Number(item.price || (selectedOrderForDetails.total / (selectedOrderForDetails.items?.length || 1)))).toFixed(2)}
-                    </span>
-                  </div>
-                ))}
-                <div className="p-3 bg-gray-50 dark:bg-[#0c2219] flex items-center justify-between font-bold text-sm text-gray-900 dark:text-white">
-                  <span>Total Settled</span>
-                  <span className="text-base text-emerald-700 dark:text-[#00e676]">Br {Number(selectedOrderForDetails.total).toFixed(2)}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsOrderDetailsOpen(false)}
-                  className="text-xs dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219] cursor-pointer"
-                >
-                  Close
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    setIsOrderDetailsOpen(false);
-                    navigate('/admin/orders');
-                  }}
-                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs gap-1.5 shadow-xs cursor-pointer font-semibold"
-                >
-                  All Orders Page &rarr;
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <WaiterOrderDetailsModal
+        open={isOrderDetailsOpen}
+        onOpenChange={setIsOrderDetailsOpen}
+        order={selectedOrderForDetails}
+        getPaymentMethodBadge={getPaymentMethodBadge}
+        onViewAllOrders={() => {
+          setIsOrderDetailsOpen(false);
+          navigate('/admin/orders');
+        }}
+      />
     </div>
   );
 }

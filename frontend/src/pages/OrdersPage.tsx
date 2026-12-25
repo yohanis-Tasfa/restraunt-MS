@@ -12,6 +12,7 @@ import {
   isDeliveryOverdue,
 } from '../components/orders/orderDisplayHelpers';
 import OrderDetailsModal from '../components/orders/OrderDetailsModal';
+import { OrdersTable } from '../components/orders/OrdersTable';
 import ThermalReceiptModal from '../components/orders/ThermalReceiptModal';
 import RefundPaymentModal from '../components/orders/RefundPaymentModal';
 import { ordersApi, OrderStatus, OrderType, type Order } from '../api/orders';
@@ -801,273 +802,25 @@ export default function OrdersPage() {
       </div>
 
       {/* Orders Table */}
-      <div className="bg-white dark:bg-[#091a13] rounded-xl border border-gray-200 dark:border-[#143225] overflow-hidden shadow-xs w-full">
-        {/* Table Header: 4 columns only - Action, Order, Table, Total */}
-        <div className="grid grid-cols-[135px_50px_65px_1fr] sm:grid-cols-[170px_70px_90px_1fr] gap-2 sm:gap-4 px-3 sm:px-4 py-3 bg-gray-50/90 dark:bg-[#07150f] border-b border-gray-200 dark:border-[#143225] text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider items-center">
-          <div>Action</div>
-          <div>Order</div>
-          <div>Table</div>
-          <div className="text-right">Total</div>
-        </div>
-
-        {/* Table Body */}
-        <div className="divide-y divide-gray-200 dark:divide-[#143225]">
-              {sortedOrders.length === 0 ? (
-                <div className="text-center py-12">
-                  <div className="text-gray-400 dark:text-gray-500 mb-2">No orders found</div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {searchTerm
-                      ? 'Try adjusting your search'
-                      : 'Orders will appear here once created'}
-                  </p>
-                </div>
-              ) : (
-                sortedOrders.map((order: Order, index: number) => (
-                  <div
-                    key={order.id}
-                    onClick={() => handleViewDetails(order)}
-                    className="grid grid-cols-[135px_50px_65px_1fr] sm:grid-cols-[170px_70px_90px_1fr] gap-2 sm:gap-4 px-3 sm:px-4 py-3 hover:bg-gray-50/80 dark:hover:bg-[#0c2f21]/30 transition-colors items-center text-sm cursor-pointer"
-                    title="Tap to view full order details"
-                  >
-                    {/* 1. Actions (Far Left) */}
-                    <div className="flex items-center gap-1 flex-wrap" onClick={(e) => e.stopPropagation()}>
-                      {(() => {
-                        const billRequest = getBillRequestForOrder(order.id);
-                        const isUnpaid = order.paymentStatus === 'UNPAID';
-                        const isAwaitingHandover =
-                          order.status === OrderStatus.READY ||
-                          order.status === OrderStatus.HANDED_OVER;
-
-                        // Cashier Role Actions
-                        if (isCashier) {
-                          return (
-                            <div className="flex items-center gap-1 flex-wrap">
-                              {order.status === OrderStatus.AWAITING_VERIFICATION ? (
-                                <Button
-                                  size="sm"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleViewDetails(order);
-                                  }}
-                                  className="bg-amber-600 hover:bg-amber-700 text-white text-xs h-7 px-2.5 gap-1 font-semibold shadow-xs"
-                                >
-                                  <ShieldCheck className="w-3.5 h-3.5" />
-                                  Verify Proof
-                                </Button>
-                              ) : (
-                                <>
-                                  {isAwaitingHandover && order.type !== 'DINE_IN' && (
-                                    <Button
-                                      size="sm"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleStatusChange(order.id, OrderStatus.COMPLETED);
-                                      }}
-                                      disabled={updateStatusMutation.isPending}
-                                      className="bg-green-600 hover:bg-green-700 text-white text-xs h-7 px-2 font-medium"
-                                    >
-                                      <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                                      {getHandoverButtonLabel(order, true)}
-                                    </Button>
-                                  )}
-                                  {isUnpaid ? (
-                                    <Button
-                                      size="sm"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleOpenPrintSlip(order, 'BILL');
-                                      }}
-                                      className="bg-blue-600 hover:bg-blue-700 text-white text-xs h-7 px-2.5 gap-1 font-semibold shadow-xs"
-                                    >
-                                      <Printer className="w-3.5 h-3.5" />
-                                      Print Bill
-                                    </Button>
-                                  ) : (
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleOpenPrintSlip(order, 'RECEIPT');
-                                      }}
-                                      className="border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#0c2219] text-xs h-7 px-2.5 gap-1 font-semibold"
-                                    >
-                                      <Receipt className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
-                                      Receipt
-                                    </Button>
-                                  )}
-                                </>
-                              )}
-                            </div>
-                          );
-                        }
-
-                        // Waiter & Manager Role Actions
-                        const canRequestBill =
-                          (isWaiter || isManagerOrOwner) &&
-                          ['SERVED', 'COMPLETED'].includes(order.status) &&
-                          isUnpaid &&
-                          !billRequest;
-
-                        const billReady = billRequest?.status === 'COMPLETED' && isUnpaid;
-                        const billInProgress = billRequest && billRequest.status !== 'COMPLETED';
-
-                        return (
-                          <div className="flex items-center gap-1 flex-wrap">
-                            {order.status === OrderStatus.AWAITING_VERIFICATION && isManagerOrOwner && (
-                              <Button
-                                size="sm"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleViewDetails(order);
-                                }}
-                                className="bg-amber-600 hover:bg-amber-700 text-white text-xs h-7 px-2 font-semibold shadow-xs"
-                              >
-                                <ShieldCheck className="w-3.5 h-3.5 mr-1" />
-                                Verify
-                              </Button>
-                            )}
-
-                            {/* Confirm delivered to customer / served to table (after kitchen READY or HANDED_OVER) */}
-                            {isAwaitingHandover && (isWaiter || isManagerOrOwner) && (
-                              <Button
-                                size="sm"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  const nextStatus = getHandoverNextStatus(order);
-                                  if (nextStatus === OrderStatus.SERVED) {
-                                    markAsServedMutation.mutate(order.id);
-                                  } else {
-                                    handleStatusChange(order.id, nextStatus);
-                                  }
-                                }}
-                                disabled={
-                                  markAsServedMutation.isPending || updateStatusMutation.isPending
-                                }
-                                className="bg-green-600 hover:bg-green-700 text-white text-xs h-7 px-2 font-medium"
-                              >
-                                <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                                {getHandoverButtonLabel(order, true)}
-                              </Button>
-                            )}
-
-                            {/* Show bill status badge */}
-                            {billInProgress && (
-                              <Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-300 dark:border-blue-800 font-normal text-xs py-0.5 px-2">
-                                {billRequest.status === 'PENDING' && 'Bill Req.'}
-                                {billRequest.status === 'PROCESSING' && 'In Progress'}
-                              </Badge>
-                            )}
-
-                            {/* Request Bill button - ONLY for Waiters/Managers */}
-                            {canRequestBill && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleRequestBill(order);
-                                }}
-                                className="border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-950/40 text-xs h-7 px-2 font-medium"
-                              >
-                                <FileText className="w-3.5 h-3.5 mr-1" />
-                                Request Bill
-                              </Button>
-                            )}
-
-                            {/* Collect Payment button for Waiter/Manager */}
-                            {(billReady || (isUnpaid && !billRequest && !canRequestBill)) && (
-                              <Button
-                                size="sm"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleProcessPayment(order);
-                                }}
-                                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-7 px-2 font-medium shadow-xs"
-                              >
-                                <CreditCard className="w-3.5 h-3.5 mr-1" />
-                                Collect
-                              </Button>
-                            )}
-
-                            {/* Paid Badge if already paid */}
-                            {order.paymentStatus === 'PAID' && (
-                              <span className="text-xs font-medium text-emerald-600 dark:text-[#00e676] flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/40">
-                                Paid
-                              </span>
-                            )}
-
-                            {/* Cancel / Void button - pre-kitchen for Waiter, any unpaid active order for Manager/Owner */}
-                            {order.status !== OrderStatus.CANCELLED &&
-                              order.status !== OrderStatus.COMPLETED &&
-                              order.paymentStatus !== 'PAID' &&
-                              (isManagerOrOwner ||
-                                (isWaiter &&
-                                  (order.status === OrderStatus.PENDING ||
-                                    order.status === OrderStatus.CONFIRMED))) && (
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleCancelOrder(order.id);
-                                  }}
-                                  className="p-1 hover:bg-red-50 dark:hover:bg-red-950/40 text-gray-400 hover:text-red-600 dark:hover:text-red-400 rounded transition-colors cursor-pointer"
-                                  title="Cancel / Void Order"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                          </div>
-                        );
-                      })()}
-                    </div>
-
-                    {/* 2. Sequential Order Number */}
-                    <div className="font-semibold text-gray-900 dark:text-white">
-                      #{(page - 1) * limit + index + 1}
-                    </div>
-
-                    {/* 3. Table / Guest Channel & Delivery Accountability */}
-                    <div className="text-gray-800 dark:text-gray-200 font-medium min-w-0">
-                      <div className="truncate">
-                        {order.table
-                          ? `T-${order.table.number}`
-                          : order.customerName || order.type.replace('_', ' ')}
-                      </div>
-                      {order.type === 'DELIVERY' && (
-                        <div className="flex items-center gap-1 flex-wrap mt-0.5">
-                          {order.deliveryDriverName && (
-                            <span className="text-[10px] text-gray-500 dark:text-gray-400 truncate max-w-[130px]">
-                              Rider: {order.deliveryDriverName}
-                            </span>
-                          )}
-                          {hasOpenDeliveryIssue(order) && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 border border-rose-300">
-                              Issue
-                            </span>
-                          )}
-                          {!hasOpenDeliveryIssue(order) && isDeliveryOverdue(order) && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-300">
-                              Late {getTransitMinutes(order)}m
-                            </span>
-                          )}
-                          {order.customerConfirmedAt && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">
-                              Customer Confirmed
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* 4. Total */}
-                    <div className="text-right font-bold text-gray-900 dark:text-[#00e676]">
-                      Br {order.total.toFixed(2)}
-                    </div>
-                  </div>
-            ))
-          )}
-        </div>
-      </div>
+      <OrdersTable
+        sortedOrders={sortedOrders}
+        searchTerm={searchTerm}
+        page={page}
+        limit={limit}
+        isCashier={isCashier}
+        isWaiter={isWaiter}
+        isManagerOrOwner={isManagerOrOwner}
+        isUpdatingStatus={updateStatusMutation.isPending}
+        isMarkingServed={markAsServedMutation.isPending}
+        getBillRequestForOrder={getBillRequestForOrder}
+        onViewDetails={handleViewDetails}
+        onOpenPrintSlip={handleOpenPrintSlip}
+        onStatusChange={handleStatusChange}
+        onMarkAsServed={(id) => markAsServedMutation.mutate(id)}
+        onRequestBill={handleRequestBill}
+        onProcessPayment={handleProcessPayment}
+        onCancelOrder={handleCancelOrder}
+      />
 
       {/* Pagination */}
       {pagination && pagination.totalPages > 1 && (

@@ -1,7 +1,9 @@
-import { EmploymentType, EmployeeStatus, PayrollStatus } from '@prisma/client';
+import { EmploymentType, EmployeeStatus } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import emailService from './email.service';
 import prisma from '../config/database';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
+import { payrollAndAttendanceService } from './employees/payroll.service';
 
 export const employeeService = {
   // Create a new employee
@@ -152,9 +154,7 @@ export const employeeService = {
     page?: number;
     limit?: number;
   }) {
-    const page = filters?.page || 1;
-    const limit = filters?.limit || 50;
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(filters?.page, filters?.limit, 50);
 
     const where: any = {};
 
@@ -219,10 +219,7 @@ export const employeeService = {
 
     return {
       employees,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
+      ...buildPaginationMeta(total, page, limit),
     };
   },
 
@@ -415,276 +412,10 @@ export const employeeService = {
     };
   },
 
-  // Create payroll
-  async createPayroll(data: {
-    employeeId: string;
-    period: Date;
-    basicSalary: number;
-    allowances?: number;
-    deductions?: number;
-    overtime?: number;
-    notes?: string;
-  }) {
-    const netSalary =
-      data.basicSalary +
-      (data.allowances || 0) +
-      (data.overtime || 0) -
-      (data.deductions || 0);
-
-    const payroll = await prisma.payroll.create({
-      data: {
-        employeeId: data.employeeId,
-        period: data.period,
-        basicSalary: data.basicSalary,
-        allowances: data.allowances || 0,
-        deductions: data.deductions || 0,
-        overtime: data.overtime || 0,
-        netSalary,
-        notes: data.notes,
-      },
-      include: {
-        employee: {
-          include: {
-            user: {
-              select: {
-                firstName: true,
-                lastName: true,
-                email: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    return payroll;
-  },
-
-  // Get payrolls
-  async getPayrolls(filters?: {
-    employeeId?: string;
-    period?: Date;
-    status?: PayrollStatus;
-    page?: number;
-    limit?: number;
-  }) {
-    const page = filters?.page || 1;
-    const limit = filters?.limit || 50;
-    const skip = (page - 1) * limit;
-
-    const where: any = {};
-
-    if (filters?.employeeId) {
-      where.employeeId = filters.employeeId;
-    }
-
-    if (filters?.period) {
-      where.period = filters.period;
-    }
-
-    if (filters?.status) {
-      where.status = filters.status;
-    }
-
-    const [payrolls, total] = await Promise.all([
-      prisma.payroll.findMany({
-        where,
-        skip,
-        take: limit,
-        include: {
-          employee: {
-            include: {
-              user: {
-                select: {
-                  firstName: true,
-                  lastName: true,
-                  email: true,
-                },
-              },
-            },
-          },
-        },
-        orderBy: {
-          period: 'desc',
-        },
-      }),
-      prisma.payroll.count({ where }),
-    ]);
-
-    return {
-      payrolls,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    };
-  },
-
-  // Update payroll status
-  async updatePayrollStatus(id: string, status: PayrollStatus, managerId?: string) {
-    const payroll = await prisma.payroll.update({
-      where: { id },
-      data: {
-        status,
-        paidAt: status === 'PAID' ? new Date() : null,
-      },
-      include: {
-        employee: {
-          include: {
-            user: {
-              select: {
-                id: true,
-                firstName: true,
-                lastName: true,
-                email: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    // Automatically record payroll expense in the financial ledger
-    if (status === 'PAID') {
-      try {
-        let expenseUserId = managerId;
-        if (!expenseUserId) {
-          const adminOrManager = await prisma.user.findFirst({
-            where: {
-              role: {
-                name: { in: ['Manager', 'Admin', 'Owner', 'Super Admin'] },
-              },
-            },
-            select: { id: true },
-          });
-          expenseUserId = adminOrManager?.id || payroll.employee.userId;
-        }
-
-        const employeeName = payroll.employee?.user
-          ? `${payroll.employee.user.firstName} ${payroll.employee.user.lastName}`
-          : 'Staff';
-        const periodStr = payroll.period ? new Date(payroll.period).toISOString().slice(0, 7) : '';
-
-        await prisma.expense.create({
-          data: {
-            category: 'Payroll',
-            amount: payroll.netSalary,
-            description: `Salary payout: ${employeeName} (${periodStr})`,
-            reference: `PAY-${payroll.id.slice(-6).toUpperCase()}`,
-            date: new Date(),
-            status: 'APPROVED',
-            userId: expenseUserId,
-          },
-        });
-      } catch (expErr) {
-        console.error('Failed to auto-create expense for paid payroll:', expErr);
-      }
-    }
-
-    return payroll;
-  },
-
-  // Get attendance records
-  async getAttendance(filters?: {
-    userId?: string;
-    startDate?: Date;
-    endDate?: Date;
-    page?: number;
-    limit?: number;
-  }) {
-    const page = filters?.page || 1;
-    const limit = filters?.limit || 50;
-    const skip = (page - 1) * limit;
-
-    const where: any = {};
-
-    if (filters?.userId) {
-      where.userId = filters.userId;
-    }
-
-    if (filters?.startDate || filters?.endDate) {
-      where.date = {};
-      if (filters.startDate) {
-        where.date.gte = filters.startDate;
-      }
-      if (filters.endDate) {
-        where.date.lte = filters.endDate;
-      }
-    }
-
-    const [attendance, total] = await Promise.all([
-      prisma.attendance.findMany({
-        where,
-        skip,
-        take: limit,
-        include: {
-          user: {
-            select: {
-              id: true,
-              firstName: true,
-              lastName: true,
-              email: true,
-            },
-          },
-        },
-        orderBy: {
-          date: 'desc',
-        },
-      }),
-      prisma.attendance.count({ where }),
-    ]);
-
-    return {
-      attendance,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    };
-  },
-
-  // Mark attendance
-  async markAttendance(data: {
-    userId: string;
-    date: Date;
-    checkIn?: Date;
-    checkOut?: Date;
-    status: string;
-    notes?: string;
-  }) {
-    const attendance = await prisma.attendance.upsert({
-      where: {
-        userId_date: {
-          userId: data.userId,
-          date: data.date,
-        },
-      },
-      update: {
-        checkIn: data.checkIn,
-        checkOut: data.checkOut,
-        status: data.status as any,
-        notes: data.notes,
-      },
-      create: {
-        userId: data.userId,
-        date: data.date,
-        checkIn: data.checkIn,
-        checkOut: data.checkOut,
-        status: data.status as any,
-        notes: data.notes,
-      },
-      include: {
-        user: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            email: true,
-          },
-        },
-      },
-    });
-
-    return attendance;
-  },
+  // Payroll & attendance (delegated)
+  createPayroll: payrollAndAttendanceService.createPayroll.bind(payrollAndAttendanceService),
+  getPayrolls: payrollAndAttendanceService.getPayrolls.bind(payrollAndAttendanceService),
+  updatePayrollStatus: payrollAndAttendanceService.updatePayrollStatus.bind(payrollAndAttendanceService),
+  getAttendance: payrollAndAttendanceService.getAttendance.bind(payrollAndAttendanceService),
+  markAttendance: payrollAndAttendanceService.markAttendance.bind(payrollAndAttendanceService),
 };

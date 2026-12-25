@@ -1,5 +1,6 @@
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
 
 interface CreateCategoryData {
   name: string;
@@ -23,8 +24,8 @@ interface QueryParams {
 
 export class MenuCategoryService {
   async getAll(params: QueryParams = {}) {
-    const { page = 1, limit = 50, search, restaurantId, parentId, isActive } = params;
-    const skip = (page - 1) * limit;
+    const { page: rawPage, limit: rawLimit, search, restaurantId, parentId, isActive } = params;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 50);
 
     const where: any = {};
 
@@ -72,12 +73,7 @@ export class MenuCategoryService {
 
     return {
       data: categories,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 
@@ -156,8 +152,8 @@ export class MenuCategoryService {
       throw new ApiError(404, 'Menu category not found');
     }
 
-    const { page = 1, limit = 20, search, isActive } = params;
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(params.page, params.limit, 20);
+    const { search, isActive } = params;
 
     const where: any = { categoryId };
 
@@ -197,12 +193,7 @@ export class MenuCategoryService {
 
     return {
       data: items,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 

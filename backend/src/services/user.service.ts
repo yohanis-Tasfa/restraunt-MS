@@ -2,6 +2,9 @@ import prisma from '../config/database';
 import bcrypt from 'bcrypt';
 import { ApiError } from '../utils/ApiError';
 import emailService from './email.service';
+import { parsePagination } from '../utils/pagination';
+import { roleService } from './users/role.service';
+import { userAccountService } from './users/user-account.service';
 
 interface GetAllUsersParams {
   page?: number;
@@ -55,8 +58,8 @@ interface ChangePasswordData {
 export class UserService {
   async getAll(params: GetAllUsersParams = {}) {
     const {
-      page = 1,
-      limit = 50,
+      page: rawPage,
+      limit: rawLimit,
       search = '',
       restaurantId,
       branchId,
@@ -64,7 +67,7 @@ export class UserService {
       status,
     } = params;
 
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 50);
 
     const where: any = {};
 
@@ -571,341 +574,43 @@ export class UserService {
   }
 
   async changePassword(id: string, data: ChangePasswordData) {
-    const user = await prisma.user.findUnique({
-      where: { id },
-      select: { password: true },
-    });
-
-    if (!user) {
-      throw new ApiError(404, 'User not found');
-    }
-
-    // Verify current password
-    const isPasswordValid = await bcrypt.compare(data.currentPassword, user.password);
-    if (!isPasswordValid) {
-      throw new ApiError(400, 'Current password is incorrect');
-    }
-
-    // Hash new password
-    const hashedPassword = await bcrypt.hash(data.newPassword, 10);
-
-    await prisma.user.update({
-      where: { id },
-      data: { password: hashedPassword },
-    });
-
-    return {
-      success: true,
-      message: 'Password changed successfully',
-    };
+    return userAccountService.changePassword(id, data);
   }
 
   async resetPassword(id: string, newPassword?: string, sendEmail: boolean = true) {
-    const user = await prisma.user.findUnique({
-      where: { id },
-    });
-
-    if (!user) {
-      throw new ApiError(404, 'User not found');
-    }
-
-    const effectivePassword = newPassword?.trim() || `RMS@${Math.floor(100000 + Math.random() * 900000)}`;
-
-    // Hash new password
-    const hashedPassword = await bcrypt.hash(effectivePassword, 10);
-
-    await prisma.user.update({
-      where: { id },
-      data: { password: hashedPassword },
-    });
-
-    // Send email notification if enabled
-    if (sendEmail !== false) {
-      emailService
-        .sendPasswordReset({
-          email: user.email,
-          name: `${user.firstName} ${user.lastName}`.trim(),
-          username: user.username,
-          newPassword: effectivePassword,
-        })
-        .catch((err) => console.error('[UserService] Error sending reset password email:', err));
-    }
-
-    return {
-      success: true,
-      message: 'Password reset successfully',
-      temporaryPassword: effectivePassword,
-    };
+    return userAccountService.resetPassword(id, newPassword, sendEmail);
   }
 
   async resendCredentials(id: string, tempPassword?: string) {
-    const user = await prisma.user.findUnique({
-      where: { id },
-      include: {
-        role: true,
-        branch: true,
-        restaurant: true,
-      },
-    });
-
-    if (!user) {
-      throw new ApiError(404, 'User not found');
-    }
-
-    const effectivePassword = tempPassword?.trim() || `RMS@${Math.floor(100000 + Math.random() * 900000)}`;
-    const hashedPassword = await bcrypt.hash(effectivePassword, 10);
-
-    await prisma.user.update({
-      where: { id },
-      data: { password: hashedPassword },
-    });
-
-    const emailResult = await emailService.sendWelcomeCredentials({
-      email: user.email,
-      name: `${user.firstName} ${user.lastName}`.trim(),
-      username: user.username,
-      password: effectivePassword,
-      roleName: user.role?.name || 'Staff',
-      branchName: user.branch?.name || null,
-      restaurantName: user.restaurant?.name || null,
-    });
-
-    return {
-      success: true,
-      message: emailResult.simulated
-        ? `Credentials regenerated and logged to server console (simulation mode)`
-        : `Login credentials dispatched to ${user.email}`,
-      temporaryPassword: effectivePassword,
-      simulated: emailResult.simulated,
-    };
+    return userAccountService.resendCredentials(id, tempPassword);
   }
 
   async updateStatus(id: string, status: string) {
-    const user = await prisma.user.findUnique({
-      where: { id },
-    });
-
-    if (!user) {
-      throw new ApiError(404, 'User not found');
-    }
-
-    let isActive = user.isActive;
-    let isLocked = user.isLocked;
-
-    if (status === 'ACTIVE') {
-      isActive = true;
-      isLocked = false;
-    } else if (status === 'INACTIVE') {
-      isActive = false;
-    } else if (status === 'LOCKED') {
-      isLocked = true;
-    } else if (status === 'UNLOCKED') {
-      isLocked = false;
-    }
-
-    await prisma.user.update({
-      where: { id },
-      data: { isActive, isLocked },
-    });
-
-    return {
-      success: true,
-      message: `User status updated to ${status}`,
-    };
+    return userAccountService.updateStatus(id, status);
   }
 
   async getStats(restaurantId?: string) {
-    const where: any = restaurantId ? { restaurantId } : {};
-
-    const [
-      totalUsers,
-      activeUsers,
-      inactiveUsers,
-      lockedUsers,
-      usersByRole,
-    ] = await Promise.all([
-      prisma.user.count({ where }),
-      prisma.user.count({ where: { ...where, isActive: true, isLocked: false } }),
-      prisma.user.count({ where: { ...where, isActive: false } }),
-      prisma.user.count({ where: { ...where, isLocked: true } }),
-      prisma.user.groupBy({
-        by: ['roleId'],
-        where,
-        _count: true,
-      }),
-    ]);
-
-    // Get role names
-    const roleIds = usersByRole.map((r) => r.roleId);
-    const roles = await prisma.role.findMany({
-      where: { id: { in: roleIds } },
-      select: { id: true, name: true },
-    });
-
-    const usersByRoleWithNames = usersByRole.map((item) => {
-      const role = roles.find((r) => r.id === item.roleId);
-      return {
-        roleId: item.roleId,
-        roleName: role?.name || 'Unknown',
-        count: item._count,
-      };
-    });
-
-    return {
-      totalUsers,
-      activeUsers,
-      inactiveUsers,
-      suspendedUsers: lockedUsers,
-      usersByRole: usersByRoleWithNames,
-    };
+    return userAccountService.getStats(restaurantId);
   }
 
-  // Role management methods
+  // Role management methods (delegated)
   async getAllRoles() {
-    const roles = await prisma.role.findMany({
-      select: {
-        id: true,
-        name: true,
-        description: true,
-        permissions: true,
-        createdAt: true,
-        updatedAt: true,
-        _count: {
-          select: {
-            users: true,
-          },
-        },
-      },
-      orderBy: { name: 'asc' },
-    });
-
-    return roles;
+    return roleService.getAllRoles();
   }
 
   async getRoleById(id: string) {
-    const role = await prisma.role.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        name: true,
-        description: true,
-        permissions: true,
-        createdAt: true,
-        updatedAt: true,
-        users: {
-          select: {
-            id: true,
-            email: true,
-            firstName: true,
-            lastName: true,
-            status: true,
-          },
-        },
-      },
-    });
-
-    if (!role) {
-      throw new ApiError(404, 'Role not found');
-    }
-
-    return role;
+    return roleService.getRoleById(id);
   }
 
   async createRole(data: { name: string; description?: string; permissions?: any }) {
-    // Check if role name already exists
-    const existingRole = await prisma.role.findUnique({
-      where: { name: data.name },
-    });
-
-    if (existingRole) {
-      throw new ApiError(400, 'Role name already exists');
-    }
-
-    const role = await prisma.role.create({
-      data: {
-        name: data.name,
-        description: data.description,
-        permissions: data.permissions || {},
-      },
-      select: {
-        id: true,
-        name: true,
-        description: true,
-        permissions: true,
-        createdAt: true,
-      },
-    });
-
-    return role;
+    return roleService.createRole(data);
   }
 
   async updateRole(id: string, data: { name?: string; description?: string; permissions?: any }) {
-    const role = await prisma.role.findUnique({
-      where: { id },
-    });
-
-    if (!role) {
-      throw new ApiError(404, 'Role not found');
-    }
-
-    // Check if new name already exists
-    if (data.name && data.name !== role.name) {
-      const existingRole = await prisma.role.findUnique({
-        where: { name: data.name },
-      });
-
-      if (existingRole) {
-        throw new ApiError(400, 'Role name already exists');
-      }
-    }
-
-    const updatedRole = await prisma.role.update({
-      where: { id },
-      data: {
-        name: data.name,
-        description: data.description,
-        permissions: data.permissions,
-      },
-      select: {
-        id: true,
-        name: true,
-        description: true,
-        permissions: true,
-        updatedAt: true,
-      },
-    });
-
-    return updatedRole;
+    return roleService.updateRole(id, data);
   }
 
   async deleteRole(id: string) {
-    const role = await prisma.role.findUnique({
-      where: { id },
-      include: {
-        _count: {
-          select: { users: true },
-        },
-      },
-    });
-
-    if (!role) {
-      throw new ApiError(404, 'Role not found');
-    }
-
-    if (role._count.users > 0) {
-      throw new ApiError(
-        400,
-        `Cannot delete role. ${role._count.users} user(s) are assigned to this role.`
-      );
-    }
-
-    await prisma.role.delete({
-      where: { id },
-    });
-
-    return {
-      success: true,
-      message: 'Role deleted successfully',
-    };
+    return roleService.deleteRole(id);
   }
 }

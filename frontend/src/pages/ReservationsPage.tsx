@@ -11,17 +11,12 @@ import { tablesApi, type Table } from '../api/tables';
 import { useAuthStore } from '../store/authStore';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Label } from '../components/ui/label';
 import { Badge } from '../components/ui/badge';
 import { Card } from '../components/ui/card';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '../components/ui/dialog';
+  CreateReservationModal,
+  ReservationDetailsModal,
+} from '../components/reservations/ReservationModals';
 import {
   Plus,
   Search,
@@ -30,11 +25,10 @@ import {
   Clock,
   CheckCircle,
   Eye,
-  X,
-  UserCheck,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
+import { getTimeAgo } from '../utils/dateFilters';
 
 export default function ReservationsPage() {
   const { user } = useAuthStore();
@@ -338,17 +332,6 @@ export default function ReservationsPage() {
     }
   };
 
-  const getTimeAgo = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
-    return `${Math.floor(diffMins / 1440)}d ago`;
-  };
-
   // Statistics
   const stats = {
     total: reservations.length,
@@ -571,403 +554,33 @@ export default function ReservationsPage() {
         </div>
       </div>
 
-      {/* Create Reservation Modal */}
-      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225]">
-          <DialogHeader>
-            <DialogTitle className="text-gray-900 dark:text-white">New Reservation</DialogTitle>
-            <DialogDescription className="text-gray-500 dark:text-gray-400">Create a new table reservation</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            {/* Customer Information */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="firstName">First Name *</Label>
-                <Input
-                  id="firstName"
-                  value={formData.customerFirstName}
-                  onChange={(e) =>
-                    setFormData({ ...formData, customerFirstName: e.target.value })
-                  }
-                  placeholder="John"
-                />
-              </div>
-              <div>
-                <Label htmlFor="lastName">Last Name *</Label>
-                <Input
-                  id="lastName"
-                  value={formData.customerLastName}
-                  onChange={(e) => setFormData({ ...formData, customerLastName: e.target.value })}
-                  placeholder="Doe"
-                />
-              </div>
-            </div>
+      <CreateReservationModal
+        open={isCreateModalOpen}
+        onOpenChange={setIsCreateModalOpen}
+        formData={formData}
+        setFormData={setFormData}
+        availableTables={availableTables}
+        suggestedTables={suggestedTables}
+        selectedTablesCapacity={selectedTablesCapacity}
+        isPending={createReservationMutation.isPending}
+        onSubmit={handleCreateReservation}
+      />
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="phone">Phone *</Label>
-                <Input
-                  id="phone"
-                  type="tel"
-                  value={formData.customerPhone}
-                  onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
-                  placeholder="+251 912 345 678"
-                />
-              </div>
-              <div>
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={formData.customerEmail}
-                  onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
-                  placeholder="john@example.com"
-                />
-              </div>
-            </div>
-
-            {/* Reservation Details */}
-            <div>
-              <Label htmlFor="datetime">Date & Time *</Label>
-              <Input
-                id="datetime"
-                type="datetime-local"
-                value={formData.reservationDateTime}
-                onChange={(e) => setFormData({ ...formData, reservationDateTime: e.target.value })}
-                required
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="guests">Number of Guests *</Label>
-                <Input
-                  id="guests"
-                  type="number"
-                  min="1"
-                  value={formData.guests}
-                  onChange={(e) => setFormData({ ...formData, guests: e.target.value })}
-                  placeholder="4"
-                />
-              </div>
-              <div>
-                <Label>Selected Tables Capacity</Label>
-                <div className="flex items-center gap-2 h-10 px-3 py-2 border border-gray-300 rounded-md bg-gray-50">
-                  <Users className="w-4 h-4 text-gray-500" />
-                  <span className="font-medium">
-                    {selectedTablesCapacity > 0 ? selectedTablesCapacity : '—'}
-                  </span>
-                  {formData.guests && selectedTablesCapacity > 0 && (
-                    <span
-                      className={`ml-auto text-xs ${
-                        selectedTablesCapacity >= parseInt(formData.guests)
-                          ? 'text-green-600'
-                          : 'text-red-600'
-                      }`}
-                    >
-                      {selectedTablesCapacity >= parseInt(formData.guests) ? 'Sufficient' : 'Insufficient'}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Table Selection */}
-            <div>
-              <Label>Table Assignment (Optional)</Label>
-              <p className="text-xs text-gray-500 mb-2">
-                Select one or more tables for this reservation
-              </p>
-              
-              {/* Smart Suggestions */}
-              {suggestedTables.length > 0 && formData.guests && (
-                <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-md">
-                  <p className="text-xs font-medium text-blue-900 mb-2">
-                    Suggested table combinations for {formData.guests} guests:
-                  </p>
-                  <div className="space-y-1">
-                    {suggestedTables.map((suggestion, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => {
-                          setFormData({
-                            ...formData,
-                            tableIds: suggestion.tables.map(t => t.id),
-                          });
-                        }}
-                        className="w-full text-left px-2 py-1.5 text-xs bg-white hover:bg-blue-100 border border-blue-200 rounded transition-colors"
-                      >
-                        <span className="font-medium">
-                          {suggestion.tables.map(t => `Table ${t.number}`).join(' + ')}
-                        </span>
-                        <span className="text-gray-600 ml-2">
-                          ({suggestion.tables.map(t => t.capacity).join(' + ')} = {suggestion.totalCapacity} seats)
-                        </span>
-                        {suggestion.waste === 0 && (
-                          <span className="ml-2 text-green-600">Perfect fit!</span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Available Tables List */}
-              <div className="border border-gray-300 rounded-md max-h-48 overflow-y-auto">
-                {availableTables.length === 0 ? (
-                  <div className="p-4 text-center text-sm text-gray-500">
-                    No available tables at the moment
-                  </div>
-                ) : (
-                  <div className="divide-y divide-gray-200">
-                    {availableTables.map((table) => {
-                      const isSelected = formData.tableIds.includes(table.id);
-                      return (
-                        <label
-                          key={table.id}
-                          className={`flex items-center gap-3 p-3 cursor-pointer hover:bg-gray-50 transition-colors ${
-                            isSelected ? 'bg-green-50' : ''
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setFormData({
-                                  ...formData,
-                                  tableIds: [...formData.tableIds, table.id],
-                                });
-                              } else {
-                                setFormData({
-                                  ...formData,
-                                  tableIds: formData.tableIds.filter(id => id !== table.id),
-                                });
-                              }
-                            }}
-                            className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
-                          />
-                          <div className="flex-1">
-                            <div className="flex items-center justify-between">
-                              <span className="font-medium text-gray-900">Table {table.number}</span>
-                              <div className="flex items-center gap-1 text-sm text-gray-600">
-                                <Users className="w-4 h-4" />
-                                <span>{table.capacity} seats</span>
-                              </div>
-                            </div>
-                          </div>
-                        </label>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Selected Tables Summary */}
-              {formData.tableIds.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {formData.tableIds.map(tableId => {
-                    const table = availableTables.find(t => t.id === tableId);
-                    if (!table) return null;
-                    return (
-                      <div
-                        key={tableId}
-                        className="inline-flex items-center gap-2 px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm"
-                      >
-                        <span>Table {table.number} ({table.capacity})</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setFormData({
-                              ...formData,
-                              tableIds: formData.tableIds.filter(id => id !== tableId),
-                            });
-                          }}
-                          className="hover:bg-green-200 rounded-full p-0.5"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            <div>
-              <Label htmlFor="notes">Special Notes</Label>
-              <textarea
-                id="notes"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-                rows={3}
-                value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                placeholder="Any special requests or dietary restrictions..."
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsCreateModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handleCreateReservation}
-              disabled={createReservationMutation.isPending}
-            >
-              {createReservationMutation.isPending ? 'Creating...' : 'Create Reservation'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Reservation Details Modal */}
-      <Dialog open={isDetailsModalOpen} onOpenChange={setIsDetailsModalOpen}>
-        <DialogContent className="max-w-xl bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225]">
-          <DialogHeader>
-            <DialogTitle className="text-gray-900 dark:text-white">Reservation Details</DialogTitle>
-          </DialogHeader>
-
-          {selectedReservation && (
-            <div className="space-y-4 text-gray-900 dark:text-gray-100">
-              {/* Customer Info */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Customer</p>
-                  <p className="font-medium text-gray-900 dark:text-white">
-                    {selectedReservation.customer.firstName}{' '}
-                    {selectedReservation.customer.lastName}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Phone</p>
-                  <p className="font-medium text-gray-900 dark:text-white">{selectedReservation.customer.phone || '-'}</p>
-                </div>
-              </div>
-
-              {/* Reservation Info */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Date & Time</p>
-                  <p className="font-medium text-gray-900 dark:text-white">
-                    {format(new Date(selectedReservation.reservationDate), 'PPP p')}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Guests</p>
-                  <p className="font-medium text-gray-900 dark:text-white flex items-center gap-1">
-                    <Users className="w-4 h-4" />
-                    {selectedReservation.guests}
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Table</p>
-                  <p className="font-medium text-gray-900 dark:text-white">
-                    {selectedReservation.reservationTables &&
-                    selectedReservation.reservationTables.length > 0
-                      ? selectedReservation.reservationTables
-                          .map(rt => `Table ${rt.table.number}`)
-                          .join(', ')
-                      : selectedReservation.table
-                      ? `Table ${selectedReservation.table.number}`
-                      : 'Not assigned'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Status</p>
-                  <Badge className={getStatusColor(selectedReservation.status)}>
-                    {selectedReservation.status}
-                  </Badge>
-                </div>
-              </div>
-
-              {/* Notes */}
-              {selectedReservation.notes && (
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Notes</p>
-                  <p className="text-sm bg-gray-50 dark:bg-[#071a12] border border-gray-100 dark:border-[#143225] p-3 rounded">{selectedReservation.notes}</p>
-                </div>
-              )}
-
-              {/* Actions */}
-              <div className="flex flex-wrap gap-2 pt-4 border-t border-gray-200 dark:border-[#143225]">
-                {/* Confirm booking: Manager & Cashier */}
-                {canConfirm && selectedReservation.status === ReservationStatus.PENDING && (
-                  <Button
-                    onClick={() => handleUpdateStatus(ReservationStatus.CONFIRMED)}
-                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
-                  >
-                    Confirm Booking
-                  </Button>
-                )}
-
-                {/* Seat Guests: Manager, Cashier, and Waiter */}
-                {canSeat &&
-                  (selectedReservation.status === ReservationStatus.CONFIRMED ||
-                    selectedReservation.status === ReservationStatus.PENDING) && (
-                    <Button
-                      onClick={() => handleUpdateStatus(ReservationStatus.SEATED)}
-                      className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
-                    >
-                      <UserCheck className="w-4 h-4 mr-2" />
-                      Seat Guests
-                    </Button>
-                  )}
-
-                {/* Complete & Free Table: Manager, Cashier, and Waiter */}
-                {canComplete && selectedReservation.status === ReservationStatus.SEATED && (
-                  <Button
-                    onClick={() => handleUpdateStatus(ReservationStatus.COMPLETED)}
-                    className="flex-1 bg-gray-900 hover:bg-gray-800 text-white"
-                  >
-                    <CheckCircle className="w-4 h-4 mr-2" />
-                    Complete & Free Table
-                  </Button>
-                )}
-
-                {/* Mark as No-Show: Manager & Cashier */}
-                {canMarkNoShow &&
-                  (selectedReservation.status === ReservationStatus.CONFIRMED ||
-                    selectedReservation.status === ReservationStatus.PENDING) && (
-                    <Button
-                      variant="outline"
-                      className="border-amber-300 text-amber-700 hover:bg-amber-50"
-                      onClick={() => handleUpdateStatus(ReservationStatus.NO_SHOW)}
-                    >
-                      Mark No-Show
-                    </Button>
-                  )}
-
-                {/* Cancel Booking: Manager & Cashier */}
-                {canCancel &&
-                  selectedReservation.status !== ReservationStatus.COMPLETED &&
-                  selectedReservation.status !== ReservationStatus.CANCELLED &&
-                  selectedReservation.status !== ReservationStatus.NO_SHOW && (
-                    <Button variant="destructive" onClick={handleCancelReservation}>
-                      <X className="w-4 h-4 mr-2" />
-                      Cancel Booking
-                    </Button>
-                  )}
-
-                {/* Delete button: Strictly Manager & Owner */}
-                {canDelete && (
-                  <Button
-                    variant="outline"
-                    className="border-red-300 text-red-600 hover:bg-red-50"
-                    onClick={handleDeleteReservation}
-                  >
-                    <X className="w-4 h-4 mr-2" />
-                    Delete
-                  </Button>
-                )}
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <ReservationDetailsModal
+        open={isDetailsModalOpen}
+        onOpenChange={setIsDetailsModalOpen}
+        reservation={selectedReservation}
+        getStatusColor={getStatusColor}
+        canConfirm={canConfirm}
+        canSeat={canSeat}
+        canComplete={canComplete}
+        canMarkNoShow={canMarkNoShow}
+        canCancel={canCancel}
+        canDelete={canDelete}
+        onUpdateStatus={handleUpdateStatus}
+        onCancelReservation={handleCancelReservation}
+        onDeleteReservation={handleDeleteReservation}
+      />
     </div>
   );
 }

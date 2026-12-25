@@ -2,6 +2,8 @@ import prisma from '../config/database';
 import { extractTableIdFromQRCode } from '../utils/qrcode';
 import { ApiError } from '../utils/ApiError';
 import { generateTablePin } from '../utils/tablePin';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
+import { buildDateRangeFilter } from '../utils/dateRange';
 
 interface CreateSessionData {
   qrCodeData: string;
@@ -547,9 +549,10 @@ export const customerSessionService = {
       status,
       startDate,
       endDate,
-      page = 1,
-      limit = 20,
+      page: rawPage,
+      limit: rawLimit,
     } = filters;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 20);
 
     const where: any = {};
 
@@ -561,14 +564,9 @@ export const customerSessionService = {
       where.status = status;
     }
 
-    if (startDate || endDate) {
-      where.startedAt = {};
-      if (startDate) {
-        where.startedAt.gte = new Date(startDate);
-      }
-      if (endDate) {
-        where.startedAt.lte = new Date(endDate);
-      }
+    const startedAtFilter = buildDateRangeFilter(startDate, endDate);
+    if (startedAtFilter) {
+      where.startedAt = startedAtFilter;
     }
 
     const [sessions, total] = await Promise.all([
@@ -600,7 +598,7 @@ export const customerSessionService = {
         orderBy: {
           startedAt: 'desc',
         },
-        skip: (page - 1) * limit,
+        skip,
         take: limit,
       }),
       prisma.customerSession.count({ where }),
@@ -608,10 +606,7 @@ export const customerSessionService = {
 
     return {
       sessions,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
+      ...buildPaginationMeta(total, page, limit),
     };
   },
 

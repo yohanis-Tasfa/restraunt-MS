@@ -1,4 +1,4 @@
-import apiClient from './client';
+import apiClient, { unwrapList } from './client';
 
 export interface InventoryItem {
   id: string;
@@ -93,11 +93,12 @@ const inventoryApi = {
         };
       };
     }>('/inventory', { params });
+    const pagination = response.data?.pagination;
     return {
-      items: response.data.data,
-      total: response.data.pagination.total,
-      page: response.data.pagination.page,
-      limit: response.data.pagination.limit,
+      items: unwrapList<InventoryItem>(response),
+      total: pagination?.total ?? 0,
+      page: pagination?.page ?? 1,
+      limit: pagination?.limit ?? 20,
     };
   },
 
@@ -154,11 +155,12 @@ const inventoryApi = {
     }>(`/inventory/${inventoryId}/movements`, {
       params: { page, limit }
     });
+    const pagination = response.data?.pagination;
     return {
-      movements: response.data.data,
-      total: response.data.pagination.total,
-      page: response.data.pagination.page,
-      limit: response.data.pagination.limit,
+      movements: unwrapList<InventoryMovement>(response),
+      total: pagination?.total ?? 0,
+      page: pagination?.page ?? 1,
+      limit: pagination?.limit ?? 20,
     };
   },
 

@@ -2,19 +2,21 @@ import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import { TipQueryParams, TipStatus, MarkTipPaidData } from '../types/tip.types';
 import { websocketService } from './websocket.service';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
+import { buildDateRangeFilter } from '../utils/dateRange';
 
 export class TipService {
   async getAll(params: TipQueryParams = {}) {
     const {
-      page = 1,
-      limit = 20,
+      page: rawPage,
+      limit: rawLimit,
       waiterId,
       status,
       method,
       startDate,
       endDate,
     } = params;
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 20);
 
     const where: any = {};
 
@@ -30,14 +32,9 @@ export class TipService {
       where.method = method;
     }
 
-    if (startDate || endDate) {
-      where.createdAt = {};
-      if (startDate) {
-        where.createdAt.gte = new Date(startDate);
-      }
-      if (endDate) {
-        where.createdAt.lte = new Date(endDate);
-      }
+    const createdAtFilter = buildDateRangeFilter(startDate, endDate);
+    if (createdAtFilter) {
+      where.createdAt = createdAtFilter;
     }
 
     const total = await prisma.tip.count({ where });
@@ -81,12 +78,7 @@ export class TipService {
 
     return {
       data: tips,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 

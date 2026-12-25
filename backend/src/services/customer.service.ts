@@ -1,5 +1,6 @@
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
 
 interface CreateCustomerData {
   firstName: string;
@@ -31,8 +32,8 @@ interface LoyaltyPointsData {
 
 export class CustomerService {
   async getAll(params: QueryParams = {}) {
-    const { page = 1, limit = 50, search, restaurantId, city, hasOrders } = params;
-    const skip = (page - 1) * limit;
+    const { page: rawPage, limit: rawLimit, search, restaurantId, city, hasOrders } = params;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 50);
 
     const where: any = {};
 
@@ -88,12 +89,7 @@ export class CustomerService {
 
     return {
       data: customersWithSegment,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 
@@ -353,18 +349,12 @@ export class CustomerService {
 
     return {
       data: orders,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 
   async getReservations(customerId: string, params: { page?: number; limit?: number } = {}) {
-    const { page = 1, limit = 20 } = params;
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(params.page, params.limit, 20);
 
     const customer = await prisma.customer.findUnique({
       where: { id: customerId },
@@ -402,12 +392,7 @@ export class CustomerService {
 
     return {
       data: reservations,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 

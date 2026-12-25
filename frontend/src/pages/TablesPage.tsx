@@ -6,25 +6,13 @@ import { employeesApi, type Employee } from '../api/employees';
 import { customerSessionApi } from '../api/customer-session';
 import { useAuthStore } from '../store/authStore';
 import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { Label } from '../components/ui/label';
 import { Badge } from '../components/ui/badge';
 import { Card } from '../components/ui/card';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '../components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../components/ui/select';
+  TableFormModal,
+  TableQRModal,
+  WaiterAssignmentModal,
+} from '../components/tables/TableModals';
 import {
   Plus,
   Edit,
@@ -36,14 +24,11 @@ import {
   AlertCircle,
   MoreVertical,
   QrCode,
-  Download,
   RefreshCw,
   UserCheck,
   ShoppingCart,
-  Sparkles,
   ShieldCheck,
   Utensils,
-  Filter,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -951,261 +936,57 @@ export default function TablesPage() {
       {/* ========================================================================= */}
       {/* MODALS (ROLE GUARDED)                                                     */}
       {/* ========================================================================= */}
-
-      {/* 1. Create Table Modal (Manager Only) */}
       {isManager && (
-        <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-          <DialogContent className="bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225]">
-            <DialogHeader>
-              <DialogTitle className="text-gray-900 dark:text-white">Add New Table</DialogTitle>
-              <DialogDescription className="text-gray-500 dark:text-gray-400">Create a new table for your restaurant branch</DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="number" className="text-gray-900 dark:text-gray-200">Table Number *</Label>
-                <Input
-                  id="number"
-                  placeholder="e.g., 1, A1, T-101"
-                  value={formData.number}
-                  onChange={(e) => setFormData({ ...formData, number: e.target.value })}
-                  className="bg-white dark:bg-[#071a12] border-gray-200 dark:border-[#143225] dark:text-white"
-                />
-              </div>
-              <div>
-                <Label htmlFor="capacity" className="text-gray-900 dark:text-gray-200">Capacity (Seats) *</Label>
-                <Input
-                  id="capacity"
-                  type="number"
-                  min="1"
-                  placeholder="Number of seats"
-                  value={formData.capacity}
-                  onChange={(e) => setFormData({ ...formData, capacity: e.target.value })}
-                  className="bg-white dark:bg-[#071a12] border-gray-200 dark:border-[#143225] dark:text-white"
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsCreateModalOpen(false)} className="dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219]">
-                Cancel
-              </Button>
-              <Button onClick={handleCreateTable} disabled={createTableMutation.isPending} className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
-                {createTableMutation.isPending ? 'Creating...' : 'Create Table'}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <TableFormModal
+          mode="create"
+          open={isCreateModalOpen}
+          onOpenChange={setIsCreateModalOpen}
+          formData={formData}
+          setFormData={setFormData}
+          isPending={createTableMutation.isPending}
+          onSubmit={handleCreateTable}
+        />
       )}
 
-      {/* 2. Edit Table Modal (Manager Only) */}
       {isManager && (
-        <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-          <DialogContent className="bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225]">
-            <DialogHeader>
-              <DialogTitle className="text-gray-900 dark:text-white">Edit Table</DialogTitle>
-              <DialogDescription className="text-gray-500 dark:text-gray-400">Update table number and seating capacity</DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="edit-number" className="text-gray-900 dark:text-gray-200">Table Number *</Label>
-                <Input
-                  id="edit-number"
-                  placeholder="e.g., 1, A1, T-101"
-                  value={formData.number}
-                  onChange={(e) => setFormData({ ...formData, number: e.target.value })}
-                  className="bg-white dark:bg-[#071a12] border-gray-200 dark:border-[#143225] dark:text-white"
-                />
-              </div>
-              <div>
-                <Label htmlFor="edit-capacity" className="text-gray-900 dark:text-gray-200">Capacity *</Label>
-                <Input
-                  id="edit-capacity"
-                  type="number"
-                  min="1"
-                  placeholder="Number of seats"
-                  value={formData.capacity}
-                  onChange={(e) => setFormData({ ...formData, capacity: e.target.value })}
-                  className="bg-white dark:bg-[#071a12] border-gray-200 dark:border-[#143225] dark:text-white"
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsEditModalOpen(false)} className="dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219]">
-                Cancel
-              </Button>
-              <Button onClick={handleEditTable} disabled={updateTableMutation.isPending} className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
-                {updateTableMutation.isPending ? 'Updating...' : 'Update Table'}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <TableFormModal
+          mode="edit"
+          open={isEditModalOpen}
+          onOpenChange={setIsEditModalOpen}
+          formData={formData}
+          setFormData={setFormData}
+          isPending={updateTableMutation.isPending}
+          onSubmit={handleEditTable}
+        />
       )}
 
-      {/* 3. QR Code Modal (View/Download for All, Regenerate for Manager Only) */}
-      <Dialog open={isQRModalOpen} onOpenChange={setIsQRModalOpen}>
-        <DialogContent className="max-w-md bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225]">
-          <DialogHeader>
-            <DialogTitle className="text-gray-900 dark:text-white">QR Code - Table {selectedTable?.number}</DialogTitle>
-            <DialogDescription className="text-gray-500 dark:text-gray-400">
-              {isManager
-                ? 'Generate, download, or regenerate table digital QR code'
-                : 'Customer ordering QR code for quick scanning and ordering'}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            {/* 4-Digit Table Join PIN Card */}
-            {selectedTable && (
-              <div className="flex items-center justify-between p-3.5 rounded-xl bg-emerald-50 dark:bg-[#071a12] border border-emerald-200 dark:border-[#143225]">
-                <div>
-                  <p className="text-[11px] uppercase tracking-wider font-semibold text-emerald-800 dark:text-[#00e676]">
-                    Seated Guest Join PIN
-                  </p>
-                  <p className="text-2xl font-mono font-extrabold tracking-widest text-gray-900 dark:text-white mt-0.5">
-                    {selectedTable.tablePin || '----'}
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => rotatePinMutation.mutate(selectedTable.id)}
-                  disabled={rotatePinMutation.isPending}
-                  className="text-xs dark:border-[#143225] dark:text-gray-200 dark:hover:bg-[#0c2219] cursor-pointer"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${rotatePinMutation.isPending ? 'animate-spin' : ''}`} />
-                  Rotate PIN
-                </Button>
-              </div>
-            )}
+      <TableQRModal
+        open={isQRModalOpen}
+        onOpenChange={setIsQRModalOpen}
+        table={selectedTable}
+        isManager={isManager}
+        isRotatingPin={rotatePinMutation.isPending}
+        isGeneratingQR={generateQRMutation.isPending}
+        isRegeneratingQR={regenerateQRMutation.isPending}
+        onRotatePin={(tableId) => rotatePinMutation.mutate(tableId)}
+        onGenerateQR={(tableId) => generateQRMutation.mutate(tableId)}
+        onRegenerateQR={(tableId) => regenerateQRMutation.mutate(tableId)}
+        onDownloadQR={handleDownloadQR}
+      />
 
-            {selectedTable?.qrCodeUrl ? (
-              <>
-                <div className="flex justify-center p-6 bg-gray-50 dark:bg-white rounded-xl border border-gray-200 dark:border-[#143225]">
-                  <img
-                    src={selectedTable.qrCodeUrl}
-                    alt={`QR Code for Table ${selectedTable.number}`}
-                    className="w-64 h-64 object-contain"
-                  />
-                </div>
-                <div className="flex gap-2">
-                  {/* Regenerate is restricted to Managers only to prevent invalidating physical prints */}
-                  {isManager && (
-                    <Button
-                      variant="outline"
-                      className="flex-1 text-xs dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219]"
-                      onClick={() => regenerateQRMutation.mutate(selectedTable.id)}
-                      disabled={regenerateQRMutation.isPending}
-                    >
-                      <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
-                      {regenerateQRMutation.isPending ? 'Regenerating...' : 'Regenerate'}
-                    </Button>
-                  )}
-                  <Button
-                    variant="outline"
-                    className="flex-1 text-xs dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219]"
-                    onClick={() => handleDownloadQR(selectedTable.id, selectedTable.number)}
-                  >
-                    <Download className="w-3.5 h-3.5 mr-1.5" />
-                    Download PNG
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <div className="text-center py-8">
-                <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#0c2219] flex items-center justify-center mx-auto mb-4">
-                  <QrCode className="w-8 h-8 text-gray-400 dark:text-gray-500" />
-                </div>
-                <p className="text-gray-600 dark:text-gray-400 mb-4 text-sm">No QR code generated yet for this table</p>
-                {isManager ? (
-                  <Button
-                    onClick={() => generateQRMutation.mutate(selectedTable?.id || '')}
-                    disabled={generateQRMutation.isPending}
-                    className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold"
-                  >
-                    <QrCode className="w-4 h-4 mr-2" />
-                    {generateQRMutation.isPending ? 'Generating...' : 'Generate QR Code'}
-                  </Button>
-                ) : (
-                  <p className="text-xs text-gray-400">Please request a manager to generate this QR code</p>
-                )}
-              </div>
-            )}
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsQRModalOpen(false)} className="dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219]">
-              Close
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* 4. Waiter Assignment Modal (Manager Only) */}
       {isManager && (
-        <Dialog open={isWaiterModalOpen} onOpenChange={setIsWaiterModalOpen}>
-          <DialogContent className="bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225]">
-            <DialogHeader>
-              <DialogTitle className="text-gray-900 dark:text-white">Assign Waiter - Table {selectedTable?.number}</DialogTitle>
-              <DialogDescription className="text-gray-500 dark:text-gray-400">
-                Assign or change the primary server assigned to this table
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              {selectedTable?.assignedWaiter && (
-                <div className="p-4 bg-emerald-50 dark:bg-[#071a12] border border-emerald-200 dark:border-[#143225] rounded-xl">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-xs text-emerald-800 dark:text-[#00e676] font-semibold uppercase tracking-wider">
-                        Currently Assigned Server
-                      </p>
-                      <p className="text-sm font-bold text-emerald-950 dark:text-white mt-0.5">
-                        {selectedTable.assignedWaiter.firstName} {selectedTable.assignedWaiter.lastName}
-                      </p>
-                      <p className="text-xs text-emerald-700 dark:text-emerald-400">{selectedTable.assignedWaiter.email}</p>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-xs"
-                      onClick={() => unassignWaiterMutation.mutate(selectedTable.id)}
-                      disabled={unassignWaiterMutation.isPending}
-                    >
-                      {unassignWaiterMutation.isPending ? 'Removing...' : 'Remove'}
-                    </Button>
-                  </div>
-                </div>
-              )}
-              <div>
-                <Label htmlFor="waiter-select" className="text-gray-900 dark:text-gray-200">Select Waiter</Label>
-                <Select value={selectedWaiterId} onValueChange={setSelectedWaiterId}>
-                  <SelectTrigger id="waiter-select" className="mt-1 bg-white dark:bg-[#071a12] border-gray-200 dark:border-[#143225] dark:text-white">
-                    <SelectValue placeholder="Choose a waiter" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225]">
-                    {waiters.length === 0 ? (
-                      <div className="p-2 text-sm text-gray-500 dark:text-gray-400">No active waiters found</div>
-                    ) : (
-                      waiters.map((waiter: Employee) => (
-                        <SelectItem key={waiter.userId} value={waiter.userId} className="dark:text-gray-200 dark:focus:bg-[#123627]">
-                          {waiter.user.firstName} {waiter.user.lastName} ({waiter.position || 'Waiter'})
-                        </SelectItem>
-                      ))
-                    )}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsWaiterModalOpen(false)} className="dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219]">
-                Cancel
-              </Button>
-              <Button
-                onClick={handleAssignWaiter}
-                disabled={assignWaiterMutation.isPending || !selectedWaiterId}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
-              >
-                {assignWaiterMutation.isPending ? 'Assigning...' : 'Assign Waiter'}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <WaiterAssignmentModal
+          open={isWaiterModalOpen}
+          onOpenChange={setIsWaiterModalOpen}
+          table={selectedTable}
+          waiters={waiters}
+          selectedWaiterId={selectedWaiterId}
+          setSelectedWaiterId={setSelectedWaiterId}
+          isAssigning={assignWaiterMutation.isPending}
+          isUnassigning={unassignWaiterMutation.isPending}
+          onAssign={handleAssignWaiter}
+          onUnassign={(tableId) => unassignWaiterMutation.mutate(tableId)}
+        />
       )}
     </div>
   );

@@ -1,4 +1,4 @@
-import apiClient from './client';
+import apiClient, { unwrapList } from './client';
 
 export enum TableStatus {
   AVAILABLE = 'AVAILABLE',
@@ -72,7 +72,7 @@ export const tablesApi = {
     params.append('status', TableStatus.AVAILABLE);
     
     const response = await apiClient.get(`/tables?${params.toString()}`);
-    return response.data.data || [];
+    return unwrapList<Table>(response);
   },
 
   // Create table

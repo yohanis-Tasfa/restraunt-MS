@@ -1,6 +1,7 @@
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import { deleteImageFromCloudinary } from '../config/cloudinary';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
 
 interface CreateMenuItemData {
   name: string;
@@ -34,8 +35,8 @@ interface QueryParams {
 export class MenuItemService {
   async getAll(params: QueryParams = {}) {
     const {
-      page = 1,
-      limit = 20,
+      page: rawPage,
+      limit: rawLimit,
       search,
       categoryId,
       isAvailable,
@@ -44,7 +45,7 @@ export class MenuItemService {
       minPrice,
       maxPrice,
     } = params;
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 20);
 
     const where: any = {};
 
@@ -130,12 +131,7 @@ export class MenuItemService {
 
     return {
       data: normalizedItems,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 

@@ -1,11 +1,9 @@
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
-import {
-  generateTableQRCode,
-  regenerateTableQRCode,
-  generateQRCodeBuffer,
-} from '../utils/qrcode';
 import { generateTablePin } from '../utils/tablePin';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
+import { tableQrService } from './tables/table-qr.service';
+import { tableAssignmentService } from './tables/table-assignment.service';
 
 interface CreateTableData {
   number: string;
@@ -29,8 +27,8 @@ interface QueryParams {
 
 export class TableService {
   async getAll(params: QueryParams = {}) {
-    const { page = 1, limit = 50, search, branchId, floorId, status, user } = params;
-    const skip = (page - 1) * limit;
+    const { page: rawPage, limit: rawLimit, search, branchId, floorId, status, user } = params;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 50);
 
     const where: any = {};
 
@@ -127,12 +125,7 @@ export class TableService {
 
     return {
       data: tablesWithPin,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 
@@ -581,276 +574,32 @@ export class TableService {
     }));
   }
 
-  // QR Code Ordering Methods
+  // QR Code Ordering Methods (delegated)
 
   async generateQRCode(id: string) {
-    const table = await prisma.table.findUnique({
-      where: { id },
-      include: {
-        branch: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
-      },
-    });
-
-    if (!table) {
-      throw new ApiError(404, 'Table not found');
-    }
-
-    // Check if QR code already exists
-    if (table.qrCodeUrl && table.qrCodeData) {
-      return {
-        id: table.id,
-        number: table.number,
-        qrCodeUrl: table.qrCodeUrl,
-        qrCodeData: table.qrCodeData,
-        message: 'QR code already exists. Use regenerate endpoint to create a new one.',
-      };
-    }
-
-    // Generate new QR code
-    const qrCodeResult = await generateTableQRCode(
-      table.id,
-      table.number,
-      table.branchId
-    );
-
-    // Update table with QR code data
-    const updated = await prisma.table.update({
-      where: { id },
-      data: {
-        qrCodeUrl: qrCodeResult.qrCodeUrl,
-        qrCodeData: qrCodeResult.qrCodeData,
-      },
-    });
-
-    return {
-      id: updated.id,
-      number: updated.number,
-      qrCodeUrl: updated.qrCodeUrl,
-      qrCodeData: updated.qrCodeData,
-      menuUrl: qrCodeResult.menuUrl,
-    };
+    return tableQrService.generateQRCode(id);
   }
 
   async regenerateQRCode(id: string) {
-    const table = await prisma.table.findUnique({
-      where: { id },
-    });
-
-    if (!table) {
-      throw new ApiError(404, 'Table not found');
-    }
-
-    // Generate new QR code (will delete old one if exists)
-    const qrCodeResult = await regenerateTableQRCode(
-      table.id,
-      table.number,
-      table.branchId,
-      table.qrCodeUrl || undefined
-    );
-
-    // Update table with new QR code data
-    const updated = await prisma.table.update({
-      where: { id },
-      data: {
-        qrCodeUrl: qrCodeResult.qrCodeUrl,
-        qrCodeData: qrCodeResult.qrCodeData,
-      },
-    });
-
-    return {
-      id: updated.id,
-      number: updated.number,
-      qrCodeUrl: updated.qrCodeUrl,
-      qrCodeData: updated.qrCodeData,
-      menuUrl: qrCodeResult.menuUrl,
-    };
+    return tableQrService.regenerateQRCode(id);
   }
 
   async downloadQRCode(id: string) {
-    const table = await prisma.table.findUnique({
-      where: { id },
-    });
-
-    if (!table) {
-      throw new ApiError(404, 'Table not found');
-    }
-
-    if (!table.qrCodeData) {
-      throw new ApiError(400, 'Table does not have a QR code. Generate one first.');
-    }
-
-    // Construct menu URL pointing directly to dedicated customer table menu
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
-    const menuUrl = `${frontendUrl}/menu/table/${table.qrCodeData}`;
-
-    // Generate QR code buffer
-    const buffer = await generateQRCodeBuffer(menuUrl);
-
-    return {
-      buffer,
-      filename: `table_${table.number}_qr.png`,
-    };
+    return tableQrService.downloadQRCode(id);
   }
 
-  // Waiter Assignment Methods
+  // Waiter Assignment Methods (delegated)
 
   async assignWaiter(tableId: string, waiterId: string) {
-    // Check if table exists
-    const table = await prisma.table.findUnique({
-      where: { id: tableId },
-    });
-
-    if (!table) {
-      throw new ApiError(404, 'Table not found');
-    }
-
-    // Check if waiter exists and is active
-    const waiter = await prisma.user.findUnique({
-      where: { id: waiterId },
-      include: {
-        role: true,
-        employee: true,
-      },
-    });
-
-    if (!waiter) {
-      throw new ApiError(404, 'Waiter not found');
-    }
-
-    if (!waiter.isActive) {
-      throw new ApiError(400, 'Waiter account is not active');
-    }
-
-    // Verify waiter has appropriate role (optional - you can customize this)
-    const waiterRoles = ['Waiter', 'Manager', 'Admin', 'Super Admin'];
-    if (!waiterRoles.includes(waiter.role.name)) {
-      throw new ApiError(400, `User role '${waiter.role.name}' cannot be assigned as waiter`);
-    }
-
-    // Update table with assigned waiter
-    const updated = await prisma.table.update({
-      where: { id: tableId },
-      data: { assignedWaiterId: waiterId },
-      include: {
-        assignedWaiter: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            email: true,
-            role: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    return {
-      id: updated.id,
-      number: updated.number,
-      assignedWaiter: updated.assignedWaiter,
-    };
+    return tableAssignmentService.assignWaiter(tableId, waiterId);
   }
 
   async unassignWaiter(tableId: string) {
-    const table = await prisma.table.findUnique({
-      where: { id: tableId },
-    });
-
-    if (!table) {
-      throw new ApiError(404, 'Table not found');
-    }
-
-    if (!table.assignedWaiterId) {
-      throw new ApiError(400, 'Table does not have an assigned waiter');
-    }
-
-    // Remove waiter assignment
-    const updated = await prisma.table.update({
-      where: { id: tableId },
-      data: { assignedWaiterId: null },
-    });
-
-    return {
-      id: updated.id,
-      number: updated.number,
-      message: 'Waiter unassigned successfully',
-    };
+    return tableAssignmentService.unassignWaiter(tableId);
   }
 
   async getAssignedTables(waiterId: string) {
-    // Check if waiter exists
-    const waiter = await prisma.user.findUnique({
-      where: { id: waiterId },
-      include: {
-        role: true,
-      },
-    });
-
-    if (!waiter) {
-      throw new ApiError(404, 'Waiter not found');
-    }
-
-    // Get all tables assigned to this waiter
-    const tables = await prisma.table.findMany({
-      where: { assignedWaiterId: waiterId },
-      include: {
-        floor: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
-        branch: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
-        orders: {
-          where: {
-            status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'HANDED_OVER', 'SERVED'] },
-          },
-          select: {
-            id: true,
-            orderNumber: true,
-            status: true,
-            total: true,
-          },
-        },
-        waiterCalls: {
-          where: {
-            status: { in: ['PENDING', 'ACKNOWLEDGED'] },
-          },
-          select: {
-            id: true,
-            status: true,
-            priority: true,
-            createdAt: true,
-          },
-          orderBy: { createdAt: 'desc' },
-        },
-      },
-      orderBy: [{ branchId: 'asc' }, { number: 'asc' }],
-    });
-
-    return {
-      waiter: {
-        id: waiter.id,
-        name: `${waiter.firstName} ${waiter.lastName}`,
-        role: waiter.role.name,
-      },
-      tables,
-    };
+    return tableAssignmentService.getAssignedTables(waiterId);
   }
 }
 

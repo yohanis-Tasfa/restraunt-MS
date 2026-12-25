@@ -1,5 +1,6 @@
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
 
 interface CreateBranchData {
   name: string;
@@ -24,8 +25,8 @@ interface QueryParams {
 
 export class BranchService {
   async getAll(params: QueryParams = {}) {
-    const { page = 1, limit = 10, search, restaurantId, isActive } = params;
-    const skip = (page - 1) * limit;
+    const { page: rawPage, limit: rawLimit, search, restaurantId, isActive } = params;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 10);
 
     // Build where clause
     const where: any = {};
@@ -76,12 +77,7 @@ export class BranchService {
 
     return {
       data: branches,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 

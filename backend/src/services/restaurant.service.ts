@@ -1,5 +1,6 @@
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
 
 interface CreateRestaurantData {
   name: string;
@@ -67,8 +68,8 @@ export class RestaurantService {
   }
 
   async getAll(params: QueryParams = {}) {
-    const { page = 1, limit = 10, search, city } = params;
-    const skip = (page - 1) * limit;
+    const { page: rawPage, limit: rawLimit, search, city } = params;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 10);
 
     // Build where clause
     const where: any = {};
@@ -108,12 +109,7 @@ export class RestaurantService {
 
     return {
       data: restaurants,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 
@@ -256,8 +252,8 @@ export class RestaurantService {
       throw new ApiError(404, 'Restaurant not found');
     }
 
-    const { page = 1, limit = 10, search } = params;
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(params.page, params.limit, 10);
+    const { search } = params;
 
     const where: any = { restaurantId };
 
@@ -288,12 +284,7 @@ export class RestaurantService {
 
     return {
       data: branches,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 }

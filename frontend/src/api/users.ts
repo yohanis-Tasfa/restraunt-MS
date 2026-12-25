@@ -1,4 +1,4 @@
-import apiClient from './client';
+import apiClient, { unwrapData, unwrapList } from './client';
 
 export interface Role {
   id: string;
@@ -95,44 +95,35 @@ export const usersApi = {
   },
 
   getById: async (id: string) => {
-    const res: any = await apiClient.get(`/users/${id}`);
-    return (res?.data || res) as AppUser;
+    return unwrapData<AppUser>(await apiClient.get(`/users/${id}`));
   },
 
   create: async (data: CreateUserData) => {
-    const res: any = await apiClient.post('/users', data);
-    return res?.data || res;
+    return unwrapData(await apiClient.post('/users', data));
   },
 
   update: async (id: string, data: UpdateUserData) => {
-    const res: any = await apiClient.put(`/users/${id}`, data);
-    return res?.data || res;
+    return unwrapData(await apiClient.put(`/users/${id}`, data));
   },
 
   delete: async (id: string) => {
-    const res: any = await apiClient.delete(`/users/${id}`);
-    return res?.data || res;
+    return unwrapData(await apiClient.delete(`/users/${id}`));
   },
 
   resetPassword: async (id: string, newPassword?: string, sendEmail: boolean = true) => {
-    const res: any = await apiClient.post(`/users/${id}/reset-password`, { newPassword, sendEmail });
-    return res?.data || res;
+    return unwrapData(await apiClient.post(`/users/${id}/reset-password`, { newPassword, sendEmail }));
   },
 
   sendCredentials: async (id: string, tempPassword?: string) => {
-    const res: any = await apiClient.post(`/users/${id}/send-credentials`, { tempPassword });
-    return res?.data || res;
+    return unwrapData(await apiClient.post(`/users/${id}/send-credentials`, { tempPassword }));
   },
 
   updateStatus: async (id: string, status: 'ACTIVE' | 'INACTIVE' | 'LOCKED' | 'UNLOCKED') => {
-    const res: any = await apiClient.patch(`/users/${id}/status`, { status });
-    return res?.data || res;
+    return unwrapData(await apiClient.patch(`/users/${id}/status`, { status }));
   },
 
   getAllRoles: async () => {
-    const res: any = await apiClient.get('/users/roles/all');
-    const data = res?.data || res;
-    return (Array.isArray(data) ? data : []) as Role[];
+    return unwrapList<Role>(await apiClient.get('/users/roles/all'));
   },
 
   getBranches: async () => {

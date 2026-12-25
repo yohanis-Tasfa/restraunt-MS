@@ -1,6 +1,8 @@
 import { ReservationStatus } from '@prisma/client';
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination';
+import { buildDateRangeFilter } from '../utils/dateRange';
 
 interface CreateReservationData {
   customerId: string;
@@ -26,8 +28,8 @@ interface QueryParams {
 
 export class ReservationService {
   async getAll(params: QueryParams = {}) {
-    const { page = 1, limit = 20, branchId, customerId, status, startDate, endDate } = params;
-    const skip = (page - 1) * limit;
+    const { page: rawPage, limit: rawLimit, branchId, customerId, status, startDate, endDate } = params;
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 20);
 
     const where: any = {};
 
@@ -43,14 +45,9 @@ export class ReservationService {
       where.status = status;
     }
 
-    if (startDate || endDate) {
-      where.reservationDate = {};
-      if (startDate) {
-        where.reservationDate.gte = new Date(startDate);
-      }
-      if (endDate) {
-        where.reservationDate.lte = new Date(endDate);
-      }
+    const resDateFilter = buildDateRangeFilter(startDate, endDate);
+    if (resDateFilter) {
+      where.reservationDate = resDateFilter;
     }
 
     const total = await prisma.reservation.count({ where });
@@ -105,12 +102,7 @@ export class ReservationService {
 
     return {
       data: reservations,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      pagination: buildPaginationMeta(total, page, limit),
     };
   }
 
