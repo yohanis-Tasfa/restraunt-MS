@@ -154,8 +154,6 @@ export class OrderSplitTransferService {
           addons: item.addons ?? undefined,
           notes: item.notes,
           status: item.status,
-          course: item.course,
-          isCourseFired: item.isCourseFired,
         });
       }
 

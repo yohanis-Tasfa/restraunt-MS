@@ -11,8 +11,6 @@ import { parsePagination, buildPaginationMeta } from '../utils/pagination';
 import { buildDateRangeFilter } from '../utils/dateRange';
 import { websocketService } from './websocket.service';
 import emailService from './email.service';
-import { GatewayProvider, paymentGatewayService } from './payment-gateway.service';
-import { loyaltyService } from './loyalty.service';
 
 const ALLOWED_DEPOSIT_METHODS = ['TELEBIRR', 'CBE_BIRR', 'BANK_TRANSFER', 'CARD'] as const;
 
@@ -103,7 +101,6 @@ export class ReservationService {
       depositStatus: ReservationDepositStatus;
       depositMethod?: string | null;
       depositTxRef?: string | null;
-      depositGatewayTxRef?: string | null;
       depositVerifiedAt?: Date | null;
       depositVerifiedById?: string | null;
       appliedOrderId?: string | null;
@@ -142,8 +139,7 @@ export class ReservationService {
         method,
         status: 'completed',
         reference: reservation.confirmationCode || codeLabel,
-        transactionRef:
-          reservation.depositTxRef || reservation.depositGatewayTxRef || codeLabel,
+        transactionRef: reservation.depositTxRef || codeLabel,
         verifiedById: staffId || reservation.depositVerifiedById || undefined,
         verifiedAt: reservation.depositVerifiedAt || new Date(),
         notes: `Table reservation deposit credit (${codeLabel})`,
@@ -938,13 +934,9 @@ export class ReservationService {
     reservationDate: string;
     guests: number;
     notes?: string;
-    paymentMode?: 'MANUAL_PROOF' | 'GATEWAY';
     paymentMethod?: 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER' | 'CARD';
     proofImageUrl?: string;
     transactionRef?: string;
-    provider?: GatewayProvider;
-    callbackUrl?: string;
-    returnUrl?: string;
   }) {
     if (!data.customerName?.trim() || !data.customerPhone?.trim()) {
       throw new ApiError(400, 'Full name and phone number are required');
@@ -960,25 +952,19 @@ export class ReservationService {
       throw new ApiError(400, 'Party size must be between 1 and 20 guests');
     }
 
-    const isGateway = data.paymentMode === 'GATEWAY';
-    const provider: GatewayProvider = data.provider || 'CHAPA';
     const cleanProof = data.proofImageUrl?.trim() || null;
     const cleanTxRef = data.transactionRef?.trim() || null;
 
-    if (!isGateway && !cleanProof && !cleanTxRef) {
+    if (!cleanProof && !cleanTxRef) {
       throw new ApiError(
         400,
         'Table reservation deposit proof or transaction reference is required'
       );
     }
 
-    const resolvedMethod = isGateway
-      ? provider === 'TELEBIRR_API'
-        ? 'TELEBIRR'
-        : provider === 'CBE_BIRR_API'
-        ? 'CBE_BIRR'
-        : 'CARD'
-      : ALLOWED_DEPOSIT_METHODS.includes((data.paymentMethod || 'TELEBIRR') as any)
+    const resolvedMethod = ALLOWED_DEPOSIT_METHODS.includes(
+      (data.paymentMethod || 'TELEBIRR') as any
+    )
       ? (data.paymentMethod as string)
       : 'TELEBIRR';
 
@@ -1063,27 +1049,6 @@ export class ReservationService {
       });
     });
 
-    let gateway: {
-      provider: GatewayProvider;
-      txRef: string;
-      sandbox: boolean;
-      checkoutUrl: string | null;
-    } | null = null;
-
-    if (isGateway) {
-      try {
-        gateway = await paymentGatewayService.initializeReservationCheckout(
-          reservation,
-          provider,
-          data.callbackUrl,
-          data.returnUrl
-        );
-      } catch (err) {
-        await prisma.reservation.delete({ where: { id: reservation.id } }).catch(() => {});
-        throw err;
-      }
-    }
-
     websocketService.emitReservationCreated(
       reservation,
       branch.id,
@@ -1096,11 +1061,7 @@ export class ReservationService {
         .catch(() => {});
     }
 
-    return {
-      ...reservation,
-      depositGatewayTxRef: gateway?.txRef || reservation.depositGatewayTxRef,
-      gateway,
-    };
+    return reservation;
   }
 
   /**
@@ -1249,10 +1210,6 @@ export class ReservationService {
 
       return { ...applied, orderId: order.id, customerId: order.customerId };
     });
-
-    if (result.settledInFull && result.customerId) {
-      loyaltyService.awardPointsForPaidOrder(result.orderId).catch(() => {});
-    }
 
     return result;
   }

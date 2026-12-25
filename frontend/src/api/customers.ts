@@ -108,25 +108,6 @@ export const customersApi = {
     return unwrapData(await apiClient.post(`/customers/${id}/loyalty-points`, { points, reason }));
   },
 
-  getLoyaltyHistory: async (id: string): Promise<any[]> => {
-    return unwrapData<any[]>(await apiClient.get(`/customers/${id}/loyalty-history`));
-  },
-
-  previewLoyaltyRedemption: async (
-    id: string,
-    points: number,
-    amount: number
-  ): Promise<{
-    pointsToRedeem: number;
-    discountAmount: number;
-    availablePoints: number;
-    redemptionRatio: number;
-  }> => {
-    return unwrapData(
-      await apiClient.get(`/customers/${id}/loyalty-preview?points=${points}&amount=${amount}`)
-    );
-  },
-
   createCustomer: async (data: CreateCustomerData): Promise<Customer> => {
     return unwrapData<Customer>(await apiClient.post('/customers', data));
   },

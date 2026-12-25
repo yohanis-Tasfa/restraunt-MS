@@ -1,7 +1,6 @@
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination';
-import { loyaltyService } from './loyalty.service';
 
 interface CreateCustomerData {
   firstName: string;
@@ -412,25 +411,12 @@ export class CustomerService {
       throw new ApiError(400, 'Insufficient loyalty points');
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
-      const saved = await tx.customer.update({
-        where: { id: customerId },
-        data: {
-          loyaltyPoints: newPoints,
-          notes: `${customer.notes || ''}\n${new Date().toISOString()}: ${data.reason} (${data.points > 0 ? '+' : ''}${data.points} points)`.trim(),
-        },
-      });
-
-      await tx.loyaltyTransaction.create({
-        data: {
-          customerId,
-          points: data.points,
-          type: 'ADJUSTED',
-          reason: data.reason,
-        },
-      });
-
-      return saved;
+    const updated = await prisma.customer.update({
+      where: { id: customerId },
+      data: {
+        loyaltyPoints: newPoints,
+        notes: `${customer.notes || ''}\n${new Date().toISOString()}: ${data.reason} (${data.points > 0 ? '+' : ''}${data.points} points)`.trim(),
+      },
     });
 
     return {
@@ -440,18 +426,6 @@ export class CustomerService {
       currentPoints: updated.loyaltyPoints,
       reason: data.reason,
     };
-  }
-
-  async getLoyaltyHistory(customerId: string) {
-    const customer = await prisma.customer.findUnique({ where: { id: customerId } });
-    if (!customer) {
-      throw new ApiError(404, 'Customer not found');
-    }
-    return loyaltyService.getCustomerHistory(customerId);
-  }
-
-  async previewLoyaltyRedemption(customerId: string, points: number, orderTotal: number) {
-    return loyaltyService.previewRedemption(customerId, points, orderTotal);
   }
 
   async getUpcomingBirthdays(restaurantId: string, days: number = 30) {

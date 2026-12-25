@@ -27,8 +27,6 @@ import {
   ACTIVE_TABLE_STORAGE_KEY,
 } from '../../api/customer-session';
 import { ordersApi, type PublicRestaurantConfig } from '../../api/orders';
-import { promosApi } from '../../api/promos';
-import { paymentsApi } from '../../api/payments';
 import { useCustomerCartStore } from '../../store/customerCartStore';
 import DeliveryLocationPicker, { type Coordinates } from './DeliveryLocationPicker';
 
@@ -39,7 +37,7 @@ interface LandingOrderModalProps {
   onOrderComplete: () => void;
 }
 
-type OrderMode = 'CHOOSE' | 'DINE_IN_PIN' | 'PREPAID_ONLINE' | 'GATEWAY_SANDBOX' | 'SUCCESS';
+type OrderMode = 'CHOOSE' | 'DINE_IN_PIN' | 'PREPAID_ONLINE' | 'SUCCESS';
 
 export default function LandingOrderModal({
   open,
@@ -68,26 +66,11 @@ export default function LandingOrderModal({
   const [deliveryCoords, setDeliveryCoords] = useState<Coordinates | null>(null);
   const [pickupTime, setPickupTime] = useState('ASAP (20-25 mins)');
   const [notes, setNotes] = useState('');
-  const [promoCodeInput, setPromoCodeInput] = useState('');
-  const [appliedPromo, setAppliedPromo] = useState<{ code: string; discountAmount: number } | null>(
-    null
-  );
-  const [isValidatingPromo, setIsValidatingPromo] = useState(false);
-  const [paymentMode, setPaymentMode] = useState<'MANUAL_PROOF' | 'GATEWAY'>('MANUAL_PROOF');
-  const [gatewayProvider, setGatewayProvider] = useState<'CHAPA' | 'TELEBIRR_API' | 'CBE_BIRR_API'>(
-    'CHAPA'
-  );
   const [paymentMethod, setPaymentMethod] = useState<'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER'>('TELEBIRR');
   const [transactionRef, setTransactionRef] = useState('');
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofPreview, setProofPreview] = useState<string>('');
   const [isSubmittingOnline, setIsSubmittingOnline] = useState(false);
-  const [sandboxSession, setSandboxSession] = useState<{
-    txRef: string;
-    provider: string;
-    total: number;
-  } | null>(null);
-  const [isSimulatingWebhook, setIsSimulatingWebhook] = useState(false);
 
   // Created tracking result
   const [createdOrder, setCreatedOrder] = useState<any>(null);
@@ -114,27 +97,7 @@ export default function LandingOrderModal({
   const deliveryFee = fulfillment === 'DELIVERY' ? (config?.deliveryFee ?? 100) : 0;
   const taxAmount = subtotal * (taxRate / 100);
   const vatAmount = subtotal * (vatRate / 100);
-  const promoDiscount = appliedPromo?.discountAmount ?? 0;
-  const onlineTotal = Math.max(0, subtotal + taxAmount + vatAmount + deliveryFee - promoDiscount);
-
-  const handleApplyPromo = async () => {
-    const clean = promoCodeInput.trim().toUpperCase();
-    if (!clean) {
-      setAppliedPromo(null);
-      return;
-    }
-    setIsValidatingPromo(true);
-    try {
-      const res = await promosApi.validatePromo(clean, subtotal, config?.id);
-      setAppliedPromo({ code: res.promo.code || clean, discountAmount: res.discountAmount });
-      toast.success(`Promo "${clean}" applied (-${res.discountAmount.toFixed(2)} ETB)`);
-    } catch (err: any) {
-      setAppliedPromo(null);
-      toast.error(err?.response?.data?.message || 'Invalid promo code');
-    } finally {
-      setIsValidatingPromo(false);
-    }
-  };
+  const onlineTotal = Math.max(0, subtotal + taxAmount + vatAmount + deliveryFee);
 
   const handleJoinTableByPin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,7 +209,7 @@ export default function LandingOrderModal({
       toast.error('Please enter your delivery address');
       return;
     }
-    if (paymentMode === 'MANUAL_PROOF' && !proofFile && !transactionRef.trim()) {
+    if (!proofFile && !transactionRef.trim()) {
       toast.error('Please upload your transfer screenshot or enter the transaction reference');
       return;
     }
@@ -254,12 +217,11 @@ export default function LandingOrderModal({
     setIsSubmittingOnline(true);
     try {
       let proofImageUrl: string | undefined;
-      if (paymentMode === 'MANUAL_PROOF' && proofFile) {
+      if (proofFile) {
         const uploaded = await ordersApi.uploadPublicProof(proofFile);
         proofImageUrl = uploaded.url;
       }
 
-      const trackingRedirect = `${window.location.origin}/track`;
       const order: any = await ordersApi.createPublicPrepaid({
         type: fulfillment,
         branchId: config?.mainBranch?.id,
@@ -270,7 +232,6 @@ export default function LandingOrderModal({
         deliveryLongitude: fulfillment === 'DELIVERY' ? deliveryCoords?.longitude : undefined,
         pickupTime: fulfillment === 'TAKEAWAY' ? pickupTime : undefined,
         notes: notes.trim() || undefined,
-        promoCode: appliedPromo?.code,
         items: cart.map((item) => ({
           menuItemId: item.menuItemId,
           quantity: item.quantity,
@@ -280,40 +241,13 @@ export default function LandingOrderModal({
           addons: item.addons,
           notes: item.notes,
         })),
-        paymentMethod:
-          paymentMode === 'GATEWAY'
-            ? gatewayProvider === 'TELEBIRR_API'
-              ? 'TELEBIRR'
-              : gatewayProvider === 'CBE_BIRR_API'
-              ? 'CBE_BIRR'
-              : 'CARD'
-            : paymentMethod,
+        paymentMethod,
         proofImageUrl,
-        transactionRef: paymentMode === 'MANUAL_PROOF' ? transactionRef.trim() || undefined : undefined,
-        paymentMode,
-        provider: paymentMode === 'GATEWAY' ? gatewayProvider : undefined,
-        returnUrl: trackingRedirect,
+        transactionRef: transactionRef.trim() || undefined,
       });
 
       setCreatedOrder(order);
       onOrderComplete();
-
-      if (paymentMode === 'GATEWAY' && order.gateway) {
-        if (order.gateway.checkoutUrl) {
-          toast.success('Redirecting to payment gateway...');
-          window.location.href = order.gateway.checkoutUrl;
-          return;
-        }
-        setSandboxSession({
-          txRef: order.gateway.txRef,
-          provider: order.gateway.provider,
-          total: Number(order.total || onlineTotal),
-        });
-        setMode('GATEWAY_SANDBOX');
-        toast.success('Gateway checkout initialized (Sandbox Mode)');
-        return;
-      }
-
       setMode('SUCCESS');
       toast.success('Order submitted! Cashier will verify payment shortly.');
     } catch (error: any) {
@@ -323,38 +257,9 @@ export default function LandingOrderModal({
     }
   };
 
-  const handleSandboxOutcome = async (outcome: 'success' | 'failed') => {
-    if (!sandboxSession) return;
-    setIsSimulatingWebhook(true);
-    try {
-      const res = await paymentsApi.simulateSandboxWebhook(
-        sandboxSession.txRef,
-        outcome,
-        sandboxSession.provider
-      );
-      if (outcome === 'success') {
-        setCreatedOrder((prev: any) =>
-          prev ? { ...prev, paymentStatus: 'PAID', status: res.status || 'PENDING' } : prev
-        );
-        toast.success('Webhook verified payment! Order fired straight to Kitchen.');
-        setMode('SUCCESS');
-      } else {
-        toast.error('Gateway reported payment failure. Order stays awaiting verification.');
-        setMode('SUCCESS');
-      }
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Webhook simulation failed');
-    } finally {
-      setIsSimulatingWebhook(false);
-    }
-  };
-
   const resetAndClose = () => {
     setCreatedOrder(null);
     setDeliveryCoords(null);
-    setAppliedPromo(null);
-    setPromoCodeInput('');
-    setSandboxSession(null);
     setMode('CHOOSE');
     onClose();
   };
@@ -651,25 +556,6 @@ export default function LandingOrderModal({
                 />
               </div>
 
-              {/* Promo Code Input */}
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Promo code (e.g. WELCOME10)"
-                  value={promoCodeInput}
-                  onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
-                  className="flex-1 px-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white font-mono uppercase focus:border-[#00e676] focus:outline-none"
-                />
-                <Button
-                  type="button"
-                  onClick={handleApplyPromo}
-                  disabled={isValidatingPromo}
-                  className="px-3.5 bg-[#083a26] hover:bg-[#0c5337] text-[#00e676] border border-[#145d3e] font-bold rounded-xl cursor-pointer text-xs"
-                >
-                  {isValidatingPromo ? 'Checking...' : appliedPromo ? 'Update' : 'Apply'}
-                </Button>
-              </div>
-
               {/* Transparent Price Breakdown */}
               <div className="p-3 rounded-xl bg-[#083a26] border border-[#145d3e] space-y-1">
                 <div className="flex justify-between text-white/70">
@@ -690,146 +576,89 @@ export default function LandingOrderModal({
                     <span>{deliveryFee.toFixed(2)} ETB</span>
                   </div>
                 )}
-                {promoDiscount > 0 && (
-                  <div className="flex justify-between text-[#00e676] font-bold">
-                    <span>Promo ({appliedPromo?.code})</span>
-                    <span>-{promoDiscount.toFixed(2)} ETB</span>
-                  </div>
-                )}
                 <div className="flex justify-between text-sm font-extrabold text-white pt-1.5 border-t border-[#145d3e]">
                   <span>Total to Pre-Pay</span>
                   <span className="text-[#00e676]">{onlineTotal.toFixed(2)} ETB</span>
                 </div>
               </div>
 
-              {/* Payment Mode Switcher */}
+              {/* Pre-Payment Transfer Box */}
               <div className="p-3 rounded-xl bg-[#083a26] border border-[#145d3e] space-y-2.5">
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMode('MANUAL_PROOF')}
-                    className={`py-2 px-2.5 rounded-lg font-bold text-[11px] cursor-pointer border ${
-                      paymentMode === 'MANUAL_PROOF'
-                        ? 'bg-[#00e676] text-[#032314] border-[#00e676]'
-                        : 'bg-[#031d13] text-white/75 border-[#145d3e]'
-                    }`}
-                  >
-                    Upload Transfer Proof
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMode('GATEWAY')}
-                    className={`py-2 px-2.5 rounded-lg font-bold text-[11px] cursor-pointer border ${
-                      paymentMode === 'GATEWAY'
-                        ? 'bg-[#00e676] text-[#032314] border-[#00e676]'
-                        : 'bg-[#031d13] text-white/75 border-[#145d3e]'
-                    }`}
-                  >
-                    Instant Gateway (Chapa / API)
-                  </button>
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <span className="font-bold text-white uppercase tracking-wider text-[11px]">
+                    Transfer Method
+                  </span>
+                  <div className="flex gap-1.5">
+                    {(['TELEBIRR', 'CBE_BIRR', 'BANK_TRANSFER'] as const).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setPaymentMethod(m)}
+                        className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer ${
+                          paymentMethod === m
+                            ? 'bg-[#00e676] text-[#032314]'
+                            : 'bg-[#042417] text-white/70 border border-[#145d3e]'
+                        }`}
+                      >
+                        {m.replace('_', ' ')}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                {paymentMode === 'GATEWAY' ? (
-                  <div className="space-y-2">
-                    <div className="flex gap-1.5 flex-wrap">
-                      {(['CHAPA', 'TELEBIRR_API', 'CBE_BIRR_API'] as const).map((prov) => (
-                        <button
-                          key={prov}
-                          type="button"
-                          onClick={() => setGatewayProvider(prov)}
-                          className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer ${
-                            gatewayProvider === prov
-                              ? 'bg-[#00e676] text-[#032314]'
-                              : 'bg-[#031d13] text-white/70 border border-[#145d3e]'
-                          }`}
-                        >
-                          {prov.replace('_', ' ')}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="text-[11px] text-white/75 bg-[#031d13] p-2.5 rounded-lg border border-[#145d3e]">
-                      Automated webhook confirmation sends your order straight to Kitchen without waiting for manual review.
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <span className="font-bold text-white uppercase tracking-wider text-[11px]">
-                        Transfer Method
-                      </span>
-                      <div className="flex gap-1.5">
-                        {(['TELEBIRR', 'CBE_BIRR', 'BANK_TRANSFER'] as const).map((m) => (
-                          <button
-                            key={m}
-                            type="button"
-                            onClick={() => setPaymentMethod(m)}
-                            className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer ${
-                              paymentMethod === m
-                                ? 'bg-[#00e676] text-[#032314]'
-                                : 'bg-[#042417] text-white/70 border border-[#145d3e]'
-                            }`}
-                          >
-                            {m.replace('_', ' ')}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                <div className="p-2.5 rounded-lg bg-[#031d13] border border-[#145d3e] text-white/85">
+                  {paymentMethod === 'TELEBIRR' && (
+                    <p>Send <strong>{onlineTotal.toFixed(2)} ETB</strong> to Telebirr Merchant: <strong className="text-[#00e676]">0911-123-456</strong> (Yoni Restaurant)</p>
+                  )}
+                  {paymentMethod === 'CBE_BIRR' && (
+                    <p>Send <strong>{onlineTotal.toFixed(2)} ETB</strong> to CBE Birr: <strong className="text-[#00e676]">0911-123-456</strong> (Yoni Restaurant)</p>
+                  )}
+                  {paymentMethod === 'BANK_TRANSFER' && (
+                    <p>Transfer <strong>{onlineTotal.toFixed(2)} ETB</strong> to CBE Account: <strong className="text-[#00e676]">1000-4829-19204</strong> (Yoni Restaurant)</p>
+                  )}
+                </div>
 
-                    <div className="p-2.5 rounded-lg bg-[#031d13] border border-[#145d3e] text-white/85">
-                      {paymentMethod === 'TELEBIRR' && (
-                        <p>Send <strong>{onlineTotal.toFixed(2)} ETB</strong> to Telebirr Merchant: <strong className="text-[#00e676]">0911-123-456</strong> (Yoni Restaurant)</p>
-                      )}
-                      {paymentMethod === 'CBE_BIRR' && (
-                        <p>Send <strong>{onlineTotal.toFixed(2)} ETB</strong> to CBE Birr: <strong className="text-[#00e676]">0911-123-456</strong> (Yoni Restaurant)</p>
-                      )}
-                      {paymentMethod === 'BANK_TRANSFER' && (
-                        <p>Transfer <strong>{onlineTotal.toFixed(2)} ETB</strong> to CBE Account: <strong className="text-[#00e676]">1000-4829-19204</strong> (Yoni Restaurant)</p>
-                      )}
-                    </div>
+                <input
+                  type="text"
+                  placeholder="Transaction Reference # (or upload screenshot below)"
+                  value={transactionRef}
+                  onChange={(e) => setTransactionRef(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white font-mono focus:border-[#00e676] focus:outline-none"
+                />
 
-                    <input
-                      type="text"
-                      placeholder="Transaction Reference # (or upload screenshot below)"
-                      value={transactionRef}
-                      onChange={(e) => setTransactionRef(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white font-mono focus:border-[#00e676] focus:outline-none"
-                    />
-
-                    <div>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        className="hidden"
-                        id="public-proof-file"
-                      />
-                      {!proofPreview ? (
-                        <label
-                          htmlFor="public-proof-file"
-                          className="flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-[#145d3e] hover:border-[#00e676] bg-[#031d13] cursor-pointer text-white/80"
-                        >
-                          <Upload className="w-4 h-4 text-[#00e676]" />
-                          <span>Upload Payment Screenshot (Optional if Ref entered)</span>
-                        </label>
-                      ) : (
-                        <div className="relative">
-                          <img src={proofPreview} alt="Proof" className="w-full max-h-36 object-cover rounded-xl border border-[#00e676]" />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProofFile(null);
-                              setProofPreview('');
-                            }}
-                            className="absolute top-1.5 right-1.5 p-1 rounded-full bg-red-600 text-white cursor-pointer"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      )}
+                <div>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="hidden"
+                    id="public-proof-file"
+                  />
+                  {!proofPreview ? (
+                    <label
+                      htmlFor="public-proof-file"
+                      className="flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-[#145d3e] hover:border-[#00e676] bg-[#031d13] cursor-pointer text-white/80"
+                    >
+                      <Upload className="w-4 h-4 text-[#00e676]" />
+                      <span>Upload Payment Screenshot (Optional if Ref entered)</span>
+                    </label>
+                  ) : (
+                    <div className="relative">
+                      <img src={proofPreview} alt="Proof" className="w-full max-h-36 object-cover rounded-xl border border-[#00e676]" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProofFile(null);
+                          setProofPreview('');
+                        }}
+                        className="absolute top-1.5 right-1.5 p-1 rounded-full bg-red-600 text-white cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                  </>
-                )}
+                  )}
+                </div>
               </div>
 
               <Button
@@ -842,53 +671,12 @@ export default function LandingOrderModal({
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     Processing Order...
                   </>
-                ) : paymentMode === 'GATEWAY' ? (
-                  `Continue to ${gatewayProvider.replace('_', ' ')} (${onlineTotal.toFixed(2)} ETB)`
                 ) : (
                   `Submit Pre-Paid Order (${onlineTotal.toFixed(2)} ETB)`
                 )}
               </Button>
             </form>
           </>
-        )}
-
-        {mode === 'GATEWAY_SANDBOX' && sandboxSession && (
-          <div className="py-3 space-y-4 text-center">
-            <DialogHeader>
-              <DialogTitle className="text-lg font-bold text-white text-center">
-                {sandboxSession.provider.replace('_', ' ')} Sandbox Checkout
-              </DialogTitle>
-              <DialogDescription className="text-xs text-white/70 text-center">
-                No live merchant secret configured — complete sandbox webhook simulation to confirm your order automatically.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="p-4 rounded-2xl bg-[#083a26] border border-[#145d3e] space-y-1.5">
-              <p className="text-[11px] uppercase tracking-wider text-white/60">Gateway Reference</p>
-              <p className="text-sm font-mono font-bold text-[#00e676]">{sandboxSession.txRef}</p>
-              <p className="text-2xl font-extrabold text-white pt-1">
-                {sandboxSession.total.toFixed(2)} ETB
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <Button
-                type="button"
-                disabled={isSimulatingWebhook}
-                onClick={() => handleSandboxOutcome('success')}
-                className="flex-1 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold rounded-xl cursor-pointer"
-              >
-                {isSimulatingWebhook ? 'Verifying Webhook...' : 'Simulate Payment Success'}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isSimulatingWebhook}
-                onClick={() => handleSandboxOutcome('failed')}
-                className="border-rose-500/50 text-rose-300 hover:bg-rose-500/15 hover:text-white rounded-xl cursor-pointer"
-              >
-                Simulate Failed
-              </Button>
-            </div>
-          </div>
         )}
 
         {mode === 'SUCCESS' && createdOrder && (

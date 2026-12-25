@@ -31,7 +31,6 @@ export const SettingKeys = {
   // Payment Settings
   PAYMENT_METHODS: 'payment.methods',
   PAYMENT_GATEWAY: 'payment.gateway',
-  PAYMENT_GATEWAY_TEST_MODE: 'payment.gatewayTestMode',
   TELEBIRR_ENABLED: 'payment.telebirr.enabled',
   CBE_BIRR_ENABLED: 'payment.cbeBirr.enabled',
 
@@ -285,8 +284,7 @@ export class SettingService {
 
       // Payment Settings
       [SettingKeys.PAYMENT_METHODS]: ['CASH', 'CARD', 'MOBILE', 'TELEBIRR', 'CBE_BIRR'],
-      [SettingKeys.PAYMENT_GATEWAY]: 'CHAPA',
-      [SettingKeys.PAYMENT_GATEWAY_TEST_MODE]: true,
+      [SettingKeys.PAYMENT_GATEWAY]: null,
       [SettingKeys.TELEBIRR_ENABLED]: true,
       [SettingKeys.CBE_BIRR_ENABLED]: true,
 

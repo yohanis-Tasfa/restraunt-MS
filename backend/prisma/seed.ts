@@ -463,27 +463,6 @@ async function main() {
     }
   }
 
-  // Create starter Promo Code
-  const existingPromo = await prisma.promoCode.findUnique({
-    where: { code: 'WELCOME10' },
-  });
-
-  if (!existingPromo) {
-    await prisma.promoCode.create({
-      data: {
-        code: 'WELCOME10',
-        description: '10% welcome discount on orders over 200 ETB (up to 250 ETB off)',
-        discountType: 'PERCENTAGE',
-        discountValue: 10,
-        minOrderAmount: 200,
-        maxDiscountAmount: 250,
-        isActive: true,
-        restaurantId: restaurant.id,
-      },
-    });
-    console.log('✅ Created starter promo code: WELCOME10');
-  }
-
   console.log('\n✅ Database seeding completed successfully!');
   console.log('\n📝 Summary:');
   console.log('   - 6 Roles created (Owner, Manager, Cashier, Kitchen Staff, Waiter, Driver)');

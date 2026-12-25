@@ -65,12 +65,6 @@ router.put('/:id', authorize('orders.update'), orderController.update);
 // Update order status (Cashier+, Kitchen Staff can also update)
 router.patch('/:id/status', authorize('orders.update'), orderController.updateStatus);
 
-// Update individual order item status for persisted KDS progress
-router.patch('/:id/items/:itemId/status', authorize('orders.update'), orderController.updateOrderItemStatus);
-
-// Fire held course to Kitchen
-router.post('/:id/fire-course', authorize('orders.update'), orderController.fireCourse);
-
 // Split bill by selected items onto a separate child check
 router.post('/:id/split', authorize('orders.update', 'payments.create', 'Cashier', 'Waiter', 'Manager', 'Owner'), orderController.splitOrder);
 

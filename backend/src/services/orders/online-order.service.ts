@@ -4,9 +4,6 @@ import { ApiError } from '../../utils/ApiError';
 import type { CreateOnlinePrepaidOrderData } from '../../types/order.types';
 import { websocketService } from '../websocket.service';
 import { InventoryService } from '../inventory.service';
-import { promoCodeService } from '../promo-code.service';
-import { loyaltyService } from '../loyalty.service';
-import { paymentGatewayService, type GatewayProvider } from '../payment-gateway.service';
 import {
   calculateCharges,
   generateOrderNumber,
@@ -34,8 +31,7 @@ async function findOrderByTrackingCode(tokenOrOrderNumber: string) {
 
 export class OnlineOrderService {
   /**
-   * Creates a public pre-paid takeaway or delivery order awaiting cashier verification
-   * or gateway webhook settlement.
+   * Creates a public pre-paid takeaway or delivery order awaiting cashier verification.
    */
   async createOnlinePrepaidOrder(data: CreateOnlinePrepaidOrderData) {
     if (!data.customerName?.trim() || !data.customerPhone?.trim()) {
@@ -46,8 +42,7 @@ export class OnlineOrderService {
       throw new ApiError(400, 'Delivery address is required for delivery orders');
     }
 
-    const isGatewayMode = data.paymentMode === 'GATEWAY';
-    if (!isGatewayMode && !data.proofImageUrl && !data.transactionRef?.trim()) {
+    if (!data.proofImageUrl && !data.transactionRef?.trim()) {
       throw new ApiError(
         400,
         'Please provide either a payment screenshot or transaction reference number'
@@ -120,60 +115,15 @@ export class OnlineOrderService {
         });
       }
 
-      let promoCodeId: string | null = null;
-      let promoCodeText: string | null = null;
-      let promoDiscount = 0;
-
-      if (data.promoCode?.trim()) {
-        const consumed = await promoCodeService.consumePromoInTx(
-          tx,
-          data.promoCode,
-          subtotal,
-          branch.restaurantId
-        );
-        promoCodeId = consumed.promoCodeId;
-        promoCodeText = consumed.code;
-        promoDiscount = consumed.discountAmount;
-      }
-
-      const chargesBeforeLoyalty = calculateCharges(
-        subtotal,
-        branch.restaurant,
-        data.type,
-        deliveryFee,
-        promoDiscount
-      );
-
-      let loyaltyPointsUsed = 0;
-      let loyaltyDiscount = 0;
-      if (data.loyaltyPointsToRedeem && data.loyaltyPointsToRedeem > 0) {
-        const redeemed = await loyaltyService.redeemPointsInTx(
-          tx,
-          customer.id,
-          data.loyaltyPointsToRedeem,
-          chargesBeforeLoyalty.total,
-          orderNumber
-        );
-        loyaltyPointsUsed = redeemed.pointsUsed;
-        loyaltyDiscount = redeemed.discountAmount;
-      }
-
-      const totalDiscount = Math.round((promoDiscount + loyaltyDiscount) * 100) / 100;
       const { tax, vat, serviceCharge, total } = calculateCharges(
         subtotal,
         branch.restaurant,
         data.type,
         deliveryFee,
-        totalDiscount
+        0
       );
 
-      const resolvedMethod =
-        data.paymentMethod ||
-        (data.provider === 'TELEBIRR_API'
-          ? 'TELEBIRR'
-          : data.provider === 'CBE_BIRR_API'
-          ? 'CBE_BIRR'
-          : 'CARD');
+      const resolvedMethod = data.paymentMethod || 'TELEBIRR';
 
       return tx.order.create({
         data: {
@@ -191,15 +141,11 @@ export class OnlineOrderService {
           deliveryMapUrl: resolvedMapUrl,
           pickupTime: data.pickupTime?.trim() || `~${maxPrepTime + 10} mins`,
           deliveryFee,
-          promoCodeId,
-          promoCodeText,
-          loyaltyPointsUsed,
-          loyaltyDiscount,
           subtotal,
           tax,
           vat,
           serviceCharge,
-          discount: totalDiscount,
+          discount: 0,
           total,
           notes: data.notes,
           paymentStatus: 'UNPAID',
@@ -212,11 +158,7 @@ export class OnlineOrderService {
               proofImageUrl: data.proofImageUrl,
               transactionRef: data.transactionRef?.trim(),
               status: 'pending_verification',
-              gatewayProvider: isGatewayMode ? data.provider || 'CHAPA' : null,
-              gatewayStatus: isGatewayMode ? 'INITIALIZED' : null,
-              notes: isGatewayMode
-                ? `Online gateway ${data.type} order (${data.customerName.trim()})`
-                : `Online pre-paid ${data.type} order (${data.customerName.trim()})`,
+              notes: `Online pre-paid ${data.type} order (${data.customerName.trim()})`,
             },
           },
         },
@@ -231,25 +173,6 @@ export class OnlineOrderService {
         },
       });
     });
-
-    if (isGatewayMode) {
-      const provider: GatewayProvider = data.provider || 'CHAPA';
-      const gateway = await paymentGatewayService.initializeCheckout(
-        order,
-        provider,
-        data.callbackUrl,
-        data.returnUrl
-      );
-
-      websocketService.emitOrderStatusUpdated(order, branch.id, branch.restaurantId);
-
-      return {
-        ...order,
-        gatewayTxRef: gateway.txRef,
-        gateway,
-        estimatedPrepMinutes: maxPrepTime + 10,
-      };
-    }
 
     websocketService.emitOrderStatusUpdated(order, branch.id, branch.restaurantId);
 
@@ -342,10 +265,6 @@ export class OnlineOrderService {
     });
 
     if (approved) {
-      loyaltyService.awardPointsForPaidOrder(updated.id).catch((err) => {
-        console.error(`[OrderService] Failed to award loyalty points for ${updated.orderNumber}:`, err);
-      });
-
       inventoryService.tryAutoDeductForOrder(updated.id).catch((err) => {
         console.error(
           `[OrderService] Auto inventory deduction failed for verified ${updated.orderNumber}:`,
@@ -402,8 +321,6 @@ export class OnlineOrderService {
             status: true,
             transactionRef: true,
             verifiedAt: true,
-            gatewayProvider: true,
-            gatewayStatus: true,
           },
           orderBy: { createdAt: 'desc' },
           take: 1,
@@ -419,7 +336,6 @@ export class OnlineOrderService {
       id: order.id,
       orderNumber: order.orderNumber,
       trackingToken: order.trackingToken,
-      gatewayTxRef: order.gatewayTxRef,
       type: order.type,
       status: order.status,
       paymentStatus: order.paymentStatus,
@@ -437,8 +353,6 @@ export class OnlineOrderService {
       deliveryIssueAt: order.deliveryIssueAt,
       deliveryIssueResolved: order.deliveryIssueResolved,
       completedAt: order.completedAt,
-      promoCodeText: order.promoCodeText,
-      loyaltyPointsEarned: order.loyaltyPointsEarned,
       discount: order.discount,
       subtotal: order.subtotal,
       tax: order.tax,

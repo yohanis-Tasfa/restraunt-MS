@@ -79,8 +79,6 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     notes,
     specialInstructions,
     discount,
-    promoCode,
-    loyaltyPointsToRedeem,
     paymentMethod,
     paymentStatus,
     callId,
@@ -106,11 +104,6 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
       notes,
       specialInstructions,
       discount: discount !== undefined && discount !== '' ? parseFloat(discount) : undefined,
-      promoCode: promoCode ? String(promoCode) : undefined,
-      loyaltyPointsToRedeem:
-        loyaltyPointsToRedeem !== undefined && loyaltyPointsToRedeem !== ''
-          ? parseInt(loyaltyPointsToRedeem, 10)
-          : undefined,
       paymentMethod,
       paymentStatus,
       callId,
@@ -225,31 +218,6 @@ export const updateStatus = asyncHandler(async (req: Request, res: Response) => 
   res.status(200).json(
     new ApiResponse(200, order, `Order status updated to ${status}`)
   );
-});
-
-export const updateOrderItemStatus = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id as string;
-  const itemId = req.params.itemId as string;
-  const { status } = req.body;
-
-  if (!status) {
-    throw new ApiError(400, 'Item status is required');
-  }
-
-  const item = await orderService.updateOrderItemStatus(id, itemId, status);
-  res.status(200).json(new ApiResponse(200, item, `Order item updated to ${status}`));
-});
-
-export const fireCourse = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id as string;
-  const { course } = req.body;
-
-  if (!course) {
-    throw new ApiError(400, 'Course is required');
-  }
-
-  const result = await orderService.fireCourse(id, course);
-  res.status(200).json(new ApiResponse(200, result, `${course} course fired to kitchen`));
 });
 
 export const splitOrder = asyncHandler(async (req: Request, res: Response) => {

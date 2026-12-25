@@ -15,9 +15,7 @@ import { useAuthStore } from '../../store/authStore';
 import { ordersApi, OrderType, type CreateOrderData } from '../../api/orders';
 import { tablesApi } from '../../api/tables';
 import { waiterCallsApi } from '../../api/waiter-calls';
-import { customersApi, type Customer } from '../../api/customers';
-import { promosApi } from '../../api/promos';
-import { CreditCard, Banknote, Smartphone, Printer, CheckCircle, Utensils, Award, Tag } from 'lucide-react';
+import { CreditCard, Banknote, Smartphone, Printer, CheckCircle, Utensils } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface CheckoutDialogProps {
@@ -55,13 +53,6 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
   const [pickupTime, setPickupTime] = useState<string>('');
   const [deliveryFeeInput, setDeliveryFeeInput] = useState<string>('100');
   const [discountInput, setDiscountInput] = useState<string>('');
-  const [selectedCustomerId, setSelectedCustomerId] = useState<string>('');
-  const [loyaltyPointsInput, setLoyaltyPointsInput] = useState<string>('');
-  const [loyaltyDiscountPreview, setLoyaltyDiscountPreview] = useState<number>(0);
-  const [promoCodeInput, setPromoCodeInput] = useState<string>('');
-  const [appliedPromo, setAppliedPromo] = useState<{ code: string; discountAmount: number } | null>(null);
-  const [isValidatingPromo, setIsValidatingPromo] = useState<boolean>(false);
-  const [courseMode, setCourseMode] = useState<'FIRE_ALL' | 'HOLD_MAINS_DESSERTS'>('FIRE_ALL');
   const [orderNotes, setOrderNotes] = useState<string>('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderNumber, setOrderNumber] = useState<string>('');
@@ -75,16 +66,6 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
   });
 
   const tables = tablesResponse?.data || [];
-
-  const { data: customersResp } = useQuery({
-    queryKey: ['checkout-customers', user?.restaurant?.id],
-    queryFn: () =>
-      customersApi.getCustomers({ restaurantId: user?.restaurant?.id, limit: 150 }),
-    enabled: open && !!user?.restaurant?.id,
-  });
-
-  const customersList: Customer[] = customersResp?.data || [];
-  const selectedCustomer = customersList.find((c) => c.id === selectedCustomerId);
 
   const userRole = user?.role?.name || '';
   const isWaiter = userRole === 'Waiter';
@@ -158,43 +139,9 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
     },
   });
 
-  const parsedManualDiscount = Math.max(0, parseFloat(discountInput) || 0);
-  const parsedPromoDiscount = appliedPromo?.discountAmount ?? 0;
-  const parsedLoyaltyPoints = Math.max(0, parseInt(loyaltyPointsInput, 10) || 0);
-  const parsedDiscount = parsedManualDiscount + parsedPromoDiscount + loyaltyDiscountPreview;
+  const parsedDiscount = Math.max(0, parseFloat(discountInput) || 0);
   const parsedDeliveryFee =
     orderType === OrderType.DELIVERY ? Math.max(0, parseFloat(deliveryFeeInput) || 0) : 0;
-
-  useEffect(() => {
-    if (!selectedCustomerId || parsedLoyaltyPoints <= 0) {
-      setLoyaltyDiscountPreview(0);
-      return;
-    }
-    const maxCap = Math.max(0, getTotal(orderType, parsedManualDiscount + parsedPromoDiscount) + parsedDeliveryFee);
-    customersApi
-      .previewLoyaltyRedemption(selectedCustomerId, parsedLoyaltyPoints, maxCap)
-      .then((res) => setLoyaltyDiscountPreview(res.discountAmount || 0))
-      .catch(() => setLoyaltyDiscountPreview(0));
-  }, [selectedCustomerId, parsedLoyaltyPoints, orderType, parsedManualDiscount, parsedPromoDiscount, parsedDeliveryFee]);
-
-  const handleApplyPromo = async () => {
-    const clean = promoCodeInput.trim().toUpperCase();
-    if (!clean) {
-      setAppliedPromo(null);
-      return;
-    }
-    setIsValidatingPromo(true);
-    try {
-      const res = await promosApi.validatePromo(clean, getSubtotal(), user?.restaurant?.id);
-      setAppliedPromo({ code: res.promo.code || clean, discountAmount: res.discountAmount });
-      toast.success(`Promo "${clean}" applied (-${res.discountAmount.toFixed(2)} ብር)`);
-    } catch (err: any) {
-      setAppliedPromo(null);
-      toast.error(err?.response?.data?.message || 'Invalid promo code');
-    } finally {
-      setIsValidatingPromo(false);
-    }
-  };
 
   const handlePlaceOrder = () => {
     if (orderType === OrderType.DINE_IN && !selectedTable) {
@@ -213,47 +160,27 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
       type: orderType,
       branchId: user?.branch?.id || '',
       tableId: orderType === OrderType.DINE_IN ? selectedTable : undefined,
-      customerId: selectedCustomerId || undefined,
-      customerName:
-        orderType !== OrderType.DINE_IN && customerName.trim()
-          ? customerName.trim()
-          : selectedCustomer
-          ? `${selectedCustomer.firstName} ${selectedCustomer.lastName}`.trim()
-          : undefined,
-      customerPhone:
-        orderType !== OrderType.DINE_IN && customerPhone.trim()
-          ? customerPhone.trim()
-          : selectedCustomer?.phone || undefined,
+      customerName: orderType !== OrderType.DINE_IN && customerName.trim() ? customerName.trim() : undefined,
+      customerPhone: orderType !== OrderType.DINE_IN && customerPhone.trim() ? customerPhone.trim() : undefined,
       deliveryAddress: orderType === OrderType.DELIVERY && deliveryAddress.trim() ? deliveryAddress.trim() : undefined,
       pickupTime: orderType === OrderType.TAKEAWAY && pickupTime.trim() ? pickupTime.trim() : undefined,
       deliveryFee: parsedDeliveryFee > 0 ? parsedDeliveryFee : undefined,
-      discount: parsedManualDiscount > 0 ? parsedManualDiscount : undefined,
-      promoCode: appliedPromo?.code,
-      loyaltyPointsToRedeem: parsedLoyaltyPoints > 0 ? parsedLoyaltyPoints : undefined,
+      discount: parsedDiscount > 0 ? parsedDiscount : undefined,
       notes: orderNotes.trim() || undefined,
-      items: items.map((item) => {
-        const defaultCourse = (item.menuItem as any)?.defaultCourse || 'MAIN';
-        const isHeldCourse =
-          orderType === OrderType.DINE_IN &&
-          courseMode === 'HOLD_MAINS_DESSERTS' &&
-          ['MAIN', 'DESSERT'].includes(defaultCourse);
-        return {
-          menuItemId: item.menuItemId,
-          quantity: item.quantity,
-          price: item.unitPrice,
-          variantId: item.variantId,
-          variantName: item.variant?.name,
-          addonIds: item.addons?.map((a) => a.addonId).filter(Boolean),
-          addons: item.addons?.map((a) => ({
-            id: a.addonId,
-            name: a.addon.name,
-            price: a.price,
-          })),
-          notes: item.specialInstructions,
-          course: defaultCourse,
-          isCourseFired: !isHeldCourse,
-        };
-      }),
+      items: items.map((item) => ({
+        menuItemId: item.menuItemId,
+        quantity: item.quantity,
+        price: item.unitPrice,
+        variantId: item.variantId,
+        variantName: item.variant?.name,
+        addonIds: item.addons?.map((a) => a.addonId).filter(Boolean),
+        addons: item.addons?.map((a) => ({
+          id: a.addonId,
+          name: a.addon.name,
+          price: a.price,
+        })),
+        notes: item.specialInstructions,
+      })),
       // For dine-in, create order WITHOUT payment (traditional restaurant)
       // For takeaway/delivery, payment is settled immediately
       paymentMethod: orderType === OrderType.DINE_IN ? undefined : paymentMethod,
@@ -277,12 +204,6 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
       setPickupTime('');
       setDeliveryFeeInput('100');
       setDiscountInput('');
-      setSelectedCustomerId('');
-      setLoyaltyPointsInput('');
-      setLoyaltyDiscountPreview(0);
-      setPromoCodeInput('');
-      setAppliedPromo(null);
-      setCourseMode('FIRE_ALL');
       setOrderNotes('');
     }
     onOpenChange(false);
@@ -485,115 +406,6 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
               )}
             </div>
           )}
-
-          {/* Loyalty Customer & Promo Code + Course Firing */}
-          <div className="p-3 rounded-lg bg-gray-50 dark:bg-[#071a12] border border-gray-200 dark:border-[#143225] space-y-2.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-1">
-                  <Award className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
-                  Loyalty Customer (Optional)
-                </label>
-                <select
-                  value={selectedCustomerId}
-                  onChange={(e) => {
-                    setSelectedCustomerId(e.target.value);
-                    setLoyaltyPointsInput('');
-                    setLoyaltyDiscountPreview(0);
-                  }}
-                  className="w-full px-2.5 py-1.5 text-xs rounded-md border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#091a13] text-gray-900 dark:text-white"
-                >
-                  <option value="">Walk-in / Guest</option>
-                  {customersList.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.firstName} {c.lastName} ({c.loyaltyPoints} pts)
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-1">
-                  <Tag className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
-                  Promo Code
-                </label>
-                <div className="flex gap-1.5">
-                  <input
-                    type="text"
-                    value={promoCodeInput}
-                    onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
-                    placeholder="WELCOME10"
-                    className="flex-1 px-2.5 py-1.5 text-xs rounded-md border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#091a13] text-gray-900 dark:text-white font-mono uppercase"
-                  />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={isValidatingPromo}
-                    onClick={handleApplyPromo}
-                    className="h-7 px-2.5 text-xs font-bold cursor-pointer"
-                  >
-                    {isValidatingPromo ? '...' : 'Apply'}
-                  </Button>
-                </div>
-              </div>
-            </div>
-
-            {selectedCustomer && selectedCustomer.loyaltyPoints > 0 && (
-              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-200 dark:border-[#143225] text-xs">
-                <span className="text-emerald-700 dark:text-[#00e676] font-semibold">
-                  Available: {selectedCustomer.loyaltyPoints} pts
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <span>Redeem pts:</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={selectedCustomer.loyaltyPoints}
-                    value={loyaltyPointsInput}
-                    onChange={(e) => setLoyaltyPointsInput(e.target.value)}
-                    placeholder="0"
-                    className="w-20 px-2 py-1 text-xs rounded border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#091a13] text-gray-900 dark:text-white"
-                  />
-                  {loyaltyDiscountPreview > 0 && (
-                    <span className="font-bold text-emerald-700 dark:text-[#00e676]">
-                      (-{loyaltyDiscountPreview.toFixed(2)} ብር)
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {orderType === OrderType.DINE_IN && (
-              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-200 dark:border-[#143225] text-xs">
-                <span className="font-semibold text-gray-700 dark:text-gray-300">Course Timing:</span>
-                <div className="flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setCourseMode('FIRE_ALL')}
-                    className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
-                      courseMode === 'FIRE_ALL'
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] text-gray-600 dark:text-gray-300'
-                    }`}
-                  >
-                    Fire All Now
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCourseMode('HOLD_MAINS_DESSERTS')}
-                    className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
-                      courseMode === 'HOLD_MAINS_DESSERTS'
-                        ? 'bg-amber-600 text-white'
-                        : 'bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] text-gray-600 dark:text-gray-300'
-                    }`}
-                  >
-                    Hold Mains / Desserts
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
 
           {/* Optional Discount & Order Note */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

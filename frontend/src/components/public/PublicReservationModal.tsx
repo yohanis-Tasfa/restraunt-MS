@@ -9,7 +9,6 @@ import {
 import { Button } from '../ui/button';
 import { reservationsApi } from '../../api/reservations';
 import { ordersApi } from '../../api/orders';
-import { paymentsApi } from '../../api/payments';
 import {
   Calendar,
   Clock,
@@ -38,7 +37,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
   const tomorrowDefault = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [tab, setTab] = useState<'BOOK' | 'LOOKUP' | 'GATEWAY_SANDBOX' | 'CONFIRMED'>('BOOK');
+  const [tab, setTab] = useState<'BOOK' | 'LOOKUP' | 'CONFIRMED'>('BOOK');
   const [date, setDate] = useState(tomorrowDefault);
   const [guests, setGuests] = useState(2);
   const [slots, setSlots] = useState<
@@ -59,18 +58,10 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [notes, setNotes] = useState('');
-  const [paymentMode, setPaymentMode] = useState<'MANUAL_PROOF' | 'GATEWAY'>('MANUAL_PROOF');
   const [paymentMethod, setPaymentMethod] = useState<'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER'>('TELEBIRR');
-  const [gatewayProvider, setGatewayProvider] = useState<'CHAPA' | 'TELEBIRR_API' | 'CBE_BIRR_API'>('CHAPA');
   const [transactionRef, setTransactionRef] = useState('');
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofPreview, setProofPreview] = useState('');
-  const [sandboxSession, setSandboxSession] = useState<{
-    txRef: string;
-    provider: string;
-    amount: number;
-  } | null>(null);
-  const [isSimulatingWebhook, setIsSimulatingWebhook] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmedReservation, setConfirmedReservation] = useState<any>(null);
 
@@ -131,7 +122,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
       toast.error('Please enter your name and phone number');
       return;
     }
-    if (paymentMode === 'MANUAL_PROOF' && !proofFile && !transactionRef.trim()) {
+    if (!proofFile && !transactionRef.trim()) {
       toast.error(
         'Pre-payment deposit is required: please upload transfer proof or enter transaction reference'
       );
@@ -141,7 +132,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
     setIsSubmitting(true);
     try {
       let proofImageUrl: string | undefined;
-      if (paymentMode === 'MANUAL_PROOF' && proofFile) {
+      if (proofFile) {
         const uploaded = await ordersApi.uploadPublicProof(proofFile);
         proofImageUrl = uploaded.url;
       }
@@ -155,77 +146,18 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
         reservationDate,
         guests,
         notes: notes.trim() || undefined,
-        paymentMode,
-        paymentMethod:
-          paymentMode === 'GATEWAY'
-            ? gatewayProvider === 'TELEBIRR_API'
-              ? 'TELEBIRR'
-              : gatewayProvider === 'CBE_BIRR_API'
-              ? 'CBE_BIRR'
-              : 'CARD'
-            : paymentMethod,
+        paymentMethod,
         proofImageUrl,
-        transactionRef: paymentMode === 'MANUAL_PROOF' ? transactionRef.trim() || undefined : undefined,
-        provider: paymentMode === 'GATEWAY' ? gatewayProvider : undefined,
-        returnUrl: window.location.origin,
+        transactionRef: transactionRef.trim() || undefined,
       });
 
       setConfirmedReservation(created);
-
-      if (paymentMode === 'GATEWAY' && created.gateway) {
-        if (created.gateway.checkoutUrl) {
-          toast.success('Redirecting to payment gateway...');
-          window.location.href = created.gateway.checkoutUrl;
-          return;
-        }
-        setSandboxSession({
-          txRef: created.gateway.txRef,
-          provider: created.gateway.provider,
-          amount: Number(created.depositAmount || depositAmount),
-        });
-        setTab('GATEWAY_SANDBOX');
-        toast.success('Gateway deposit checkout ready (Sandbox Mode)');
-        return;
-      }
-
       setTab('CONFIRMED');
       toast.success('Table booking & deposit proof submitted!');
     } catch (err: any) {
       toast.error(err?.response?.data?.message || 'Failed to submit reservation');
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleSandboxOutcome = async (outcome: 'success' | 'failed') => {
-    if (!sandboxSession) return;
-    setIsSimulatingWebhook(true);
-    try {
-      const result = await paymentsApi.simulateSandboxWebhook(
-        sandboxSession.txRef,
-        outcome,
-        sandboxSession.provider.toLowerCase()
-      );
-      if (outcome === 'failed' || !result?.processed) {
-        toast.error('Gateway deposit failed — please retry or submit transfer proof');
-        setTab('BOOK');
-        return;
-      }
-      setConfirmedReservation((prev: any) =>
-        prev
-          ? {
-              ...prev,
-              status: result.status || 'CONFIRMED',
-              depositStatus: result.depositStatus || 'PAID',
-            }
-          : prev
-      );
-      setTab('CONFIRMED');
-      toast.success('Deposit verified & table confirmed!');
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Gateway webhook verification failed');
-    } finally {
-      setIsSimulatingWebhook(false);
     }
   };
 
@@ -248,7 +180,6 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
     setTab('BOOK');
     setConfirmedReservation(null);
     setLookupResult(null);
-    setSandboxSession(null);
     setTransactionRef('');
     setProofFile(null);
     setProofPreview('');
@@ -258,7 +189,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
   return (
     <Dialog open={open} onOpenChange={resetAndClose}>
       <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto bg-[#042417] text-white border border-[#145d3e]">
-        {tab !== 'CONFIRMED' && tab !== 'GATEWAY_SANDBOX' && (
+        {tab !== 'CONFIRMED' && (
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
               <Calendar className="w-5 h-5 text-[#00e676]" />
@@ -426,144 +357,93 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
             <div className="p-3.5 rounded-xl bg-[#083a26] border border-[#145d3e] space-y-2.5">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <span className="font-bold text-white uppercase tracking-wider text-[11px]">
-                  Deposit Payment Method ({depositAmount.toFixed(2)} ETB)
+                  Deposit Transfer Method ({depositAmount.toFixed(2)} ETB)
                 </span>
                 <div className="flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMode('MANUAL_PROOF')}
-                    className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer border ${
-                      paymentMode === 'MANUAL_PROOF'
-                        ? 'bg-[#00e676] text-[#032314] border-[#00e676]'
-                        : 'bg-[#031d13] text-white/75 border-[#145d3e]'
-                    }`}
-                  >
-                    Transfer Proof
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMode('GATEWAY')}
-                    className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer border ${
-                      paymentMode === 'GATEWAY'
-                        ? 'bg-[#00e676] text-[#032314] border-[#00e676]'
-                        : 'bg-[#031d13] text-white/75 border-[#145d3e]'
-                    }`}
-                  >
-                    Instant Gateway
-                  </button>
+                  {(['TELEBIRR', 'CBE_BIRR', 'BANK_TRANSFER'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setPaymentMethod(m)}
+                      className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer ${
+                        paymentMethod === m
+                          ? 'bg-[#00e676] text-[#032314]'
+                          : 'bg-[#042417] text-white/70 border border-[#145d3e]'
+                      }`}
+                    >
+                      {m.replace('_', ' ')}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {paymentMode === 'GATEWAY' ? (
-                <div className="space-y-2">
-                  <div className="flex gap-1.5 flex-wrap">
-                    {(['CHAPA', 'TELEBIRR_API', 'CBE_BIRR_API'] as const).map((prov) => (
-                      <button
-                        key={prov}
-                        type="button"
-                        onClick={() => setGatewayProvider(prov)}
-                        className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer ${
-                          gatewayProvider === prov
-                            ? 'bg-[#00e676] text-[#032314]'
-                            : 'bg-[#031d13] text-white/70 border border-[#145d3e]'
-                        }`}
-                      >
-                        {prov.replace('_', ' ')}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="text-[11px] text-white/75 bg-[#031d13] p-2.5 rounded-lg border border-[#145d3e]">
-                    Automated checkout confirms your table instantly upon payment verification.
+              <div className="p-2.5 rounded-lg bg-[#031d13] border border-[#145d3e] text-white/85">
+                {paymentMethod === 'TELEBIRR' && (
+                  <p>
+                    Send <strong>{depositAmount.toFixed(2)} ETB</strong> to Telebirr Merchant:{' '}
+                    <strong className="text-[#00e676]">0911-123-456</strong> (Yoni Restaurant)
                   </p>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <div className="flex gap-1.5">
-                    {(['TELEBIRR', 'CBE_BIRR', 'BANK_TRANSFER'] as const).map((m) => (
-                      <button
-                        key={m}
-                        type="button"
-                        onClick={() => setPaymentMethod(m)}
-                        className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer ${
-                          paymentMethod === m
-                            ? 'bg-[#00e676] text-[#032314]'
-                            : 'bg-[#042417] text-white/70 border border-[#145d3e]'
-                        }`}
-                      >
-                        {m.replace('_', ' ')}
-                      </button>
-                    ))}
-                  </div>
+                )}
+                {paymentMethod === 'CBE_BIRR' && (
+                  <p>
+                    Send <strong>{depositAmount.toFixed(2)} ETB</strong> to CBE Birr:{' '}
+                    <strong className="text-[#00e676]">0911-123-456</strong> (Yoni Restaurant)
+                  </p>
+                )}
+                {paymentMethod === 'BANK_TRANSFER' && (
+                  <p>
+                    Transfer <strong>{depositAmount.toFixed(2)} ETB</strong> to CBE Account:{' '}
+                    <strong className="text-[#00e676]">1000-4829-19204</strong> (Yoni Restaurant)
+                  </p>
+                )}
+              </div>
 
-                  <div className="p-2.5 rounded-lg bg-[#031d13] border border-[#145d3e] text-white/85">
-                    {paymentMethod === 'TELEBIRR' && (
-                      <p>
-                        Send <strong>{depositAmount.toFixed(2)} ETB</strong> to Telebirr Merchant:{' '}
-                        <strong className="text-[#00e676]">0911-123-456</strong> (Yoni Restaurant)
-                      </p>
-                    )}
-                    {paymentMethod === 'CBE_BIRR' && (
-                      <p>
-                        Send <strong>{depositAmount.toFixed(2)} ETB</strong> to CBE Birr:{' '}
-                        <strong className="text-[#00e676]">0911-123-456</strong> (Yoni Restaurant)
-                      </p>
-                    )}
-                    {paymentMethod === 'BANK_TRANSFER' && (
-                      <p>
-                        Transfer <strong>{depositAmount.toFixed(2)} ETB</strong> to CBE Account:{' '}
-                        <strong className="text-[#00e676]">1000-4829-19204</strong> (Yoni Restaurant)
-                      </p>
-                    )}
-                  </div>
+              <input
+                type="text"
+                placeholder="Transaction Reference # (required if no screenshot)"
+                value={transactionRef}
+                onChange={(e) => setTransactionRef(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white font-mono focus:border-[#00e676] focus:outline-none"
+              />
 
-                  <input
-                    type="text"
-                    placeholder="Transaction Reference # (required if no screenshot)"
-                    value={transactionRef}
-                    onChange={(e) => setTransactionRef(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white font-mono focus:border-[#00e676] focus:outline-none"
-                  />
-
-                  <div>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileChange}
-                      className="hidden"
-                      id="reservation-deposit-proof-file"
+              <div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="hidden"
+                  id="reservation-deposit-proof-file"
+                />
+                {!proofPreview ? (
+                  <label
+                    htmlFor="reservation-deposit-proof-file"
+                    className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-dashed border-[#145d3e] hover:border-[#00e676] bg-[#031d13] cursor-pointer text-white/80"
+                  >
+                    <Upload className="w-4 h-4 text-[#00e676]" />
+                    <span>Upload Deposit Receipt Screenshot</span>
+                  </label>
+                ) : (
+                  <div className="relative">
+                    <img
+                      src={proofPreview}
+                      alt="Deposit proof"
+                      className="w-full max-h-32 object-cover rounded-xl border border-[#00e676]"
                     />
-                    {!proofPreview ? (
-                      <label
-                        htmlFor="reservation-deposit-proof-file"
-                        className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-dashed border-[#145d3e] hover:border-[#00e676] bg-[#031d13] cursor-pointer text-white/80"
-                      >
-                        <Upload className="w-4 h-4 text-[#00e676]" />
-                        <span>Upload Deposit Receipt Screenshot</span>
-                      </label>
-                    ) : (
-                      <div className="relative">
-                        <img
-                          src={proofPreview}
-                          alt="Deposit proof"
-                          className="w-full max-h-32 object-cover rounded-xl border border-[#00e676]"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setProofFile(null);
-                            setProofPreview('');
-                            if (fileInputRef.current) fileInputRef.current.value = '';
-                          }}
-                          className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/70 text-white hover:bg-rose-600 cursor-pointer"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProofFile(null);
+                        setProofPreview('');
+                        if (fileInputRef.current) fileInputRef.current.value = '';
+                      }}
+                      className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/70 text-white hover:bg-rose-600 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
             <Button
@@ -575,8 +455,6 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing Booking...
                 </>
-              ) : paymentMode === 'GATEWAY' ? (
-                `Pay ${depositAmount.toFixed(2)} ETB via ${gatewayProvider.replace('_', ' ')}`
               ) : (
                 `Submit Table & Deposit (${depositAmount.toFixed(2)} ETB)`
               )}
@@ -659,45 +537,6 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                 </div>
               </div>
             )}
-          </div>
-        )}
-
-        {tab === 'GATEWAY_SANDBOX' && sandboxSession && (
-          <div className="py-3 space-y-4 text-center">
-            <DialogHeader>
-              <DialogTitle className="text-lg font-bold text-white text-center">
-                {sandboxSession.provider.replace('_', ' ')} Sandbox Deposit Checkout
-              </DialogTitle>
-              <DialogDescription className="text-xs text-white/70 text-center">
-                Complete sandbox webhook simulation to verify your deposit and confirm your table automatically.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="p-4 rounded-2xl bg-[#083a26] border border-[#145d3e] space-y-1.5">
-              <p className="text-[11px] uppercase tracking-wider text-white/60">Deposit Reference</p>
-              <p className="text-sm font-mono font-bold text-[#00e676]">{sandboxSession.txRef}</p>
-              <p className="text-2xl font-extrabold text-white pt-1">
-                {sandboxSession.amount.toFixed(2)} ETB
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <Button
-                type="button"
-                disabled={isSimulatingWebhook}
-                onClick={() => handleSandboxOutcome('success')}
-                className="flex-1 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold rounded-xl cursor-pointer"
-              >
-                {isSimulatingWebhook ? 'Verifying Deposit...' : 'Simulate Deposit Paid'}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isSimulatingWebhook}
-                onClick={() => handleSandboxOutcome('failed')}
-                className="border-rose-500/50 text-rose-300 hover:bg-rose-500/15 hover:text-white rounded-xl cursor-pointer"
-              >
-                Simulate Failed
-              </Button>
-            </div>
           </div>
         )}
 

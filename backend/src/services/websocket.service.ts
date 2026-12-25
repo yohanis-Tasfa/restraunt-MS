@@ -345,24 +345,6 @@ class WebSocketService {
     }
   }
 
-  emitOrderItemUpdated(orderId: string, item: any, branchId: string, restaurantId?: string) {
-    if (!this.io) return;
-
-    const payload = {
-      orderId,
-      item,
-      timestamp: new Date().toISOString(),
-    };
-
-    if (branchId) {
-      this.io.to(`branch:${branchId}`).emit('order:item_updated', payload);
-      this.io.to(`branch:${branchId}`).emit('order:status_updated', payload);
-    }
-    if (restaurantId) {
-      this.io.to(`restaurant:${restaurantId}`).emit('order:item_updated', payload);
-    }
-  }
-
   emitReservationCreated(reservation: any, branchId: string, restaurantId?: string) {
     if (!this.io) return;
 

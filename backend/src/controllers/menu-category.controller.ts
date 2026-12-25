@@ -65,7 +65,7 @@ export const getCategoryItems = asyncHandler(async (req: Request, res: Response)
 });
 
 export const create = asyncHandler(async (req: Request, res: Response) => {
-  const { name, description, restaurantId, parentId, kitchenStation, isActive, sortOrder } = req.body;
+  const { name, description, restaurantId, parentId, isActive, sortOrder } = req.body;
 
   if (!name || !restaurantId) {
     throw new ApiError(400, 'Name and restaurantId are required');
@@ -76,7 +76,6 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     description,
     restaurantId,
     parentId,
-    kitchenStation,
     isActive,
     sortOrder,
   });

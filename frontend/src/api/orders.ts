@@ -20,9 +20,6 @@ export enum OrderType {
   ONLINE = 'ONLINE',
 }
 
-export type KitchenStation = 'MAIN_KITCHEN' | 'GRILL' | 'BAR_COFFEE' | 'DESSERT_PASTRY';
-export type OrderCourse = 'APPETIZER' | 'MAIN' | 'DESSERT' | 'BEVERAGE';
-
 export interface OrderItem {
   id?: string;
   menuItemId: string;
@@ -33,8 +30,6 @@ export interface OrderItem {
   addons?: Array<{ id?: string; name: string; price?: number }>;
   notes?: string;
   status?: string;
-  course?: OrderCourse;
-  isCourseFired?: boolean;
   subtotal: number;
   createdAt?: string;
   updatedAt?: string;
@@ -52,7 +47,6 @@ export interface Order {
     status: string;
   }>;
   trackingToken?: string;
-  gatewayTxRef?: string;
   type: OrderType;
   status: OrderStatus;
   branchId: string;
@@ -82,10 +76,6 @@ export interface Order {
   deliveryIssueResolved?: boolean;
   pickupTime?: string;
   deliveryFee?: number;
-  promoCodeText?: string;
-  loyaltyPointsUsed?: number;
-  loyaltyDiscount?: number;
-  loyaltyPointsEarned?: number;
   createdById?: string;
   createdBy?: any;
   items: OrderItem[];
@@ -119,8 +109,6 @@ export interface CreateOrderData {
   deliveryAddress?: string;
   pickupTime?: string;
   deliveryFee?: number;
-  promoCode?: string;
-  loyaltyPointsToRedeem?: number;
   items: Array<{
     menuItemId: string;
     quantity: number;
@@ -130,8 +118,6 @@ export interface CreateOrderData {
     addonIds?: string[];
     addons?: Array<{ id?: string; name: string; price?: number }>;
     notes?: string;
-    course?: OrderCourse;
-    isCourseFired?: boolean;
   }>;
   notes?: string;
   specialInstructions?: string;
@@ -182,7 +168,6 @@ export interface CreatePublicPrepaidOrderData {
   deliveryIssueResolved?: boolean;
   pickupTime?: string;
   notes?: string;
-  promoCode?: string;
   items: Array<{
     menuItemId: string;
     quantity: number;
@@ -195,10 +180,6 @@ export interface CreatePublicPrepaidOrderData {
   paymentMethod: 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER' | 'CARD';
   proofImageUrl?: string;
   transactionRef?: string;
-  paymentMode?: 'MANUAL_PROOF' | 'GATEWAY';
-  provider?: 'CHAPA' | 'TELEBIRR_API' | 'CBE_BIRR_API';
-  returnUrl?: string;
-  callbackUrl?: string;
 }
 
 export interface WaiterPeriodStats {
@@ -281,24 +262,6 @@ export const ordersApi = {
       deliveryDriverName,
       deliveryDriverId,
     });
-    return response.data;
-  },
-
-  // Persisted item status toggle for KDS screens
-  updateOrderItemStatus: async (
-    orderId: string,
-    itemId: string,
-    status: 'PENDING' | 'PREPARING' | 'READY' | 'SERVED' | 'CANCELLED'
-  ): Promise<OrderItem> => {
-    const response = await apiClient.patch(`/orders/${orderId}/items/${itemId}/status`, {
-      status,
-    });
-    return response.data;
-  },
-
-  // Fire a held course to kitchen
-  fireCourse: async (orderId: string, course: OrderCourse): Promise<any> => {
-    const response = await apiClient.post(`/orders/${orderId}/fire-course`, { course });
     return response.data;
   },
 

@@ -55,7 +55,6 @@ export interface Reservation {
   depositMethod?: string | null;
   depositProofUrl?: string | null;
   depositTxRef?: string | null;
-  depositGatewayTxRef?: string | null;
   depositVerifiedAt?: string | null;
   appliedOrderId?: string | null;
   createdAt: string;
@@ -183,23 +182,10 @@ export const reservationsApi = {
     reservationDate: string;
     guests: number;
     notes?: string;
-    paymentMode?: 'MANUAL_PROOF' | 'GATEWAY';
     paymentMethod?: 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER' | 'CARD';
     proofImageUrl?: string;
     transactionRef?: string;
-    provider?: 'CHAPA' | 'TELEBIRR_API' | 'CBE_BIRR_API';
-    callbackUrl?: string;
-    returnUrl?: string;
-  }): Promise<
-    Reservation & {
-      gateway?: {
-        provider: 'CHAPA' | 'TELEBIRR_API' | 'CBE_BIRR_API';
-        txRef: string;
-        sandbox: boolean;
-        checkoutUrl: string | null;
-      } | null;
-    }
-  > => {
+  }): Promise<Reservation> => {
     const response = await apiClient.post('/reservations/public', data);
     return response.data;
   },

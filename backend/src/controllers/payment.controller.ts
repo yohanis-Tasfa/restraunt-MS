@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
 import { PaymentService } from '../services/payment.service';
-import { paymentGatewayService } from '../services/payment-gateway.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
@@ -119,37 +118,4 @@ export const collectPayment = asyncHandler(async (req: Request, res: Response) =
   res.status(201).json(
     new ApiResponse(201, result, 'Payment collected successfully')
   );
-});
-
-export const handleWebhook = asyncHandler(async (req: Request, res: Response) => {
-  const provider = getParam(req, 'provider');
-  const result = await paymentGatewayService.handleWebhook(provider, req.body, req.headers);
-
-  res.status(200).json(new ApiResponse(200, result, 'Webhook processed'));
-});
-
-export const simulateSandboxWebhook = asyncHandler(async (req: Request, res: Response) => {
-  const { txRef, outcome, provider } = req.body || {};
-  if (!txRef) {
-    throw new ApiError(400, 'txRef is required');
-  }
-
-  const result = await paymentGatewayService.simulateSandboxWebhook(
-    String(txRef),
-    outcome === 'failed' ? 'failed' : 'success',
-    provider ? String(provider) : undefined
-  );
-
-  res.status(200).json(new ApiResponse(200, result, 'Sandbox payment webhook processed'));
-});
-
-export const getGatewayStatus = asyncHandler(async (_req: Request, res: Response) => {
-  const status = await paymentGatewayService.getGatewayStatus();
-  res.status(200).json(new ApiResponse(200, status, 'Gateway status fetched'));
-});
-
-export const getWebhookLogs = asyncHandler(async (req: Request, res: Response) => {
-  const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 50;
-  const logs = await paymentGatewayService.getWebhookLogs(limit);
-  res.status(200).json(new ApiResponse(200, logs, 'Webhook logs fetched'));
 });

@@ -629,9 +629,9 @@ export function ReservationDetailsModal({
                   </span>
                 </div>
 
-                {(reservation.depositTxRef || reservation.depositGatewayTxRef) && (
+                {reservation.depositTxRef && (
                   <p className="text-xs font-mono text-gray-600 dark:text-gray-300">
-                    Ref: {reservation.depositTxRef || reservation.depositGatewayTxRef}
+                    Ref: {reservation.depositTxRef}
                   </p>
                 )}
 

@@ -20,8 +20,6 @@ import {
 import { onlineOrderService } from './orders/online-order.service';
 import { orderSplitTransferService } from './orders/order-split-transfer.service';
 import { getDailyOrderStats, getWaiterOrderStats } from './orders/order-analytics';
-import { promoCodeService } from './promo-code.service';
-import { loyaltyService } from './loyalty.service';
 import { ReservationService } from './reservation.service';
 
 const inventoryService = new InventoryService();
@@ -162,14 +160,10 @@ export class OrderService {
             addons: true,
             notes: true,
             status: true,
-            course: true,
-            isCourseFired: true,
             menuItem: {
               select: {
                 id: true,
                 name: true,
-                kitchenStation: true,
-                defaultCourse: true,
                 preparationTime: true,
                 isSpicy: true,
                 isVegetarian: true,
@@ -177,7 +171,6 @@ export class OrderService {
                 category: {
                   select: {
                     name: true,
-                    kitchenStation: true,
                   },
                 },
               },
@@ -287,13 +280,10 @@ export class OrderService {
                 name: true,
                 description: true,
                 image: true,
-                kitchenStation: true,
-                defaultCourse: true,
                 category: {
                   select: {
                     id: true,
                     name: true,
-                    kitchenStation: true,
                   },
                 },
               },
@@ -376,48 +366,7 @@ export class OrderService {
       Boolean(data.paymentMethod);
 
     const order = await prisma.$transaction(async (tx) => {
-      let promoCodeId: string | null = null;
-      let promoCodeText: string | null = null;
-      let promoDiscount = 0;
-
-      if (data.promoCode?.trim()) {
-        const consumed = await promoCodeService.consumePromoInTx(
-          tx,
-          data.promoCode,
-          subtotal,
-          branch.restaurant.id
-        );
-        promoCodeId = consumed.promoCodeId;
-        promoCodeText = consumed.code;
-        promoDiscount = consumed.discountAmount;
-      }
-
-      const preLoyaltyCharges = this.calculateCharges(
-        subtotal,
-        branch.restaurant,
-        data.type,
-        deliveryFee,
-        manualDiscount + promoDiscount
-      );
-
-      let loyaltyPointsUsed = 0;
-      let loyaltyDiscount = 0;
-      if (data.loyaltyPointsToRedeem && data.loyaltyPointsToRedeem > 0) {
-        if (!data.customerId) {
-          throw new ApiError(400, 'Select a customer to redeem loyalty points');
-        }
-        const redeemed = await loyaltyService.redeemPointsInTx(
-          tx,
-          data.customerId,
-          data.loyaltyPointsToRedeem,
-          preLoyaltyCharges.total,
-          orderNumber
-        );
-        loyaltyPointsUsed = redeemed.pointsUsed;
-        loyaltyDiscount = redeemed.discountAmount;
-      }
-
-      const discount = Math.round((manualDiscount + promoDiscount + loyaltyDiscount) * 100) / 100;
+      const discount = Math.round(manualDiscount * 100) / 100;
       const { tax, vat, serviceCharge, total } = this.calculateCharges(
         subtotal,
         branch.restaurant,
@@ -439,10 +388,6 @@ export class OrderService {
           deliveryAddress: data.deliveryAddress,
           pickupTime: data.pickupTime,
           deliveryFee,
-          promoCodeId,
-          promoCodeText,
-          loyaltyPointsUsed,
-          loyaltyDiscount,
           createdById: userId,
           subtotal,
           tax,
@@ -478,8 +423,6 @@ export class OrderService {
                   id: true,
                   name: true,
                   image: true,
-                  kitchenStation: true,
-                  category: { select: { kitchenStation: true } },
                 },
               },
             },
@@ -539,8 +482,6 @@ export class OrderService {
                       id: true,
                       name: true,
                       image: true,
-                      kitchenStation: true,
-                      category: { select: { kitchenStation: true } },
                     },
                   },
                 },
@@ -569,12 +510,6 @@ export class OrderService {
 
       return created;
     });
-
-    if ((isPaidOnCreate || order.paymentStatus === 'PAID') && order.customerId) {
-      loyaltyService.awardPointsForPaidOrder(order.id).catch((err) => {
-        console.error(`[OrderService] Failed to award loyalty points for ${order.orderNumber}:`, err);
-      });
-    }
 
     const restaurantId = branch?.restaurantId || '';
     websocketService.emitOrderCreated(order, data.branchId, restaurantId);
@@ -1132,79 +1067,6 @@ export class OrderService {
 
   async getWaiterStats(waiterId: string) {
     return getWaiterOrderStats(waiterId);
-  }
-
-  async updateOrderItemStatus(orderId: string, itemId: string, status: string) {
-    const validStatuses = ['PENDING', 'PREPARING', 'READY', 'SERVED', 'CANCELLED'];
-    if (!validStatuses.includes(status)) {
-      throw new ApiError(400, `Invalid item status. Must be one of: ${validStatuses.join(', ')}`);
-    }
-
-    const item = await prisma.orderItem.findFirst({
-      where: { id: itemId, orderId },
-      include: {
-        order: {
-          select: {
-            branchId: true,
-            branch: { select: { restaurantId: true } },
-          },
-        },
-      },
-    });
-
-    if (!item) {
-      throw new ApiError(404, 'Order item not found');
-    }
-
-    const updatedItem = await prisma.orderItem.update({
-      where: { id: itemId },
-      data: { status: status as any },
-      include: { menuItem: true },
-    });
-
-    websocketService.emitOrderItemUpdated(
-      orderId,
-      updatedItem,
-      item.order.branchId,
-      item.order.branch?.restaurantId
-    );
-
-    return updatedItem;
-  }
-
-  async fireCourse(orderId: string, course: string) {
-    const validCourses = ['APPETIZER', 'MAIN', 'DESSERT', 'BEVERAGE'];
-    if (!validCourses.includes(course)) {
-      throw new ApiError(400, `Invalid course. Must be one of: ${validCourses.join(', ')}`);
-    }
-
-    const order = await prisma.order.findUnique({
-      where: { id: orderId },
-      include: {
-        branch: { select: { id: true, restaurantId: true } },
-      },
-    });
-
-    if (!order) {
-      throw new ApiError(404, 'Order not found');
-    }
-
-    const updatedCount = await prisma.orderItem.updateMany({
-      where: {
-        orderId,
-        course: course as any,
-        isCourseFired: false,
-      },
-      data: {
-        isCourseFired: true,
-      },
-    });
-
-    const refreshed = await this.getById(orderId);
-    websocketService.emitOrderCreated(refreshed, order.branchId, order.branch?.restaurantId);
-    websocketService.emitOrderStatusUpdated(refreshed, order.branchId, order.branch?.restaurantId);
-
-    return { firedCount: updatedCount.count, order: refreshed };
   }
 
   async splitOrderByItems(

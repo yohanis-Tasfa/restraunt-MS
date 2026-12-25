@@ -128,17 +128,3 @@ export const getCustomerStats = asyncHandler(async (req: Request, res: Response)
   const stats = await customerService.getStats(restaurantId as string);
   res.json(new ApiResponse(200, stats, 'Customer statistics retrieved successfully'));
 });
-
-export const getLoyaltyHistory = asyncHandler(async (req: Request, res: Response) => {
-  const id = getParam(req, 'id');
-  const history = await customerService.getLoyaltyHistory(id);
-  res.json(new ApiResponse(200, history, 'Loyalty history retrieved successfully'));
-});
-
-export const previewLoyaltyRedemption = asyncHandler(async (req: Request, res: Response) => {
-  const id = getParam(req, 'id');
-  const points = req.query.points ? parseInt(req.query.points as string, 10) : 0;
-  const amount = req.query.amount ? parseFloat(req.query.amount as string) : 0;
-  const preview = await customerService.previewLoyaltyRedemption(id, points, amount);
-  res.json(new ApiResponse(200, preview, 'Loyalty redemption preview calculated'));
-});

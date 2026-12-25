@@ -20,9 +20,8 @@ import {
   RotateCcw,
   ArrowRightLeft,
   Split,
-  Flame,
 } from 'lucide-react';
-import { OrderStatus, ordersApi, type Order, type OrderCourse } from '../../api/orders';
+import { OrderStatus, ordersApi, type Order } from '../../api/orders';
 import { tablesApi } from '../../api/tables';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -134,29 +133,6 @@ export default function OrderDetailsModal({
       toast.error(err?.response?.data?.message || 'Failed to split order');
     },
   });
-
-  const fireCourseMutation = useMutation({
-    mutationFn: (course: OrderCourse) => ordersApi.fireCourse(order!.id, course),
-    onSuccess: (res, course) => {
-      toast.success(`${course} course fired to kitchen (${res.firedCount || 0} items)`);
-      queryClient.invalidateQueries({ queryKey: ['orders'] });
-      queryClient.invalidateQueries({ queryKey: ['kitchen-orders'] });
-      onOrderMutated?.(res.order);
-    },
-    onError: (err: any) => {
-      toast.error(err?.response?.data?.message || 'Failed to fire course');
-    },
-  });
-
-  const heldCourses: OrderCourse[] = order
-    ? Array.from(
-        new Set(
-          (order.items || [])
-            .filter((it: any) => it.isCourseFired === false && it.course)
-            .map((it: any) => it.course as OrderCourse)
-        )
-      )
-    : [];
 
   const totalUnitsCount = order
     ? (order.items || []).reduce((sum: number, it: any) => sum + Number(it.quantity || 0), 0)
@@ -468,24 +444,10 @@ export default function OrderDetailsModal({
                 );
               })()}
 
-            {/* Order Actions: Fire Held Courses, Table Transfer & Split Check */}
-            {canModifyTableOrSplit && (heldCourses.length > 0 || order.type === 'DINE_IN' || totalUnitsCount >= 2) && (
+            {/* Order Actions: Table Transfer & Split Check */}
+            {canModifyTableOrSplit && (order.type === 'DINE_IN' || totalUnitsCount >= 2) && (
               <div className="p-3 rounded-xl bg-gray-50 dark:bg-[#071a12] border border-gray-200 dark:border-[#143225] space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  {heldCourses.map((c) => (
-                    <Button
-                      key={c}
-                      type="button"
-                      size="sm"
-                      disabled={fireCourseMutation.isPending}
-                      onClick={() => fireCourseMutation.mutate(c)}
-                      className="h-8 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white gap-1 cursor-pointer"
-                    >
-                      <Flame className="w-3.5 h-3.5" />
-                      Fire {c} Course
-                    </Button>
-                  ))}
-
                   {order.type === 'DINE_IN' && !isCashier && (
                     <Button
                       type="button"
@@ -629,22 +591,10 @@ export default function OrderDetailsModal({
                     className="flex items-center justify-between p-3 bg-gray-50 dark:bg-[#071a12] border border-gray-100 dark:border-[#143225] rounded-lg"
                   >
                     <div className="flex-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <p className="font-medium text-gray-900 dark:text-white">
-                          {item.menuItem?.name || 'Unknown Item'}
-                          {item.variantName ? ` (${item.variantName})` : ''}
-                        </p>
-                        {item.course && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-200 dark:bg-[#12281d] text-gray-700 dark:text-gray-300 font-semibold">
-                            {item.course}
-                          </span>
-                        )}
-                        {item.isCourseFired === false && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold">
-                            HELD
-                          </span>
-                        )}
-                      </div>
+                      <p className="font-medium text-gray-900 dark:text-white">
+                        {item.menuItem?.name || 'Unknown Item'}
+                        {item.variantName ? ` (${item.variantName})` : ''}
+                      </p>
                       {Array.isArray(item.addons) && item.addons.length > 0 && (
                         <p className="text-xs text-emerald-700 dark:text-[#00e676]">
                           + {item.addons.map((a: any) => (typeof a === 'string' ? a : a.name)).join(', ')}
@@ -710,18 +660,8 @@ export default function OrderDetailsModal({
               )}
               {order.discount > 0 && (
                 <div className="flex justify-between text-sm text-red-600 dark:text-red-400">
-                  <span>
-                    Discount
-                    {order.promoCodeText ? ` (${order.promoCodeText})` : ''}
-                    {(order.loyaltyPointsUsed ?? 0) > 0 ? ` + ${order.loyaltyPointsUsed} pts` : ''}
-                  </span>
+                  <span>Discount</span>
                   <span className="font-medium">-Br {order.discount.toFixed(2)}</span>
-                </div>
-              )}
-              {(order.loyaltyPointsEarned ?? 0) > 0 && (
-                <div className="flex justify-between text-xs text-emerald-700 dark:text-[#00e676]">
-                  <span>Loyalty Points Earned</span>
-                  <span className="font-bold">+{order.loyaltyPointsEarned} pts</span>
                 </div>
               )}
               <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-200 dark:border-[#143225]">

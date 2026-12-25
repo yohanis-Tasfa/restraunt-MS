@@ -130,7 +130,6 @@ model Restaurant {
   menuCategories  MenuCategory[]
   customers       Customer[]
   suppliers       Supplier[]
-  promoCodes      PromoCode[]
   
   @@map("restaurants")
 }
@@ -229,7 +228,6 @@ model MenuCategory {
   parentId      String?
   parent        MenuCategory? @relation("SubCategories", fields: [parentId], references: [id])
   children      MenuCategory[] @relation("SubCategories")
-  kitchenStation KitchenStation @default(MAIN_KITCHEN)
   isActive      Boolean    @default(true)
   sortOrder     Int        @default(0)
   createdAt     DateTime   @default(now())
@@ -242,32 +240,16 @@ model MenuCategory {
   @@map("menu_categories")
 }
 
-enum KitchenStation {
-  MAIN_KITCHEN
-  GRILL
-  BAR_COFFEE
-  DESSERT_PASTRY
-}
-
-enum OrderCourse {
-  APPETIZER
-  MAIN
-  DESSERT
-  BEVERAGE
-}
-
 model MenuItem {
-  id              String          @id @default(uuid())
+  id              String       @id @default(uuid())
   name            String
   description     String?
   image           String?
   price           Float
   cost            Float?
   categoryId      String
-  category        MenuCategory    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  kitchenStation  KitchenStation?
-  defaultCourse   OrderCourse     @default(MAIN)
-  preparationTime Int?            // in minutes
+  category        MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  preparationTime Int?         // in minutes
   isAvailable     Boolean      @default(true)
   isVegetarian    Boolean      @default(false)
   isSpicy         Boolean      @default(false)
@@ -337,7 +319,6 @@ model Order {
   splitOrders     Order[]      @relation("SplitOrders")
   
   trackingToken     String?      @unique
-  gatewayTxRef      String?      @unique
   customerName      String?
   customerPhone     String?
   deliveryAddress   String?
@@ -354,13 +335,6 @@ model Order {
   deliveryIssueResolved Boolean      @default(false)
   pickupTime        String?
   deliveryFee       Float        @default(0)
-
-  promoCodeId         String?
-  promoCode           PromoCode?   @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
-  promoCodeText       String?
-  loyaltyPointsUsed   Int          @default(0)
-  loyaltyDiscount     Float        @default(0)
-  loyaltyPointsEarned Int          @default(0)
 
   subtotal        Float
   tax             Float        @default(0)
@@ -434,8 +408,6 @@ model OrderItem {
   addons      Json?
   notes       String?
   status      OrderItemStatus @default(PENDING)
-  course      OrderCourse     @default(MAIN)
-  isCourseFired Boolean       @default(true)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   
@@ -469,8 +441,6 @@ model Payment {
   // Verification Fields
   verifiedAt      DateTime?     // When manager verified the proof
   verifiedById    String?       // Manager who verified (optional for now)
-  gatewayProvider String?       // CHAPA, TELEBIRR_API, CBE_BIRR_API
-  gatewayStatus   String?
   
   // Tip relation
   tips            Tip[]
@@ -696,76 +666,13 @@ model Customer {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   
-  orders              Order[]
-  reservations        Reservation[]
-  loyaltyTransactions LoyaltyTransaction[]
+  orders        Order[]
+  reservations  Reservation[]
   
   @@index([restaurantId])
   @@index([email])
   @@index([phone])
   @@map("customers")
-}
-
-model LoyaltyTransaction {
-  id          String   @id @default(uuid())
-  customerId  String
-  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  orderId     String?
-  points      Int
-  type        String   // EARNED | REDEEMED | ADJUSTED
-  reason      String?
-  createdAt   DateTime @default(now())
-
-  @@index([customerId])
-  @@index([createdAt])
-  @@map("loyalty_transactions")
-}
-
-model PromoCode {
-  id                String            @id @default(uuid())
-  code              String            @unique
-  description       String?
-  discountType      PromoDiscountType @default(PERCENTAGE)
-  discountValue     Float
-  minOrderAmount    Float             @default(0)
-  maxDiscountAmount Float?
-  maxUses           Int?
-  usedCount         Int               @default(0)
-  startsAt          DateTime?
-  expiresAt         DateTime?
-  isActive          Boolean           @default(true)
-  restaurantId      String?
-  restaurant        Restaurant?       @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  orders            Order[]
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
-
-  @@index([code])
-  @@index([restaurantId])
-  @@map("promo_codes")
-}
-
-enum PromoDiscountType {
-  PERCENTAGE
-  FIXED
-}
-
-model PaymentWebhookLog {
-  id            String   @id @default(uuid())
-  provider      String
-  eventType     String
-  txRef         String?
-  orderId       String?
-  reservationId String?
-  signature     String?
-  payload       Json
-  status        String   @default("RECEIVED")
-  errorMessage  String?
-  createdAt     DateTime @default(now())
-
-  @@index([provider, txRef])
-  @@index([createdAt])
-  @@map("payment_webhook_logs")
 }
 
 // ============================================
@@ -791,7 +698,6 @@ model Reservation {
   depositMethod         String?
   depositProofUrl       String?
   depositTxRef          String?
-  depositGatewayTxRef   String?                  @unique
   depositVerifiedAt     DateTime?
   depositVerifiedById   String?
   appliedOrderId        String?
