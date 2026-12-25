@@ -11,6 +11,8 @@ export enum ReservationStatus {
 
 export interface Reservation {
   id: string;
+  confirmationCode?: string;
+  source?: 'STAFF' | 'ONLINE' | string;
   customerId: string;
   customer: {
     id: string;
@@ -116,5 +118,56 @@ export const reservationsApi = {
   // Delete reservation
   deleteReservation: async (id: string): Promise<void> => {
     await apiClient.delete(`/reservations/${id}`);
+  },
+
+  // Public online table booking APIs
+  getPublicAvailability: async (params: {
+    branchId?: string;
+    date: string;
+    guests?: number;
+  }): Promise<{
+    branch: {
+      id: string;
+      name: string;
+      address?: string;
+      phone?: string;
+      openingTime: string;
+      closingTime: string;
+    };
+    date: string;
+    guests: number;
+    slots: Array<{
+      time: string;
+      label: string;
+      available: boolean;
+      remainingSeats: number;
+    }>;
+  }> => {
+    const qs = new URLSearchParams();
+    if (params.branchId) qs.append('branchId', params.branchId);
+    qs.append('date', params.date);
+    if (params.guests) qs.append('guests', String(params.guests));
+    const response = await apiClient.get(`/reservations/public/availability?${qs.toString()}`);
+    return response.data;
+  },
+
+  createPublicReservation: async (data: {
+    customerName: string;
+    customerPhone: string;
+    customerEmail?: string;
+    branchId?: string;
+    reservationDate: string;
+    guests: number;
+    notes?: string;
+  }): Promise<Reservation> => {
+    const response = await apiClient.post('/reservations/public', data);
+    return response.data;
+  },
+
+  lookupPublicReservation: async (confirmationCode: string): Promise<any> => {
+    const response = await apiClient.get(
+      `/reservations/public/${encodeURIComponent(confirmationCode)}`
+    );
+    return response.data;
   },
 };

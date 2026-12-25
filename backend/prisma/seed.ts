@@ -146,6 +146,15 @@ async function main() {
         'payments.create',
       ],
     },
+    {
+      name: 'Driver',
+      description: 'Delivery driver with assigned delivery queue, navigation, and delivery completion access',
+      isSystem: true,
+      permissions: [
+        'orders.read',
+        'orders.update',
+      ],
+    },
   ];
 
   for (const roleData of roles) {
@@ -416,18 +425,78 @@ async function main() {
     console.log('⏭️  Waiter user already exists');
   }
 
+  // Create Driver user
+  console.log('\nCreating Driver user...');
+
+  const driverRole = await prisma.role.findUnique({
+    where: { name: 'Driver' },
+  });
+
+  if (driverRole) {
+    const existingDriver = await prisma.user.findUnique({
+      where: { email: 'driver@rms.com' },
+    });
+
+    if (!existingDriver) {
+      const hashedPassword = await bcrypt.hash('driver123', 10);
+
+      await prisma.user.create({
+        data: {
+          email: 'driver@rms.com',
+          username: 'driver',
+          password: hashedPassword,
+          firstName: 'Abebe',
+          lastName: 'Rider',
+          phone: '+251966666666',
+          roleId: driverRole.id,
+          restaurantId: restaurant.id,
+          branchId: branch.id,
+          isActive: true,
+          isLocked: false,
+        },
+      });
+      console.log('✅ Created Driver user');
+      console.log('   📧 Email: driver@rms.com');
+      console.log('   🔑 Password: driver123');
+    } else {
+      console.log('⏭️  Driver user already exists');
+    }
+  }
+
+  // Create starter Promo Code
+  const existingPromo = await prisma.promoCode.findUnique({
+    where: { code: 'WELCOME10' },
+  });
+
+  if (!existingPromo) {
+    await prisma.promoCode.create({
+      data: {
+        code: 'WELCOME10',
+        description: '10% welcome discount on orders over 200 ETB (up to 250 ETB off)',
+        discountType: 'PERCENTAGE',
+        discountValue: 10,
+        minOrderAmount: 200,
+        maxDiscountAmount: 250,
+        isActive: true,
+        restaurantId: restaurant.id,
+      },
+    });
+    console.log('✅ Created starter promo code: WELCOME10');
+  }
+
   console.log('\n✅ Database seeding completed successfully!');
   console.log('\n📝 Summary:');
-  console.log('   - 5 Roles created (Owner, Manager, Cashier, Kitchen Staff, Waiter)');
+  console.log('   - 6 Roles created (Owner, Manager, Cashier, Kitchen Staff, Waiter, Driver)');
   console.log('   - 1 Restaurant created');
   console.log('   - 1 Branch created');
-  console.log('   - 5 Demo users created');
+  console.log('   - 6 Demo users created');
   console.log('\n🔐 Login Credentials:');
   console.log('   Owner: owner@rms.com / owner123');
   console.log('   Manager: manager@rms.com / manager123');
   console.log('   Cashier: cashier@rms.com / cashier123');
   console.log('   Kitchen Staff: kitchen@rms.com / kitchen123');
   console.log('   Waiter: waiter@rms.com / waiter123');
+  console.log('   Driver: driver@rms.com / driver123');
 }
 
 main()

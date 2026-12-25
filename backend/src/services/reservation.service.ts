@@ -1,8 +1,11 @@
+import crypto from 'crypto';
 import { ReservationStatus } from '@prisma/client';
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination';
 import { buildDateRangeFilter } from '../utils/dateRange';
+import { websocketService } from './websocket.service';
+import emailService from './email.service';
 
 interface CreateReservationData {
   customerId: string;
@@ -225,9 +228,13 @@ export class ReservationService {
       throw new ApiError(400, 'Reservation date must be in the future');
     }
 
+    const confirmationCode = `RES-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+
     // Create reservation with multiple tables
     const reservation = await prisma.reservation.create({
       data: {
+        confirmationCode,
+        source: 'STAFF',
         customerId: data.customerId,
         branchId: data.branchId,
         tableId: tableIds[0] || null, // Keep first table for backward compatibility
@@ -599,5 +606,251 @@ export class ReservationService {
     const conflicting = await prisma.reservation.findFirst({ where });
 
     return !!conflicting;
+  }
+
+  /**
+   * Public endpoint: returns branch seat availability across hourly dining slots for a date.
+   */
+  async getPublicAvailability(params: {
+    branchId?: string;
+    date: string;
+    guests?: number;
+  }) {
+    const requestedDate = params.date ? new Date(params.date) : new Date();
+    if (isNaN(requestedDate.getTime())) {
+      throw new ApiError(400, 'Valid reservation date (YYYY-MM-DD) is required');
+    }
+
+    const branch = params.branchId
+      ? await prisma.branch.findUnique({ where: { id: params.branchId } })
+      : await prisma.branch.findFirst({
+          where: { isActive: true },
+          orderBy: { createdAt: 'asc' },
+        });
+
+    if (!branch || !branch.isActive) {
+      throw new ApiError(404, 'No active restaurant branch available');
+    }
+
+    const guests = Math.max(1, Math.min(20, Number(params.guests || 2)));
+    const tables = await prisma.table.findMany({
+      where: { branchId: branch.id },
+      select: { id: true, number: true, capacity: true },
+    });
+    const totalSeats = tables.reduce((s, t) => s + t.capacity, 0) || 40;
+
+    const dateStr = requestedDate.toISOString().slice(0, 10);
+    const dayStart = new Date(`${dateStr}T00:00:00.000Z`);
+    const dayEnd = new Date(`${dateStr}T23:59:59.999Z`);
+
+    const existingReservations = await prisma.reservation.findMany({
+      where: {
+        branchId: branch.id,
+        status: { in: ['PENDING', 'CONFIRMED', 'SEATED'] },
+        reservationDate: { gte: dayStart, lte: dayEnd },
+      },
+      select: { reservationDate: true, guests: true },
+    });
+
+    const openHour = parseInt((branch.openingTime || '08:00').split(':')[0], 10) || 8;
+    const closeHour = parseInt((branch.closingTime || '22:00').split(':')[0], 10) || 22;
+
+    const now = new Date();
+    const slots: Array<{
+      time: string;
+      label: string;
+      available: boolean;
+      remainingSeats: number;
+    }> = [];
+
+    for (let hour = openHour; hour < closeHour; hour++) {
+      const hh = String(hour).padStart(2, '0');
+      const slotDate = new Date(`${dateStr}T${hh}:00:00`);
+      const bookedSeats = existingReservations
+        .filter((r) => Math.abs(new Date(r.reservationDate).getTime() - slotDate.getTime()) < 90 * 60 * 1000)
+        .reduce((sum, r) => sum + r.guests, 0);
+
+      const remainingSeats = Math.max(0, totalSeats - bookedSeats);
+      const isFuture = slotDate.getTime() > now.getTime() + 15 * 60 * 1000;
+
+      const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+      const suffix = hour >= 12 ? 'PM' : 'AM';
+
+      slots.push({
+        time: `${hh}:00`,
+        label: `${displayHour}:00 ${suffix}`,
+        available: isFuture && remainingSeats >= guests,
+        remainingSeats,
+      });
+    }
+
+    return {
+      branch: {
+        id: branch.id,
+        name: branch.name,
+        address: branch.address,
+        phone: branch.phone,
+        openingTime: branch.openingTime || '08:00',
+        closingTime: branch.closingTime || '22:00',
+      },
+      date: dateStr,
+      guests,
+      slots,
+    };
+  }
+
+  /**
+   * Public endpoint: submits a table reservation request from the landing page.
+   */
+  async createPublicReservation(data: {
+    customerName: string;
+    customerPhone: string;
+    customerEmail?: string;
+    branchId?: string;
+    reservationDate: string;
+    guests: number;
+    notes?: string;
+  }) {
+    if (!data.customerName?.trim() || !data.customerPhone?.trim()) {
+      throw new ApiError(400, 'Full name and phone number are required');
+    }
+
+    const resDate = new Date(data.reservationDate);
+    if (isNaN(resDate.getTime()) || resDate.getTime() <= Date.now()) {
+      throw new ApiError(400, 'Reservation date & time must be in the future');
+    }
+
+    const guests = parseInt(String(data.guests), 10);
+    if (!Number.isFinite(guests) || guests < 1 || guests > 20) {
+      throw new ApiError(400, 'Party size must be between 1 and 20 guests');
+    }
+
+    const branch = data.branchId
+      ? await prisma.branch.findUnique({ where: { id: data.branchId } })
+      : await prisma.branch.findFirst({
+          where: { isActive: true },
+          orderBy: { createdAt: 'asc' },
+        });
+
+    if (!branch || !branch.isActive) {
+      throw new ApiError(404, 'Restaurant branch is not accepting reservations');
+    }
+
+    const cleanPhone = data.customerPhone.trim();
+    const cleanEmail = data.customerEmail?.trim() || undefined;
+    const confirmationCode = `RES-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+
+    const reservation = await prisma.$transaction(async (tx) => {
+      let customer = await tx.customer.findUnique({
+        where: { phone: cleanPhone },
+      });
+
+      if (!customer && cleanEmail) {
+        customer = await tx.customer.findUnique({
+          where: { email: cleanEmail },
+        });
+      }
+
+      if (!customer) {
+        const parts = data.customerName.trim().split(/\s+/);
+        customer = await tx.customer.create({
+          data: {
+            firstName: parts[0] || 'Guest',
+            lastName: parts.slice(1).join(' ') || 'Reservation',
+            phone: cleanPhone,
+            email: cleanEmail,
+            restaurantId: branch.restaurantId,
+          },
+        });
+      }
+
+      return tx.reservation.create({
+        data: {
+          confirmationCode,
+          source: 'ONLINE',
+          customerId: customer.id,
+          branchId: branch.id,
+          reservationDate: resDate,
+          guests,
+          notes: data.notes?.trim() || null,
+          status: 'PENDING',
+        },
+        include: {
+          customer: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              phone: true,
+              email: true,
+            },
+          },
+          branch: {
+            select: {
+              id: true,
+              name: true,
+              address: true,
+              phone: true,
+              restaurantId: true,
+            },
+          },
+        },
+      });
+    });
+
+    websocketService.emitReservationCreated(
+      reservation,
+      branch.id,
+      branch.restaurantId
+    );
+
+    if (cleanEmail && typeof (emailService as any).sendReservationEmail === 'function') {
+      (emailService as any)
+        .sendReservationEmail(cleanEmail, reservation)
+        .catch(() => {});
+    }
+
+    return reservation;
+  }
+
+  /**
+   * Public endpoint: checks booking status by confirmation code.
+   */
+  async lookupPublicReservation(confirmationCode: string) {
+    const cleanCode = confirmationCode?.trim().toUpperCase();
+    if (!cleanCode) {
+      throw new ApiError(400, 'Confirmation code is required');
+    }
+
+    const reservation = await prisma.reservation.findFirst({
+      where: { confirmationCode: cleanCode },
+      include: {
+        customer: {
+          select: { firstName: true, lastName: true, phone: true },
+        },
+        branch: {
+          select: { name: true, address: true, phone: true },
+        },
+        table: {
+          select: { number: true },
+        },
+      },
+    });
+
+    if (!reservation) {
+      throw new ApiError(404, 'No reservation found for this confirmation code');
+    }
+
+    return {
+      confirmationCode: reservation.confirmationCode,
+      status: reservation.status,
+      source: reservation.source,
+      reservationDate: reservation.reservationDate,
+      guests: reservation.guests,
+      notes: reservation.notes,
+      customerName: `${reservation.customer.firstName} ${reservation.customer.lastName}`.trim(),
+      branch: reservation.branch,
+      tableNumber: reservation.table?.number || null,
+    };
   }
 }

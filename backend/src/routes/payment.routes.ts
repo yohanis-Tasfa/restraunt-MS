@@ -1,11 +1,33 @@
 import { Router } from 'express';
 import * as paymentController from '../controllers/payment.controller';
 import { authenticate, authorize } from '../middleware/auth';
+import { rateLimiter } from '../middleware/rateLimiter';
 
 const router = Router();
+const webhookLimiter = rateLimiter(5 * 60 * 1000, 120);
 
-// All routes require authentication
+// Public automated payment gateway webhooks & sandbox completion
+router.post('/webhooks/:provider', webhookLimiter, paymentController.handleWebhook);
+router.post(
+  '/gateway/sandbox-complete',
+  webhookLimiter,
+  paymentController.simulateSandboxWebhook
+);
+
+// All remaining routes require authentication
 router.use(authenticate);
+
+// Gateway status & webhook logs (Manager+)
+router.get(
+  '/gateway/status',
+  authorize('payments.create', 'Manager', 'Admin', 'Owner', 'Cashier'),
+  paymentController.getGatewayStatus
+);
+router.get(
+  '/webhooks/logs',
+  authorize('Manager', 'Admin', 'Owner'),
+  paymentController.getWebhookLogs
+);
 
 // Get all payments (Cashier+)
 router.get('/', authorize('payments.create'), paymentController.getAll);

@@ -38,6 +38,18 @@ router.get('/stats/daily', authorize('reports.read'), orderController.getDailySt
 // Get waiter personal stats (Today, Weekly, Monthly earnings & orders)
 router.get('/my-stats', orderController.getMyStats);
 
+// Driver accounts list & assigned deliveries queue
+router.get(
+  '/drivers',
+  authorize('orders.update', 'Kitchen Staff', 'Cashier', 'Waiter', 'Manager', 'Owner', 'Admin'),
+  orderController.getDrivers
+);
+router.get(
+  '/my-deliveries',
+  authorize('orders.read', 'Driver', 'Waiter', 'Cashier', 'Manager', 'Owner', 'Admin'),
+  orderController.getMyDeliveries
+);
+
 // Get single order (any authenticated user)
 router.get('/:id', orderController.getById);
 
@@ -52,6 +64,21 @@ router.put('/:id', authorize('orders.update'), orderController.update);
 
 // Update order status (Cashier+, Kitchen Staff can also update)
 router.patch('/:id/status', authorize('orders.update'), orderController.updateStatus);
+
+// Update individual order item status for persisted KDS progress
+router.patch('/:id/items/:itemId/status', authorize('orders.update'), orderController.updateOrderItemStatus);
+
+// Fire held course to Kitchen
+router.post('/:id/fire-course', authorize('orders.update'), orderController.fireCourse);
+
+// Split bill by selected items onto a separate child check
+router.post('/:id/split', authorize('orders.update', 'payments.create', 'Cashier', 'Waiter', 'Manager', 'Owner'), orderController.splitOrder);
+
+// Transfer active dine-in order to another table
+router.post('/:id/transfer-table', authorize('orders.update', 'tables.update', 'Waiter', 'Cashier', 'Manager', 'Owner'), orderController.transferTable);
+
+// Driver marks delivery handed over -> completed
+router.patch('/:id/delivery-complete', authorize('orders.update', 'Driver', 'Cashier', 'Manager', 'Owner'), orderController.completeDriverDelivery);
 
 // Re-notify waiter that order is ready (Kitchen Staff, Cashier+)
 router.post('/:id/notify-waiter', authorize('orders.update'), orderController.notifyWaiter);

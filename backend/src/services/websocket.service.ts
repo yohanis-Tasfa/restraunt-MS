@@ -345,6 +345,60 @@ class WebSocketService {
     }
   }
 
+  emitOrderItemUpdated(orderId: string, item: any, branchId: string, restaurantId?: string) {
+    if (!this.io) return;
+
+    const payload = {
+      orderId,
+      item,
+      timestamp: new Date().toISOString(),
+    };
+
+    if (branchId) {
+      this.io.to(`branch:${branchId}`).emit('order:item_updated', payload);
+      this.io.to(`branch:${branchId}`).emit('order:status_updated', payload);
+    }
+    if (restaurantId) {
+      this.io.to(`restaurant:${restaurantId}`).emit('order:item_updated', payload);
+    }
+  }
+
+  emitReservationCreated(reservation: any, branchId: string, restaurantId?: string) {
+    if (!this.io) return;
+
+    const payload = {
+      reservation,
+      message: `New online reservation request for ${reservation.guests} guests`,
+      timestamp: new Date().toISOString(),
+    };
+
+    if (branchId) {
+      this.io.to(`branch:${branchId}`).emit('reservation:created', payload);
+    }
+    if (restaurantId) {
+      this.io.to(`restaurant:${restaurantId}`).emit('reservation:created', payload);
+    }
+  }
+
+  emitDriverAssigned(order: any, driverId: string, branchId: string, restaurantId?: string) {
+    if (!this.io) return;
+
+    const payload = {
+      order,
+      driverId,
+      message: `Delivery assigned: Order #${order.orderNumber} (${order.deliveryAddress || 'Customer pickup'})`,
+      timestamp: new Date().toISOString(),
+    };
+
+    this.io.to(`user:${driverId}`).emit('delivery:assigned', payload);
+    if (branchId) {
+      this.io.to(`branch:${branchId}`).emit('delivery:assigned', payload);
+    }
+    if (restaurantId) {
+      this.io.to(`restaurant:${restaurantId}`).emit('delivery:assigned', payload);
+    }
+  }
+
   // Order ready notification events with smart escalation
   emitOrderReady(order: any, waiterId: string, branchId: string, restaurantId: string) {
     if (!this.io) return;

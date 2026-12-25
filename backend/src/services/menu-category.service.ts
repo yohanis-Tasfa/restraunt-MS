@@ -7,6 +7,7 @@ interface CreateCategoryData {
   description?: string;
   restaurantId: string;
   parentId?: string;
+  kitchenStation?: 'MAIN_KITCHEN' | 'GRILL' | 'BAR_COFFEE' | 'DESSERT_PASTRY';
   isActive?: boolean;
   sortOrder?: number;
 }
@@ -239,6 +240,7 @@ export class MenuCategoryService {
     const category = await prisma.menuCategory.create({
       data: {
         ...data,
+        kitchenStation: data.kitchenStation || 'MAIN_KITCHEN',
         isActive: data.isActive !== undefined ? data.isActive : true,
         sortOrder: data.sortOrder || 0,
       },

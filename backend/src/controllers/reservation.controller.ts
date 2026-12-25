@@ -123,3 +123,31 @@ export const getUpcoming = asyncHandler(async (req: Request, res: Response) => {
     new ApiResponse(200, reservations, 'Upcoming reservations fetched successfully')
   );
 });
+
+export const getPublicAvailability = asyncHandler(async (req: Request, res: Response) => {
+  const { branchId, date, guests } = req.query;
+  const availability = await reservationService.getPublicAvailability({
+    branchId: branchId as string | undefined,
+    date: (date as string) || new Date().toISOString().slice(0, 10),
+    guests: guests ? parseInt(guests as string, 10) : 2,
+  });
+
+  res.status(200).json(
+    new ApiResponse(200, availability, 'Reservation availability fetched successfully')
+  );
+});
+
+export const createPublicReservation = asyncHandler(async (req: Request, res: Response) => {
+  const reservation = await reservationService.createPublicReservation(req.body);
+  res.status(201).json(
+    new ApiResponse(201, reservation, 'Table reservation request submitted successfully')
+  );
+});
+
+export const lookupPublicReservation = asyncHandler(async (req: Request, res: Response) => {
+  const confirmationCode = getParam(req, 'confirmationCode');
+  const reservation = await reservationService.lookupPublicReservation(confirmationCode);
+  res.status(200).json(
+    new ApiResponse(200, reservation, 'Reservation lookup successful')
+  );
+});

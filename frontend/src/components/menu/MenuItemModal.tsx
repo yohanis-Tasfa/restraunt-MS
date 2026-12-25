@@ -7,6 +7,8 @@ import {
   type CreateMenuItemInput,
   type MenuCategory,
   type MenuItem,
+  type KitchenStation,
+  type OrderCourse,
 } from '../../api/menu';
 import { apiUpload } from '../../api/client';
 import { useAuthStore } from '../../store/authStore';
@@ -31,6 +33,8 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
     description: item?.description || '',
     price: item?.price || 0,
     categoryId: item?.categoryId || categories[0]?.id || '',
+    kitchenStation: (item?.kitchenStation || '') as '' | KitchenStation,
+    defaultCourse: (item?.defaultCourse || 'MAIN') as OrderCourse,
     preparationTime: item?.preparationTime || 0,
     isAvailable: item?.isAvailable ?? true,
     image: item?.image || '',
@@ -45,6 +49,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [newCategoryDescription, setNewCategoryDescription] = useState('');
+  const [newCategoryStation, setNewCategoryStation] = useState<KitchenStation>('MAIN_KITCHEN');
   const [deletingCategoryId, setDeletingCategoryId] = useState<string | null>(null);
 
   const queryClient = useQueryClient();
@@ -55,6 +60,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
       name: string;
       description: string;
       restaurantId: string;
+      kitchenStation: KitchenStation;
       isActive: boolean;
     }) => menuApi.createCategory(data),
     onSuccess: (newCategory) => {
@@ -99,6 +105,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
       name: newCategoryName.trim(),
       description: newCategoryDescription.trim(),
       restaurantId: user.restaurant.id,
+      kitchenStation: newCategoryStation,
       isActive: true,
     });
   };
@@ -166,7 +173,10 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
       toast.error('Please select a category');
       return;
     }
-    onSave(formData);
+    onSave({
+      ...formData,
+      kitchenStation: formData.kitchenStation || null,
+    });
   };
 
   return (
@@ -300,6 +310,41 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
               rows={3}
               className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#071a12] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
             />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Kitchen Station Routing
+              </label>
+              <select
+                value={formData.kitchenStation}
+                onChange={(e) => setFormData({ ...formData, kitchenStation: e.target.value as any })}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#071a12] text-gray-900 dark:text-white rounded-lg text-sm"
+              >
+                <option value="">Inherit from Category</option>
+                <option value="MAIN_KITCHEN">Main Kitchen</option>
+                <option value="GRILL">Grill Station</option>
+                <option value="BAR_COFFEE">Bar / Coffee</option>
+                <option value="DESSERT_PASTRY">Dessert / Pastry</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Default Course
+              </label>
+              <select
+                value={formData.defaultCourse}
+                onChange={(e) => setFormData({ ...formData, defaultCourse: e.target.value as OrderCourse })}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#071a12] text-gray-900 dark:text-white rounded-lg text-sm"
+              >
+                <option value="APPETIZER">Appetizer</option>
+                <option value="MAIN">Main Dish</option>
+                <option value="DESSERT">Dessert</option>
+                <option value="BEVERAGE">Beverage</option>
+              </select>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -565,6 +610,21 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                     rows={3}
                     className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#071a12] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    Kitchen Station
+                  </label>
+                  <select
+                    value={newCategoryStation}
+                    onChange={(e) => setNewCategoryStation(e.target.value as KitchenStation)}
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#071a12] text-gray-900 dark:text-white rounded-lg text-sm"
+                  >
+                    <option value="MAIN_KITCHEN">Main Kitchen</option>
+                    <option value="GRILL">Grill Station</option>
+                    <option value="BAR_COFFEE">Bar / Coffee</option>
+                    <option value="DESSERT_PASTRY">Dessert / Pastry</option>
+                  </select>
                 </div>
                 <button
                   type="button"

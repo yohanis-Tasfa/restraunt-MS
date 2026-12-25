@@ -1,10 +1,17 @@
 import { Router } from 'express';
 import * as reservationController from '../controllers/reservation.controller';
 import { authenticate, authorize } from '../middleware/auth';
+import { rateLimiter } from '../middleware/rateLimiter';
 
 const router = Router();
+const publicReservationLimiter = rateLimiter(15 * 60 * 1000, 30);
 
-// All routes require authentication
+// Public reservation availability, online booking & confirmation lookup
+router.get('/public/availability', reservationController.getPublicAvailability);
+router.post('/public', publicReservationLimiter, reservationController.createPublicReservation);
+router.get('/public/:confirmationCode', reservationController.lookupPublicReservation);
+
+// All remaining routes require authentication
 router.use(authenticate);
 
 // Get all reservations (front-of-house & management)

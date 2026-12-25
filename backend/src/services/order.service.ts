@@ -18,7 +18,10 @@ import {
   generateOrderNumber,
 } from './orders/order-pricing';
 import { onlineOrderService } from './orders/online-order.service';
+import { orderSplitTransferService } from './orders/order-split-transfer.service';
 import { getDailyOrderStats, getWaiterOrderStats } from './orders/order-analytics';
+import { promoCodeService } from './promo-code.service';
+import { loyaltyService } from './loyalty.service';
 
 const inventoryService = new InventoryService();
 
@@ -34,6 +37,7 @@ export class OrderService {
       type,
       customerId,
       waiterId,
+      deliveryDriverId,
       startDate,
       endDate,
     } = params;
@@ -63,6 +67,10 @@ export class OrderService {
 
     if (customerId) {
       where.customerId = customerId;
+    }
+
+    if (deliveryDriverId) {
+      where.deliveryDriverId = deliveryDriverId;
     }
 
     if (waiterId) {
@@ -125,6 +133,23 @@ export class OrderService {
             lastName: true,
           },
         },
+        deliveryDriver: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            phone: true,
+          },
+        },
+        splitOrders: {
+          select: {
+            id: true,
+            orderNumber: true,
+            total: true,
+            paymentStatus: true,
+            status: true,
+          },
+        },
         items: {
           select: {
             id: true,
@@ -135,10 +160,14 @@ export class OrderService {
             addons: true,
             notes: true,
             status: true,
+            course: true,
+            isCourseFired: true,
             menuItem: {
               select: {
                 id: true,
                 name: true,
+                kitchenStation: true,
+                defaultCourse: true,
                 preparationTime: true,
                 isSpicy: true,
                 isVegetarian: true,
@@ -146,6 +175,7 @@ export class OrderService {
                 category: {
                   select: {
                     name: true,
+                    kitchenStation: true,
                   },
                 },
               },
@@ -230,6 +260,23 @@ export class OrderService {
             username: true,
           },
         },
+        deliveryDriver: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            phone: true,
+          },
+        },
+        splitOrders: {
+          select: {
+            id: true,
+            orderNumber: true,
+            total: true,
+            paymentStatus: true,
+            status: true,
+          },
+        },
         items: {
           include: {
             menuItem: {
@@ -238,10 +285,13 @@ export class OrderService {
                 name: true,
                 description: true,
                 image: true,
+                kitchenStation: true,
+                defaultCourse: true,
                 category: {
                   select: {
                     id: true,
                     name: true,
+                    kitchenStation: true,
                   },
                 },
               },
@@ -273,6 +323,7 @@ export class OrderService {
       include: {
         restaurant: {
           select: {
+            id: true,
             taxRate: true,
             vatRate: true,
             serviceCharge: true,
@@ -312,15 +363,9 @@ export class OrderService {
     }
 
     const { subtotal, orderItems } = await this.resolveVerifiedOrderItems(data.items);
-    const discount = data.discount && data.discount > 0 ? data.discount : 0;
-    const deliveryFee = data.type === 'DELIVERY' && data.deliveryFee && data.deliveryFee > 0 ? data.deliveryFee : 0;
-    const { tax, vat, serviceCharge, total } = this.calculateCharges(
-      subtotal,
-      branch.restaurant,
-      data.type,
-      deliveryFee,
-      discount
-    );
+    const manualDiscount = data.discount && data.discount > 0 ? data.discount : 0;
+    const deliveryFee =
+      data.type === 'DELIVERY' && data.deliveryFee && data.deliveryFee > 0 ? data.deliveryFee : 0;
 
     const orderNumber = await this.generateOrderNumber(data.branchId);
     const isPaidOnCreate =
@@ -329,6 +374,56 @@ export class OrderService {
       Boolean(data.paymentMethod);
 
     const order = await prisma.$transaction(async (tx) => {
+      let promoCodeId: string | null = null;
+      let promoCodeText: string | null = null;
+      let promoDiscount = 0;
+
+      if (data.promoCode?.trim()) {
+        const consumed = await promoCodeService.consumePromoInTx(
+          tx,
+          data.promoCode,
+          subtotal,
+          branch.restaurant.id
+        );
+        promoCodeId = consumed.promoCodeId;
+        promoCodeText = consumed.code;
+        promoDiscount = consumed.discountAmount;
+      }
+
+      const preLoyaltyCharges = this.calculateCharges(
+        subtotal,
+        branch.restaurant,
+        data.type,
+        deliveryFee,
+        manualDiscount + promoDiscount
+      );
+
+      let loyaltyPointsUsed = 0;
+      let loyaltyDiscount = 0;
+      if (data.loyaltyPointsToRedeem && data.loyaltyPointsToRedeem > 0) {
+        if (!data.customerId) {
+          throw new ApiError(400, 'Select a customer to redeem loyalty points');
+        }
+        const redeemed = await loyaltyService.redeemPointsInTx(
+          tx,
+          data.customerId,
+          data.loyaltyPointsToRedeem,
+          preLoyaltyCharges.total,
+          orderNumber
+        );
+        loyaltyPointsUsed = redeemed.pointsUsed;
+        loyaltyDiscount = redeemed.discountAmount;
+      }
+
+      const discount = Math.round((manualDiscount + promoDiscount + loyaltyDiscount) * 100) / 100;
+      const { tax, vat, serviceCharge, total } = this.calculateCharges(
+        subtotal,
+        branch.restaurant,
+        data.type,
+        deliveryFee,
+        discount
+      );
+
       const created = await tx.order.create({
         data: {
           orderNumber,
@@ -342,6 +437,10 @@ export class OrderService {
           deliveryAddress: data.deliveryAddress,
           pickupTime: data.pickupTime,
           deliveryFee,
+          promoCodeId,
+          promoCodeText,
+          loyaltyPointsUsed,
+          loyaltyDiscount,
           createdById: userId,
           subtotal,
           tax,
@@ -377,6 +476,8 @@ export class OrderService {
                   id: true,
                   name: true,
                   image: true,
+                  kitchenStation: true,
+                  category: { select: { kitchenStation: true } },
                 },
               },
             },
@@ -417,6 +518,12 @@ export class OrderService {
 
       return created;
     });
+
+    if (isPaidOnCreate && order.customerId) {
+      loyaltyService.awardPointsForPaidOrder(order.id).catch((err) => {
+        console.error(`[OrderService] Failed to award loyalty points for ${order.orderNumber}:`, err);
+      });
+    }
 
     const restaurantId = branch?.restaurantId || '';
     websocketService.emitOrderCreated(order, data.branchId, restaurantId);
@@ -504,7 +611,12 @@ export class OrderService {
     return order;
   }
 
-  async updateStatus(id: string, status: string, deliveryDriverName?: string) {
+  async updateStatus(
+    id: string,
+    status: string,
+    deliveryDriverName?: string,
+    deliveryDriverId?: string
+  ) {
     const order = await prisma.order.findUnique({
       where: { id },
       include: {
@@ -549,6 +661,22 @@ export class OrderService {
 
     if (status === 'HANDED_OVER') {
       updateData.handedOverAt = new Date();
+    }
+
+    if (deliveryDriverId && deliveryDriverId.trim()) {
+      const driver = await prisma.user.findUnique({
+        where: { id: deliveryDriverId.trim() },
+        select: { id: true, firstName: true, lastName: true, phone: true },
+      });
+      if (!driver) {
+        throw new ApiError(404, 'Selected delivery driver account not found');
+      }
+      updateData.deliveryDriverId = driver.id;
+      if (!deliveryDriverName || !deliveryDriverName.trim()) {
+        updateData.deliveryDriverName = `${driver.firstName} ${driver.lastName}${
+          driver.phone ? ` (${driver.phone})` : ''
+        }`.trim();
+      }
     }
 
     if (deliveryDriverName && deliveryDriverName.trim()) {
@@ -625,19 +753,21 @@ export class OrderService {
 
     // Cancel kitchen reminder notifications once handed off or settled
     if (status === 'HANDED_OVER' || status === 'SERVED' || status === 'COMPLETED') {
-      // Restore deducted stock if cancelled before kitchen prep
-    if (['AWAITING_VERIFICATION', 'PENDING', 'CONFIRMED'].includes(order.status)) {
-      inventoryService.restoreInventoryForOrder(id).catch((err) => {
-        console.error(`[OrderService] Failed to restore stock on cancel for ${order.orderNumber}:`, err);
-      });
-    }
-
-    websocketService.cancelOrderNotifications(id);
+      websocketService.cancelOrderNotifications(id);
     }
 
     const branchId = order.branchId || order.createdBy?.branchId || '';
     const restaurantId = order.createdBy?.branch?.restaurantId || '';
     websocketService.emitOrderStatusUpdated(updated, branchId, restaurantId);
+
+    if (status === 'HANDED_OVER' && updateData.deliveryDriverId) {
+      websocketService.emitDriverAssigned(
+        { ...updated, deliveryAddress: order.deliveryAddress },
+        updateData.deliveryDriverId,
+        branchId,
+        restaurantId
+      );
+    }
 
     return updated;
   }
@@ -951,5 +1081,192 @@ export class OrderService {
 
   async getWaiterStats(waiterId: string) {
     return getWaiterOrderStats(waiterId);
+  }
+
+  async updateOrderItemStatus(orderId: string, itemId: string, status: string) {
+    const validStatuses = ['PENDING', 'PREPARING', 'READY', 'SERVED', 'CANCELLED'];
+    if (!validStatuses.includes(status)) {
+      throw new ApiError(400, `Invalid item status. Must be one of: ${validStatuses.join(', ')}`);
+    }
+
+    const item = await prisma.orderItem.findFirst({
+      where: { id: itemId, orderId },
+      include: {
+        order: {
+          select: {
+            branchId: true,
+            branch: { select: { restaurantId: true } },
+          },
+        },
+      },
+    });
+
+    if (!item) {
+      throw new ApiError(404, 'Order item not found');
+    }
+
+    const updatedItem = await prisma.orderItem.update({
+      where: { id: itemId },
+      data: { status: status as any },
+      include: { menuItem: true },
+    });
+
+    websocketService.emitOrderItemUpdated(
+      orderId,
+      updatedItem,
+      item.order.branchId,
+      item.order.branch?.restaurantId
+    );
+
+    return updatedItem;
+  }
+
+  async fireCourse(orderId: string, course: string) {
+    const validCourses = ['APPETIZER', 'MAIN', 'DESSERT', 'BEVERAGE'];
+    if (!validCourses.includes(course)) {
+      throw new ApiError(400, `Invalid course. Must be one of: ${validCourses.join(', ')}`);
+    }
+
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: {
+        branch: { select: { id: true, restaurantId: true } },
+      },
+    });
+
+    if (!order) {
+      throw new ApiError(404, 'Order not found');
+    }
+
+    const updatedCount = await prisma.orderItem.updateMany({
+      where: {
+        orderId,
+        course: course as any,
+        isCourseFired: false,
+      },
+      data: {
+        isCourseFired: true,
+      },
+    });
+
+    const refreshed = await this.getById(orderId);
+    websocketService.emitOrderCreated(refreshed, order.branchId, order.branch?.restaurantId);
+    websocketService.emitOrderStatusUpdated(refreshed, order.branchId, order.branch?.restaurantId);
+
+    return { firedCount: updatedCount.count, order: refreshed };
+  }
+
+  async splitOrderByItems(
+    orderId: string,
+    splits: Array<{ orderItemId: string; quantity?: number }>,
+    actorUserId?: string
+  ) {
+    return orderSplitTransferService.splitOrderByItems(orderId, splits, actorUserId);
+  }
+
+  async transferOrderTable(orderId: string, targetTableId: string) {
+    return orderSplitTransferService.transferOrderTable(orderId, targetTableId);
+  }
+
+  async getAvailableDrivers(branchId?: string) {
+    return prisma.user.findMany({
+      where: {
+        isActive: true,
+        isLocked: false,
+        ...(branchId ? { branchId } : {}),
+        role: {
+          name: { in: ['Driver', 'Waiter', 'Manager'] },
+        },
+      },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        phone: true,
+        role: { select: { name: true } },
+      },
+      orderBy: [{ role: { name: 'asc' } }, { firstName: 'asc' }],
+    });
+  }
+
+  async getMyDeliveries(user: any, branchId?: string) {
+    const roleName = user?.role?.name || '';
+    const isDriverOnly = roleName === 'Driver';
+
+    return prisma.order.findMany({
+      where: {
+        type: 'DELIVERY',
+        status: { in: ['READY', 'HANDED_OVER', 'COMPLETED'] },
+        ...(branchId ? { branchId } : {}),
+        ...(isDriverOnly ? { deliveryDriverId: user.id } : {}),
+      },
+      include: {
+        branch: { select: { id: true, name: true, phone: true } },
+        deliveryDriver: { select: { id: true, firstName: true, lastName: true, phone: true } },
+        items: {
+          include: {
+            menuItem: { select: { id: true, name: true } },
+          },
+        },
+      },
+      orderBy: [{ status: 'asc' }, { handedOverAt: 'desc' }, { createdAt: 'desc' }],
+      take: 100,
+    });
+  }
+
+  async completeDriverDelivery(orderId: string, user: any) {
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: { branch: { select: { id: true, restaurantId: true } } },
+    });
+
+    if (!order) {
+      throw new ApiError(404, 'Order not found');
+    }
+
+    if (order.type !== 'DELIVERY') {
+      throw new ApiError(400, 'Only delivery orders can be completed via rider delivery');
+    }
+
+    const isAdminOrManager = ['Owner', 'Manager', 'Cashier', 'Admin', 'Super Admin'].includes(
+      user?.role?.name || ''
+    );
+    if (!isAdminOrManager && order.deliveryDriverId && order.deliveryDriverId !== user.id) {
+      throw new ApiError(403, 'This delivery is assigned to another driver');
+    }
+
+    if (!['READY', 'HANDED_OVER'].includes(order.status)) {
+      throw new ApiError(400, `Order is already ${order.status}`);
+    }
+
+    const actor = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+    const updated = await prisma.order.update({
+      where: { id: orderId },
+      data: {
+        status: 'COMPLETED',
+        completedAt: new Date(),
+        customerConfirmedAt: order.customerConfirmedAt || new Date(),
+        deliveryDriverId: order.deliveryDriverId || user.id,
+        deliveryDriverName: order.deliveryDriverName || actor,
+      },
+      include: {
+        branch: { select: { id: true, name: true, restaurantId: true } },
+        deliveryDriver: { select: { id: true, firstName: true, lastName: true, phone: true } },
+      },
+    });
+
+    websocketService.cancelOrderNotifications(orderId);
+    websocketService.emitOrderStatusUpdated(
+      updated,
+      order.branchId,
+      order.branch?.restaurantId || ''
+    );
+    websocketService.emitDeliveryConfirmed(
+      updated,
+      order.branchId,
+      order.branch?.restaurantId || ''
+    );
+
+    return updated;
   }
 }

@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Dialog,
@@ -12,8 +12,8 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { paymentsApi, PaymentMethod } from '../../api/payments';
+import type { Order } from '../../api/orders';
 import { uploadApi } from '../../api/upload';
-import { customerSessionApi } from '../../api/customer-session';
 import { 
   CreditCard, 
   Banknote, 
@@ -24,10 +24,10 @@ import {
   Upload, 
   X, 
   Camera,
-  ImageIcon 
+  ImageIcon,
+  Split,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import type { Order } from '../../api/orders';
 
 interface PaymentDialogProps {
   open: boolean;
@@ -51,13 +51,27 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
   const [proofImage, setProofImage] = useState<File | null>(null);
   const [proofImagePreview, setProofImagePreview] = useState<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [splitEvenCount, setSplitEvenCount] = useState<number>(1);
+  const [paidSoFarLocal, setPaidSoFarLocal] = useState<number>(0);
 
-  // Set amount when order changes
-  useState(() => {
-    if (order) {
-      setAmount(order.total.toFixed(2));
+  const basePaid = useMemo(() => {
+    if (!order?.payments) return 0;
+    return order.payments
+      .filter((p: any) => p.status === 'completed')
+      .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
+  }, [order]);
+
+  const effectivePaid = Math.max(basePaid, paidSoFarLocal);
+  const remainingDue = order ? Math.max(0, Math.round((order.total - effectivePaid) * 100) / 100) : 0;
+
+  useEffect(() => {
+    if (open && order) {
+      setPaidSoFarLocal(basePaid);
+      const due = Math.max(0, order.total - basePaid);
+      setAmount(due.toFixed(2));
+      setSplitEvenCount(1);
     }
-  });
+  }, [open, order?.id, basePaid]);
 
   // Upload image to backend (which uploads to Cloudinary)
   const uploadImageToCloudinary = async (file: File): Promise<string> => {
@@ -106,14 +120,13 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
     }
   };
 
-  // Check if payment method requires proof
+  // Check if payment method requires proof (Cards can provide terminal ref or slip)
   const requiresProof = () => {
     return [
       PaymentMethod.MOBILE,
       PaymentMethod.TELEBIRR,
       PaymentMethod.CBE_BIRR,
       PaymentMethod.BANK_TRANSFER,
-      PaymentMethod.CARD
     ].includes(paymentMethod);
   };
 
@@ -130,15 +143,29 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
     }) => {
       return paymentsApi.createPayment(data);
     },
-    onSuccess: async (data) => {
+    onSuccess: async (data, variables) => {
       setPaymentId(data.id);
-      setIsSuccess(true);
-      
-      // Invalidate queries to refresh data
+      const nextPaid = effectivePaid + Math.min(variables.amount, remainingDue);
+      setPaidSoFarLocal(nextPaid);
       queryClient.invalidateQueries({ queryKey: ['orders'] });
       queryClient.invalidateQueries({ queryKey: ['payments'] });
-      
-      toast.success('Payment processed successfully!');
+      queryClient.invalidateQueries({ queryKey: ['tables'] });
+
+      if (order && nextPaid < order.total - 0.01) {
+        const nextRemaining = Math.max(0, order.total - nextPaid);
+        toast.success(
+          `Partial payment (${variables.method}) recorded! Remaining due: ${nextRemaining.toFixed(2)} ETB`
+        );
+        setAmount(nextRemaining.toFixed(2));
+        setProofImage(null);
+        setProofImagePreview(null);
+        setTransactionRef('');
+        setReference('');
+        setNotes('');
+      } else {
+        setIsSuccess(true);
+        toast.success('Full payment completed!');
+      }
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Failed to process payment');
@@ -328,8 +355,57 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
                 <span className="text-gray-900 dark:text-white">Total Amount</span>
                 <span className="text-green-600 dark:text-[#00e676]">{order.total.toFixed(2)} ETB</span>
               </div>
+              {effectivePaid > 0 && (
+                <>
+                  <div className="flex justify-between text-xs text-emerald-700 dark:text-[#00e676]">
+                    <span>Paid So Far (Mixed Tenders)</span>
+                    <span className="font-bold">-{effectivePaid.toFixed(2)} ETB</span>
+                  </div>
+                  <div className="flex justify-between text-sm font-extrabold text-amber-600 dark:text-amber-400">
+                    <span>Remaining Balance</span>
+                    <span>{remainingDue.toFixed(2)} ETB</span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
+
+          {/* Split Evenly / Partial Mixed-Tender Selector */}
+          {remainingDue > 0 && (
+            <div className="bg-emerald-50/60 dark:bg-[#071a12] border border-emerald-200 dark:border-[#143225] rounded-xl p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
+                  <Split className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
+                  Split / Partial Payment (Mixed Tenders)
+                </span>
+                <span className="text-[11px] text-gray-500 dark:text-gray-400">
+                  Due: {remainingDue.toFixed(2)} ETB
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {[1, 2, 3, 4].map((ways) => {
+                  const share = (remainingDue / ways).toFixed(2);
+                  return (
+                    <button
+                      key={ways}
+                      type="button"
+                      onClick={() => {
+                        setSplitEvenCount(ways);
+                        setAmount(share);
+                      }}
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                        splitEvenCount === ways
+                          ? 'bg-emerald-600 dark:bg-[#00e676] text-white dark:text-[#032314] border-emerald-600 dark:border-[#00e676]'
+                          : 'bg-white dark:bg-[#091a13] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-[#143225]'
+                      }`}
+                    >
+                      {ways === 1 ? 'Full Due' : `1/${ways} (${share})`}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Payment Method Selection */}
           <div>

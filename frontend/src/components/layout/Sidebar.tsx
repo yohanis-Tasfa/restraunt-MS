@@ -209,6 +209,7 @@ export default function Sidebar({ isOpen, onClose, isCollapsed = false }: Sideba
       roles: ['Owner', 'Manager', 'Cashier'] 
     },
     { label: 'My Tips', icon: DollarSign, path: '/admin/my-tips', roles: ['Waiter'] },
+    { label: 'My Deliveries', icon: Truck, path: '/admin/deliveries', roles: ['Owner', 'Manager', 'Driver'] },
     { label: 'Reservations', icon: ClipboardList, path: '/admin/reservations', roles: ['Owner', 'Manager', 'Cashier', 'Waiter'] },
     { label: 'Menu', icon: UtensilsCrossed, path: '/admin/menu', roles: ['Owner', 'Manager'] },
     { label: 'Recipes', icon: Beef, path: '/admin/recipes', roles: ['Owner', 'Manager', 'Kitchen Staff'] },

@@ -1,4 +1,4 @@
-import { ArrowRight, UtensilsCrossed, Info } from 'lucide-react';
+import { ArrowRight, UtensilsCrossed, Calendar } from 'lucide-react';
 import banner1 from '../../assets/banner1.png';
 
 interface HeroSectionProps {
@@ -68,13 +68,13 @@ export default function HeroSection({ onViewMenu, onBookTable }: HeroSectionProp
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
 
-                {/* Learn More button: Glass outline pill */}
+                {/* Book a Table button: Glass outline pill */}
                 <button
                   onClick={onBookTable}
                   className="px-8 py-4 bg-black/50 hover:bg-white/15 text-white font-semibold text-sm sm:text-base border border-white/40 hover:border-white/80 rounded-full backdrop-blur-md transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-xl"
                 >
-                  <Info className="w-4 h-4 text-white" />
-                  <span>Learn More</span>
+                  <Calendar className="w-4 h-4 text-[#00e676]" />
+                  <span>Book a Table</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

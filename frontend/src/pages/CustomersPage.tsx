@@ -13,7 +13,9 @@ import {
   History,
   X,
   Calendar,
+  Tag,
 } from 'lucide-react';
+import PromoCodesSection from '../components/customers/PromoCodesSection';
 import {
   customersApi,
   type Customer,
@@ -96,6 +98,7 @@ export default function CustomersPage() {
   const restaurantId = user?.restaurant?.id;
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [pageTab, setPageTab] = useState<'customers' | 'promos'>('customers');
   const [segmentFilter, setSegmentFilter] = useState<'all' | 'vip' | 'regular' | 'new'>('all');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
@@ -329,20 +332,56 @@ export default function CustomersPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
             <Users className="w-6 h-6 text-emerald-600 dark:text-[#00e676]" />
-            Customers & Loyalty
+            Customers, Loyalty &amp; Promos
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            Track guest profiles, dining frequency, and loyalty point balances.
+            Track guest profiles, loyalty point balances, and discount promo codes.
           </p>
         </div>
-        <Button
-          onClick={openCreateForm}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold gap-2"
-        >
-          <Plus className="w-4 h-4" />
-          Add Customer
-        </Button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="inline-flex rounded-xl border border-gray-200 dark:border-[#143225] bg-white dark:bg-[#091a13] p-1">
+            <button
+              type="button"
+              onClick={() => setPageTab('customers')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
+                pageTab === 'customers'
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-gray-600 dark:text-gray-300'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5 inline mr-1" />
+              Customers
+            </button>
+            <button
+              type="button"
+              onClick={() => setPageTab('promos')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
+                pageTab === 'promos'
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-gray-600 dark:text-gray-300'
+              }`}
+            >
+              <Tag className="w-3.5 h-3.5 inline mr-1" />
+              Promo Codes
+            </button>
+          </div>
+
+          {pageTab === 'customers' && (
+            <Button
+              onClick={openCreateForm}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Add Customer
+            </Button>
+          )}
+        </div>
       </div>
+
+      {pageTab === 'promos' ? (
+        <PromoCodesSection restaurantId={restaurantId} />
+      ) : (
+        <>
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -824,6 +863,8 @@ export default function CustomersPage() {
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

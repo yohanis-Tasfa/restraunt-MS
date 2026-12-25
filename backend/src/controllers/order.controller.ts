@@ -21,12 +21,16 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
     endDate,
   } = req.query;
 
-  // Strict role isolation: Waiters can ONLY see their own orders within their assigned branch
+  // Strict role isolation: Waiters can ONLY see their own orders, Drivers see their assigned deliveries
   let effectiveWaiterId = waiterId as string | undefined;
+  let effectiveDeliveryDriverId = req.query.deliveryDriverId as string | undefined;
   let effectiveBranchId = branchId as string | undefined;
 
   if (req.user?.role?.name === 'Waiter') {
     effectiveWaiterId = req.user.id;
+    effectiveBranchId = req.user.branchId || undefined;
+  } else if (req.user?.role?.name === 'Driver') {
+    effectiveDeliveryDriverId = req.user.id;
     effectiveBranchId = req.user.branchId || undefined;
   }
 
@@ -40,6 +44,7 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
     type: type as string,
     customerId: customerId as string,
     waiterId: effectiveWaiterId,
+    deliveryDriverId: effectiveDeliveryDriverId,
     startDate: startDate as string,
     endDate: endDate as string,
   });
@@ -74,6 +79,8 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     notes,
     specialInstructions,
     discount,
+    promoCode,
+    loyaltyPointsToRedeem,
     paymentMethod,
     paymentStatus,
     callId,
@@ -98,6 +105,11 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
       notes,
       specialInstructions,
       discount: discount !== undefined && discount !== '' ? parseFloat(discount) : undefined,
+      promoCode: promoCode ? String(promoCode) : undefined,
+      loyaltyPointsToRedeem:
+        loyaltyPointsToRedeem !== undefined && loyaltyPointsToRedeem !== ''
+          ? parseInt(loyaltyPointsToRedeem, 10)
+          : undefined,
       paymentMethod,
       paymentStatus,
       callId,
@@ -200,17 +212,80 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
 
 export const updateStatus = asyncHandler(async (req: Request, res: Response) => {
   const id = req.params.id as string;
-  const { status, deliveryDriverName } = req.body;
+  const { status, deliveryDriverName, deliveryDriverId } = req.body;
 
   if (!status) {
     throw new ApiError(400, 'Status is required');
   }
 
-  const order = await orderService.updateStatus(id, status, deliveryDriverName);
+  const order = await orderService.updateStatus(id, status, deliveryDriverName, deliveryDriverId);
 
   res.status(200).json(
     new ApiResponse(200, order, `Order status updated to ${status}`)
   );
+});
+
+export const updateOrderItemStatus = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.params.id as string;
+  const itemId = req.params.itemId as string;
+  const { status } = req.body;
+
+  if (!status) {
+    throw new ApiError(400, 'Item status is required');
+  }
+
+  const item = await orderService.updateOrderItemStatus(id, itemId, status);
+  res.status(200).json(new ApiResponse(200, item, `Order item updated to ${status}`));
+});
+
+export const fireCourse = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.params.id as string;
+  const { course } = req.body;
+
+  if (!course) {
+    throw new ApiError(400, 'Course is required');
+  }
+
+  const result = await orderService.fireCourse(id, course);
+  res.status(200).json(new ApiResponse(200, result, `${course} course fired to kitchen`));
+});
+
+export const splitOrder = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.params.id as string;
+  const { items } = req.body;
+
+  const result = await orderService.splitOrderByItems(id, items, req.user?.id);
+  res.status(201).json(new ApiResponse(201, result, 'Order split onto separate check successfully'));
+});
+
+export const transferTable = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.params.id as string;
+  const { targetTableId } = req.body;
+
+  if (!targetTableId) {
+    throw new ApiError(400, 'Target table ID is required');
+  }
+
+  const order = await orderService.transferOrderTable(id, targetTableId);
+  res.status(200).json(new ApiResponse(200, order, 'Order transferred to new table successfully'));
+});
+
+export const getDrivers = asyncHandler(async (req: Request, res: Response) => {
+  const branchId = (req.query.branchId as string) || req.user?.branchId;
+  const drivers = await orderService.getAvailableDrivers(branchId);
+  res.status(200).json(new ApiResponse(200, drivers, 'Available drivers fetched successfully'));
+});
+
+export const getMyDeliveries = asyncHandler(async (req: Request, res: Response) => {
+  const branchId = (req.query.branchId as string) || req.user?.branchId;
+  const deliveries = await orderService.getMyDeliveries(req.user, branchId);
+  res.status(200).json(new ApiResponse(200, deliveries, 'Deliveries fetched successfully'));
+});
+
+export const completeDriverDelivery = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.params.id as string;
+  const order = await orderService.completeDriverDelivery(id, req.user);
+  res.status(200).json(new ApiResponse(200, order, 'Delivery marked completed'));
 });
 
 export const notifyWaiter = asyncHandler(async (req: Request, res: Response) => {

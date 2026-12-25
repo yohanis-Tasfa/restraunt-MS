@@ -26,7 +26,10 @@ import {
   CheckCircle2,
   Sparkles,
   Utensils,
+  History,
+  RotateCcw,
 } from 'lucide-react';
+import type { KitchenStation } from '../api/orders';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 
@@ -56,12 +59,13 @@ export default function KitchenPage() {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [deliveryHandoverOrder, setDeliveryHandoverOrder] = useState<Order | null>(null);
   const [driverNameInput, setDriverNameInput] = useState('');
+  const [driverIdInput, setDriverIdInput] = useState('');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [printOrder, setPrintOrder] = useState<Order | null>(null);
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'DINE_IN' | 'TAKEAWAY'>('ALL');
+  const [stationFilter, setStationFilter] = useState<'ALL' | KitchenStation>('ALL');
 
   const previousPendingCount = useRef(0);
 
@@ -128,6 +132,12 @@ export default function KitchenPage() {
     enabled: isHistoryOpen && !!user?.branch?.id,
   });
 
+  const { data: drivers = [] } = useQuery({
+    queryKey: ['kitchen-drivers', user?.branch?.id],
+    queryFn: () => ordersApi.getDrivers(user?.branch?.id),
+    enabled: !!user?.branch?.id,
+  });
+
   const orders = data?.data || [];
   const historyOrders = (historyData?.data || []).filter(
     (o: Order) =>
@@ -177,10 +187,12 @@ export default function KitchenPage() {
 
     socket.on('order:created', handleOrderCreated);
     socket.on('order:status_updated', handleStatusUpdated);
+    socket.on('order:item_updated', handleStatusUpdated);
 
     return () => {
       socket.off('order:created', handleOrderCreated);
       socket.off('order:status_updated', handleStatusUpdated);
+      socket.off('order:item_updated', handleStatusUpdated);
     };
   }, [socket, queryClient, playKitchenChime]);
 
@@ -190,11 +202,13 @@ export default function KitchenPage() {
       orderId,
       status,
       deliveryDriverName,
+      deliveryDriverId,
     }: {
       orderId: string;
       status: OrderStatus;
       deliveryDriverName?: string;
-    }) => ordersApi.updateOrderStatus(orderId, status, deliveryDriverName),
+      deliveryDriverId?: string;
+    }) => ordersApi.updateOrderStatus(orderId, status, deliveryDriverName, deliveryDriverId),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['kitchen-orders'] });
       queryClient.invalidateQueries({ queryKey: ['kitchen-orders-history'] });
@@ -208,6 +222,7 @@ export default function KitchenPage() {
         );
         setDeliveryHandoverOrder(null);
         setDriverNameInput('');
+        setDriverIdInput('');
       } else if (variables.status === OrderStatus.SERVED) {
         toast.success('Order marked as served!');
       } else {
@@ -216,6 +231,24 @@ export default function KitchenPage() {
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Failed to update order status');
+    },
+  });
+
+  const itemStatusMutation = useMutation({
+    mutationFn: ({
+      orderId,
+      itemId,
+      status,
+    }: {
+      orderId: string;
+      itemId: string;
+      status: 'PENDING' | 'PREPARING' | 'READY' | 'SERVED' | 'CANCELLED';
+    }) => ordersApi.updateOrderItemStatus(orderId, itemId, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['kitchen-orders'] });
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to update item progress');
     },
   });
 
@@ -230,6 +263,14 @@ export default function KitchenPage() {
     },
   });
 
+  const getItemStation = (item: any): KitchenStation => {
+    return (
+      item?.menuItem?.kitchenStation ||
+      item?.menuItem?.category?.kitchenStation ||
+      'MAIN_KITCHEN'
+    );
+  };
+
   // Filter active orders
   const activeOrders = orders.filter((order: Order) => {
     const isKitchenStatus =
@@ -239,8 +280,12 @@ export default function KitchenPage() {
       order.status === OrderStatus.READY;
 
     if (!isKitchenStatus) return false;
-    if (typeFilter === 'DINE_IN') return order.type === 'DINE_IN';
-    if (typeFilter === 'TAKEAWAY') return order.type !== 'DINE_IN';
+    if (typeFilter === 'DINE_IN' && order.type !== 'DINE_IN') return false;
+    if (typeFilter === 'TAKEAWAY' && order.type === 'DINE_IN') return false;
+    if (stationFilter !== 'ALL') {
+      const hasStationItem = (order.items || []).some((it: any) => getItemStation(it) === stationFilter);
+      if (!hasStationItem) return false;
+    }
     return true;
   });
 
@@ -297,12 +342,15 @@ export default function KitchenPage() {
     };
   };
 
-  // Toggle item-level cook strike-through
-  const toggleItemCheck = (itemId: string) => {
-    setCheckedItems((prev) => ({
-      ...prev,
-      [itemId]: !prev[itemId],
-    }));
+  // Toggle persisted item-level cook completion across KDS screens
+  const toggleItemCheck = (orderId: string, item: any) => {
+    if (!item?.id || item.isCourseFired === false) return;
+    const isCurrentlyReady = item.status === 'READY' || item.status === 'SERVED';
+    itemStatusMutation.mutate({
+      orderId,
+      itemId: item.id,
+      status: isCurrentlyReady ? 'PREPARING' : 'READY',
+    });
   };
 
   // Toggle Fullscreen mode
@@ -343,32 +391,56 @@ export default function KitchenPage() {
             </div>
           </div>
 
-          {/* Row 2: Station / Order Type Filter */}
-          <div className="flex items-center bg-gray-100 dark:bg-[#071a12] p-0.5 sm:p-1 rounded-lg border border-gray-200 dark:border-[#143225] text-xs font-bold w-full md:w-auto overflow-x-auto no-scrollbar">
-            <button
-              onClick={() => setTypeFilter('ALL')}
-              className={`flex-1 md:flex-initial px-2 sm:px-3 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap text-[11px] sm:text-xs ${
-                typeFilter === 'ALL' ? 'bg-white dark:bg-[#123627] text-gray-900 dark:text-[#00e676] shadow-2xs font-extrabold' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-              }`}
-            >
-              All ({orders.filter((o) => ['PENDING', 'PREPARING', 'READY'].includes(o.status)).length})
-            </button>
-            <button
-              onClick={() => setTypeFilter('DINE_IN')}
-              className={`flex-1 md:flex-initial px-2 sm:px-3 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap text-[11px] sm:text-xs ${
-                typeFilter === 'DINE_IN' ? 'bg-white dark:bg-[#123627] text-gray-900 dark:text-[#00e676] shadow-2xs font-extrabold' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-              }`}
-            >
-              Dine-In
-            </button>
-            <button
-              onClick={() => setTypeFilter('TAKEAWAY')}
-              className={`flex-1 md:flex-initial px-2 sm:px-3 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap text-[11px] sm:text-xs ${
-                typeFilter === 'TAKEAWAY' ? 'bg-white dark:bg-[#123627] text-gray-900 dark:text-[#00e676] shadow-2xs font-extrabold' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-              }`}
-            >
-              Takeout
-            </button>
+          {/* Row 2: Order Type + Station Routing Filters */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 w-full md:w-auto">
+            <div className="flex items-center bg-gray-100 dark:bg-[#071a12] p-0.5 sm:p-1 rounded-lg border border-gray-200 dark:border-[#143225] text-xs font-bold overflow-x-auto no-scrollbar">
+              <button
+                onClick={() => setTypeFilter('ALL')}
+                className={`flex-1 md:flex-initial px-2 sm:px-3 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap text-[11px] sm:text-xs ${
+                  typeFilter === 'ALL' ? 'bg-white dark:bg-[#123627] text-gray-900 dark:text-[#00e676] shadow-2xs font-extrabold' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                All ({orders.filter((o) => ['PENDING', 'PREPARING', 'READY'].includes(o.status)).length})
+              </button>
+              <button
+                onClick={() => setTypeFilter('DINE_IN')}
+                className={`flex-1 md:flex-initial px-2 sm:px-3 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap text-[11px] sm:text-xs ${
+                  typeFilter === 'DINE_IN' ? 'bg-white dark:bg-[#123627] text-gray-900 dark:text-[#00e676] shadow-2xs font-extrabold' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                Dine-In
+              </button>
+              <button
+                onClick={() => setTypeFilter('TAKEAWAY')}
+                className={`flex-1 md:flex-initial px-2 sm:px-3 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap text-[11px] sm:text-xs ${
+                  typeFilter === 'TAKEAWAY' ? 'bg-white dark:bg-[#123627] text-gray-900 dark:text-[#00e676] shadow-2xs font-extrabold' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                Takeout
+              </button>
+            </div>
+
+            <div className="flex items-center bg-gray-100 dark:bg-[#071a12] p-0.5 sm:p-1 rounded-lg border border-gray-200 dark:border-[#143225] text-[11px] font-bold overflow-x-auto no-scrollbar">
+              {[
+                { key: 'ALL', label: 'All Stations' },
+                { key: 'MAIN_KITCHEN', label: 'Kitchen' },
+                { key: 'GRILL', label: 'Grill' },
+                { key: 'BAR_COFFEE', label: 'Bar/Coffee' },
+                { key: 'DESSERT_PASTRY', label: 'Dessert' },
+              ].map((st) => (
+                <button
+                  key={st.key}
+                  onClick={() => setStationFilter(st.key as any)}
+                  className={`px-2 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap ${
+                    stationFilter === st.key
+                      ? 'bg-emerald-600 dark:bg-[#00e676] text-white dark:text-[#032314] font-extrabold shadow-2xs'
+                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                  }`}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Row 3: Controls & Live Clock (Guaranteed 100% fit on mobile, no cut-off!) */}
@@ -500,8 +572,12 @@ export default function KitchenPage() {
                           : order.customerName
                           ? `Online (${order.customerName})`
                           : 'Online Pre-Paid';
-                        const items = order.items || [];
-                        const checkedCount = items.filter((it: any) => checkedItems[it.id]).length;
+                        const items =
+                          stationFilter === 'ALL'
+                            ? order.items || []
+                            : (order.items || []).filter(
+                                (it: any) => getItemStation(it) === stationFilter
+                              );
 
                         return (
                           <Card
@@ -549,26 +625,31 @@ export default function KitchenPage() {
                               </div>
                             )}
 
-                            {/* Order Items (Click to Strike-Through as Prepared) */}
+                            {/* Order Items (Click to Strike-Through & Persist via Backend) */}
                             <div className="space-y-1.5 mb-3.5">
                               {items.map((item: any, idx: number) => {
-                                const isChecked = !!checkedItems[item.id];
+                                const isHeld = item.isCourseFired === false;
+                                const isChecked = item.status === 'READY' || item.status === 'SERVED';
                                 return (
                                   <div
                                     key={item.id || idx}
-                                    onClick={() => toggleItemCheck(item.id || String(idx))}
-                                    className={`p-2 rounded-lg border text-xs cursor-pointer transition-all flex items-start justify-between ${
-                                      isChecked
-                                        ? 'bg-emerald-50/80 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/40 text-gray-400 dark:text-gray-500 line-through'
-                                        : 'bg-gray-50/80 dark:bg-[#071a12] border-gray-200/80 dark:border-[#143225] text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-[#0c2219]'
+                                    onClick={() => toggleItemCheck(order.id, item)}
+                                    className={`p-2 rounded-lg border text-xs transition-all flex items-start justify-between ${
+                                      isHeld
+                                        ? 'bg-amber-50/50 dark:bg-amber-950/10 border-amber-200 dark:border-amber-800/50 text-amber-800 dark:text-amber-300 opacity-75 cursor-not-allowed'
+                                        : isChecked
+                                        ? 'bg-emerald-50/80 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/40 text-gray-400 dark:text-gray-500 line-through cursor-pointer'
+                                        : 'bg-gray-50/80 dark:bg-[#071a12] border-gray-200/80 dark:border-[#143225] text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-[#0c2219] cursor-pointer'
                                     }`}
-                                    title="Click to check off dish when prepped"
+                                    title={isHeld ? 'Course is HELD — wait for waiter to fire' : 'Click to mark dish prepped (syncs to all screens)'}
                                   >
                                     <div className="flex items-start gap-2 flex-1">
                                       <span
                                         className={`inline-block w-5 h-5 rounded-md text-center text-xs font-black leading-5 shrink-0 ${
                                           isChecked
                                             ? 'bg-emerald-600 text-white'
+                                            : isHeld
+                                            ? 'bg-amber-600 text-white'
                                             : 'bg-gray-900 dark:bg-[#143225] text-white'
                                         }`}
                                       >
@@ -580,6 +661,16 @@ export default function KitchenPage() {
                                             {item.menuItem?.name || item.name || 'Dish'}
                                             {item.variantName ? ` (${item.variantName})` : ''}
                                           </span>
+                                          {item.course && item.course !== 'MAIN' && (
+                                            <span className="text-[10px] px-1 py-0.5 bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 font-bold rounded">
+                                              {item.course}
+                                            </span>
+                                          )}
+                                          {isHeld && (
+                                            <span className="text-[10px] px-1 py-0.5 bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-extrabold rounded">
+                                              HOLD
+                                            </span>
+                                          )}
                                           {item.menuItem?.isSpicy && (
                                             <span className="text-[10px] px-1 bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-400 font-bold rounded">
                                               Spicy
@@ -670,6 +761,7 @@ export default function KitchenPage() {
                                     className="flex-1 h-9 text-xs font-extrabold bg-green-700 hover:bg-green-800 text-white shadow-2xs gap-1.5 cursor-pointer"
                                     onClick={() => {
                                       if (order.type === 'DELIVERY') {
+                                        setDriverIdInput(order.deliveryDriverId || '');
                                         setDriverNameInput(order.deliveryDriverName || '');
                                         setDeliveryHandoverOrder(order);
                                       } else {
@@ -758,16 +850,21 @@ export default function KitchenPage() {
         order={deliveryHandoverOrder}
         driverNameInput={driverNameInput}
         setDriverNameInput={setDriverNameInput}
+        driverIdInput={driverIdInput}
+        setDriverIdInput={setDriverIdInput}
+        drivers={drivers}
         isPending={updateStatusMutation.isPending}
         onClose={() => {
           setDeliveryHandoverOrder(null);
           setDriverNameInput('');
+          setDriverIdInput('');
         }}
-        onSubmit={(orderId, deliveryDriverName) =>
+        onSubmit={(orderId, deliveryDriverName, deliveryDriverId) =>
           updateStatusMutation.mutate({
             orderId,
             status: OrderStatus.HANDED_OVER,
             deliveryDriverName,
+            deliveryDriverId,
           })
         }
       />

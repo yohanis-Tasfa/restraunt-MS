@@ -115,6 +115,34 @@ export const paymentsApi = {
     const response = await apiClient.post('/payments/collect', data);
     return response.data;
   },
+
+  // Gateway configuration & sandbox webhook triggers
+  getGatewayStatus: async (): Promise<{
+    sandboxMode: boolean;
+    providers: Record<string, { liveConfigured: boolean }>;
+    webhookEndpoints: Record<string, string>;
+  }> => {
+    const response = await apiClient.get('/payments/gateway/status');
+    return response.data;
+  },
+
+  getWebhookLogs: async (limit = 30): Promise<any[]> => {
+    const response = await apiClient.get(`/payments/webhooks/logs?limit=${limit}`);
+    return response.data || [];
+  },
+
+  simulateSandboxWebhook: async (
+    txRef: string,
+    outcome: 'success' | 'failed' = 'success',
+    provider?: string
+  ): Promise<any> => {
+    const response = await apiClient.post('/payments/gateway/sandbox-complete', {
+      txRef,
+      outcome,
+      provider,
+    });
+    return response.data;
+  },
 };
 
 export default paymentsApi;

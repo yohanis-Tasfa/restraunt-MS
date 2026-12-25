@@ -419,6 +419,18 @@ export default function PublicTrackOrderPage() {
                     </span>
                   </div>
                 ))}
+                {Number(order.discount || 0) > 0 && (
+                  <div className="flex justify-between text-[#00e676]">
+                    <span>Discount {order.promoCodeText ? `(${order.promoCodeText})` : ''}</span>
+                    <span>-{Number(order.discount).toFixed(2)} ETB</span>
+                  </div>
+                )}
+                {Number(order.loyaltyPointsEarned || 0) > 0 && (
+                  <div className="flex justify-between text-amber-300 text-[11px]">
+                    <span>Loyalty Points Earned</span>
+                    <span>+{order.loyaltyPointsEarned} pts</span>
+                  </div>
+                )}
                 <div className="border-t border-[#145d3e] pt-2 flex justify-between font-bold text-sm">
                   <span>Total ({order.paymentMethod || 'Pre-Paid'})</span>
                   <span className="text-[#00e676]">{Number(order.total).toFixed(2)} ETB</span>

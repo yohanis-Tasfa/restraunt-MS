@@ -869,6 +869,17 @@ export default function OrdersPage() {
         onVerifyPayment={(payload) => verifyPaymentMutation.mutate(payload)}
         onResolveIssue={(payload) => resolveIssueMutation.mutate(payload)}
         onOpenRefundModal={setRefundModalOrder}
+        onOrderMutated={async (updated) => {
+          queryClient.invalidateQueries({ queryKey: ['orders'] });
+          if (updated?.id) {
+            try {
+              const fresh = await ordersApi.getOrder(updated.id);
+              setSelectedOrder(fresh);
+            } catch {
+              setSelectedOrder(updated);
+            }
+          }
+        }}
       />
 
       {/* Printable Bill / Receipt Slip Modal */}

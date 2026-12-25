@@ -95,15 +95,21 @@ interface DeliveryHandoverModalProps {
   order: Order | null;
   driverNameInput: string;
   setDriverNameInput: (name: string) => void;
+  driverIdInput?: string;
+  setDriverIdInput?: (id: string) => void;
+  drivers?: Array<{ id: string; firstName: string; lastName: string; phone?: string; role: { name: string } }>;
   isPending: boolean;
   onClose: () => void;
-  onSubmit: (orderId: string, driverName?: string) => void;
+  onSubmit: (orderId: string, driverName?: string, driverId?: string) => void;
 }
 
 export function DeliveryHandoverModal({
   order,
   driverNameInput,
   setDriverNameInput,
+  driverIdInput = '',
+  setDriverIdInput,
+  drivers = [],
   isPending,
   onClose,
   onSubmit,
@@ -121,8 +127,7 @@ export function DeliveryHandoverModal({
             Hand Over Delivery #{order?.orderNumber?.slice(-8)}
           </DialogTitle>
           <DialogDescription className="text-xs text-gray-500 dark:text-gray-400">
-            Record which delivery rider took this order so management can track handover
-            accountability.
+            Assign an active driver account or enter an external courier name for live delivery tracking.
           </DialogDescription>
         </DialogHeader>
 
@@ -130,10 +135,43 @@ export function DeliveryHandoverModal({
           onSubmit={(e) => {
             e.preventDefault();
             if (!order) return;
-            onSubmit(order.id, driverNameInput.trim() || undefined);
+            onSubmit(
+              order.id,
+              driverNameInput.trim() || undefined,
+              driverIdInput || undefined
+            );
           }}
           className="space-y-4 pt-1"
         >
+          {drivers.length > 0 && setDriverIdInput && (
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                Assign Staff Driver Account
+              </label>
+              <select
+                value={driverIdInput}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setDriverIdInput(id);
+                  const found = drivers.find((d) => d.id === id);
+                  if (found) {
+                    setDriverNameInput(
+                      `${found.firstName} ${found.lastName}${found.phone ? ` (${found.phone})` : ''}`.trim()
+                    );
+                  }
+                }}
+                className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-[#143225] bg-white dark:bg-[#071a12] text-gray-900 dark:text-white"
+              >
+                <option value="">-- Select Rider / Or Enter Custom Below --</option>
+                {drivers.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.firstName} {d.lastName} ({d.role?.name}) {d.phone ? `• ${d.phone}` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
               Delivery Driver Name / Phone *

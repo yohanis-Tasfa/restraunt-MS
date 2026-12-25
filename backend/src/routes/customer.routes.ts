@@ -9,6 +9,8 @@ import {
   getCustomerOrders,
   getCustomerReservations,
   manageLoyaltyPoints,
+  getLoyaltyHistory,
+  previewLoyaltyRedemption,
   getUpcomingBirthdays,
   getCustomerStats,
 } from '../controllers/customer.controller';
@@ -47,5 +49,11 @@ router.get('/:id/reservations', authorize('reservations.read', 'Super Admin', 'A
 
 // POST /api/customers/:id/loyalty-points - Manage loyalty points (add/subtract)
 router.post('/:id/loyalty-points', authorize('Super Admin', 'Admin', 'Manager', 'Owner'), manageLoyaltyPoints);
+
+// GET /api/customers/:id/loyalty-history - View loyalty transaction history
+router.get('/:id/loyalty-history', authorize('customers.read', 'Super Admin', 'Admin', 'Manager', 'Cashier', 'Waiter', 'Owner'), getLoyaltyHistory);
+
+// GET /api/customers/:id/loyalty-preview - Calculate loyalty redemption discount for checkout
+router.get('/:id/loyalty-preview', authorize('customers.read', 'orders.create', 'Cashier', 'Waiter', 'Manager', 'Owner'), previewLoyaltyRedemption);
 
 export default router;

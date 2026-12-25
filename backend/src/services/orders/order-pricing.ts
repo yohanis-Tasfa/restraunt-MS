@@ -37,6 +37,9 @@ export async function resolveVerifiedOrderItems(items: OrderItemInput[]) {
   const menuItems = await prisma.menuItem.findMany({
     where: { id: { in: menuItemIds } },
     include: {
+      category: {
+        select: { id: true, name: true, kitchenStation: true },
+      },
       variants: { where: { isActive: true } },
       addons: { where: { isActive: true } },
     },
@@ -118,6 +121,8 @@ export async function resolveVerifiedOrderItems(items: OrderItemInput[]) {
       addons: resolvedAddons.length > 0 ? resolvedAddons : undefined,
       notes: item.notes,
       status: 'PENDING',
+      course: item.course || menuItem.defaultCourse || 'MAIN',
+      isCourseFired: item.isCourseFired !== undefined ? Boolean(item.isCourseFired) : true,
     });
   }
 

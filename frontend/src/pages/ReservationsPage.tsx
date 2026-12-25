@@ -146,6 +146,7 @@ export default function ReservationsPage() {
       res.customer.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       res.customer.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       res.customer.phone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      res.confirmationCode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       res.table?.number?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -528,10 +529,15 @@ export default function ReservationsPage() {
                     </div>
 
                     {/* Status */}
-                    <div>
+                    <div className="flex flex-col gap-1 items-start">
                       <Badge className={`${getStatusColor(reservation.status)} font-normal text-xs`}>
                         {reservation.status}
                       </Badge>
+                      {(reservation.confirmationCode || reservation.source === 'ONLINE') && (
+                        <span className="text-[10px] font-mono text-emerald-700 dark:text-[#00e676]">
+                          {reservation.confirmationCode || 'ONLINE'}
+                        </span>
+                      )}
                     </div>
 
                     {/* Created */}

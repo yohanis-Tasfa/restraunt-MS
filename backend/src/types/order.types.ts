@@ -12,6 +12,8 @@ export interface CreateOrderData {
   notes?: string;
   specialInstructions?: string;
   discount?: number;
+  promoCode?: string;
+  loyaltyPointsToRedeem?: number;
   paymentMethod?: 'CASH' | 'CARD' | 'MOBILE' | 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER';
   paymentStatus?: 'UNPAID' | 'PAID';
   callId?: string;
@@ -29,9 +31,15 @@ export interface CreateOnlinePrepaidOrderData {
   pickupTime?: string;
   notes?: string;
   items: OrderItemInput[];
-  paymentMethod: 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER';
+  paymentMethod: 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER' | 'CARD';
   proofImageUrl?: string;
   transactionRef?: string;
+  promoCode?: string;
+  loyaltyPointsToRedeem?: number;
+  paymentMode?: 'MANUAL_PROOF' | 'GATEWAY';
+  provider?: 'CHAPA' | 'TELEBIRR_API' | 'CBE_BIRR_API';
+  callbackUrl?: string;
+  returnUrl?: string;
 }
 
 export interface OrderItemInput {
@@ -43,6 +51,8 @@ export interface OrderItemInput {
   addonIds?: string[];
   addons?: Array<{ id?: string; name: string; price?: number }>;
   notes?: string;
+  course?: 'APPETIZER' | 'MAIN' | 'DESSERT' | 'BEVERAGE';
+  isCourseFired?: boolean;
 }
 
 export interface UpdateOrderData {
@@ -74,6 +84,8 @@ export interface OrderQueryParams {
   type?: string;
   customerId?: string;
   waiterId?: string;
+  deliveryDriverId?: string;
+  kitchenStation?: string;
   startDate?: string;
   endDate?: string;
 }

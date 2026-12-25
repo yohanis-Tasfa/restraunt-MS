@@ -387,7 +387,19 @@ export function ReservationDetailsModal({
               </div>
               <div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">Status</p>
-                <Badge className={getStatusColor(reservation.status)}>{reservation.status}</Badge>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <Badge className={getStatusColor(reservation.status)}>{reservation.status}</Badge>
+                  {reservation.confirmationCode && (
+                    <Badge variant="outline" className="font-mono text-xs">
+                      {reservation.confirmationCode}
+                    </Badge>
+                  )}
+                  {reservation.source === 'ONLINE' && (
+                    <Badge className="bg-emerald-100 text-emerald-800 dark:bg-[#123627] dark:text-[#00e676] text-[10px]">
+                      ONLINE
+                    </Badge>
+                  )}
+                </div>
               </div>
             </div>
 

@@ -10,6 +10,8 @@ interface CreateMenuItemData {
   price: number;
   cost?: number;
   categoryId: string;
+  kitchenStation?: 'MAIN_KITCHEN' | 'GRILL' | 'BAR_COFFEE' | 'DESSERT_PASTRY' | null;
+  defaultCourse?: 'APPETIZER' | 'MAIN' | 'DESSERT' | 'BEVERAGE';
   preparationTime?: number;
   isAvailable?: boolean;
   isVegetarian?: boolean;
@@ -93,6 +95,7 @@ export class MenuItemService {
           select: {
             id: true,
             name: true,
+            kitchenStation: true,
             parent: {
               select: {
                 id: true,
@@ -143,6 +146,7 @@ export class MenuItemService {
           select: {
             id: true,
             name: true,
+            kitchenStation: true,
             parent: {
               select: {
                 id: true,

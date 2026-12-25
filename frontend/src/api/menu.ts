@@ -1,9 +1,13 @@
 import apiClient, { unwrapData, unwrapList } from './client';
 
+export type KitchenStation = 'MAIN_KITCHEN' | 'GRILL' | 'BAR_COFFEE' | 'DESSERT_PASTRY';
+export type OrderCourse = 'APPETIZER' | 'MAIN' | 'DESSERT' | 'BEVERAGE';
+
 export interface MenuCategory {
   id: string;
   name: string;
   description?: string;
+  kitchenStation?: KitchenStation;
   displayOrder: number;
   isActive: boolean;
   restaurantId: string;
@@ -35,6 +39,8 @@ export interface MenuItem {
   image?: string;
   categoryId: string;
   category?: MenuCategory;
+  kitchenStation?: KitchenStation;
+  defaultCourse?: OrderCourse;
   isAvailable: boolean;
   preparationTime?: number;
   isVegetarian?: boolean;
@@ -49,6 +55,7 @@ export interface CreateCategoryInput {
   description?: string;
   restaurantId: string;
   parentId?: string;
+  kitchenStation?: KitchenStation;
   isActive?: boolean;
   sortOrder?: number;
 }
@@ -57,6 +64,7 @@ export interface UpdateCategoryInput {
   name?: string;
   description?: string;
   parentId?: string;
+  kitchenStation?: KitchenStation;
   isActive?: boolean;
   sortOrder?: number;
 }
@@ -68,6 +76,8 @@ export interface CreateMenuItemInput {
   price: number;
   cost?: number;
   categoryId: string;
+  kitchenStation?: KitchenStation | null;
+  defaultCourse?: OrderCourse;
   preparationTime?: number;
   isAvailable?: boolean;
   isVegetarian?: boolean;
@@ -83,6 +93,8 @@ export interface UpdateMenuItemInput {
   price?: number;
   cost?: number;
   categoryId?: string;
+  kitchenStation?: KitchenStation | null;
+  defaultCourse?: OrderCourse;
   preparationTime?: number;
   isAvailable?: boolean;
   isVegetarian?: boolean;

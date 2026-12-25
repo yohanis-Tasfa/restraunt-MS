@@ -11,6 +11,7 @@ import {
   Package,
 } from 'lucide-react';
 import settingsApi from '../api/settings';
+import { paymentsApi } from '../api/payments';
 import { useAuthStore } from '../store/authStore';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -39,6 +40,18 @@ export default function SettingsPage() {
   const { data: allSettings = [], isLoading: loadingSettings } = useQuery({
     queryKey: ['system-settings'],
     queryFn: () => settingsApi.getAll(),
+  });
+
+  const { data: gatewayStatus } = useQuery({
+    queryKey: ['gateway-status'],
+    queryFn: () => paymentsApi.getGatewayStatus(),
+    enabled: activeTab === 'loyalty',
+  });
+
+  const { data: webhookLogs = [] } = useQuery({
+    queryKey: ['webhook-logs'],
+    queryFn: () => paymentsApi.getWebhookLogs(15),
+    enabled: activeTab === 'loyalty',
   });
 
   // Restaurant + Tax State (backed directly by Restaurant table + mirrored in Setting keys)
@@ -71,6 +84,7 @@ export default function SettingsPage() {
     'loyalty.minOrder': 100,
     'payment.telebirr.enabled': true,
     'payment.cbeBirr.enabled': true,
+    'payment.gatewayTestMode': true,
     'inventory.lowStockThreshold': 10,
     'inventory.autoDeduct': true,
     'inventory.expiryAlertDays': 7,
@@ -560,8 +574,75 @@ export default function SettingsPage() {
                     onChange={(e) => setKey('payment.cbeBirr.enabled', e.target.checked)}
                     className="w-4 h-4 accent-emerald-600 rounded"
                   />
-                  Accept CBE Birr & Bank Transfers
+                  Accept CBE Birr &amp; Bank Transfers
                 </label>
+
+                <div className="mt-4 p-4 rounded-xl bg-gray-50 dark:bg-[#071a12] border border-gray-200 dark:border-[#143225] space-y-3">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900 dark:text-white">
+                        Automated Payment Gateway Webhooks (Chapa / Telebirr / CBE)
+                      </h4>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        Automatically verifies online pre-paid orders and dispatches them straight to Kitchen.
+                      </p>
+                    </div>
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                        gatewayStatus?.sandboxMode !== false
+                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                          : 'bg-emerald-100 text-emerald-800 dark:bg-[#123627] dark:text-[#00e676]'
+                      }`}
+                    >
+                      {gatewayStatus?.sandboxMode !== false ? 'Sandbox Test Mode' : 'Live Merchant Keys Active'}
+                    </span>
+                  </div>
+
+                  <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(kvForm['payment.gatewayTestMode'] ?? true)}
+                      onChange={(e) => setKey('payment.gatewayTestMode', e.target.checked)}
+                      className="w-4 h-4 accent-emerald-600 rounded"
+                    />
+                    Enable Built-in Gateway Sandbox Simulator (recommended until live Chapa/Telebirr keys are added)
+                  </label>
+
+                  <div className="text-[11px] font-mono text-gray-600 dark:text-gray-400 space-y-1 bg-white dark:bg-[#091a13] p-2.5 rounded-lg border border-gray-200 dark:border-[#143225]">
+                    <div>Chapa Webhook: /api/payments/webhooks/chapa</div>
+                    <div>Telebirr Webhook: /api/payments/webhooks/telebirr</div>
+                    <div>CBE Webhook: /api/payments/webhooks/cbe</div>
+                  </div>
+
+                  {webhookLogs.length > 0 && (
+                    <div className="space-y-1.5 pt-1">
+                      <p className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                        Recent Webhook Events ({webhookLogs.length})
+                      </p>
+                      <div className="max-h-40 overflow-y-auto space-y-1 text-[11px]">
+                        {webhookLogs.map((w: any) => (
+                          <div
+                            key={w.id}
+                            className="flex items-center justify-between px-2.5 py-1.5 rounded bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225]"
+                          >
+                            <span className="font-mono font-semibold text-gray-900 dark:text-white">
+                              {w.provider} • {w.txRef || w.eventType}
+                            </span>
+                            <span
+                              className={`font-bold ${
+                                w.status === 'VERIFIED'
+                                  ? 'text-emerald-600 dark:text-[#00e676]'
+                                  : 'text-amber-600 dark:text-amber-400'
+                              }`}
+                            >
+                              {w.status}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}

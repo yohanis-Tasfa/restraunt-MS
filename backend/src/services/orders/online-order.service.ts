@@ -4,6 +4,9 @@ import { ApiError } from '../../utils/ApiError';
 import type { CreateOnlinePrepaidOrderData } from '../../types/order.types';
 import { websocketService } from '../websocket.service';
 import { InventoryService } from '../inventory.service';
+import { promoCodeService } from '../promo-code.service';
+import { loyaltyService } from '../loyalty.service';
+import { paymentGatewayService, type GatewayProvider } from '../payment-gateway.service';
 import {
   calculateCharges,
   generateOrderNumber,
@@ -31,7 +34,8 @@ async function findOrderByTrackingCode(tokenOrOrderNumber: string) {
 
 export class OnlineOrderService {
   /**
-   * Creates a public pre-paid takeaway or delivery order awaiting cashier verification.
+   * Creates a public pre-paid takeaway or delivery order awaiting cashier verification
+   * or gateway webhook settlement.
    */
   async createOnlinePrepaidOrder(data: CreateOnlinePrepaidOrderData) {
     if (!data.customerName?.trim() || !data.customerPhone?.trim()) {
@@ -42,7 +46,8 @@ export class OnlineOrderService {
       throw new ApiError(400, 'Delivery address is required for delivery orders');
     }
 
-    if (!data.proofImageUrl && !data.transactionRef?.trim()) {
+    const isGatewayMode = data.paymentMode === 'GATEWAY';
+    if (!isGatewayMode && !data.proofImageUrl && !data.transactionRef?.trim()) {
       throw new ApiError(
         400,
         'Please provide either a payment screenshot or transaction reference number'
@@ -66,13 +71,6 @@ export class OnlineOrderService {
 
     const { subtotal, orderItems, maxPrepTime } = await resolveVerifiedOrderItems(data.items);
     const deliveryFee = data.type === 'DELIVERY' ? 100 : 0;
-    const { tax, vat, serviceCharge, total } = calculateCharges(
-      subtotal,
-      branch.restaurant,
-      data.type,
-      deliveryFee,
-      0
-    );
 
     const orderNumber = await generateOrderNumber(branch.id);
     const trackingToken = crypto.randomBytes(4).toString('hex').toUpperCase();
@@ -122,6 +120,61 @@ export class OnlineOrderService {
         });
       }
 
+      let promoCodeId: string | null = null;
+      let promoCodeText: string | null = null;
+      let promoDiscount = 0;
+
+      if (data.promoCode?.trim()) {
+        const consumed = await promoCodeService.consumePromoInTx(
+          tx,
+          data.promoCode,
+          subtotal,
+          branch.restaurantId
+        );
+        promoCodeId = consumed.promoCodeId;
+        promoCodeText = consumed.code;
+        promoDiscount = consumed.discountAmount;
+      }
+
+      const chargesBeforeLoyalty = calculateCharges(
+        subtotal,
+        branch.restaurant,
+        data.type,
+        deliveryFee,
+        promoDiscount
+      );
+
+      let loyaltyPointsUsed = 0;
+      let loyaltyDiscount = 0;
+      if (data.loyaltyPointsToRedeem && data.loyaltyPointsToRedeem > 0) {
+        const redeemed = await loyaltyService.redeemPointsInTx(
+          tx,
+          customer.id,
+          data.loyaltyPointsToRedeem,
+          chargesBeforeLoyalty.total,
+          orderNumber
+        );
+        loyaltyPointsUsed = redeemed.pointsUsed;
+        loyaltyDiscount = redeemed.discountAmount;
+      }
+
+      const totalDiscount = Math.round((promoDiscount + loyaltyDiscount) * 100) / 100;
+      const { tax, vat, serviceCharge, total } = calculateCharges(
+        subtotal,
+        branch.restaurant,
+        data.type,
+        deliveryFee,
+        totalDiscount
+      );
+
+      const resolvedMethod =
+        data.paymentMethod ||
+        (data.provider === 'TELEBIRR_API'
+          ? 'TELEBIRR'
+          : data.provider === 'CBE_BIRR_API'
+          ? 'CBE_BIRR'
+          : 'CARD');
+
       return tx.order.create({
         data: {
           orderNumber,
@@ -138,24 +191,32 @@ export class OnlineOrderService {
           deliveryMapUrl: resolvedMapUrl,
           pickupTime: data.pickupTime?.trim() || `~${maxPrepTime + 10} mins`,
           deliveryFee,
+          promoCodeId,
+          promoCodeText,
+          loyaltyPointsUsed,
+          loyaltyDiscount,
           subtotal,
           tax,
           vat,
           serviceCharge,
-          discount: 0,
+          discount: totalDiscount,
           total,
           notes: data.notes,
           paymentStatus: 'UNPAID',
-          paymentMethod: data.paymentMethod,
+          paymentMethod: resolvedMethod,
           items: { create: orderItems },
           payments: {
             create: {
               amount: total,
-              method: data.paymentMethod,
+              method: resolvedMethod,
               proofImageUrl: data.proofImageUrl,
               transactionRef: data.transactionRef?.trim(),
               status: 'pending_verification',
-              notes: `Online pre-paid ${data.type} order (${data.customerName.trim()})`,
+              gatewayProvider: isGatewayMode ? data.provider || 'CHAPA' : null,
+              gatewayStatus: isGatewayMode ? 'INITIALIZED' : null,
+              notes: isGatewayMode
+                ? `Online gateway ${data.type} order (${data.customerName.trim()})`
+                : `Online pre-paid ${data.type} order (${data.customerName.trim()})`,
             },
           },
         },
@@ -170,6 +231,25 @@ export class OnlineOrderService {
         },
       });
     });
+
+    if (isGatewayMode) {
+      const provider: GatewayProvider = data.provider || 'CHAPA';
+      const gateway = await paymentGatewayService.initializeCheckout(
+        order,
+        provider,
+        data.callbackUrl,
+        data.returnUrl
+      );
+
+      websocketService.emitOrderStatusUpdated(order, branch.id, branch.restaurantId);
+
+      return {
+        ...order,
+        gatewayTxRef: gateway.txRef,
+        gateway,
+        estimatedPrepMinutes: maxPrepTime + 10,
+      };
+    }
 
     websocketService.emitOrderStatusUpdated(order, branch.id, branch.restaurantId);
 
@@ -262,6 +342,10 @@ export class OnlineOrderService {
     });
 
     if (approved) {
+      loyaltyService.awardPointsForPaidOrder(updated.id).catch((err) => {
+        console.error(`[OrderService] Failed to award loyalty points for ${updated.orderNumber}:`, err);
+      });
+
       inventoryService.tryAutoDeductForOrder(updated.id).catch((err) => {
         console.error(
           `[OrderService] Auto inventory deduction failed for verified ${updated.orderNumber}:`,
@@ -313,7 +397,14 @@ export class OnlineOrderService {
         },
         branch: { select: { name: true, address: true, phone: true } },
         payments: {
-          select: { method: true, status: true, transactionRef: true, verifiedAt: true },
+          select: {
+            method: true,
+            status: true,
+            transactionRef: true,
+            verifiedAt: true,
+            gatewayProvider: true,
+            gatewayStatus: true,
+          },
           orderBy: { createdAt: 'desc' },
           take: 1,
         },
@@ -328,6 +419,7 @@ export class OnlineOrderService {
       id: order.id,
       orderNumber: order.orderNumber,
       trackingToken: order.trackingToken,
+      gatewayTxRef: order.gatewayTxRef,
       type: order.type,
       status: order.status,
       paymentStatus: order.paymentStatus,
@@ -345,6 +437,9 @@ export class OnlineOrderService {
       deliveryIssueAt: order.deliveryIssueAt,
       deliveryIssueResolved: order.deliveryIssueResolved,
       completedAt: order.completedAt,
+      promoCodeText: order.promoCodeText,
+      loyaltyPointsEarned: order.loyaltyPointsEarned,
+      discount: order.discount,
       subtotal: order.subtotal,
       tax: order.tax,
       vat: order.vat,

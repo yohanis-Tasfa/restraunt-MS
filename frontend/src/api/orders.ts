@@ -20,6 +20,9 @@ export enum OrderType {
   ONLINE = 'ONLINE',
 }
 
+export type KitchenStation = 'MAIN_KITCHEN' | 'GRILL' | 'BAR_COFFEE' | 'DESSERT_PASTRY';
+export type OrderCourse = 'APPETIZER' | 'MAIN' | 'DESSERT' | 'BEVERAGE';
+
 export interface OrderItem {
   id?: string;
   menuItemId: string;
@@ -30,6 +33,8 @@ export interface OrderItem {
   addons?: Array<{ id?: string; name: string; price?: number }>;
   notes?: string;
   status?: string;
+  course?: OrderCourse;
+  isCourseFired?: boolean;
   subtotal: number;
   createdAt?: string;
   updatedAt?: string;
@@ -38,7 +43,16 @@ export interface OrderItem {
 export interface Order {
   id: string;
   orderNumber: string;
+  parentOrderId?: string;
+  splitOrders?: Array<{
+    id: string;
+    orderNumber: string;
+    total: number;
+    paymentStatus: string;
+    status: string;
+  }>;
   trackingToken?: string;
+  gatewayTxRef?: string;
   type: OrderType;
   status: OrderStatus;
   branchId: string;
@@ -53,6 +67,13 @@ export interface Order {
   deliveryLatitude?: number;
   deliveryLongitude?: number;
   deliveryMapUrl?: string;
+  deliveryDriverId?: string;
+  deliveryDriver?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    phone?: string;
+  };
   deliveryDriverName?: string;
   handedOverAt?: string;
   customerConfirmedAt?: string;
@@ -61,6 +82,10 @@ export interface Order {
   deliveryIssueResolved?: boolean;
   pickupTime?: string;
   deliveryFee?: number;
+  promoCodeText?: string;
+  loyaltyPointsUsed?: number;
+  loyaltyDiscount?: number;
+  loyaltyPointsEarned?: number;
   createdById?: string;
   createdBy?: any;
   items: OrderItem[];
@@ -94,6 +119,8 @@ export interface CreateOrderData {
   deliveryAddress?: string;
   pickupTime?: string;
   deliveryFee?: number;
+  promoCode?: string;
+  loyaltyPointsToRedeem?: number;
   items: Array<{
     menuItemId: string;
     quantity: number;
@@ -103,6 +130,8 @@ export interface CreateOrderData {
     addonIds?: string[];
     addons?: Array<{ id?: string; name: string; price?: number }>;
     notes?: string;
+    course?: OrderCourse;
+    isCourseFired?: boolean;
   }>;
   notes?: string;
   specialInstructions?: string;
@@ -153,6 +182,7 @@ export interface CreatePublicPrepaidOrderData {
   deliveryIssueResolved?: boolean;
   pickupTime?: string;
   notes?: string;
+  promoCode?: string;
   items: Array<{
     menuItemId: string;
     quantity: number;
@@ -162,9 +192,13 @@ export interface CreatePublicPrepaidOrderData {
     addons?: Array<{ id?: string; name: string; price?: number }>;
     notes?: string;
   }>;
-  paymentMethod: 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER';
+  paymentMethod: 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER' | 'CARD';
   proofImageUrl?: string;
   transactionRef?: string;
+  paymentMode?: 'MANUAL_PROOF' | 'GATEWAY';
+  provider?: 'CHAPA' | 'TELEBIRR_API' | 'CBE_BIRR_API';
+  returnUrl?: string;
+  callbackUrl?: string;
 }
 
 export interface WaiterPeriodStats {
@@ -239,12 +273,71 @@ export const ordersApi = {
   updateOrderStatus: async (
     id: string,
     status: OrderStatus,
-    deliveryDriverName?: string
+    deliveryDriverName?: string,
+    deliveryDriverId?: string
   ): Promise<Order> => {
     const response = await apiClient.patch(`/orders/${id}/status`, {
       status,
       deliveryDriverName,
+      deliveryDriverId,
     });
+    return response.data;
+  },
+
+  // Persisted item status toggle for KDS screens
+  updateOrderItemStatus: async (
+    orderId: string,
+    itemId: string,
+    status: 'PENDING' | 'PREPARING' | 'READY' | 'SERVED' | 'CANCELLED'
+  ): Promise<OrderItem> => {
+    const response = await apiClient.patch(`/orders/${orderId}/items/${itemId}/status`, {
+      status,
+    });
+    return response.data;
+  },
+
+  // Fire a held course to kitchen
+  fireCourse: async (orderId: string, course: OrderCourse): Promise<any> => {
+    const response = await apiClient.post(`/orders/${orderId}/fire-course`, { course });
+    return response.data;
+  },
+
+  // Split selected items onto a separate check
+  splitOrder: async (
+    orderId: string,
+    items: Array<{ orderItemId: string; quantity?: number }>
+  ): Promise<{ parentOrder: Order; splitOrder: Order }> => {
+    const response = await apiClient.post(`/orders/${orderId}/split`, { items });
+    return response.data;
+  },
+
+  // Transfer active dine-in order to another table
+  transferTable: async (orderId: string, targetTableId: string): Promise<Order> => {
+    const response = await apiClient.post(`/orders/${orderId}/transfer-table`, {
+      targetTableId,
+    });
+    return response.data;
+  },
+
+  // Available staff delivery drivers for kitchen handover
+  getDrivers: async (
+    branchId?: string
+  ): Promise<Array<{ id: string; firstName: string; lastName: string; phone?: string; role: { name: string } }>> => {
+    const qs = branchId ? `?branchId=${encodeURIComponent(branchId)}` : '';
+    const response = await apiClient.get(`/orders/drivers${qs}`);
+    return response.data || [];
+  },
+
+  // Assigned deliveries for Driver mobile queue
+  getMyDeliveries: async (branchId?: string): Promise<Order[]> => {
+    const qs = branchId ? `?branchId=${encodeURIComponent(branchId)}` : '';
+    const response = await apiClient.get(`/orders/my-deliveries${qs}`);
+    return response.data || [];
+  },
+
+  // Driver marks delivery completed
+  completeDriverDelivery: async (orderId: string): Promise<Order> => {
+    const response = await apiClient.patch(`/orders/${orderId}/delivery-complete`);
     return response.data;
   },
 

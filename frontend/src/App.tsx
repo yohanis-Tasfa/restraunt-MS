@@ -39,6 +39,7 @@ const PurchaseOrdersPage = lazy(() => import('./pages/PurchaseOrdersPage'));
 const SuppliersPage = lazy(() => import('./pages/SuppliersPage'));
 const CustomersPage = lazy(() => import('./pages/CustomersPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const MyDeliveriesPage = lazy(() => import('./pages/MyDeliveriesPage'));
 
 function PageLoader() {
   return (
@@ -87,6 +88,11 @@ function RoleBasedDashboard() {
   // Kitchen Staff should redirect to their main work page
   if (userRole === 'Kitchen Staff') {
     return <Navigate to="/admin/kitchen" replace />;
+  }
+
+  // Delivery Drivers should redirect to their mobile delivery queue
+  if (userRole === 'Driver') {
+    return <Navigate to="/admin/deliveries" replace />;
   }
 
   // Owner and Manager get full dashboard
@@ -141,6 +147,14 @@ function App() {
                   element={
                     <ProtectedRoute allowedRoles={['Owner', 'Manager', 'Kitchen Staff']}>
                       <KitchenPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="deliveries"
+                  element={
+                    <ProtectedRoute allowedRoles={['Owner', 'Manager', 'Driver', 'Cashier']}>
+                      <MyDeliveriesPage />
                     </ProtectedRoute>
                   }
                 />

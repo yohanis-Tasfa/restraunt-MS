@@ -8,6 +8,7 @@ import HeroSection from '../components/public/HeroSection';
 import MenuPreviewSection from '../components/public/MenuPreviewSection';
 import AboutUsSection from '../components/public/AboutUsSection';
 import ContactUsSection from '../components/public/ContactUsSection';
+import PublicReservationModal from '../components/public/PublicReservationModal';
 
 export default function PublicLandingPage() {
   const [searchParams] = useSearchParams();
@@ -15,6 +16,7 @@ export default function PublicLandingPage() {
   const [activeSection, setActiveSection] = useState('home');
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isReservationOpen, setIsReservationOpen] = useState(false);
   const [activeTableSession, setActiveTableSession] = useState<{
     qrCode: string;
     tableNumber: string;
@@ -142,7 +144,7 @@ export default function PublicLandingPage() {
         {/* Home/Hero Section */}
         <HeroSection
           onViewMenu={() => handleNavigate('menu')}
-          onBookTable={() => handleNavigate('contact')}
+          onBookTable={() => setIsReservationOpen(true)}
         />
 
         {/* Menu Preview Section */}
@@ -172,6 +174,12 @@ export default function PublicLandingPage() {
 
       {/* Footer */}
       <Footer />
+
+      {/* Public Table Reservation Modal */}
+      <PublicReservationModal
+        open={isReservationOpen}
+        onClose={() => setIsReservationOpen(false)}
+      />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { websocketService } from './websocket.service';
 import { generateTablePin } from '../utils/tablePin';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination';
 import { buildDateRangeFilter } from '../utils/dateRange';
+import { loyaltyService } from './loyalty.service';
 
 export class PaymentService {
   async getAll(params: PaymentQueryParams = {}) {
@@ -214,6 +215,12 @@ export class PaymentService {
     websocketService.cancelOrderNotifications(order.id);
     if (order.branchId) {
       websocketService.emitOrderStatusUpdated(updatedOrder, order.branchId);
+    }
+
+    if (order.customerId) {
+      loyaltyService.awardPointsForPaidOrder(order.id).catch((err) => {
+        console.error('[PaymentService] Failed to award loyalty points:', err);
+      });
     }
   }
 
