@@ -94,30 +94,30 @@ export default function MyDeliveriesPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#07130e] text-gray-900 dark:text-gray-100 min-h-screen space-y-5">
+    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#0b0a08] text-gray-900 dark:text-gray-100 min-h-screen space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <Truck className="w-6 h-6 text-emerald-600 dark:text-[#00e676]" />
+            <Truck className="w-6 h-6 text-amber-600 dark:text-[#eab308]" />
             My Deliveries
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5 flex items-center gap-2">
             <span>{user?.branch?.name || 'Main Branch'}</span>
             <span>•</span>
-            <span className={isConnected ? 'text-emerald-600 dark:text-[#00e676] font-semibold' : ''}>
+            <span className={isConnected ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : ''}>
               {isConnected ? 'Live Updates Connected' : 'Connecting...'}
             </span>
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-xl border border-gray-200 dark:border-[#143225] bg-white dark:bg-[#091a13] p-1">
+          <div className="inline-flex rounded-xl border border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#14110d] p-1">
             <button
               type="button"
               onClick={() => setTab('ACTIVE')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
                 tab === 'ACTIVE'
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-amber-600 text-white'
                   : 'text-gray-600 dark:text-gray-300'
               }`}
             >
@@ -128,7 +128,7 @@ export default function MyDeliveriesPage() {
               onClick={() => setTab('COMPLETED')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
                 tab === 'COMPLETED'
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-amber-600 text-white'
                   : 'text-gray-600 dark:text-gray-300'
               }`}
             >
@@ -148,11 +148,11 @@ export default function MyDeliveriesPage() {
       </div>
 
       {isLoading ? (
-        <div className="bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] rounded-xl p-12 text-center text-gray-500">
+        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center text-gray-500">
           Loading assigned deliveries...
         </div>
       ) : visible.length === 0 ? (
-        <div className="bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] rounded-xl p-12 text-center space-y-2">
+        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center space-y-2">
           <Truck className="w-10 h-10 text-gray-300 dark:text-gray-600 mx-auto" />
           <h3 className="text-base font-bold text-gray-900 dark:text-white">
             {tab === 'ACTIVE' ? 'No Active Deliveries Right Now' : 'No Completed Deliveries Yet'}
@@ -170,7 +170,7 @@ export default function MyDeliveriesPage() {
             return (
               <div
                 key={order.id}
-                className="bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-xs"
+                className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-xs"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
@@ -188,7 +188,7 @@ export default function MyDeliveriesPage() {
                     <Badge
                       className={
                         order.status === OrderStatus.COMPLETED
-                          ? 'bg-emerald-100 text-emerald-800 dark:bg-[#123627] dark:text-[#00e676]'
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-[#262016] dark:text-emerald-400'
                           : order.status === OrderStatus.HANDED_OVER
                           ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
                           : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
@@ -198,21 +198,21 @@ export default function MyDeliveriesPage() {
                     </Badge>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-gray-50 dark:bg-[#071a12] border border-gray-100 dark:border-[#143225] space-y-2 text-xs">
+                  <div className="p-3 rounded-xl bg-gray-50 dark:bg-[#1c1812] border border-gray-100 dark:border-[#332a1b] space-y-2 text-xs">
                     <div className="font-bold text-gray-900 dark:text-white">
                       {order.customerName || 'Delivery Customer'}
                     </div>
                     {order.customerPhone && (
                       <a
                         href={`tel:${order.customerPhone}`}
-                        className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-[#00e676] font-semibold hover:underline"
+                        className="inline-flex items-center gap-1.5 text-amber-700 dark:text-[#eab308] font-semibold hover:underline"
                       >
                         <Phone className="w-3.5 h-3.5" />
                         {order.customerPhone}
                       </a>
                     )}
                     <div className="flex items-start gap-1.5 text-gray-700 dark:text-gray-300">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676] shrink-0 mt-0.5" />
+                      <MapPin className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308] shrink-0 mt-0.5" />
                       <span>{order.deliveryAddress || 'Address not provided'}</span>
                     </div>
                     {order.deliveryDriverName && (
@@ -235,12 +235,12 @@ export default function MyDeliveriesPage() {
                   </div>
                 </div>
 
-                <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-[#143225]">
+                <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-[#332a1b]">
                   {order.status === OrderStatus.COMPLETED ? (
                     <div
                       className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
                         order.customerConfirmedAt
-                          ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-[#00e676] border border-emerald-200 dark:border-[#145d3e]'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-amber-200 dark:border-[#3d301c]'
                           : 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50'
                       }`}
                     >
@@ -257,9 +257,9 @@ export default function MyDeliveriesPage() {
                       )}
                     </div>
                   ) : pinEntryOrderId === order.id ? (
-                    <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-[#071a12] border border-emerald-200 dark:border-[#145d3e] space-y-2.5">
+                    <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-[#1c1812] border border-amber-200 dark:border-[#3d301c] space-y-2.5">
                       <label className="text-xs font-bold text-gray-800 dark:text-white flex items-center gap-1.5">
-                        <KeyRound className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
+                        <KeyRound className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
                         Ask Customer for 4-Digit Delivery PIN
                       </label>
                       <input
@@ -269,7 +269,7 @@ export default function MyDeliveriesPage() {
                         placeholder="e.g. 4829"
                         value={pinValue}
                         onChange={(e) => setPinValue(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                        className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#091a13] text-center font-mono text-base font-extrabold tracking-widest text-gray-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#14110d] text-center font-mono text-base font-extrabold tracking-widest text-gray-900 dark:text-white focus:outline-none focus:border-amber-500"
                       />
                       <div className="flex gap-2">
                         <Button
@@ -318,9 +318,9 @@ export default function MyDeliveriesPage() {
                           href={mapUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#0c2219] text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#123627] text-xs font-semibold"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#262016] text-xs font-semibold"
                         >
-                          <Navigation className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
+                          <Navigation className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
                           Navigate
                         </a>
                       )}

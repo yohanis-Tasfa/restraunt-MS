@@ -49,7 +49,7 @@ export default function FeaturesSection() {
 
   const getColorClasses = (color: string) => {
     const colors: Record<string, { bg: string; icon: string; border: string }> = {
-      green: { bg: 'bg-green-50', icon: 'text-green-600', border: 'border-green-200' },
+      green: { bg: 'bg-amber-50', icon: 'text-amber-700', border: 'border-amber-200' },
       yellow: { bg: 'bg-yellow-50', icon: 'text-yellow-600', border: 'border-yellow-200' },
       blue: { bg: 'bg-blue-50', icon: 'text-blue-600', border: 'border-blue-200' },
       purple: { bg: 'bg-purple-50', icon: 'text-purple-600', border: 'border-purple-200' },
@@ -64,7 +64,7 @@ export default function FeaturesSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
         <div className="text-center mb-16">
-          <div className="inline-block px-4 py-2 bg-green-100 text-green-600 rounded-full text-sm font-semibold mb-4">
+          <div className="inline-block px-4 py-2 bg-amber-100 text-amber-800 rounded-full text-sm font-semibold mb-4">
             WHY CHOOSE US
           </div>
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
@@ -85,7 +85,7 @@ export default function FeaturesSection() {
             return (
               <div
                 key={index}
-                className="group p-6 rounded-2xl border-2 border-gray-100 hover:border-green-200 hover:shadow-xl transition-all duration-300 bg-white"
+                className="group p-6 rounded-2xl border-2 border-gray-100 hover:border-amber-200 hover:shadow-xl transition-all duration-300 bg-white"
               >
                 {/* Icon */}
                 <div className={`w-16 h-16 rounded-xl ${colors.bg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>

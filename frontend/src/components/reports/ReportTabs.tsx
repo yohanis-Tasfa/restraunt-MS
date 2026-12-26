@@ -94,7 +94,7 @@ export function OverviewTab({ dateParams }: ReportTabProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-[#091a13] border border-gray-100 dark:border-[#143225] rounded-xl shadow p-6">
+        <div className="bg-white dark:bg-[#14110d] border border-gray-100 dark:border-[#332a1b] rounded-xl shadow p-6">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Summary</h3>
           <div className="space-y-3">
             <StatRow label="Orders Completed" value={sales?.summary?.totalOrders || 0} />
@@ -107,7 +107,7 @@ export function OverviewTab({ dateParams }: ReportTabProps) {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#091a13] border border-gray-100 dark:border-[#143225] rounded-xl shadow p-6">
+        <div className="bg-white dark:bg-[#14110d] border border-gray-100 dark:border-[#332a1b] rounded-xl shadow p-6">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Performance Indicators
           </h3>
@@ -117,9 +117,9 @@ export function OverviewTab({ dateParams }: ReportTabProps) {
                 <span className="text-gray-600 dark:text-gray-400">Revenue Target</span>
                 <span className="font-semibold text-gray-900 dark:text-white">75%</span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-[#0c2219] rounded-full h-2">
+              <div className="w-full bg-gray-200 dark:bg-[#1c1812] rounded-full h-2">
                 <div
-                  className="bg-green-600 dark:bg-[#00e676] h-2 rounded-full"
+                  className="bg-amber-600 dark:bg-[#eab308] h-2 rounded-full"
                   style={{ width: '75%' }}
                 />
               </div>
@@ -129,7 +129,7 @@ export function OverviewTab({ dateParams }: ReportTabProps) {
                 <span className="text-gray-600 dark:text-gray-400">Expense Control</span>
                 <span className="font-semibold text-gray-900 dark:text-white">82%</span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-[#0c2219] rounded-full h-2">
+              <div className="w-full bg-gray-200 dark:bg-[#1c1812] rounded-full h-2">
                 <div className="bg-blue-600 h-2 rounded-full" style={{ width: '82%' }} />
               </div>
             </div>
@@ -138,11 +138,11 @@ export function OverviewTab({ dateParams }: ReportTabProps) {
                 <span className="text-gray-600 dark:text-gray-400">Profit Margin</span>
                 <span className="font-semibold text-gray-900 dark:text-white">{profitMargin}%</span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-[#0c2219] rounded-full h-2">
+              <div className="w-full bg-gray-200 dark:bg-[#1c1812] rounded-full h-2">
                 <div
                   className={`h-2 rounded-full ${
                     parseFloat(profitMargin) >= 20
-                      ? 'bg-green-600 dark:bg-[#00e676]'
+                      ? 'bg-amber-600 dark:bg-[#eab308]'
                       : 'bg-orange-500'
                   }`}
                   style={{ width: `${profitMargin}%` }}
@@ -166,7 +166,7 @@ function MetricCard({
   subtitle?: string;
 }) {
   return (
-    <div className="bg-white dark:bg-[#091a13] border border-gray-200/80 dark:border-[#143225] rounded-xl sm:rounded-2xl shadow-xs p-2.5 sm:p-4">
+    <div className="bg-white dark:bg-[#14110d] border border-gray-200/80 dark:border-[#332a1b] rounded-xl sm:rounded-2xl shadow-xs p-2.5 sm:p-4">
       <div className="flex items-center justify-between mb-1 sm:mb-2">
         <p className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 truncate">
           {title}
@@ -186,7 +186,7 @@ function MetricCard({
 
 function StatRow({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-[#143225] last:border-0">
+    <div className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-[#332a1b] last:border-0">
       <span className="text-sm text-gray-600 dark:text-gray-400">{label}</span>
       <span className="text-sm font-semibold text-gray-900 dark:text-white">{value}</span>
     </div>
@@ -236,11 +236,11 @@ export function SalesTab({ dateParams }: ReportTabProps) {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-[#091a13] border border-gray-100 dark:border-[#143225] rounded-xl shadow p-6">
+      <div className="bg-white dark:bg-[#14110d] border border-gray-100 dark:border-[#332a1b] rounded-xl shadow p-6">
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Revenue Trend</h3>
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={revenueChartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#2a4536" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#332a1b" />
             <XAxis dataKey="date" stroke="#9ca3af" />
             <YAxis stroke="#9ca3af" />
             <Tooltip formatter={(value: number) => formatReportCurrency(value)} />
@@ -257,7 +257,7 @@ export function SalesTab({ dateParams }: ReportTabProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-[#091a13] border border-gray-100 dark:border-[#143225] rounded-xl shadow p-6">
+        <div className="bg-white dark:bg-[#14110d] border border-gray-100 dark:border-[#332a1b] rounded-xl shadow p-6">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Top Selling Items
           </h3>
@@ -265,10 +265,10 @@ export function SalesTab({ dateParams }: ReportTabProps) {
             {topItemsData?.items?.slice(0, 10).map((item: any, index: number) => (
               <div
                 key={item.menuItem.id}
-                className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-[#143225] last:border-0"
+                className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-[#332a1b] last:border-0"
               >
                 <div className="flex items-center gap-3">
-                  <span className="w-6 h-6 rounded-full bg-green-100 dark:bg-[#0c2219] text-green-600 dark:text-[#00e676] flex items-center justify-center text-xs font-semibold">
+                  <span className="w-6 h-6 rounded-full bg-amber-100 dark:bg-[#1c1812] text-amber-600 dark:text-[#eab308] flex items-center justify-center text-xs font-semibold">
                     {index + 1}
                   </span>
                   <div>
@@ -284,7 +284,7 @@ export function SalesTab({ dateParams }: ReportTabProps) {
                   <p className="font-semibold text-gray-900 dark:text-white">
                     {item.quantitySold} sold
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-[#00e676] font-medium">
+                  <p className="text-xs text-gray-500 dark:text-[#eab308] font-medium">
                     {formatReportCurrency(item.revenue)}
                   </p>
                 </div>
@@ -293,7 +293,7 @@ export function SalesTab({ dateParams }: ReportTabProps) {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#091a13] border border-gray-100 dark:border-[#143225] rounded-xl shadow p-6">
+        <div className="bg-white dark:bg-[#14110d] border border-gray-100 dark:border-[#332a1b] rounded-xl shadow p-6">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Revenue by Category
           </h3>
@@ -326,7 +326,7 @@ export function SalesTab({ dateParams }: ReportTabProps) {
                   />
                   <span className="text-gray-700 dark:text-gray-300">{item.category}</span>
                 </div>
-                <span className="font-medium text-gray-900 dark:text-[#00e676]">
+                <span className="font-medium text-gray-900 dark:text-[#eab308]">
                   {formatReportCurrency(item.revenue)}
                 </span>
               </div>
@@ -365,7 +365,7 @@ export function ExpensesTab({ dateParams }: ReportTabProps) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-[#091a13] border border-transparent dark:border-[#143225] rounded-lg shadow p-6">
+        <div className="bg-white dark:bg-[#14110d] border border-transparent dark:border-[#332a1b] rounded-lg shadow p-6">
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Expenses</p>
           <p className="text-2xl font-bold text-gray-900 dark:text-white">
             {formatReportCurrency(totalExpenses)}
@@ -374,14 +374,14 @@ export function ExpensesTab({ dateParams }: ReportTabProps) {
             {expenses?.summary?.expenseCount || 0} transactions
           </p>
         </div>
-        <div className="bg-white dark:bg-[#091a13] border border-transparent dark:border-[#143225] rounded-lg shadow p-6">
+        <div className="bg-white dark:bg-[#14110d] border border-transparent dark:border-[#332a1b] rounded-lg shadow p-6">
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Paid</p>
-          <p className="text-2xl font-bold text-green-600 dark:text-[#00e676]">
+          <p className="text-2xl font-bold text-amber-600 dark:text-[#eab308]">
             {formatReportCurrency(expenses?.summary?.totalPaid)}
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Completed payments</p>
         </div>
-        <div className="bg-white dark:bg-[#091a13] border border-transparent dark:border-[#143225] rounded-lg shadow p-6">
+        <div className="bg-white dark:bg-[#14110d] border border-transparent dark:border-[#332a1b] rounded-lg shadow p-6">
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Pending</p>
           <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
             {formatReportCurrency(expenses?.summary?.totalPending)}
@@ -391,7 +391,7 @@ export function ExpensesTab({ dateParams }: ReportTabProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-[#091a13] border border-gray-100 dark:border-[#143225] rounded-xl shadow p-6">
+        <div className="bg-white dark:bg-[#14110d] border border-gray-100 dark:border-[#332a1b] rounded-xl shadow p-6">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Expense Breakdown
           </h3>
@@ -416,7 +416,7 @@ export function ExpensesTab({ dateParams }: ReportTabProps) {
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-white dark:bg-[#091a13] border border-gray-100 dark:border-[#143225] rounded-xl shadow p-6">
+        <div className="bg-white dark:bg-[#14110d] border border-gray-100 dark:border-[#332a1b] rounded-xl shadow p-6">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">By Category</h3>
           <div className="space-y-3">
             {expenses?.byCategory?.map((item: any, index: number) => {
@@ -441,7 +441,7 @@ export function ExpensesTab({ dateParams }: ReportTabProps) {
                       <p className="text-xs text-gray-500 dark:text-gray-400">{item.count} items</p>
                     </div>
                   </div>
-                  <div className="w-full bg-gray-200 dark:bg-[#0c2219] rounded-full h-2">
+                  <div className="w-full bg-gray-200 dark:bg-[#1c1812] rounded-full h-2">
                     <div
                       className="h-2 rounded-full"
                       style={{
@@ -494,14 +494,14 @@ export function ProfitLossTab({ dateParams }: ReportTabProps) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-emerald-950/60 dark:to-emerald-900/40 rounded-xl shadow p-6 border border-green-200 dark:border-emerald-800/60">
-          <p className="text-sm text-green-700 dark:text-emerald-300 mb-1 font-medium">
+        <div className="bg-gradient-to-br from-amber-50 to-amber-100 dark:from-[#262016] dark:to-[#1c1812] rounded-xl shadow p-6 border border-amber-200 dark:border-[#3d301c]">
+          <p className="text-sm text-amber-700 dark:text-amber-300 mb-1 font-medium">
             Gross Profit
           </p>
-          <p className="text-3xl font-bold text-green-900 dark:text-[#00e676]">
+          <p className="text-3xl font-bold text-amber-900 dark:text-[#eab308]">
             {formatReportCurrency(profit.gross, 2)}
           </p>
-          <p className="text-xs text-green-600 dark:text-emerald-400 mt-2">
+          <p className="text-xs text-amber-600 dark:text-amber-400 mt-2">
             Revenue - Direct Costs
           </p>
         </div>
@@ -523,8 +523,8 @@ export function ProfitLossTab({ dateParams }: ReportTabProps) {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-[#091a13] border border-gray-100 dark:border-[#143225] rounded-xl shadow">
-        <div className="p-6 border-b border-gray-200 dark:border-[#143225]">
+      <div className="bg-white dark:bg-[#14110d] border border-gray-100 dark:border-[#332a1b] rounded-xl shadow">
+        <div className="p-6 border-b border-gray-200 dark:border-[#332a1b]">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
             Profit & Loss Statement
           </h3>
@@ -563,14 +563,14 @@ export function ProfitLossTab({ dateParams }: ReportTabProps) {
             </div>
           </div>
 
-          <div className="border-t-2 border-gray-300 dark:border-[#143225] pt-4">
+          <div className="border-t-2 border-gray-300 dark:border-[#332a1b] pt-4">
             <PLRow label="Gross Profit" amount={profit.gross} bold large success />
             <PLRow label="Net Profit" amount={profit.net} bold large success />
           </div>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-[#091a13] border border-gray-100 dark:border-[#143225] rounded-xl shadow p-6">
+      <div className="bg-white dark:bg-[#14110d] border border-gray-100 dark:border-[#332a1b] rounded-xl shadow p-6">
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Financial Overview
         </h3>
@@ -586,7 +586,7 @@ export function ProfitLossTab({ dateParams }: ReportTabProps) {
               },
             ]}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#2a4536" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#332a1b" />
             <XAxis dataKey="name" stroke="#9ca3af" />
             <YAxis stroke="#9ca3af" />
             <Tooltip formatter={(value: number) => formatReportCurrency(value, 2)} cursor={false} />
@@ -618,7 +618,7 @@ function PLRow({
   return (
     <div
       className={`flex items-center justify-between py-2 ${
-        bold ? 'border-t border-gray-200 dark:border-[#143225]' : ''
+        bold ? 'border-t border-gray-200 dark:border-[#332a1b]' : ''
       }`}
     >
       <span
@@ -626,7 +626,7 @@ function PLRow({
           large ? 'text-lg' : 'text-sm'
         } ${
           success
-            ? 'text-green-900 dark:text-[#00e676]'
+            ? 'text-amber-900 dark:text-[#eab308]'
             : danger
             ? 'text-red-900 dark:text-red-400'
             : 'text-gray-700 dark:text-gray-300'
@@ -637,7 +637,7 @@ function PLRow({
       <span
         className={`${bold ? 'font-bold' : ''} ${large ? 'text-lg' : 'text-sm'} ${
           success
-            ? 'text-green-900 dark:text-[#00e676]'
+            ? 'text-amber-900 dark:text-[#eab308]'
             : danger
             ? 'text-red-900 dark:text-red-400'
             : 'text-gray-900 dark:text-white'

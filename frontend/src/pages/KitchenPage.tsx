@@ -328,9 +328,9 @@ export default function KitchenPage() {
   };
 
   return (
-    <div className="min-h-screen md:h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-gray-100/90 dark:bg-[#07130e] text-gray-900 dark:text-gray-100 font-sans select-none">
+    <div className="min-h-screen md:h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-gray-100/90 dark:bg-[#0b0a08] text-gray-900 dark:text-gray-100 font-sans select-none">
       {/* Top Header / Kitchen Control Bar */}
-      <header className="bg-white dark:bg-[#091a13] border-b border-gray-200 dark:border-[#143225] px-2.5 sm:px-6 py-2 sm:py-3 shadow-xs shrink-0 w-full max-w-full overflow-x-hidden">
+      <header className="bg-white dark:bg-[#14110d] border-b border-gray-200 dark:border-[#332a1b] px-2.5 sm:px-6 py-2 sm:py-3 shadow-xs shrink-0 w-full max-w-full overflow-x-hidden">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 sm:gap-3.5 w-full">
           {/* Row 1: Identity & Live Orders Badge */}
           <div className="flex items-center justify-between md:justify-start gap-2 w-full md:w-auto">
@@ -339,7 +339,7 @@ export default function KitchenPage() {
                 <h1 className="text-sm sm:text-lg font-black text-gray-900 dark:text-white tracking-tight">Kitchen Display</h1>
                 <span
                   className={`inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold ${
-                    isConnected ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-[#00e676]' : 'bg-gray-100 dark:bg-[#0c2219] text-gray-600 dark:text-gray-400'
+                    isConnected ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400' : 'bg-gray-100 dark:bg-[#1c1812] text-gray-600 dark:text-gray-400'
                   }`}
                 >
                   <span
@@ -357,11 +357,11 @@ export default function KitchenPage() {
           </div>
 
           {/* Row 2: Order Type Quick Filter */}
-          <div className="flex items-center bg-gray-100 dark:bg-[#071a12] p-0.5 sm:p-1 rounded-lg border border-gray-200 dark:border-[#143225] text-xs font-bold overflow-x-auto no-scrollbar w-full md:w-auto">
+          <div className="flex items-center bg-gray-100 dark:bg-[#1c1812] p-0.5 sm:p-1 rounded-lg border border-gray-200 dark:border-[#332a1b] text-xs font-bold overflow-x-auto no-scrollbar w-full md:w-auto">
             <button
               onClick={() => setTypeFilter('ALL')}
               className={`flex-1 md:flex-initial px-2 sm:px-3 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap text-[11px] sm:text-xs ${
-                typeFilter === 'ALL' ? 'bg-white dark:bg-[#123627] text-gray-900 dark:text-[#00e676] shadow-2xs font-extrabold' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                typeFilter === 'ALL' ? 'bg-white dark:bg-[#262016] text-gray-900 dark:text-[#eab308] shadow-2xs font-extrabold' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
               All Tickets ({orders.filter((o) => ['PENDING', 'PREPARING', 'READY'].includes(o.status)).length})
@@ -369,7 +369,7 @@ export default function KitchenPage() {
             <button
               onClick={() => setTypeFilter('DINE_IN')}
               className={`flex-1 md:flex-initial px-2 sm:px-3 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap text-[11px] sm:text-xs ${
-                typeFilter === 'DINE_IN' ? 'bg-white dark:bg-[#123627] text-gray-900 dark:text-[#00e676] shadow-2xs font-extrabold' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                typeFilter === 'DINE_IN' ? 'bg-white dark:bg-[#262016] text-gray-900 dark:text-[#eab308] shadow-2xs font-extrabold' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
               Dine-In
@@ -377,7 +377,7 @@ export default function KitchenPage() {
             <button
               onClick={() => setTypeFilter('TAKEAWAY')}
               className={`flex-1 md:flex-initial px-2 sm:px-3 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap text-[11px] sm:text-xs ${
-                typeFilter === 'TAKEAWAY' ? 'bg-white dark:bg-[#123627] text-gray-900 dark:text-[#00e676] shadow-2xs font-extrabold' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                typeFilter === 'TAKEAWAY' ? 'bg-white dark:bg-[#262016] text-gray-900 dark:text-[#eab308] shadow-2xs font-extrabold' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
               Takeout / Delivery
@@ -388,17 +388,17 @@ export default function KitchenPage() {
           <div className="flex items-center justify-between md:justify-end gap-1.5 sm:gap-2.5 w-full md:w-auto">
             <div className="flex items-center gap-1 sm:gap-1.5">
               {/* Audio Toggle & Test */}
-              <div className="flex items-center bg-gray-50 dark:bg-[#071a12] border border-gray-200 dark:border-[#143225] rounded-lg p-0.5">
+              <div className="flex items-center bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] rounded-lg p-0.5">
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setSoundEnabled(!soundEnabled)}
                   className={`h-7 sm:h-8 px-1.5 sm:px-2 text-[11px] sm:text-xs font-semibold gap-1 cursor-pointer ${
-                    soundEnabled ? 'text-emerald-700 dark:text-[#00e676] bg-emerald-50 dark:bg-[#123627]' : 'text-gray-500 dark:text-gray-400'
+                    soundEnabled ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60' : 'text-gray-500 dark:text-gray-400'
                   }`}
                   title={soundEnabled ? 'Sound is ON (Click to Mute)' : 'Sound is MUTED (Click to Enable)'}
                 >
-                  {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" /> : <VolumeX className="w-3.5 h-3.5" />}
+                  {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5" />}
                   <span className="hidden xs:inline">{soundEnabled ? 'Chime ON' : 'Muted'}</span>
                 </Button>
                 <Button
@@ -417,21 +417,21 @@ export default function KitchenPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setIsHistoryOpen(true)}
-                className="h-7 sm:h-8 px-2 sm:px-2.5 text-[11px] sm:text-xs font-semibold border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#0c2219] gap-1 shadow-2xs cursor-pointer"
+                className="h-7 sm:h-8 px-2 sm:px-2.5 text-[11px] sm:text-xs font-semibold border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1c1812] gap-1 shadow-2xs cursor-pointer"
               >
                 <History className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400" />
                 <span>Recall</span>
               </Button>
 
               {/* Theme Toggle */}
-              <ThemeToggle size="sm" className="h-7 sm:h-8 w-7 sm:w-8 p-0 border border-gray-300 dark:border-[#143225]" />
+              <ThemeToggle size="sm" className="h-7 sm:h-8 w-7 sm:w-8 p-0 border border-gray-300 dark:border-[#332a1b]" />
 
               {/* Fullscreen Button */}
               <Button
                 variant="outline"
                 size="sm"
                 onClick={toggleFullscreen}
-                className="h-7 sm:h-8 w-7 sm:w-8 p-0 border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#0c2219] shadow-2xs cursor-pointer"
+                className="h-7 sm:h-8 w-7 sm:w-8 p-0 border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1c1812] shadow-2xs cursor-pointer"
                 title="Toggle Fullscreen Mode"
               >
                 {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -439,7 +439,7 @@ export default function KitchenPage() {
             </div>
 
             {/* Live Clock: Always fits fully, compact & never cut off */}
-            <div className="text-right pl-2 border-l border-gray-200 dark:border-[#143225] shrink-0 min-w-[70px]">
+            <div className="text-right pl-2 border-l border-gray-200 dark:border-[#332a1b] shrink-0 min-w-[70px]">
               <p className="text-xs sm:text-sm font-black text-gray-900 dark:text-white leading-tight whitespace-nowrap">
                 {format(currentTime, 'HH:mm:ss')}
               </p>
@@ -462,9 +462,9 @@ export default function KitchenPage() {
           </div>
         ) : activeOrders.length === 0 ? (
           <div className="flex items-center justify-center h-full">
-            <div className="text-center bg-white dark:bg-[#091a13] p-12 rounded-2xl border border-gray-200 dark:border-[#143225] shadow-sm max-w-md">
-              <div className="w-20 h-20 rounded-full bg-emerald-50 dark:bg-[#0c2219] border border-emerald-200 dark:border-[#143225] flex items-center justify-center mx-auto mb-4">
-                <Sparkles className="w-10 h-10 text-emerald-600 dark:text-[#00e676]" />
+            <div className="text-center bg-white dark:bg-[#14110d] p-12 rounded-2xl border border-gray-200 dark:border-[#332a1b] shadow-sm max-w-md">
+              <div className="w-20 h-20 rounded-full bg-emerald-50 dark:bg-[#1c1812] border border-emerald-200 dark:border-[#332a1b] flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="w-10 h-10 text-amber-600 dark:text-[#eab308]" />
               </div>
               <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-1">Kitchen All Clear!</h3>
               <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -480,7 +480,7 @@ export default function KitchenPage() {
               return (
                 <div
                   key={status}
-                  className="flex flex-col h-[480px] sm:h-[520px] md:h-full min-h-0 bg-white dark:bg-[#091a13] rounded-xl shadow-xs border border-gray-200 dark:border-[#143225] overflow-hidden shrink-0 md:shrink"
+                  className="flex flex-col h-[480px] sm:h-[520px] md:h-full min-h-0 bg-white dark:bg-[#14110d] rounded-xl shadow-xs border border-gray-200 dark:border-[#332a1b] overflow-hidden shrink-0 md:shrink"
                 >
                   {/* Column Header */}
                   <div className={`${STATUS_HEADER_COLORS[status as keyof typeof STATUS_HEADER_COLORS]} px-4 py-3 shrink-0`}>
@@ -495,7 +495,7 @@ export default function KitchenPage() {
                   </div>
 
                   {/* Cards Scrollable Column */}
-                  <div className="flex-1 overflow-y-auto p-3 space-y-3 min-h-0 bg-gray-50/60 dark:bg-[#07130e]/60 divide-y divide-gray-100 dark:divide-[#143225]">
+                  <div className="flex-1 overflow-y-auto p-3 space-y-3 min-h-0 bg-gray-50/60 dark:bg-[#0b0a08]/60 divide-y divide-gray-100 dark:divide-[#332a1b]">
                     {columnOrders.length === 0 ? (
                       <div className="flex flex-col items-center justify-center h-full min-h-[140px] text-gray-400 dark:text-gray-500 text-xs font-semibold gap-1">
                         <CheckCircle2 className="w-8 h-8 text-gray-300 dark:text-gray-600" />
@@ -521,12 +521,12 @@ export default function KitchenPage() {
                         return (
                           <Card
                             key={order.id}
-                            className={`bg-white dark:bg-[#091a13] border-2 rounded-xl p-3.5 shadow-sm transition-all hover:shadow-md ${
+                            className={`bg-white dark:bg-[#14110d] border-2 rounded-xl p-3.5 shadow-sm transition-all hover:shadow-md ${
                               urgency.borderClass
                             }`}
                           >
                             {/* Ticket Header */}
-                            <div className="flex items-start justify-between pb-2.5 mb-2.5 border-b border-gray-100 dark:border-[#143225]">
+                            <div className="flex items-start justify-between pb-2.5 mb-2.5 border-b border-gray-100 dark:border-[#332a1b]">
                               <div>
                                 <div className="flex items-center gap-2">
                                   <span className="inline-flex items-center px-2.5 py-1 rounded-md text-sm font-extrabold bg-amber-500 text-white shadow-2xs">
@@ -576,14 +576,14 @@ export default function KitchenPage() {
                                     className={`p-2 rounded-lg border text-xs cursor-pointer transition-all flex items-start justify-between ${
                                       isChecked
                                         ? 'bg-emerald-50/80 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/40 text-gray-400 dark:text-gray-500 line-through'
-                                        : 'bg-gray-50/80 dark:bg-[#071a12] border-gray-200/80 dark:border-[#143225] text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-[#0c2219]'
+                                        : 'bg-gray-50/80 dark:bg-[#1c1812] border-gray-200/80 dark:border-[#332a1b] text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-[#1c1812]'
                                     }`}
                                     title="Click to check off item"
                                   >
                                     <div className="flex items-start gap-2 flex-1">
                                       <span
                                         className={`inline-block w-5 h-5 rounded-md text-center text-xs font-black leading-5 shrink-0 ${
-                                          isChecked ? 'bg-emerald-600 text-white' : 'bg-gray-900 dark:bg-[#143225] text-white'
+                                          isChecked ? 'bg-emerald-600 text-white' : 'bg-gray-900 dark:bg-[#332a1b] text-white'
                                         }`}
                                       >
                                         {item.quantity}
@@ -606,7 +606,7 @@ export default function KitchenPage() {
                                           )}
                                         </div>
                                         {Array.isArray(item.addons) && item.addons.length > 0 && (
-                                          <p className="text-[11px] text-emerald-700 dark:text-[#00e676] font-medium mt-0.5">
+                                          <p className="text-[11px] text-amber-700 dark:text-[#eab308] font-medium mt-0.5">
                                             + {item.addons.map((a: any) => (typeof a === 'string' ? a : a.name)).join(', ')}
                                           </p>
                                         )}
@@ -619,9 +619,9 @@ export default function KitchenPage() {
                                     </div>
                                     <div className="shrink-0 ml-2">
                                       {isChecked ? (
-                                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-[#00e676]" />
+                                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                                       ) : (
-                                        <div className="w-4 h-4 rounded border border-gray-300 dark:border-[#143225]" />
+                                        <div className="w-4 h-4 rounded border border-gray-300 dark:border-[#332a1b]" />
                                       )}
                                     </div>
                                   </div>
@@ -630,7 +630,7 @@ export default function KitchenPage() {
                             </div>
 
                             {/* Ticket Action Buttons Based on Status */}
-                            <div className="pt-2 border-t border-gray-100 dark:border-[#143225] flex items-center gap-2">
+                            <div className="pt-2 border-t border-gray-100 dark:border-[#332a1b] flex items-center gap-2">
                               {/* 1. New Orders Column Action */}
                               {status === OrderStatus.PENDING && (
                                 <Button

@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
-import { cn } from '../../lib/utils';
-import { ThemeToggle } from '../ui/ThemeToggle';
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Menu, X } from "lucide-react";
+import { cn } from "../../lib/utils";
+import { ThemeToggle } from "../ui/ThemeToggle";
 
 interface NavItem {
   label: string;
@@ -15,7 +15,10 @@ interface PublicNavbarProps {
   onNavigate?: (section: string) => void;
 }
 
-export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbarProps) {
+export default function PublicNavbar({
+  activeSection,
+  onNavigate,
+}: PublicNavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
@@ -25,18 +28,21 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const navItems: NavItem[] = [
-    { label: 'Home', href: '#home', section: 'home' },
-    { label: 'Menu & Ordering', href: '#menu', section: 'menu' },
-    { label: 'About Us', href: '#about', section: 'about' },
-    { label: 'Contact & Location', href: '#contact', section: 'contact' },
+    { label: "Home", href: "#home", section: "home" },
+    { label: "Menu & Ordering", href: "#menu", section: "menu" },
+    { label: "About Us", href: "#about", section: "about" },
+    { label: "Contact & Location", href: "#contact", section: "contact" },
   ];
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, section: string) => {
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    section: string,
+  ) => {
     e.preventDefault();
     setIsMobileMenuOpen(false);
 
@@ -45,7 +51,7 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
     } else {
       const element = document.getElementById(section);
       if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         navigate(`/?section=${section}`);
       }
@@ -55,22 +61,20 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
   return (
     <nav
       className={cn(
-        'fixed top-0 left-0 right-0 z-50 transition-[padding] duration-200 border-b',
-        'bg-white/95 border-gray-200 text-slate-900 shadow-sm',
-        'dark:bg-[#042417]/95 dark:border-[#0e442d] dark:text-white dark:shadow-lg dark:shadow-black/20',
-        isScrolled
-          ? 'py-3 backdrop-blur-xl'
-          : 'py-4 sm:py-5 backdrop-blur-md'
+        "fixed top-0 left-0 right-0 z-50 transition-[padding] duration-200 border-b",
+        "bg-white/95 border-gray-200 text-slate-900 shadow-sm",
+        "dark:bg-[#14110d]/95 dark:border-[#332a1b] dark:text-white dark:shadow-lg dark:shadow-black/30",
+        isScrolled ? "py-3 backdrop-blur-xl" : "py-4 sm:py-5 backdrop-blur-md",
       )}
     >
       <div className="w-full max-w-[95%] xl:max-w-[1650px] 2xl:max-w-[1750px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           {/* Logo / Brand Name */}
           <Link to="/" className="flex flex-col leading-none group py-1">
-            <span className="font-serif italic font-bold text-xl sm:text-2xl tracking-wide text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-[#00e676]">
+            <span className="font-serif italic font-bold text-xl sm:text-2xl tracking-wide text-slate-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-[#eab308]">
               Yoni
             </span>
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-[#00e676] dark:drop-shadow-[0_0_8px_rgba(0,230,118,0.5)]">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-[#eab308] dark:drop-shadow-[0_0_8px_rgba(234,179,8,0.45)]">
               Restaurant
             </span>
           </Link>
@@ -85,22 +89,22 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
                   href={item.href}
                   onClick={(e) => handleNavClick(e, item.section!)}
                   className={cn(
-                    'text-sm font-medium relative py-1 cursor-pointer',
+                    "text-sm font-medium relative py-1 cursor-pointer",
                     isActive
-                      ? 'text-emerald-600 dark:text-[#00e676] font-bold'
-                      : 'text-slate-700 dark:text-white/90 hover:text-emerald-600 dark:hover:text-[#00e676]'
+                      ? "text-amber-700 dark:text-[#eab308] font-bold"
+                      : "text-slate-700 dark:text-white/90 hover:text-amber-700 dark:hover:text-[#eab308]",
                   )}
                 >
                   {item.label}
                   {isActive && (
-                    <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-emerald-600 dark:bg-[#00e676] rounded-full dark:shadow-[0_0_8px_#00e676]" />
+                    <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-amber-600 dark:bg-[#eab308] rounded-full dark:shadow-[0_0_8px_#eab308]" />
                   )}
                 </a>
               );
             })}
             <Link
               to="/track"
-              className="text-sm font-medium text-slate-700 dark:text-white/90 hover:text-emerald-600 dark:hover:text-[#00e676] py-1"
+              className="text-sm font-medium text-slate-700 dark:text-white/90 hover:text-amber-700 dark:hover:text-[#eab308] py-1"
             >
               Track Order
             </Link>
@@ -112,7 +116,7 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
 
             <Link
               to="/admin/login"
-              className="px-4 py-2 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold rounded-xl text-xs sm:text-sm shadow-sm dark:shadow-[0_0_15px_rgba(0,230,118,0.3)] dark:hover:shadow-[0_0_25px_rgba(0,230,118,0.5)]"
+              className="px-4 py-2 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-xl text-xs sm:text-sm shadow-sm dark:shadow-[0_0_15px_rgba(234,179,8,0.3)] dark:hover:shadow-[0_0_25px_rgba(234,179,8,0.5)]"
             >
               Staff Portal
             </Link>
@@ -124,7 +128,7 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
 
             <Link
               to="/admin/login"
-              className="px-3 py-1.5 bg-[#00e676] text-[#032314] font-bold rounded-lg text-xs"
+              className="px-3 py-1.5 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-lg text-xs"
             >
               Staff
             </Link>
@@ -133,9 +137,13 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle mobile menu"
-              className="p-2 rounded-xl bg-gray-100 dark:bg-[#083a26] border border-gray-200 dark:border-[#145d3e] text-slate-700 dark:text-white hover:bg-gray-200 dark:hover:bg-[#0c4d33] cursor-pointer"
+              className="p-2 rounded-xl bg-gray-100 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] text-slate-700 dark:text-white hover:bg-gray-200 dark:hover:bg-[#262016] cursor-pointer"
             >
-              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isMobileMenuOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
             </button>
           </div>
         </div>
@@ -143,7 +151,7 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
 
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-gray-200 dark:border-[#0e442d] bg-white dark:bg-[#042417] backdrop-blur-2xl shadow-2xl animate-in slide-in-from-top-2 duration-150">
+        <div className="md:hidden border-t border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#14110d] backdrop-blur-2xl shadow-2xl animate-in slide-in-from-top-2 duration-150">
           <div className="px-5 py-5 space-y-2.5">
             {navItems.map((item) => (
               <a
@@ -151,10 +159,10 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
                 href={item.href}
                 onClick={(e) => handleNavClick(e, item.section!)}
                 className={cn(
-                  'block px-4 py-2.5 rounded-xl text-sm font-medium',
+                  "block px-4 py-2.5 rounded-xl text-sm font-medium",
                   activeSection === item.section
-                    ? 'bg-[#00e676] text-[#032314] font-bold shadow-md'
-                    : 'text-slate-700 dark:text-white/90 hover:bg-gray-100 dark:hover:bg-[#083a26] hover:text-emerald-600 dark:hover:text-[#00e676]'
+                    ? "bg-[#eab308] text-[#1a1203] font-bold shadow-md"
+                    : "text-slate-700 dark:text-white/90 hover:bg-gray-100 dark:hover:bg-[#1c1812] hover:text-amber-700 dark:hover:text-[#eab308]",
                 )}
               >
                 {item.label}
@@ -163,13 +171,15 @@ export default function PublicNavbar({ activeSection, onNavigate }: PublicNavbar
             <Link
               to="/track"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-white/90 hover:bg-gray-100 dark:hover:bg-[#083a26] hover:text-emerald-600 dark:hover:text-[#00e676]"
+              className="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-white/90 hover:bg-gray-100 dark:hover:bg-[#1c1812] hover:text-amber-700 dark:hover:text-[#eab308]"
             >
               Track Order
             </Link>
 
-            <div className="pt-3 border-t border-gray-200 dark:border-[#0e442d] flex items-center justify-center text-xs text-slate-500 dark:text-white/70">
-              <span className="text-emerald-600 dark:text-[#00e676] font-semibold">Bole, Addis Ababa</span>
+            <div className="pt-3 border-t border-gray-200 dark:border-[#332a1b] flex items-center justify-center text-xs text-slate-500 dark:text-white/70">
+              <span className="text-amber-700 dark:text-[#eab308] font-semibold">
+                Bole, Addis Ababa
+              </span>
             </div>
           </div>
         </div>

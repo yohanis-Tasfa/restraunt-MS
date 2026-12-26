@@ -489,7 +489,7 @@ export default function PurchaseOrdersPage() {
         );
       case 'DRAFT':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 dark:bg-[#0c2219] text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-[#143225]">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-[#332a1b]">
             Draft
           </span>
         );
@@ -519,7 +519,7 @@ export default function PurchaseOrdersPage() {
 
         <button
           onClick={() => setIsCreateModalOpen(true)}
-          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer self-start sm:self-auto"
+          className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           <span>New Purchase Order</span>
@@ -528,20 +528,20 @@ export default function PurchaseOrdersPage() {
 
       {/* KPI Cards - 2x2 Grid on Mobile */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-5">
-        <div className="bg-white dark:bg-[#091a13] rounded-xl border border-gray-200 dark:border-[#143225] shadow-2xs p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#14110d] rounded-xl border border-gray-200 dark:border-[#332a1b] shadow-2xs p-3.5 sm:p-5">
           <div className="flex items-center justify-between mb-2 sm:mb-3">
             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 truncate">Total Procured</span>
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-blue-100 dark:bg-blue-950/50 flex items-center justify-center text-blue-700 dark:text-blue-400 shrink-0">
               <DollarSign className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="text-base sm:text-2xl md:text-3xl font-black text-gray-900 dark:text-[#00e676] tracking-tight truncate">
+          <div className="text-base sm:text-2xl md:text-3xl font-black text-gray-900 dark:text-[#eab308] tracking-tight truncate">
             Br {totalProcuredAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
           <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium truncate">{activeOrders.length} total orders</p>
         </div>
 
-        <div className="bg-white dark:bg-[#091a13] rounded-xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/20 dark:bg-amber-950/10 shadow-2xs p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#14110d] rounded-xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/20 dark:bg-amber-950/10 shadow-2xs p-3.5 sm:p-5">
           <div className="flex items-center justify-between mb-2 sm:mb-3">
             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 truncate">Pending</span>
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-amber-100 dark:bg-amber-950/50 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
@@ -554,7 +554,7 @@ export default function PurchaseOrdersPage() {
           <p className="text-[10px] sm:text-xs text-amber-700 dark:text-amber-300 mt-1 font-medium truncate">{pendingOrders.length} orders awaiting</p>
         </div>
 
-        <div className="bg-white dark:bg-[#091a13] rounded-xl border border-blue-200 dark:border-blue-900/40 bg-blue-50/20 dark:bg-blue-950/10 shadow-2xs p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#14110d] rounded-xl border border-blue-200 dark:border-blue-900/40 bg-blue-50/20 dark:bg-blue-950/10 shadow-2xs p-3.5 sm:p-5">
           <div className="flex items-center justify-between mb-2 sm:mb-3">
             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-blue-800 dark:text-blue-400 truncate">In Transit</span>
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-blue-100 dark:bg-blue-950/50 flex items-center justify-center text-blue-700 dark:text-blue-400 shrink-0">
@@ -567,14 +567,14 @@ export default function PurchaseOrdersPage() {
           <p className="text-[10px] sm:text-xs text-blue-700 dark:text-blue-300 mt-1 font-medium truncate">{approvedOrders.length} ready to receive</p>
         </div>
 
-        <div className="bg-white dark:bg-[#091a13] rounded-xl border border-emerald-200 dark:border-emerald-900/40 bg-emerald-50/20 dark:bg-emerald-950/10 shadow-2xs p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#14110d] rounded-xl border border-emerald-200 dark:border-emerald-900/40 bg-emerald-50/20 dark:bg-emerald-950/10 shadow-2xs p-3.5 sm:p-5">
           <div className="flex items-center justify-between mb-2 sm:mb-3">
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-[#00e676] truncate">Received</span>
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-700 dark:text-[#00e676] shrink-0">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400 truncate">Received</span>
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
               <PackageCheck className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
-          <div className="text-base sm:text-2xl md:text-3xl font-black text-emerald-900 dark:text-[#00e676] tracking-tight truncate">
+          <div className="text-base sm:text-2xl md:text-3xl font-black text-emerald-900 dark:text-emerald-400 tracking-tight truncate">
             Br {receivedAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
           <p className="text-[10px] sm:text-xs text-emerald-700 dark:text-emerald-300 mt-1 font-medium truncate">{receivedOrders.length} received to stock</p>
@@ -582,9 +582,9 @@ export default function PurchaseOrdersPage() {
       </div>
 
       {/* Main Table Card */}
-      <div className="bg-white dark:bg-[#091a13] rounded-xl border border-gray-200 dark:border-[#143225] shadow-2xs overflow-hidden">
+      <div className="bg-white dark:bg-[#14110d] rounded-xl border border-gray-200 dark:border-[#332a1b] shadow-2xs overflow-hidden">
         {/* Compact In-Table Toolbar */}
-        <div className="p-3 sm:p-4 border-b border-gray-200 dark:border-[#143225] flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#091a13]">
+        <div className="p-3 sm:p-4 border-b border-gray-200 dark:border-[#332a1b] flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#14110d]">
           <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
             {/* Search Input */}
             <div className="relative w-48 sm:w-64">
@@ -594,7 +594,7 @@ export default function PurchaseOrdersPage() {
                 placeholder="Search PO #, supplier, items..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-gray-50/50 dark:bg-[#071a12] text-gray-900 dark:text-white hover:bg-white dark:hover:bg-[#0a2016] transition-colors"
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-gray-50/50 dark:bg-[#1c1812] text-gray-900 dark:text-white hover:bg-white dark:hover:bg-[#1c1812] transition-colors"
               />
             </div>
 
@@ -602,7 +602,7 @@ export default function PurchaseOrdersPage() {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white dark:bg-[#071a12] font-medium text-gray-700 dark:text-gray-200"
+              className="px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-white dark:bg-[#1c1812] font-medium text-gray-700 dark:text-gray-200"
             >
               <option value="ALL">All Statuses</option>
               <option value="SUBMITTED">Submitted (Pending Approval)</option>
@@ -617,7 +617,7 @@ export default function PurchaseOrdersPage() {
                   setSelectedStatus('ALL');
                   setSearchTerm('');
                 }}
-                className="text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#0c2219] rounded-md transition-colors cursor-pointer"
+                className="text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#1c1812] rounded-md transition-colors cursor-pointer"
               >
                 Clear
               </button>
@@ -632,7 +632,7 @@ export default function PurchaseOrdersPage() {
         {/* Orders Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead className="bg-gray-50/80 dark:bg-[#071a12] border-b border-gray-200 dark:border-[#143225] text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <thead className="bg-gray-50/80 dark:bg-[#1c1812] border-b border-gray-200 dark:border-[#332a1b] text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4">PO Number & Date</th>
                 <th className="py-3 px-4">Supplier</th>
@@ -642,7 +642,7 @@ export default function PurchaseOrdersPage() {
                 <th className="py-3 px-4">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-[#143225] text-xs sm:text-sm">
+            <tbody className="divide-y divide-gray-100 dark:divide-[#332a1b] text-xs sm:text-sm">
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
@@ -657,7 +657,7 @@ export default function PurchaseOrdersPage() {
                 </tr>
               ) : (
                 filteredOrders.map((po) => (
-                  <tr key={po.id} className="hover:bg-gray-50/80 dark:hover:bg-[#0c2f21]/30 transition-colors">
+                  <tr key={po.id} className="hover:bg-gray-50/80 dark:hover:bg-[#262016]/30 transition-colors">
                     {/* PO Number & Date */}
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <div className="font-mono font-bold text-gray-900 dark:text-white text-xs sm:text-sm">{po.orderNumber}</div>
@@ -691,7 +691,7 @@ export default function PurchaseOrdersPage() {
                     </td>
 
                     {/* Total Amount */}
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono font-black text-gray-900 dark:text-[#00e676] text-sm sm:text-base">
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono font-black text-gray-900 dark:text-[#eab308] text-sm sm:text-base">
                       Br {po.total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
 
@@ -711,7 +711,7 @@ export default function PurchaseOrdersPage() {
                       ) : po.status === 'APPROVED' ? (
                         <button
                           onClick={() => setReceivingOrder(po)}
-                          className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer hover:scale-102"
+                          className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer hover:scale-102"
                         >
                           <PackageCheck className="w-3.5 h-3.5" />
                           <span>Receive Goods</span>

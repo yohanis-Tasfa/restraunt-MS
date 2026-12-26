@@ -75,13 +75,13 @@ export default function WaiterCallDetailsModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-lg p-6 bg-white dark:bg-[#091a13] border dark:border-[#143225]"
+        className="max-w-lg p-6 bg-white dark:bg-[#14110d] border dark:border-[#332a1b]"
         hideCloseButton
       >
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between text-base font-bold text-gray-900 dark:text-white">
             <span className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-[#0c2219] flex items-center justify-center text-blue-700 dark:text-[#00e676]">
+              <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-[#1c1812] flex items-center justify-center text-amber-600 dark:text-[#eab308]">
                 {getRequestTypeIcon(call.requestType)}
               </div>
               Table {call.table.number.replace(/^T/i, '')} • {getRequestTypeLabel(call.requestType)}
@@ -96,7 +96,7 @@ export default function WaiterCallDetailsModal({
         <div className="space-y-4 py-2">
           {/* Waiter Info */}
           {call.waiter && (
-            <div className="bg-gray-50 dark:bg-[#071a12] p-3 rounded-xl border border-gray-200 dark:border-[#143225] text-xs flex items-center justify-between">
+            <div className="bg-gray-50 dark:bg-[#1c1812] p-3 rounded-xl border border-gray-200 dark:border-[#332a1b] text-xs flex items-center justify-between">
               <span className="text-gray-500 dark:text-gray-400 font-medium">Assigned Server:</span>
               <span className="font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400" />
@@ -153,11 +153,11 @@ export default function WaiterCallDetailsModal({
                 </div>
 
                 {liveOrder?.items && liveOrder.items.length > 0 && (
-                  <div className="border border-gray-200 dark:border-[#143225] rounded-xl overflow-hidden divide-y divide-gray-100 dark:divide-[#143225] text-xs">
+                  <div className="border border-gray-200 dark:border-[#332a1b] rounded-xl overflow-hidden divide-y divide-gray-100 dark:divide-[#332a1b] text-xs">
                     {liveOrder.items.map((item: any, idx: number) => (
                       <div
                         key={idx}
-                        className="p-2.5 flex items-center justify-between bg-white dark:bg-[#071a12]"
+                        className="p-2.5 flex items-center justify-between bg-white dark:bg-[#1c1812]"
                       >
                         <span className="font-semibold text-gray-900 dark:text-white">
                           {item.quantity}x {item.menuItem?.name || 'Dish'}
@@ -189,7 +189,7 @@ export default function WaiterCallDetailsModal({
                     directly as a new round.
                   </div>
                 )}
-                <div className="border border-gray-200 dark:border-[#143225] rounded-xl overflow-hidden divide-y divide-gray-100 dark:divide-[#143225] text-xs">
+                <div className="border border-gray-200 dark:border-[#332a1b] rounded-xl overflow-hidden divide-y divide-gray-100 dark:divide-[#332a1b] text-xs">
                   {modalItems.map((item: any, idx: number) => {
                     const qty = Number(item.quantity || 1);
                     const price = Number(item.price || item.menuItem?.price || 0);
@@ -197,7 +197,7 @@ export default function WaiterCallDetailsModal({
                     return (
                       <div
                         key={idx}
-                        className="p-2.5 flex items-center justify-between bg-white dark:bg-[#071a12]"
+                        className="p-2.5 flex items-center justify-between bg-white dark:bg-[#1c1812]"
                       >
                         <div>
                           <span className="font-semibold text-gray-900 dark:text-white">
@@ -208,15 +208,15 @@ export default function WaiterCallDetailsModal({
                             Br {price.toFixed(2)} each
                           </p>
                         </div>
-                        <span className="font-bold text-gray-900 dark:text-[#00e676]">
+                        <span className="font-bold text-gray-900 dark:text-[#eab308]">
                           Br {sub.toFixed(2)}
                         </span>
                       </div>
                     );
                   })}
-                  <div className="p-3 bg-gray-50 dark:bg-[#0c2219] flex items-center justify-between font-bold text-xs text-gray-900 dark:text-white">
+                  <div className="p-3 bg-gray-50 dark:bg-[#1c1812] flex items-center justify-between font-bold text-xs text-gray-900 dark:text-white">
                     <span>Cart Total</span>
-                    <span className="text-sm font-extrabold text-emerald-700 dark:text-[#00e676]">
+                    <span className="text-sm font-extrabold text-amber-700 dark:text-[#eab308]">
                       Br{' '}
                       {modalItems
                         .reduce(
@@ -244,18 +244,18 @@ export default function WaiterCallDetailsModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add optional notes about this table request..."
-              className="w-full px-3 py-2 text-xs border border-gray-200 dark:border-[#143225] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-gray-50/50 dark:bg-[#071a12] text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 text-xs border border-gray-200 dark:border-[#332a1b] rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 bg-gray-50/50 dark:bg-[#1c1812] text-gray-900 dark:text-white"
               rows={2}
             />
           </div>
         </div>
 
-        <DialogFooter className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-[#143225]">
+        <DialogFooter className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-[#332a1b]">
           <Button
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="text-xs dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219] cursor-pointer"
+            className="text-xs dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
           >
             Close
           </Button>
@@ -330,7 +330,7 @@ export default function WaiterCallDetailsModal({
             <Button
               size="sm"
               onClick={() => onCreateOrder(call)}
-              className="bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] font-bold text-xs gap-1.5 cursor-pointer"
+              className="bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-bold text-xs gap-1.5 cursor-pointer"
               disabled={isActionLoading || isProcessingCancelOrRound}
             >
               <ShoppingCart className="w-3.5 h-3.5" />
@@ -357,7 +357,7 @@ export default function WaiterCallDetailsModal({
               <Button
                 size="sm"
                 onClick={() => onComplete(call)}
-                className="bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] font-bold text-xs gap-1.5 cursor-pointer"
+                className="bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-bold text-xs gap-1.5 cursor-pointer"
                 disabled={isActionLoading}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />

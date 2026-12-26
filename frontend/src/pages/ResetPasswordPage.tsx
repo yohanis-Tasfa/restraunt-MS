@@ -51,15 +51,15 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center bg-gradient-to-br from-green-50 via-white to-orange-50 dark:from-[#040c08] dark:via-[#07130e] dark:to-[#042417] px-4 py-8 sm:px-6 lg:px-8">
+    <div className="min-h-screen relative flex items-center justify-center bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-[#0a0907] dark:via-[#0b0a08] dark:to-[#14110d] px-4 py-8 sm:px-6 lg:px-8">
       <div className="fixed top-4 right-4 z-20">
         <ThemeToggle variant="pill" size="sm" />
       </div>
       <div className="w-full max-w-md">
-        <div className="bg-white dark:bg-[#091a13] rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100 dark:border-[#143225]">
+        <div className="bg-white dark:bg-[#14110d] rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100 dark:border-[#332a1b]">
           {/* Header */}
           <div className="text-center mb-6">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 to-green-700 text-white mb-3 shadow-md shadow-green-600/20">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 text-white mb-3 shadow-md shadow-amber-600/20">
               <ShieldCheck className="w-8 h-8" />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Yoni Restaurant</h1>
@@ -79,14 +79,14 @@ export default function ResetPasswordPage() {
               </div>
               <Link
                 to="/admin/login"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-xl hover:bg-emerald-700 transition"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-600 text-white text-xs font-semibold rounded-xl hover:bg-amber-700 transition"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Return to Login
               </Link>
             </div>
           ) : isSuccess ? (
             <div className="text-center py-4 space-y-4">
-              <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-[#00e676] mx-auto flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
               <div>
@@ -97,7 +97,7 @@ export default function ResetPasswordPage() {
               </div>
               <Link
                 to="/admin/login"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-emerald-600 text-white text-xs font-semibold rounded-xl hover:bg-emerald-700 shadow-sm transition"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-amber-600 text-white text-xs font-semibold rounded-xl hover:bg-amber-700 shadow-sm transition"
               >
                 Sign In Now &rarr;
               </Link>
@@ -115,7 +115,7 @@ export default function ResetPasswordPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     placeholder="Enter at least 6 characters"
-                    className="w-full pl-3.5 pr-10 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-white bg-white dark:bg-[#071a12] border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition font-mono"
+                    className="w-full pl-3.5 pr-10 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-white bg-white dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition font-mono"
                   />
                   <button
                     type="button"
@@ -137,7 +137,7 @@ export default function ResetPasswordPage() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
                   placeholder="Repeat your new password"
-                  className="w-full px-3.5 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-white bg-white dark:bg-[#071a12] border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition font-mono"
+                  className="w-full px-3.5 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-white bg-white dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition font-mono"
                 />
               </div>
 
@@ -145,7 +145,7 @@ export default function ResetPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 px-4 text-sm sm:text-base bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-3 px-4 text-sm sm:text-base bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Lock className="w-4 h-4" />
                   {loading ? 'Updating Password...' : 'Save New Password'}
@@ -155,7 +155,7 @@ export default function ResetPasswordPage() {
               <div className="text-center pt-2">
                 <Link
                   to="/admin/login"
-                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-emerald-700 dark:text-gray-400 dark:hover:text-[#00e676] font-medium"
+                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-amber-700 dark:text-gray-400 dark:hover:text-[#eab308] font-medium"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
                 </Link>

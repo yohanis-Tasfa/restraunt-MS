@@ -82,8 +82,8 @@ export default function WaiterCallCard({
     <Card
       className={`border transition-all duration-200 shadow-xs hover:shadow-md cursor-pointer rounded-2xl overflow-hidden ${
         isPending
-          ? 'border-rose-200/90 dark:border-rose-900/60 bg-gradient-to-b from-rose-50/20 to-white dark:from-rose-950/20 dark:to-[#091a13]'
-          : 'border-blue-200/80 dark:border-[#143225] bg-gradient-to-b from-blue-50/15 to-white dark:from-[#0c2219]/30 dark:to-[#091a13]'
+          ? 'border-rose-200/90 dark:border-rose-900/60 bg-gradient-to-b from-rose-50/20 to-white dark:from-rose-950/20 dark:to-[#14110d]'
+          : 'border-blue-200/80 dark:border-[#332a1b] bg-gradient-to-b from-blue-50/15 to-white dark:from-[#1c1812]/30 dark:to-[#14110d]'
       }`}
       onClick={() => onViewDetails(call)}
     >
@@ -114,7 +114,7 @@ export default function WaiterCallCard({
           <div className="shrink-0">{getStatusBadge(call.status)}</div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs bg-gray-50/80 dark:bg-[#071a12] px-2.5 py-1.5 rounded-lg border border-gray-100 dark:border-[#143225] text-gray-600 dark:text-gray-300">
+        <div className="flex items-center gap-2 text-xs bg-gray-50/80 dark:bg-[#1c1812] px-2.5 py-1.5 rounded-lg border border-gray-100 dark:border-[#332a1b] text-gray-600 dark:text-gray-300">
           <Clock
             className={`w-3.5 h-3.5 ${isUrgent ? 'text-rose-500' : 'text-gray-400 dark:text-gray-500'}`}
           />
@@ -145,7 +145,7 @@ export default function WaiterCallCard({
                   <span className="font-bold text-rose-900 dark:text-rose-200">
                     Order #{orderNum}
                   </span>
-                  <Badge className="text-[10px] font-bold bg-white dark:bg-[#091a13] text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                  <Badge className="text-[10px] font-bold bg-white dark:bg-[#14110d] text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
                     Kitchen: {liveStatus}
                   </Badge>
                 </div>
@@ -179,13 +179,13 @@ export default function WaiterCallCard({
             );
 
             return (
-              <div className="bg-emerald-50/90 dark:bg-[#071a12] border border-emerald-200/80 dark:border-[#143225] rounded-xl p-2.5 space-y-1.5">
+              <div className="bg-amber-50/90 dark:bg-[#1c1812] border border-amber-200/80 dark:border-[#332a1b] rounded-xl p-2.5 space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-emerald-900 dark:text-[#00e676] flex items-center gap-1.5">
-                    <ShoppingCart className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
+                  <span className="font-bold text-amber-900 dark:text-[#eab308] flex items-center gap-1.5">
+                    <ShoppingCart className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
                     {rawPreviewItems.length} item{rawPreviewItems.length !== 1 ? 's' : ''} in cart
                   </span>
-                  <span className="font-extrabold text-emerald-700 dark:text-[#00e676]">
+                  <span className="font-extrabold text-amber-700 dark:text-[#eab308]">
                     Br {cartTotal.toFixed(2)}
                   </span>
                 </div>
@@ -198,13 +198,13 @@ export default function WaiterCallCard({
                   {rawPreviewItems.slice(0, 2).map((item: any, idx: number) => (
                     <span
                       key={idx}
-                      className="bg-white dark:bg-[#091a13] text-emerald-800 dark:text-emerald-300 text-[10px] font-medium px-2 py-0.5 rounded border border-emerald-200 dark:border-[#143225]"
+                      className="bg-white dark:bg-[#14110d] text-amber-800 dark:text-amber-300 text-[10px] font-medium px-2 py-0.5 rounded border border-amber-200 dark:border-[#332a1b]"
                     >
                       {item.quantity}x {item.menuItem?.name || item.name}
                     </span>
                   ))}
                   {rawPreviewItems.length > 2 && (
-                    <span className="text-[10px] text-emerald-700 dark:text-[#00e676] font-semibold">
+                    <span className="text-[10px] text-amber-700 dark:text-[#eab308] font-semibold">
                       +{rawPreviewItems.length - 2} more
                     </span>
                   )}
@@ -214,7 +214,7 @@ export default function WaiterCallCard({
           })()}
 
         <div
-          className="flex items-center gap-2 pt-2 border-t border-gray-100 dark:border-[#143225]"
+          className="flex items-center gap-2 pt-2 border-t border-gray-100 dark:border-[#332a1b]"
           onClick={(e) => e.stopPropagation()}
         >
           {isPending && (
@@ -233,7 +233,7 @@ export default function WaiterCallCard({
             <Button
               size="sm"
               onClick={() => (call.activeOrder ? onAddRoundToOrder(call) : onCreateOrder(call))}
-              className="flex-1 bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] font-bold text-xs h-8 shadow-2xs gap-1 cursor-pointer"
+              className="flex-1 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-bold text-xs h-8 shadow-2xs gap-1 cursor-pointer"
               disabled={isActionLoading}
             >
               {call.activeOrder ? (
@@ -298,7 +298,7 @@ export default function WaiterCallCard({
               <Button
                 size="sm"
                 onClick={() => onComplete(call)}
-                className="flex-1 bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] font-bold text-xs h-8 shadow-2xs gap-1 cursor-pointer"
+                className="flex-1 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-bold text-xs h-8 shadow-2xs gap-1 cursor-pointer"
                 disabled={isActionLoading}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -310,7 +310,7 @@ export default function WaiterCallCard({
             size="sm"
             variant="outline"
             onClick={() => onViewDetails(call)}
-            className="px-3 text-xs h-8 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#0c2219] font-semibold border-gray-200 dark:border-[#143225] cursor-pointer"
+            className="px-3 text-xs h-8 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1c1812] font-semibold border-gray-200 dark:border-[#332a1b] cursor-pointer"
           >
             Details
           </Button>

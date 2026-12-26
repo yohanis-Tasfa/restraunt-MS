@@ -67,10 +67,10 @@ export function PayPayrollModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in">
-      <div className="bg-white dark:bg-[#091a13] rounded-xl max-w-xl w-full shadow-2xl border border-gray-200 dark:border-[#143225] overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-[#143225] flex items-center justify-between bg-emerald-50/50 dark:bg-[#072417]">
+      <div className="bg-white dark:bg-[#14110d] rounded-xl max-w-xl w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden">
+        <div className="px-6 py-4 border-b border-gray-200 dark:border-[#332a1b] flex items-center justify-between bg-amber-50/50 dark:bg-[#1c1812]">
           <div className="flex items-center gap-2 text-gray-900 dark:text-white font-semibold text-lg">
-            <Banknote className="w-5 h-5 text-emerald-600 dark:text-[#00e676]" />
+            <Banknote className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
             Disburse Payroll &amp; Attach Transfer Proof
           </div>
           <button
@@ -82,16 +82,16 @@ export function PayPayrollModal({
         </div>
 
         <form onSubmit={onSubmit} className="p-6 space-y-4">
-          <div className="bg-gradient-to-r from-emerald-600 to-teal-700 dark:from-[#00c853] dark:to-[#00796b] text-white rounded-xl p-4 shadow-sm">
+          <div className="bg-gradient-to-r from-amber-600 to-amber-700 dark:from-amber-600 dark:to-amber-800 text-white rounded-xl p-4 shadow-sm">
             <div className="flex justify-between items-start">
               <div>
-                <span className="text-xs uppercase font-semibold text-emerald-100 tracking-wider">
+                <span className="text-xs uppercase font-semibold text-amber-100 tracking-wider">
                   Staff Recipient
                 </span>
                 <h3 className="text-lg font-bold">
                   {payroll.employee?.user?.firstName} {payroll.employee?.user?.lastName}
                 </h3>
-                <p className="text-xs text-emerald-100 font-mono">
+                <p className="text-xs text-amber-100 font-mono">
                   Code: {payroll.employee?.employeeCode || 'EMP'} &bull; Period:{' '}
                   {payroll.period
                     ? new Date(payroll.period).toLocaleDateString('en-US', {
@@ -102,7 +102,7 @@ export function PayPayrollModal({
                 </p>
               </div>
               <div className="text-right">
-                <span className="text-xs uppercase font-semibold text-emerald-100 tracking-wider">
+                <span className="text-xs uppercase font-semibold text-amber-100 tracking-wider">
                   Net Payout
                 </span>
                 <p className="text-2xl font-bold font-mono">{formatCurrency(payroll.netSalary)}</p>
@@ -119,7 +119,7 @@ export function PayPayrollModal({
                 required
                 value={paymentChannel}
                 onChange={(e) => setPaymentChannel(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] rounded-lg text-sm focus:ring-2 focus:ring-amber-500 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white"
               >
                 <option value="Telebirr Mobile Transfer">Telebirr Mobile Transfer</option>
                 <option value="CBE Birr Mobile Transfer">CBE Birr Mobile Transfer</option>
@@ -142,19 +142,19 @@ export function PayPayrollModal({
                 value={transactionRef}
                 onChange={(e) => setTransactionRef(e.target.value)}
                 placeholder="e.g. TB-892182 or CBE-10938"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 font-mono bg-white dark:bg-[#071a12] text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] rounded-lg text-sm focus:ring-2 focus:ring-amber-500 font-mono bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white"
               />
             </div>
           </div>
 
-          <div className="bg-emerald-50/60 dark:bg-[#072417] border border-emerald-200 dark:border-emerald-900/40 rounded-xl p-3.5 space-y-2">
+          <div className="bg-amber-50/60 dark:bg-[#1c1812] border border-amber-200 dark:border-amber-900/40 rounded-xl p-3.5 space-y-2">
             <div className="flex items-center justify-between">
               <label className="block text-xs font-bold text-gray-800 dark:text-gray-200 uppercase flex items-center gap-1.5">
                 <span>Destination Bank / Mobile Account *</span>
               </label>
               {autoFilledFromProfile ? (
-                <span className="text-[11px] bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-[#00e676] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
+                <span className="text-[11px] bg-amber-100 dark:bg-emerald-950/60 text-amber-800 dark:text-[#eab308] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
                   Auto-filled from Profile
                 </span>
               ) : (
@@ -173,7 +173,7 @@ export function PayPayrollModal({
                 setAutoFilledFromProfile(false);
               }}
               placeholder="e.g. Telebirr: 0912345678 or CBE: 100012345678"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 font-mono bg-white dark:bg-[#071a12] text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] rounded-lg text-sm focus:ring-2 focus:ring-amber-500 font-mono bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white"
             />
 
             <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
@@ -188,7 +188,7 @@ export function PayPayrollModal({
                   );
                   setAutoFilledFromProfile(false);
                 }}
-                className="text-[11px] px-2 py-0.5 bg-white dark:bg-[#0c2219] hover:bg-emerald-50 dark:hover:bg-[#123627] text-gray-700 dark:text-gray-200 hover:text-emerald-700 dark:hover:text-[#00e676] rounded border border-gray-200 dark:border-[#143225] transition cursor-pointer"
+                className="text-[11px] px-2 py-0.5 bg-white dark:bg-[#1c1812] hover:bg-amber-50 dark:hover:bg-[#262016] text-gray-700 dark:text-gray-200 hover:text-amber-700 dark:hover:text-[#eab308] rounded border border-gray-200 dark:border-[#332a1b] transition cursor-pointer"
               >
                 Telebirr
               </button>
@@ -201,7 +201,7 @@ export function PayPayrollModal({
                   );
                   setAutoFilledFromProfile(false);
                 }}
-                className="text-[11px] px-2 py-0.5 bg-white dark:bg-[#0c2219] hover:bg-emerald-50 dark:hover:bg-[#123627] text-gray-700 dark:text-gray-200 hover:text-emerald-700 dark:hover:text-[#00e676] rounded border border-gray-200 dark:border-[#143225] transition cursor-pointer"
+                className="text-[11px] px-2 py-0.5 bg-white dark:bg-[#1c1812] hover:bg-amber-50 dark:hover:bg-[#262016] text-gray-700 dark:text-gray-200 hover:text-amber-700 dark:hover:text-[#eab308] rounded border border-gray-200 dark:border-[#332a1b] transition cursor-pointer"
               >
                 CBE Direct
               </button>
@@ -214,7 +214,7 @@ export function PayPayrollModal({
                   );
                   setAutoFilledFromProfile(false);
                 }}
-                className="text-[11px] px-2 py-0.5 bg-white dark:bg-[#0c2219] hover:bg-emerald-50 dark:hover:bg-[#123627] text-gray-700 dark:text-gray-200 hover:text-emerald-700 dark:hover:text-[#00e676] rounded border border-gray-200 dark:border-[#143225] transition cursor-pointer"
+                className="text-[11px] px-2 py-0.5 bg-white dark:bg-[#1c1812] hover:bg-amber-50 dark:hover:bg-[#262016] text-gray-700 dark:text-gray-200 hover:text-amber-700 dark:hover:text-[#eab308] rounded border border-gray-200 dark:border-[#332a1b] transition cursor-pointer"
               >
                 Awash
               </button>
@@ -225,7 +225,7 @@ export function PayPayrollModal({
                   setDestinationAccount('Cash in Hand (Physical Disbursal)');
                   setAutoFilledFromProfile(false);
                 }}
-                className="text-[11px] px-2 py-0.5 bg-white dark:bg-[#0c2219] hover:bg-emerald-50 dark:hover:bg-[#123627] text-gray-700 dark:text-gray-200 hover:text-emerald-700 dark:hover:text-[#00e676] rounded border border-gray-200 dark:border-[#143225] transition cursor-pointer"
+                className="text-[11px] px-2 py-0.5 bg-white dark:bg-[#1c1812] hover:bg-amber-50 dark:hover:bg-[#262016] text-gray-700 dark:text-gray-200 hover:text-amber-700 dark:hover:text-[#eab308] rounded border border-gray-200 dark:border-[#332a1b] transition cursor-pointer"
               >
                 Cash
               </button>
@@ -241,7 +241,7 @@ export function PayPayrollModal({
                 <button
                   type="button"
                   onClick={onGenerateSampleScreenshot}
-                  className="text-xs text-emerald-700 dark:text-[#00e676] hover:underline font-semibold cursor-pointer"
+                  className="text-xs text-amber-700 dark:text-[#eab308] hover:underline font-semibold cursor-pointer"
                 >
                   Use Verified Transfer Voucher
                 </button>
@@ -249,8 +249,8 @@ export function PayPayrollModal({
             </div>
 
             {receiptImage ? (
-              <div className="border border-emerald-300 dark:border-[#143225] bg-emerald-50/40 dark:bg-[#071a12] rounded-xl p-3 flex flex-col items-center">
-                <div className="relative max-h-56 overflow-hidden rounded-lg border border-gray-200 dark:border-[#143225] shadow-sm bg-white dark:bg-black/40">
+              <div className="border border-amber-300 dark:border-[#332a1b] bg-amber-50/40 dark:bg-[#1c1812] rounded-xl p-3 flex flex-col items-center">
+                <div className="relative max-h-56 overflow-hidden rounded-lg border border-gray-200 dark:border-[#332a1b] shadow-sm bg-white dark:bg-black/40">
                   <img
                     src={receiptImage}
                     alt="Transfer Screenshot Preview"
@@ -258,8 +258,8 @@ export function PayPayrollModal({
                   />
                 </div>
                 <div className="flex items-center gap-3 mt-2.5">
-                  <span className="text-xs text-emerald-800 dark:text-[#00e676] font-medium flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
+                  <span className="text-xs text-amber-800 dark:text-[#eab308] font-medium flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
                     Transfer Screenshot Attached
                   </span>
                   <button
@@ -272,7 +272,7 @@ export function PayPayrollModal({
                 </div>
               </div>
             ) : (
-              <label className="border-2 border-dashed border-gray-300 dark:border-[#143225] hover:border-emerald-500 bg-gray-50 dark:bg-[#071a12] hover:bg-emerald-50/20 dark:hover:bg-[#0c2f21]/20 rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer transition-colors">
+              <label className="border-2 border-dashed border-gray-300 dark:border-[#332a1b] hover:border-amber-500 bg-gray-50 dark:bg-[#1c1812] hover:bg-amber-50/20 dark:hover:bg-[#262016]/20 rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer transition-colors">
                 <Camera className="w-8 h-8 text-gray-400 dark:text-gray-500 mb-2" />
                 <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                   Click to upload transfer screenshot
@@ -299,21 +299,21 @@ export function PayPayrollModal({
               value={paymentNotes}
               onChange={(e) => setPaymentNotes(e.target.value)}
               placeholder="e.g. October 2026 salary paid via Telebirr"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] rounded-lg text-sm focus:ring-2 focus:ring-amber-500 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white"
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200 dark:border-[#143225]">
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200 dark:border-[#332a1b]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#0c2219] text-sm font-medium cursor-pointer"
+              className="px-4 py-2 border border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1c1812] text-sm font-medium cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold shadow-sm transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-sm font-semibold shadow-sm transition-colors cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
               Confirm Payout &amp; Record in Expenses
@@ -342,15 +342,15 @@ export function TransferProofViewerModal({
 
   return (
     <div className="fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4 animate-in fade-in">
-      <div className="bg-white dark:bg-[#091a13] rounded-xl max-w-lg w-full shadow-2xl overflow-hidden border dark:border-[#143225]">
-        <div className="p-4 border-b border-gray-200 dark:border-[#143225] flex justify-between items-center bg-gray-50 dark:bg-[#0c2219]">
+      <div className="bg-white dark:bg-[#14110d] rounded-xl max-w-lg w-full shadow-2xl overflow-hidden border dark:border-[#332a1b]">
+        <div className="p-4 border-b border-gray-200 dark:border-[#332a1b] flex justify-between items-center bg-gray-50 dark:bg-[#1c1812]">
           <div>
-            <span className="text-xs uppercase font-mono font-bold tracking-wider text-emerald-700 dark:text-[#00e676]">
+            <span className="text-xs uppercase font-mono font-bold tracking-wider text-amber-700 dark:text-[#eab308]">
               OFFICIAL TRANSFER PROOF
             </span>
             <h3 className="text-base font-bold text-gray-900 dark:text-white">
               {proof.empName} &bull;{' '}
-              <span className="dark:text-[#00e676]">{formatCurrency(proof.amount)}</span>
+              <span className="dark:text-[#eab308]">{formatCurrency(proof.amount)}</span>
             </h3>
           </div>
           <button
@@ -362,7 +362,7 @@ export function TransferProofViewerModal({
         </div>
 
         <div className="p-6 flex flex-col items-center">
-          <div className="max-h-[70vh] overflow-auto border border-gray-200 dark:border-[#143225] rounded-xl shadow-inner bg-gray-100 dark:bg-[#071a12] flex items-center justify-center p-2">
+          <div className="max-h-[70vh] overflow-auto border border-gray-200 dark:border-[#332a1b] rounded-xl shadow-inner bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center p-2">
             <img
               src={proof.image}
               alt="Transfer Screenshot"
@@ -370,7 +370,7 @@ export function TransferProofViewerModal({
             />
           </div>
 
-          <div className="w-full mt-4 bg-gray-50 dark:bg-[#0c2219] p-3 rounded-lg border border-gray-200 dark:border-[#143225] flex justify-between items-center text-xs text-gray-600 dark:text-gray-300">
+          <div className="w-full mt-4 bg-gray-50 dark:bg-[#1c1812] p-3 rounded-lg border border-gray-200 dark:border-[#332a1b] flex justify-between items-center text-xs text-gray-600 dark:text-gray-300">
             <div>
               <span className="font-semibold text-gray-800 dark:text-white">Channel:</span>{' '}
               {proof.channel}
@@ -381,11 +381,11 @@ export function TransferProofViewerModal({
             </div>
           </div>
 
-          <div className="w-full flex justify-end gap-2 mt-4 pt-3 border-t border-gray-200 dark:border-[#143225]">
+          <div className="w-full flex justify-end gap-2 mt-4 pt-3 border-t border-gray-200 dark:border-[#332a1b]">
             <a
               href={proof.image}
               download={`Transfer-Proof-${proof.ref}.png`}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 dark:border-[#143225] rounded-lg text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#0c2219] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 dark:border-[#332a1b] rounded-lg text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1c1812] cursor-pointer"
             >
               <Download className="w-4 h-4" />
               Download Screenshot
@@ -393,7 +393,7 @@ export function TransferProofViewerModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-800 hover:bg-gray-900 dark:bg-[#143225] dark:hover:bg-[#1a4030] text-white rounded-lg text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 bg-gray-800 hover:bg-gray-900 dark:bg-[#332a1b] dark:hover:bg-[#473822] text-white rounded-lg text-xs font-semibold cursor-pointer"
             >
               Close
             </button>
@@ -437,10 +437,10 @@ export function ProcessPayrollModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 animate-in fade-in">
-      <div className="bg-white dark:bg-[#091a13] rounded-xl max-w-xl w-full shadow-2xl overflow-hidden border dark:border-[#143225]">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-[#143225] flex items-center justify-between bg-gray-50 dark:bg-[#0c2219]">
+      <div className="bg-white dark:bg-[#14110d] rounded-xl max-w-xl w-full shadow-2xl overflow-hidden border dark:border-[#332a1b]">
+        <div className="px-6 py-4 border-b border-gray-200 dark:border-[#332a1b] flex items-center justify-between bg-gray-50 dark:bg-[#1c1812]">
           <div className="flex items-center gap-2 text-gray-900 dark:text-white font-semibold text-lg">
-            <Banknote className="w-5 h-5 text-emerald-600 dark:text-[#00e676]" />
+            <Banknote className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
             Process Staff Payroll Slip
           </div>
           <button
@@ -468,27 +468,27 @@ export function ProcessPayrollModal({
                   basicSalary: selected ? selected.salary : processForm.basicSalary,
                 });
               }}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-amber-500"
             >
               {employees.length > 0 ? (
                 employees.map((emp) => (
-                  <option key={emp.id} value={emp.id} className="dark:bg-[#091a13]">
+                  <option key={emp.id} value={emp.id} className="dark:bg-[#14110d]">
                     {emp.user.firstName} {emp.user.lastName} ({emp.employeeCode} - {emp.position}) -
                     Base: {formatCurrency(emp.salary)}
                   </option>
                 ))
               ) : (
                 <>
-                  <option value="emp-1" className="dark:bg-[#091a13]">
+                  <option value="emp-1" className="dark:bg-[#14110d]">
                     Malkitu Tasfa (W1 - Waiter) - Base: Br 10,000.00
                   </option>
-                  <option value="emp-2" className="dark:bg-[#091a13]">
+                  <option value="emp-2" className="dark:bg-[#14110d]">
                     Sara Wolde (W2 - Head Waiter) - Base: Br 12,000.00
                   </option>
-                  <option value="emp-3" className="dark:bg-[#091a13]">
+                  <option value="emp-3" className="dark:bg-[#14110d]">
                     Yonas Kebede (K1 - Lead Cook) - Base: Br 13,500.00
                   </option>
-                  <option value="emp-4" className="dark:bg-[#091a13]">
+                  <option value="emp-4" className="dark:bg-[#14110d]">
                     Betelhem Desta (K2 - Prep Cook) - Base: Br 9,000.00
                   </option>
                 </>
@@ -506,7 +506,7 @@ export function ProcessPayrollModal({
                 required
                 value={processForm.period}
                 onChange={(e) => setProcessForm({ ...processForm, period: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-amber-500"
               />
             </div>
 
@@ -526,7 +526,7 @@ export function ProcessPayrollModal({
                     basicSalary: parseFloat(e.target.value) || 0,
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 font-semibold"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-amber-500 font-semibold"
               />
             </div>
           </div>
@@ -547,7 +547,7 @@ export function ProcessPayrollModal({
                     allowances: parseFloat(e.target.value) || 0,
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-amber-500"
                 placeholder="Transport, meals..."
               />
             </div>
@@ -567,7 +567,7 @@ export function ProcessPayrollModal({
                     overtime: parseFloat(e.target.value) || 0,
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-amber-500"
                 placeholder="Extra hours..."
               />
             </div>
@@ -587,7 +587,7 @@ export function ProcessPayrollModal({
                     deductions: parseFloat(e.target.value) || 0,
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 text-red-600 dark:text-red-400"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-amber-500 text-red-600 dark:text-red-400"
                 placeholder="Tax, advances..."
               />
             </div>
@@ -602,12 +602,12 @@ export function ProcessPayrollModal({
               value={processForm.notes}
               onChange={(e) => setProcessForm({ ...processForm, notes: e.target.value })}
               placeholder="e.g. Standard monthly salary payout"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-amber-500"
             />
           </div>
 
-          <div className="bg-emerald-50 dark:bg-[#071a12] border border-emerald-200 dark:border-[#143225] rounded-lg p-3.5">
-            <div className="flex justify-between items-center text-xs text-emerald-800 dark:text-[#00e676] mb-1">
+          <div className="bg-amber-50 dark:bg-[#1c1812] border border-amber-200 dark:border-[#332a1b] rounded-lg p-3.5">
+            <div className="flex justify-between items-center text-xs text-amber-800 dark:text-[#eab308] mb-1">
               <span className="dark:text-gray-300">Gross Pay (Basic + Allowances + OT):</span>
               <span className="font-semibold">
                 {formatCurrency(
@@ -623,11 +623,11 @@ export function ProcessPayrollModal({
                 -{formatCurrency(Number(processForm.deductions || 0))}
               </span>
             </div>
-            <div className="flex justify-between items-center pt-2 border-t border-emerald-200 dark:border-[#143225]">
+            <div className="flex justify-between items-center pt-2 border-t border-amber-200 dark:border-[#332a1b]">
               <span className="text-sm font-bold text-gray-900 dark:text-white">
                 Estimated Net Payout:
               </span>
-              <span className="text-lg font-bold text-emerald-800 dark:text-[#00e676]">
+              <span className="text-lg font-bold text-amber-800 dark:text-[#eab308]">
                 {formatCurrency(
                   Number(processForm.basicSalary) +
                     Number(processForm.allowances || 0) +
@@ -638,17 +638,17 @@ export function ProcessPayrollModal({
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200 dark:border-[#143225]">
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200 dark:border-[#332a1b]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#0c2219] text-sm font-medium cursor-pointer"
+              className="px-4 py-2 border border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1c1812] text-sm font-medium cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] rounded-lg text-sm font-bold shadow-sm transition-colors cursor-pointer"
+              className="px-5 py-2 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] rounded-lg text-sm font-bold shadow-sm transition-colors cursor-pointer"
             >
               Generate Payroll Slip
             </button>
@@ -680,10 +680,10 @@ export function PayslipModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 animate-in fade-in">
-      <div className="print-slip print-slip-wide bg-white dark:bg-[#091a13] rounded-xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto border dark:border-[#143225]">
-        <div className="p-6 border-b border-gray-200 dark:border-[#143225] flex justify-between items-center bg-gray-50 dark:bg-[#0c2219] sticky top-0">
+      <div className="print-slip print-slip-wide bg-white dark:bg-[#14110d] rounded-xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto border dark:border-[#332a1b]">
+        <div className="p-6 border-b border-gray-200 dark:border-[#332a1b] flex justify-between items-center bg-gray-50 dark:bg-[#1c1812] sticky top-0">
           <div>
-            <span className="text-xs uppercase font-mono font-bold tracking-wider text-emerald-700 dark:text-[#00e676]">
+            <span className="text-xs uppercase font-mono font-bold tracking-wider text-amber-700 dark:text-[#eab308]">
               PAYROLL SLIP
             </span>
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">
@@ -699,7 +699,7 @@ export function PayslipModal({
         </div>
 
         <div className="p-6 space-y-4">
-          <div className="bg-gray-50 dark:bg-[#0c2219] rounded-lg p-3.5 border border-gray-200 dark:border-[#143225]">
+          <div className="bg-gray-50 dark:bg-[#1c1812] rounded-lg p-3.5 border border-gray-200 dark:border-[#332a1b]">
             <div className="flex justify-between items-start mb-2">
               <div>
                 <h4 className="font-bold text-gray-900 dark:text-white text-sm">
@@ -709,7 +709,7 @@ export function PayslipModal({
                   {payroll.employee?.user?.email}
                 </p>
               </div>
-              <span className="px-2 py-0.5 rounded bg-blue-100 dark:bg-[#071a12] text-blue-800 dark:text-emerald-300 border dark:border-[#143225] font-mono text-xs font-semibold">
+              <span className="px-2 py-0.5 rounded bg-blue-100 dark:bg-[#1c1812] text-blue-800 dark:text-amber-300 border dark:border-[#332a1b] font-mono text-xs font-semibold">
                 {payroll.employee?.employeeCode || 'EMP'}
               </span>
             </div>
@@ -724,7 +724,7 @@ export function PayslipModal({
             </div>
           </div>
 
-          <div className="space-y-2 text-sm border-t border-b border-gray-200 dark:border-[#143225] py-3">
+          <div className="space-y-2 text-sm border-t border-b border-gray-200 dark:border-[#332a1b] py-3">
             <div className="flex justify-between text-gray-700 dark:text-gray-300">
               <span>Basic Base Salary:</span>
               <span className="font-mono font-medium text-gray-900 dark:text-white">
@@ -733,13 +733,13 @@ export function PayslipModal({
             </div>
             <div className="flex justify-between text-gray-700 dark:text-gray-300">
               <span>Allowances:</span>
-              <span className="font-mono font-medium text-emerald-700 dark:text-[#00e676]">
+              <span className="font-mono font-medium text-amber-700 dark:text-[#eab308]">
                 +{formatCurrency(payroll.allowances || 0)}
               </span>
             </div>
             <div className="flex justify-between text-gray-700 dark:text-gray-300">
               <span>Overtime Pay:</span>
-              <span className="font-mono font-medium text-emerald-700 dark:text-[#00e676]">
+              <span className="font-mono font-medium text-amber-700 dark:text-[#eab308]">
                 +{formatCurrency(payroll.overtime || 0)}
               </span>
             </div>
@@ -751,11 +751,11 @@ export function PayslipModal({
             </div>
           </div>
 
-          <div className="flex justify-between items-center bg-gray-50 dark:bg-[#071a12] p-4 rounded-lg border dark:border-[#143225]">
+          <div className="flex justify-between items-center bg-gray-50 dark:bg-[#1c1812] p-4 rounded-lg border dark:border-[#332a1b]">
             <span className="text-base font-bold text-gray-900 dark:text-white">
               Net Take-Home Pay:
             </span>
-            <span className="text-xl font-bold text-emerald-700 dark:text-[#00e676] font-mono">
+            <span className="text-xl font-bold text-amber-700 dark:text-[#eab308] font-mono">
               {formatCurrency(payroll.netSalary)}
             </span>
           </div>
@@ -763,7 +763,7 @@ export function PayslipModal({
           <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
             <span>Payment Status:</span>
             {payroll.status === 'PAID' ? (
-              <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-[#00e676]">
+              <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-[#eab308]">
                 <CheckCircle2 className="w-4 h-4" /> Paid &amp; Disbursed
               </span>
             ) : (
@@ -774,7 +774,7 @@ export function PayslipModal({
           </div>
 
           {payroll.paymentMethod && (
-            <div className="text-xs text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-[#0c2219] p-2.5 rounded border border-gray-200 dark:border-[#143225] flex justify-between">
+            <div className="text-xs text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-[#1c1812] p-2.5 rounded border border-gray-200 dark:border-[#332a1b] flex justify-between">
               <span>
                 Channel: <strong className="text-gray-900 dark:text-white">{payroll.paymentMethod}</strong>
               </span>
@@ -790,10 +790,10 @@ export function PayslipModal({
           )}
 
           {payroll.receiptImage && (
-            <div className="border border-emerald-200 dark:border-[#143225] bg-emerald-50/30 dark:bg-[#071a12] rounded-xl p-3">
+            <div className="border border-amber-200 dark:border-[#332a1b] bg-amber-50/30 dark:bg-[#1c1812] rounded-xl p-3">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-emerald-900 dark:text-[#00e676] flex items-center gap-1">
-                  <Camera className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00e676]" />
+                <span className="text-xs font-semibold text-amber-900 dark:text-[#eab308] flex items-center gap-1">
+                  <Camera className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308]" />
                   Verified Transfer Proof
                 </span>
                 <button
@@ -807,12 +807,12 @@ export function PayslipModal({
                       channel: payroll.paymentMethod || 'Transfer',
                     })
                   }
-                  className="text-xs text-emerald-700 dark:text-[#00e676] hover:text-emerald-900 dark:hover:text-emerald-300 font-semibold underline flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-amber-700 dark:text-[#eab308] hover:text-amber-900 dark:hover:text-amber-300 font-semibold underline flex items-center gap-1 cursor-pointer"
                 >
                   <ExternalLink className="w-3 h-3" /> Full View
                 </button>
               </div>
-              <div className="max-h-48 overflow-hidden rounded-lg border border-gray-200 dark:border-[#143225] bg-white dark:bg-[#091a13] flex justify-center">
+              <div className="max-h-48 overflow-hidden rounded-lg border border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#14110d] flex justify-center">
                 <img
                   src={payroll.receiptImage}
                   alt="Transfer Receipt"
@@ -823,16 +823,16 @@ export function PayslipModal({
           )}
 
           {payroll.notes && (
-            <p className="text-xs text-gray-500 dark:text-gray-400 italic bg-gray-50 dark:bg-[#0c2219] p-2 rounded border dark:border-[#143225]">
+            <p className="text-xs text-gray-500 dark:text-gray-400 italic bg-gray-50 dark:bg-[#1c1812] p-2 rounded border dark:border-[#332a1b]">
               Note: "{payroll.notes}"
             </p>
           )}
 
-          <div className="no-print flex justify-end gap-2 pt-3 border-t border-gray-200 dark:border-[#143225]">
+          <div className="no-print flex justify-end gap-2 pt-3 border-t border-gray-200 dark:border-[#332a1b]">
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 dark:border-[#143225] rounded-lg text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#0c2219] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 dark:border-[#332a1b] rounded-lg text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1c1812] cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               Print Payslip
@@ -844,7 +844,7 @@ export function PayslipModal({
                   onClose();
                   onOpenPayment(payroll);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] rounded-lg text-xs font-bold shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] rounded-lg text-xs font-bold shadow-sm cursor-pointer"
               >
                 <Banknote className="w-4 h-4" />
                 Pay &amp; Attach Proof
@@ -853,7 +853,7 @@ export function PayslipModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-200 dark:bg-[#143225] hover:bg-gray-300 dark:hover:bg-[#1a4030] text-gray-800 dark:text-white rounded-lg text-xs font-medium cursor-pointer"
+              className="px-4 py-2 bg-gray-200 dark:bg-[#332a1b] hover:bg-gray-300 dark:hover:bg-[#473822] text-gray-800 dark:text-white rounded-lg text-xs font-medium cursor-pointer"
             >
               Close
             </button>

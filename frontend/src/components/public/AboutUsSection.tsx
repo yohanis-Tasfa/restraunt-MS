@@ -1,28 +1,35 @@
-import { Award, Heart, Users, Clock } from 'lucide-react';
-import restaurantImage from '../../assets/reartaunt image.png';
+import { Award, Heart, Users, Clock } from "lucide-react";
+import restaurantImage from "../../assets/reartaunt image.png";
 
 export default function AboutUsSection() {
   return (
-    <section id="about" className="py-20 scroll-mt-20 relative overflow-hidden bg-base-100 text-base-content border-t border-base-300 dark:border-[#12281d]">
+    <section
+      id="about"
+      className="py-20 scroll-mt-20 relative overflow-hidden bg-base-100 text-base-content border-t border-base-300 dark:border-[#332a1b]"
+    >
       {/* Decorative Background Elements */}
       <div className="absolute inset-0 pointer-events-none opacity-20">
-        <div className="absolute top-20 left-20 w-96 h-96 bg-[#00e676]/10 rounded-full blur-[140px]" />
-        <div className="absolute bottom-20 right-20 w-72 h-72 bg-[#00e676]/10 rounded-full blur-[140px]" />
+        <div className="absolute top-20 left-20 w-96 h-96 bg-[#eab308]/12 rounded-full blur-[140px]" />
+        <div className="absolute bottom-20 right-20 w-72 h-72 bg-[#eab308]/12 rounded-full blur-[140px]" />
       </div>
 
       <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 backdrop-blur-sm border border-[#00e676]/30 bg-[#00e676]/10 rounded-full mb-4">
-            <span className="font-bold text-xs uppercase tracking-[0.2em] text-[#00c853] dark:text-[#00e676]">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 backdrop-blur-sm border border-[#eab308]/35 bg-[#eab308]/10 rounded-full mb-4">
+            <span className="font-bold text-xs uppercase tracking-[0.2em] text-amber-700 dark:text-[#eab308]">
               About Us
             </span>
           </div>
           <h2 className="text-3xl md:text-5xl font-serif font-black mb-4 tracking-tight text-base-content drop-shadow-sm dark:drop-shadow-2xl">
-            Where <span className="text-[#00c853] dark:text-[#00e676] drop-shadow-[0_0_25px_rgba(0,230,118,0.35)]">Tradition Meets Innovation</span>
+            Where{" "}
+            <span className="text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_25px_rgba(234,179,8,0.3)]">
+              Tradition Meets Innovation
+            </span>
           </h2>
           <p className="text-base sm:text-lg max-w-3xl mx-auto text-base-content/75 leading-relaxed">
-            A modern culinary destination celebrating Ethiopian heritage alongside global flavors in a contemporary, world-class setting.
+            A modern culinary destination celebrating Ethiopian heritage
+            alongside global flavors in a contemporary, world-class setting.
           </p>
         </div>
 
@@ -30,7 +37,7 @@ export default function AboutUsSection() {
         <div className="grid lg:grid-cols-2 gap-12 items-center mb-12">
           {/* Left: Image/Visual */}
           <div className="relative">
-            <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-base-300 dark:border-[#1b3d2e]">
+            <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-base-300 dark:border-[#3d301c]">
               <img
                 src={restaurantImage}
                 alt="Restaurant Interior"
@@ -40,17 +47,21 @@ export default function AboutUsSection() {
             </div>
 
             {/* Floating Stats Card */}
-            <div className="absolute -bottom-6 -right-6 backdrop-blur-xl bg-base-100/95 dark:bg-[#081510]/95 border-2 border-emerald-500/40 dark:border-[#00e676]/50 rounded-2xl p-6 shadow-xl dark:shadow-2xl dark:shadow-black/80">
+            <div className="absolute -bottom-6 -right-6 backdrop-blur-xl bg-base-100/95 dark:bg-[#14110d]/95 border-2 border-amber-500/40 dark:border-[#eab308]/50 rounded-2xl p-6 shadow-xl dark:shadow-2xl dark:shadow-black/80">
               <div className="flex items-center gap-6">
                 <div className="text-center">
-                  <div className="text-3xl font-extrabold text-[#00c853] dark:text-[#00e676] drop-shadow-[0_0_10px_rgba(0,230,118,0.4)]">10+</div>
+                  <div className="text-3xl font-extrabold text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_10px_rgba(234,179,8,0.35)]">
+                    10+
+                  </div>
                   <div className="text-xs uppercase font-semibold text-base-content/60 mt-0.5">
                     Years of Taste
                   </div>
                 </div>
-                <div className="h-10 w-px bg-base-300 dark:bg-[#1b3d2e]" />
+                <div className="h-10 w-px bg-base-300 dark:bg-[#3d301c]" />
                 <div className="text-center">
-                  <div className="text-3xl font-extrabold text-[#00c853] dark:text-[#00e676] drop-shadow-[0_0_10px_rgba(0,230,118,0.4)]">50K+</div>
+                  <div className="text-3xl font-extrabold text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_10px_rgba(234,179,8,0.35)]">
+                    50K+
+                  </div>
                   <div className="text-xs uppercase font-semibold text-base-content/60 mt-0.5">
                     Happy Guests
                   </div>
@@ -66,21 +77,24 @@ export default function AboutUsSection() {
                 Ethiopian Heritage, Global Excellence
               </h3>
               <p className="leading-relaxed text-base-content/75 text-sm sm:text-base mb-3.5">
-                Founded in 2014, we've redefined dining by seamlessly blending Ethiopia's rich culinary traditions 
-                with contemporary international cuisine. Our restaurant embodies modern sophistication while honoring 
-                the timeless flavors and communal spirit of Ethiopian culture.
+                Founded in 2014, we've redefined dining by seamlessly blending
+                Ethiopia's rich culinary traditions with contemporary
+                international cuisine. Our restaurant embodies modern
+                sophistication while honoring the timeless flavors and communal
+                spirit of Ethiopian culture.
               </p>
               <p className="leading-relaxed text-base-content/75 text-sm sm:text-base">
-                From traditional injera-based dishes to modern fusion creations and international favorites, 
-                every plate reflects our commitment to quality, innovation, and cultural authenticity in a 
-                sleek, upscale environment designed for today's global palate.
+                From traditional injera-based dishes to modern fusion creations
+                and international favorites, every plate reflects our commitment
+                to quality, innovation, and cultural authenticity in a sleek,
+                upscale environment designed for today's global palate.
               </p>
             </div>
 
             {/* Core Values - 2x2 Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#1b3d2e] rounded-2xl p-4 shadow-sm">
-                <div className="flex-shrink-0 w-10 h-10 bg-emerald-500/15 border border-emerald-500/30 rounded-xl flex items-center justify-center text-emerald-600 dark:text-[#00e676]">
+              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#3d301c] rounded-2xl p-4 shadow-sm">
+                <div className="flex-shrink-0 w-10 h-10 bg-amber-500/15 border border-amber-500/30 rounded-xl flex items-center justify-center text-amber-700 dark:text-[#eab308]">
                   <Award className="w-5 h-5" />
                 </div>
                 <div>
@@ -93,8 +107,8 @@ export default function AboutUsSection() {
                 </div>
               </div>
 
-              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#1b3d2e] rounded-2xl p-4 shadow-sm">
-                <div className="flex-shrink-0 w-10 h-10 bg-emerald-500/15 border border-emerald-500/30 rounded-xl flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#3d301c] rounded-2xl p-4 shadow-sm">
+                <div className="flex-shrink-0 w-10 h-10 bg-amber-500/15 border border-amber-500/30 rounded-xl flex items-center justify-center text-amber-700 dark:text-[#eab308]">
                   <Heart className="w-5 h-5" />
                 </div>
                 <div>
@@ -107,8 +121,8 @@ export default function AboutUsSection() {
                 </div>
               </div>
 
-              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#1b3d2e] rounded-2xl p-4 shadow-sm">
-                <div className="flex-shrink-0 w-10 h-10 bg-teal-500/15 border border-teal-500/30 rounded-xl flex items-center justify-center text-teal-600 dark:text-teal-400">
+              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#3d301c] rounded-2xl p-4 shadow-sm">
+                <div className="flex-shrink-0 w-10 h-10 bg-amber-500/15 border border-amber-500/30 rounded-xl flex items-center justify-center text-amber-700 dark:text-[#eab308]">
                   <Users className="w-5 h-5" />
                 </div>
                 <div>
@@ -121,8 +135,8 @@ export default function AboutUsSection() {
                 </div>
               </div>
 
-              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#1b3d2e] rounded-2xl p-4 shadow-sm">
-                <div className="flex-shrink-0 w-10 h-10 bg-yellow-500/15 border border-yellow-500/30 rounded-xl flex items-center justify-center text-yellow-600 dark:text-yellow-400">
+              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#3d301c] rounded-2xl p-4 shadow-sm">
+                <div className="flex-shrink-0 w-10 h-10 bg-yellow-500/15 border border-yellow-500/30 rounded-xl flex items-center justify-center text-yellow-700 dark:text-yellow-400">
                   <Clock className="w-5 h-5" />
                 </div>
                 <div>

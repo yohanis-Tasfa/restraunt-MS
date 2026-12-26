@@ -437,7 +437,7 @@ export default function MenuManagementPage() {
   };
 
   return (
-    <div className="p-6 bg-gray-50 dark:bg-[#07130e] text-gray-900 dark:text-gray-100 min-h-screen">
+    <div className="p-6 bg-gray-50 dark:bg-[#0b0a08] text-gray-900 dark:text-gray-100 min-h-screen">
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Menu</h1>
@@ -446,28 +446,28 @@ export default function MenuManagementPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white dark:bg-[#091a13] rounded-lg p-4 border border-gray-200 dark:border-[#143225]">
+        <div className="bg-white dark:bg-[#14110d] rounded-lg p-4 border border-gray-200 dark:border-[#332a1b]">
           <div className="text-2xl font-bold text-gray-900 dark:text-white">{items.length}</div>
           <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">{categories.length} categories</div>
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">Total items</div>
         </div>
-        <div className="bg-white dark:bg-[#091a13] rounded-lg p-4 border border-gray-200 dark:border-[#143225]">
-          <div className="text-2xl font-bold text-green-600 dark:text-[#00e676]">{activeItems}</div>
+        <div className="bg-white dark:bg-[#14110d] rounded-lg p-4 border border-gray-200 dark:border-[#332a1b]">
+          <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{activeItems}</div>
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">Active</div>
         </div>
-        <div className="bg-white dark:bg-[#091a13] rounded-lg p-4 border border-gray-200 dark:border-[#143225]">
+        <div className="bg-white dark:bg-[#14110d] rounded-lg p-4 border border-gray-200 dark:border-[#332a1b]">
           <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{lowStockInventoryCount}</div>
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">Low stock ingredients</div>
           <div className="text-xs text-gray-400 dark:text-gray-500 mt-1">{isDemoMode ? 'Sample inventory alert' : 'From live inventory'}</div>
         </div>
-        <div className="bg-white dark:bg-[#091a13] rounded-lg p-4 border border-gray-200 dark:border-[#143225]">
+        <div className="bg-white dark:bg-[#14110d] rounded-lg p-4 border border-gray-200 dark:border-[#332a1b]">
           <div className="text-2xl font-bold text-red-600 dark:text-red-400">{outOfStockItems}</div>
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">Unavailable</div>
         </div>
       </div>
 
       {/* Search and Category Filters */}
-      <div className="bg-white dark:bg-[#091a13] rounded-lg border border-gray-200 dark:border-[#143225] p-4 mb-6">
+      <div className="bg-white dark:bg-[#14110d] rounded-lg border border-gray-200 dark:border-[#332a1b] p-4 mb-6">
         <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
           {/* Search */}
           <div className="relative flex-1 max-w-md">
@@ -477,7 +477,7 @@ export default function MenuManagementPage() {
               placeholder="Search dish..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
+              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
             />
           </div>
 
@@ -486,13 +486,13 @@ export default function MenuManagementPage() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:border-transparent appearance-none bg-white dark:bg-[#071a12] pr-8"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:border-transparent appearance-none bg-white dark:bg-[#1c1812] pr-8"
             >
-              <option value="all" className="text-gray-900 dark:text-white bg-white dark:bg-[#091a13]">All Categories ({items.length})</option>
+              <option value="all" className="text-gray-900 dark:text-white bg-white dark:bg-[#14110d]">All Categories ({items.length})</option>
               {categories.map((cat) => {
                 const categoryItemCount = items.filter(item => item.categoryId === cat.id).length;
                 return (
-                  <option key={cat.id} value={cat.id} className="text-gray-900 dark:text-white bg-white dark:bg-[#091a13]">
+                  <option key={cat.id} value={cat.id} className="text-gray-900 dark:text-white bg-white dark:bg-[#14110d]">
                     {cat.name} ({categoryItemCount})
                   </option>
                 );
@@ -513,19 +513,19 @@ export default function MenuManagementPage() {
                   setIsBulkMode(false);
                   setSelectedItems(new Set());
                 }}
-                className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-[#0c2219] border border-gray-300 dark:border-[#143225] rounded-lg hover:bg-gray-50 dark:hover:bg-[#12281d] font-medium cursor-pointer"
+                className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-lg hover:bg-gray-50 dark:hover:bg-[#262016] font-medium cursor-pointer"
               >
                 Cancel
               </button>
             ) : (
               <button
                 onClick={() => setIsBulkMode(true)}
-                className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-[#0c2219] border border-gray-300 dark:border-[#143225] rounded-lg hover:bg-gray-50 dark:hover:bg-[#12281d] font-medium cursor-pointer"
+                className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-lg hover:bg-gray-50 dark:hover:bg-[#262016] font-medium cursor-pointer"
               >
                 Select
               </button>
             )}
-            <label className={`flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-[#0c2219] border border-gray-300 dark:border-[#143225] rounded-lg hover:bg-gray-50 dark:hover:bg-[#12281d] cursor-pointer font-medium ${isImporting ? 'opacity-50 cursor-not-allowed' : ''}`}>
+            <label className={`flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-lg hover:bg-gray-50 dark:hover:bg-[#262016] cursor-pointer font-medium ${isImporting ? 'opacity-50 cursor-not-allowed' : ''}`}>
               <Upload className="w-4 h-4" />
               <span className="hidden sm:inline">{isImporting ? 'Importing...' : 'Import'}</span>
               <input
@@ -538,7 +538,7 @@ export default function MenuManagementPage() {
             </label>
             <button
               onClick={() => setIsCreateModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 text-sm bg-green-500 hover:bg-green-600 text-white font-bold rounded-lg whitespace-nowrap cursor-pointer shadow-sm"
+              className="flex items-center gap-2 px-4 py-2 text-sm bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg whitespace-nowrap cursor-pointer shadow-sm"
             >
               <Plus className="w-4 h-4" />
               New Item
@@ -568,7 +568,7 @@ export default function MenuManagementPage() {
                 <div className="h-6 w-px bg-gray-300" />
                 <button
                   onClick={() => handleBulkAvailability(true)}
-                  className="px-3 py-1.5 text-sm bg-green-500 text-white rounded-lg hover:bg-green-600"
+                  className="px-3 py-1.5 text-sm bg-amber-600 text-white rounded-lg hover:bg-amber-700"
                 >
                   Mark Available
                 </button>
@@ -618,7 +618,7 @@ export default function MenuManagementPage() {
           <button
             onClick={createSampleCategories}
             disabled={isCreatingCategories}
-            className="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 disabled:opacity-50"
+            className="px-6 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50"
           >
             {isCreatingCategories ? 'Creating...' : 'Create Sample Categories'}
           </button>
@@ -628,7 +628,7 @@ export default function MenuManagementPage() {
           <p className="text-gray-600">No menu items found</p>
           <button
             onClick={() => setIsCreateModalOpen(true)}
-            className="mt-4 text-green-500 hover:text-green-600 font-medium"
+            className="mt-4 text-amber-600 hover:text-amber-700 font-medium"
           >
             Create your first menu item
           </button>

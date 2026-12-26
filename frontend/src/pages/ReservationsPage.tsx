@@ -473,7 +473,7 @@ export default function ReservationsPage() {
               </Badge>
             )}
             {isWaiter && (
-              <Badge className="bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-[#00e676] border-emerald-200 dark:border-emerald-800/40 font-medium">
+              <Badge className="bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-[#eab308] border-amber-200 dark:border-amber-800/40 font-medium">
                 Floor Service & Seating
               </Badge>
             )}
@@ -485,7 +485,7 @@ export default function ReservationsPage() {
           </p>
         </div>
         {canCreate && (
-          <Button onClick={() => setIsCreateModalOpen(true)} className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
+          <Button onClick={() => setIsCreateModalOpen(true)} className="bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer">
             <Plus className="w-4 h-4 mr-2" />
             New Reservation
           </Button>
@@ -494,31 +494,31 @@ export default function ReservationsPage() {
 
       {/* Statistics Cards - 2x2 grid on mobile, 4 columns on desktop */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <Card className="p-4 bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225]">
+        <Card className="p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b]">
           <div>
             <p className="text-sm text-gray-600 dark:text-gray-400">Total</p>
             <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{stats.total}</p>
           </div>
         </Card>
 
-        <Card className="p-4 bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225]">
+        <Card className="p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b]">
           <div>
             <p className="text-sm text-gray-600 dark:text-gray-400">Today</p>
             <p className="text-2xl font-bold text-purple-600 dark:text-purple-400 mt-1">{stats.today}</p>
           </div>
         </Card>
 
-        <Card className="p-4 bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225]">
+        <Card className="p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b]">
           <div>
             <p className="text-sm text-gray-600 dark:text-gray-400">Upcoming</p>
             <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mt-1">{stats.upcoming}</p>
           </div>
         </Card>
 
-        <Card className="p-4 bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225]">
+        <Card className="p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b]">
           <div>
             <p className="text-sm text-gray-600 dark:text-gray-400">Completed</p>
-            <p className="text-2xl font-bold text-green-600 dark:text-[#00e676] mt-1">{stats.completed}</p>
+            <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{stats.completed}</p>
           </div>
         </Card>
       </div>
@@ -531,17 +531,17 @@ export default function ReservationsPage() {
             placeholder="Search by customer name, phone, or table..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 h-11 bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225] dark:text-white dark:placeholder-gray-500"
+            className="pl-10 h-11 bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b] dark:text-white dark:placeholder-gray-500"
           />
         </div>
       </div>
 
       {/* Reservations Table - Wrapped in horizontal scroll container */}
-      <div className="bg-white dark:bg-[#091a13] rounded-lg border border-gray-200 dark:border-[#143225] overflow-hidden">
+      <div className="bg-white dark:bg-[#14110d] rounded-lg border border-gray-200 dark:border-[#332a1b] overflow-hidden">
         <div className="overflow-x-auto">
           <div className="inline-block min-w-full align-middle">
             {/* Table Header */}
-            <div className="grid grid-cols-[50px_145px_125px_145px_75px_120px_190px_100px_44px] gap-3 px-4 py-3 bg-gray-50 dark:bg-[#07150f] border-b border-gray-200 dark:border-[#143225] text-sm font-medium text-gray-600 dark:text-gray-400">
+            <div className="grid grid-cols-[50px_145px_125px_145px_75px_120px_190px_100px_44px] gap-3 px-4 py-3 bg-gray-50 dark:bg-[#100d09] border-b border-gray-200 dark:border-[#332a1b] text-sm font-medium text-gray-600 dark:text-gray-400">
               <div>#</div>
               <div>Customer</div>
               <div>Phone</div>
@@ -554,10 +554,10 @@ export default function ReservationsPage() {
             </div>
 
             {/* Table Body */}
-            <div className="divide-y divide-gray-200 dark:divide-[#143225]">
+            <div className="divide-y divide-gray-200 dark:divide-[#332a1b]">
               {filteredReservations.length === 0 ? (
                 <div className="text-center py-12">
-                  <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#0c2219] flex items-center justify-center mx-auto mb-4">
+                  <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center mx-auto mb-4">
                     <Calendar className="w-8 h-8 text-gray-400 dark:text-gray-500" />
                   </div>
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No reservations found</h3>
@@ -569,7 +569,7 @@ export default function ReservationsPage() {
                       : 'No upcoming reservations scheduled.'}
                   </p>
                   {!searchTerm && canCreate && (
-                    <Button onClick={() => setIsCreateModalOpen(true)} className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
+                    <Button onClick={() => setIsCreateModalOpen(true)} className="bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer">
                       <Plus className="w-4 h-4 mr-2" />
                       New Reservation
                     </Button>
@@ -586,7 +586,7 @@ export default function ReservationsPage() {
                     <div
                       key={reservation.id}
                       onClick={() => handleViewDetails(reservation)}
-                      className="grid grid-cols-[50px_145px_125px_145px_75px_120px_190px_100px_44px] gap-3 px-4 py-4 hover:bg-gray-50 dark:hover:bg-[#0c2f21]/30 transition-colors items-center text-sm cursor-pointer"
+                      className="grid grid-cols-[50px_145px_125px_145px_75px_120px_190px_100px_44px] gap-3 px-4 py-4 hover:bg-gray-50 dark:hover:bg-[#262016]/30 transition-colors items-center text-sm cursor-pointer"
                     >
                       {/* Number */}
                       <div className="font-medium text-gray-900 dark:text-white">{index + 1}</div>
@@ -603,7 +603,7 @@ export default function ReservationsPage() {
                             href={`tel:${reservation.customer.phone}`}
                             onClick={(e) => e.stopPropagation()}
                             title="Call customer"
-                            className="inline-flex items-center gap-1 text-emerald-700 dark:text-[#00e676] hover:underline font-medium"
+                            className="inline-flex items-center gap-1 text-amber-700 dark:text-[#eab308] hover:underline font-medium"
                           >
                             <Phone className="w-3.5 h-3.5 shrink-0" />
                             <span>{reservation.customer.phone}</span>
@@ -642,7 +642,7 @@ export default function ReservationsPage() {
                             {reservation.status}
                           </Badge>
                           {(reservation.confirmationCode || reservation.source === 'ONLINE') && (
-                            <span className="text-[10px] font-mono text-emerald-700 dark:text-[#00e676]">
+                            <span className="text-[10px] font-mono text-amber-700 dark:text-[#eab308]">
                               {reservation.confirmationCode || 'ONLINE'}
                             </span>
                           )}
@@ -676,7 +676,7 @@ export default function ReservationsPage() {
                             e.stopPropagation();
                             handleViewDetails(reservation);
                           }}
-                          className="p-1 hover:bg-gray-100 dark:hover:bg-[#0c2f21] rounded transition-colors"
+                          className="p-1 hover:bg-gray-100 dark:hover:bg-[#262016] rounded transition-colors"
                         >
                           <Eye className="w-5 h-5 text-gray-400" />
                         </button>

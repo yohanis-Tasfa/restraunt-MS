@@ -215,10 +215,10 @@ export default function IngredientRequestsPage() {
         <Card className="p-3 sm:p-4 border-emerald-200 dark:border-emerald-900/40 bg-emerald-50/50 dark:bg-emerald-950/20">
           <div className="flex items-center justify-between">
             <div className="min-w-0 pr-1">
-              <p className="text-[10px] sm:text-xs font-bold text-emerald-700 dark:text-[#00e676] uppercase tracking-wider truncate">Approved & Issued</p>
-              <p className="text-lg sm:text-2xl font-black text-emerald-900 dark:text-[#00e676] mt-1 truncate">{approvedCount}</p>
+              <p className="text-[10px] sm:text-xs font-bold text-emerald-700 dark:text-[emerald-400] uppercase tracking-wider truncate">Approved & Issued</p>
+              <p className="text-lg sm:text-2xl font-black text-emerald-900 dark:text-[emerald-400] mt-1 truncate">{approvedCount}</p>
             </div>
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-700 dark:text-[#00e676] shrink-0">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-700 dark:text-[emerald-400] shrink-0">
               <PackageCheck className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
@@ -250,19 +250,19 @@ export default function IngredientRequestsPage() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-gray-200 dark:border-[#143225] pb-2 overflow-x-auto text-xs font-bold">
+      <div className="flex items-center gap-2 border-b border-gray-200 dark:border-[#332a1b] pb-2 overflow-x-auto text-xs font-bold">
         <button
           onClick={() => setActiveTab('pending')}
           className={`px-3.5 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
             activeTab === 'pending'
               ? 'bg-amber-600 text-white shadow-2xs'
-              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#0c2219]'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1c1812]'
           }`}
         >
           <span>Pending Approval</span>
           <span
             className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
-              activeTab === 'pending' ? 'bg-white text-amber-700' : 'bg-gray-200 dark:bg-[#143225] text-gray-700 dark:text-gray-300'
+              activeTab === 'pending' ? 'bg-white text-amber-700' : 'bg-gray-200 dark:bg-[#332a1b] text-gray-700 dark:text-gray-300'
             }`}
           >
             {pendingCount}
@@ -274,13 +274,13 @@ export default function IngredientRequestsPage() {
           className={`px-3.5 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
             activeTab === 'approved'
               ? 'bg-emerald-600 text-white shadow-2xs'
-              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#0c2219]'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1c1812]'
           }`}
         >
           <span>Issued / Approved</span>
           <span
             className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
-              activeTab === 'approved' ? 'bg-white text-emerald-700' : 'bg-gray-200 dark:bg-[#143225] text-gray-700 dark:text-gray-300'
+              activeTab === 'approved' ? 'bg-white text-emerald-700' : 'bg-gray-200 dark:bg-[#332a1b] text-gray-700 dark:text-gray-300'
             }`}
           >
             {approvedCount}
@@ -292,13 +292,13 @@ export default function IngredientRequestsPage() {
           className={`px-3.5 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
             activeTab === 'rejected'
               ? 'bg-rose-600 text-white shadow-2xs'
-              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#0c2219]'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1c1812]'
           }`}
         >
           <span>Rejected / Cancelled</span>
           <span
             className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
-              activeTab === 'rejected' ? 'bg-white text-rose-700' : 'bg-gray-200 dark:bg-[#143225] text-gray-700 dark:text-gray-300'
+              activeTab === 'rejected' ? 'bg-white text-rose-700' : 'bg-gray-200 dark:bg-[#332a1b] text-gray-700 dark:text-gray-300'
             }`}
           >
             {rejectedCount}
@@ -309,8 +309,8 @@ export default function IngredientRequestsPage() {
           onClick={() => setActiveTab('all')}
           className={`px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
             activeTab === 'all'
-              ? 'bg-gray-900 dark:bg-[#143225] text-white shadow-2xs'
-              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#0c2219]'
+              ? 'bg-gray-900 dark:bg-[#332a1b] text-white shadow-2xs'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1c1812]'
           }`}
         >
           All Requests ({requests.length})
@@ -318,7 +318,7 @@ export default function IngredientRequestsPage() {
       </div>
 
       {/* Main Table */}
-      <div className="bg-white dark:bg-[#091a13] rounded-xl border border-gray-200 dark:border-[#143225] shadow-xs overflow-hidden">
+      <div className="bg-white dark:bg-[#14110d] rounded-xl border border-gray-200 dark:border-[#332a1b] shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="text-center py-16 text-gray-400 dark:text-gray-500 font-medium">Loading requests...</div>
         ) : filteredRequests.length === 0 ? (
@@ -331,8 +331,8 @@ export default function IngredientRequestsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-[#143225] text-left">
-              <thead className="bg-gray-50 dark:bg-[#071a12] border-b border-gray-200 dark:border-[#143225]">
+            <table className="min-w-full divide-y divide-gray-200 dark:divide-[#332a1b] text-left">
+              <thead className="bg-gray-50 dark:bg-[#1c1812] border-b border-gray-200 dark:border-[#332a1b]">
                 <tr>
                   <th className="px-4 py-3.5 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
                     Request #
@@ -357,14 +357,14 @@ export default function IngredientRequestsPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-[#143225] bg-white dark:bg-[#091a13]">
+              <tbody className="divide-y divide-gray-100 dark:divide-[#332a1b] bg-white dark:bg-[#14110d]">
                 {filteredRequests.map((req) => {
                   const itemInStore = inventoryItems.find((i: any) => i.id === req.inventoryId);
                   const availableStock = itemInStore ? itemInStore.quantity : null;
                   const isSufficient = availableStock != null ? availableStock >= req.quantity : true;
 
                   return (
-                    <tr key={req.id} className="hover:bg-gray-50/80 dark:hover:bg-[#0c2f21]/30 transition-colors">
+                    <tr key={req.id} className="hover:bg-gray-50/80 dark:hover:bg-[#262016]/30 transition-colors">
                       {/* Request # & Date */}
                       <td className="px-4 py-3.5 whitespace-nowrap">
                         <div className="font-mono text-xs font-bold text-gray-900 dark:text-white">{req.requestNumber}</div>
@@ -393,14 +393,14 @@ export default function IngredientRequestsPage() {
                           <span className="font-extrabold text-sm text-gray-900 dark:text-white">
                             {req.quantity} {req.unit}
                           </span>
-                          <span className="text-xs font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-[#0c2219] px-2 py-0.5 rounded border border-gray-200 dark:border-[#143225]">
+                          <span className="text-xs font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-[#1c1812] px-2 py-0.5 rounded border border-gray-200 dark:border-[#332a1b]">
                             {req.inventoryName}
                           </span>
                         </div>
                         {availableStock != null && req.status === 'PENDING' && (
                           <div
                             className={`text-[11px] font-medium mt-1 ${
-                              isSufficient ? 'text-emerald-600 dark:text-[#00e676]' : 'text-rose-600 dark:text-rose-400 font-bold'
+                              isSufficient ? 'text-emerald-600 dark:text-[emerald-400]' : 'text-rose-600 dark:text-rose-400 font-bold'
                             }`}
                           >
                             Store Stock: {availableStock} {req.unit} {isSufficient ? '(Available)' : '(Low Stock!)'}
@@ -416,7 +416,7 @@ export default function IngredientRequestsPage() {
                             URGENT
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-gray-100 dark:bg-[#0c2219] text-gray-600 dark:text-gray-300 border border-transparent dark:border-[#143225]">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-gray-100 dark:bg-[#1c1812] text-gray-600 dark:text-gray-300 border border-transparent dark:border-[#332a1b]">
                             Normal Prep
                           </span>
                         )}
@@ -459,7 +459,7 @@ export default function IngredientRequestsPage() {
                           </Badge>
                         )}
                         {req.status === 'CANCELLED' && (
-                          <Badge className="bg-gray-100 dark:bg-[#0c2219] text-gray-700 dark:text-gray-300 border-gray-300 dark:border-[#143225] font-medium text-xs">
+                          <Badge className="bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 border-gray-300 dark:border-[#332a1b] font-medium text-xs">
                             Cancelled
                           </Badge>
                         )}
@@ -501,7 +501,7 @@ export default function IngredientRequestsPage() {
                                 variant="outline"
                                 onClick={() => cancelMutation.mutate(req.id)}
                                 disabled={cancelMutation.isPending}
-                                className="h-8 px-2.5 text-xs text-gray-600 dark:text-gray-300 border-gray-300 dark:border-[#143225] hover:bg-gray-100 dark:hover:bg-[#0c2219] cursor-pointer"
+                                className="h-8 px-2.5 text-xs text-gray-600 dark:text-gray-300 border-gray-300 dark:border-[#332a1b] hover:bg-gray-100 dark:hover:bg-[#1c1812] cursor-pointer"
                               >
                                 Cancel
                               </Button>
@@ -520,7 +520,7 @@ export default function IngredientRequestsPage() {
 
       {/* "+ Request Ingredients" Modal */}
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <DialogContent className="max-w-lg bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225] text-gray-900 dark:text-white">
+        <DialogContent className="max-w-lg bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
               <PackagePlus className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -540,7 +540,7 @@ export default function IngredientRequestsPage() {
               <select
                 value={selectedInventoryId}
                 onChange={(e) => setSelectedInventoryId(e.target.value)}
-                className="w-full h-10 px-3 bg-white dark:bg-[#071a12] border border-gray-300 dark:border-[#143225] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                className="w-full h-10 px-3 bg-white dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
               >
                 <option value="">-- Choose an ingredient from store --</option>
                 {inventoryItems.map((item: any) => (
@@ -564,9 +564,9 @@ export default function IngredientRequestsPage() {
                   placeholder="e.g. 5"
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  className="flex-1 h-10 px-3 bg-white dark:bg-[#071a12] border border-gray-300 dark:border-[#143225] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                  className="flex-1 h-10 px-3 bg-white dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
                 />
-                <span className="h-10 px-3 bg-gray-100 dark:bg-[#0c2219] border border-gray-300 dark:border-[#143225] rounded-lg flex items-center justify-center text-xs font-bold text-gray-700 dark:text-gray-300 min-w-16">
+                <span className="h-10 px-3 bg-gray-100 dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-lg flex items-center justify-center text-xs font-bold text-gray-700 dark:text-gray-300 min-w-16">
                   {selectedItemObject?.unit || 'Unit'}
                 </span>
               </div>
@@ -587,7 +587,7 @@ export default function IngredientRequestsPage() {
                   className={`p-2.5 rounded-lg border text-xs font-bold transition-all text-left flex items-center gap-2 cursor-pointer ${
                     priority === 'NORMAL'
                       ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-500 text-amber-900 dark:text-amber-200 ring-2 ring-amber-400/40'
-                      : 'bg-white dark:bg-[#071a12] border-gray-200 dark:border-[#143225] text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#0c2219]'
+                      : 'bg-white dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1c1812]'
                   }`}
                 >
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
@@ -603,7 +603,7 @@ export default function IngredientRequestsPage() {
                   className={`p-2.5 rounded-lg border text-xs font-bold transition-all text-left flex items-center gap-2 cursor-pointer ${
                     priority === 'URGENT'
                       ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-200 ring-2 ring-rose-400/40'
-                      : 'bg-white dark:bg-[#071a12] border-gray-200 dark:border-[#143225] text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#0c2219]'
+                      : 'bg-white dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1c1812]'
                   }`}
                 >
                   <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
@@ -623,16 +623,16 @@ export default function IngredientRequestsPage() {
                 placeholder="e.g. For dinner rush marination, ran out on the line"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full p-2.5 bg-white dark:bg-[#071a12] border border-gray-300 dark:border-[#143225] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                className="w-full p-2.5 bg-white dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
               />
             </div>
 
             {/* Submit Button */}
-            <div className="pt-2 border-t border-gray-200 dark:border-[#143225] flex justify-end gap-2">
+            <div className="pt-2 border-t border-gray-200 dark:border-[#332a1b] flex justify-end gap-2">
               <Button
                 variant="outline"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="border-gray-300 dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219] cursor-pointer"
+                className="border-gray-300 dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
               >
                 Cancel
               </Button>
@@ -660,7 +660,7 @@ export default function IngredientRequestsPage() {
 
       {/* Reject Reason Modal */}
       <Dialog open={!!rejectingRequest} onOpenChange={(open) => !open && setRejectingRequest(null)}>
-        <DialogContent className="max-w-md bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225] text-gray-900 dark:text-white">
+        <DialogContent className="max-w-md bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-gray-900 dark:text-white">
               Reject Ingredient Request
@@ -672,7 +672,7 @@ export default function IngredientRequestsPage() {
 
           {rejectingRequest && (
             <div className="space-y-3 mt-2">
-              <div className="p-2.5 rounded bg-gray-50 dark:bg-[#071a12] border border-gray-200 dark:border-[#143225] text-xs text-gray-800 dark:text-gray-200">
+              <div className="p-2.5 rounded bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] text-xs text-gray-800 dark:text-gray-200">
                 Request: <strong>{rejectingRequest.quantity} {rejectingRequest.unit} of {rejectingRequest.inventoryName}</strong>
               </div>
               <div>
@@ -684,12 +684,12 @@ export default function IngredientRequestsPage() {
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder="e.g. Out of stock in main store, replacement arriving at 4 PM"
-                  className="w-full p-2 bg-white dark:bg-[#071a12] border border-gray-300 dark:border-[#143225] rounded-lg text-xs text-gray-900 dark:text-white"
+                  className="w-full p-2 bg-white dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-lg text-xs text-gray-900 dark:text-white"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-gray-200 dark:border-[#143225]">
-                <Button variant="outline" size="sm" onClick={() => setRejectingRequest(null)} className="dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219] cursor-pointer">
+              <div className="flex justify-end gap-2 pt-2 border-t border-gray-200 dark:border-[#332a1b]">
+                <Button variant="outline" size="sm" onClick={() => setRejectingRequest(null)} className="dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer">
                   Cancel
                 </Button>
                 <Button

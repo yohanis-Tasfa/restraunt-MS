@@ -459,13 +459,13 @@ export default function OrdersPage() {
         {/* Date Filters & Date Picker (Top Right above KPI cards) */}
         <div className="flex items-center gap-2.5 flex-wrap self-start sm:self-auto">
           {/* Quick preset pills */}
-          <div className="inline-flex items-center rounded-xl bg-gray-100 dark:bg-[#071a12] p-1 border border-gray-200 dark:border-[#143225]">
+          <div className="inline-flex items-center rounded-xl bg-gray-100 dark:bg-[#1c1812] p-1 border border-gray-200 dark:border-[#332a1b]">
             <button
               type="button"
               onClick={() => handlePresetChange('all')}
               className={`px-3 py-1.5 rounded-lg text-xs transition-all ${
                 dateFilter === 'all'
-                  ? 'bg-emerald-600 text-white shadow-sm font-semibold'
+                  ? 'bg-amber-600 text-white shadow-sm font-semibold'
                   : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white font-medium'
               }`}
             >
@@ -476,7 +476,7 @@ export default function OrdersPage() {
               onClick={() => handlePresetChange('today')}
               className={`px-3 py-1.5 rounded-lg text-xs transition-all ${
                 dateFilter === 'today'
-                  ? 'bg-emerald-600 text-white shadow-sm font-semibold'
+                  ? 'bg-amber-600 text-white shadow-sm font-semibold'
                   : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white font-medium'
               }`}
             >
@@ -487,7 +487,7 @@ export default function OrdersPage() {
               onClick={() => handlePresetChange('week')}
               className={`px-3 py-1.5 rounded-lg text-xs transition-all ${
                 dateFilter === 'week'
-                  ? 'bg-emerald-600 text-white shadow-sm font-semibold'
+                  ? 'bg-amber-600 text-white shadow-sm font-semibold'
                   : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white font-medium'
               }`}
             >
@@ -498,7 +498,7 @@ export default function OrdersPage() {
               onClick={() => handlePresetChange('month')}
               className={`px-3 py-1.5 rounded-lg text-xs transition-all ${
                 dateFilter === 'month'
-                  ? 'bg-emerald-600 text-white shadow-sm font-semibold'
+                  ? 'bg-amber-600 text-white shadow-sm font-semibold'
                   : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white font-medium'
               }`}
             >
@@ -508,7 +508,7 @@ export default function OrdersPage() {
 
           {/* Individual Date Picker */}
           <div className="relative flex items-center">
-            <Calendar className="w-3.5 h-3.5 text-gray-400 dark:text-[#00e676]/70 absolute left-2.5 pointer-events-none" />
+            <Calendar className="w-3.5 h-3.5 text-gray-400 dark:text-[#eab308]/70 absolute left-2.5 pointer-events-none" />
             <input
               type="date"
               value={selectedDate}
@@ -516,16 +516,16 @@ export default function OrdersPage() {
               title="Pick an individual date"
               className={`pl-8 pr-7 py-1.5 text-xs rounded-xl border transition-all cursor-pointer [color-scheme:light] dark:[color-scheme:dark] ${
                 dateFilter === 'custom' && selectedDate
-                  ? 'border-emerald-500 bg-emerald-50/60 dark:bg-[#0f2d1e] text-emerald-900 dark:text-[#00e676] font-semibold ring-2 ring-emerald-500/20'
-                  : 'border-gray-200 dark:border-[#143225] bg-white dark:bg-[#071a12] text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-[#1a4231]'
-              } focus:outline-none focus:ring-2 focus:ring-emerald-500/40 shadow-sm`}
+                  ? 'border-amber-500 bg-amber-50/60 dark:bg-[#262016] text-amber-900 dark:text-[#eab308] font-semibold ring-2 ring-amber-500/20'
+                  : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-[#473822]'
+              } focus:outline-none focus:ring-2 focus:ring-amber-500/40 shadow-sm`}
             />
             {selectedDate && (
               <button
                 type="button"
                 onClick={handleClearDate}
                 title="Clear selected date"
-                className="absolute right-2 p-0.5 rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#143225] transition-colors"
+                className="absolute right-2 p-0.5 rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#332a1b] transition-colors"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -536,38 +536,38 @@ export default function OrdersPage() {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 mb-6">
-        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#143225] dark:bg-[#091a13]">
+        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#14110d]">
           <div>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Total Orders</p>
             <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mt-1">{stats.total}</p>
           </div>
         </Card>
 
-        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#143225] dark:bg-[#091a13]">
+        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#14110d]">
           <div>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Pending</p>
             <p className="text-xl sm:text-2xl font-bold text-yellow-600 dark:text-yellow-400 mt-1">{stats.pending}</p>
           </div>
         </Card>
 
-        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#143225] dark:bg-[#091a13]">
+        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#14110d]">
           <div>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Unpaid</p>
             <p className="text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400 mt-1">{stats.unpaid}</p>
           </div>
         </Card>
 
-        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#143225] dark:bg-[#091a13]">
+        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#14110d]">
           <div>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Completed</p>
-            <p className="text-xl sm:text-2xl font-bold text-green-600 dark:text-[#00e676] mt-1">{stats.completed}</p>
+            <p className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{stats.completed}</p>
           </div>
         </Card>
 
-        <Card className="col-span-2 sm:col-span-1 p-3 sm:p-4 border-gray-200 dark:border-[#143225] dark:bg-[#091a13]">
+        <Card className="col-span-2 sm:col-span-1 p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#14110d]">
           <div>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Revenue</p>
-            <p className="text-xl sm:text-2xl font-bold text-green-600 dark:text-[#00e676] mt-1">
+            <p className="text-xl sm:text-2xl font-bold text-amber-600 dark:text-[#eab308] mt-1">
               Br {stats.totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2 })}
             </p>
           </div>
@@ -583,17 +583,17 @@ export default function OrdersPage() {
           </span>
           <div className="flex-1">
             <Select value={combinedFilter} onValueChange={handleCombinedFilterChange}>
-              <SelectTrigger className="w-full h-10 text-xs font-semibold bg-white dark:bg-[#071a12] border-gray-200 dark:border-[#143225] text-gray-900 dark:text-gray-100 shadow-xs">
+              <SelectTrigger className="w-full h-10 text-xs font-semibold bg-white dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-gray-100 shadow-xs">
                 <SelectValue placeholder="Filter orders..." />
               </SelectTrigger>
-              <SelectContent className="bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225]">
+              <SelectContent className="bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
                 <SelectItem value="all" className="text-xs font-medium">
                   All Orders ({stats.total})
                 </SelectItem>
                 <SelectItem value="unpaid" className="text-xs font-medium text-red-600 dark:text-red-400">
                   Unpaid Orders ({stats.unpaid})
                 </SelectItem>
-                <SelectItem value="paid" className="text-xs font-medium text-emerald-600 dark:text-[#00e676]">
+                <SelectItem value="paid" className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
                   Paid Orders ({stats.paid})
                 </SelectItem>
                 {(isCashier || isManagerOrOwner) && (
@@ -634,8 +634,8 @@ export default function OrdersPage() {
             }}
             className={`shrink-0 whitespace-nowrap ${
               statusFilter === 'all' && paymentFilter === 'all'
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-semibold'
-                : 'bg-white dark:bg-[#0c2219] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#143225] hover:bg-gray-50 dark:hover:bg-[#12281d]'
+                ? 'bg-amber-600 hover:bg-amber-700 text-white font-semibold'
+                : 'bg-white dark:bg-[#1c1812] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#332a1b] hover:bg-gray-50 dark:hover:bg-[#262016]'
             }`}
           >
             All Orders ({stats.total})
@@ -652,7 +652,7 @@ export default function OrdersPage() {
               className={`shrink-0 whitespace-nowrap ${
                 statusFilter === 'bill_requested'
                   ? 'bg-blue-600 hover:bg-blue-700 text-white font-semibold'
-                  : 'bg-white dark:bg-[#0c2219] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#143225] hover:bg-gray-50 dark:hover:bg-[#12281d]'
+                  : 'bg-white dark:bg-[#1c1812] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#332a1b] hover:bg-gray-50 dark:hover:bg-[#262016]'
               }`}
             >
               <FileText className="w-4 h-4 mr-1.5" />
@@ -710,7 +710,7 @@ export default function OrdersPage() {
                 className={`shrink-0 whitespace-nowrap ${
                   statusFilter === 'pending'
                     ? 'bg-yellow-600 hover:bg-yellow-700 text-white'
-                    : 'bg-white dark:bg-[#0c2219] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#143225] hover:bg-gray-50 dark:hover:bg-[#12281d]'
+                    : 'bg-white dark:bg-[#1c1812] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#332a1b] hover:bg-gray-50 dark:hover:bg-[#262016]'
                 }`}
               >
                 Pending ({stats.pending})
@@ -725,7 +725,7 @@ export default function OrdersPage() {
                 className={`shrink-0 whitespace-nowrap ${
                   statusFilter === 'ready'
                     ? 'bg-orange-600 hover:bg-orange-700 text-white'
-                    : 'bg-white dark:bg-[#0c2219] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#143225] hover:bg-gray-50 dark:hover:bg-[#12281d]'
+                    : 'bg-white dark:bg-[#1c1812] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#332a1b] hover:bg-gray-50 dark:hover:bg-[#262016]'
                 }`}
               >
                 Ready ({stats.ready})
@@ -743,7 +743,7 @@ export default function OrdersPage() {
             className={`shrink-0 whitespace-nowrap ${
               paymentFilter === 'unpaid'
                 ? 'bg-red-600 hover:bg-red-700 text-white font-semibold'
-                : 'bg-white dark:bg-[#0c2219] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#143225] hover:bg-gray-50 dark:hover:bg-[#12281d]'
+                : 'bg-white dark:bg-[#1c1812] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#332a1b] hover:bg-gray-50 dark:hover:bg-[#262016]'
             }`}
           >
             <CreditCard className="w-4 h-4 mr-1.5" />
@@ -759,7 +759,7 @@ export default function OrdersPage() {
             className={`shrink-0 whitespace-nowrap ${
               paymentFilter === 'paid'
                 ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-semibold'
-                : 'bg-white dark:bg-[#0c2219] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#143225] hover:bg-gray-50 dark:hover:bg-[#12281d]'
+                : 'bg-white dark:bg-[#1c1812] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#332a1b] hover:bg-gray-50 dark:hover:bg-[#262016]'
             }`}
           >
             <CheckCircle className="w-4 h-4 mr-1.5 text-emerald-400" />
@@ -798,7 +798,7 @@ export default function OrdersPage() {
             placeholder="Search order id, customer, table..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 h-11 bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225] dark:text-white dark:placeholder-gray-500"
+            className="pl-10 h-11 bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b] dark:text-white dark:placeholder-gray-500"
           />
         </div>
       </div>
@@ -832,7 +832,7 @@ export default function OrdersPage() {
             size="sm"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219]"
+            className="dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
           >
             Previous
           </Button>
@@ -844,7 +844,7 @@ export default function OrdersPage() {
             size="sm"
             onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
             disabled={page === pagination.totalPages}
-            className="dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219]"
+            className="dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
           >
             Next
           </Button>

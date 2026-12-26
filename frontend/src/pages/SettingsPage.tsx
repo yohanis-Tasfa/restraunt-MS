@@ -184,12 +184,12 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#07130e] text-gray-900 dark:text-gray-100 min-h-screen space-y-6">
+    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#0b0a08] text-gray-900 dark:text-gray-100 min-h-screen space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <SettingsIcon className="w-6 h-6 text-emerald-600 dark:text-[#00e676]" />
+            <SettingsIcon className="w-6 h-6 text-amber-600 dark:text-[#eab308]" />
             Restaurant & System Settings
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
@@ -202,7 +202,7 @@ export default function SettingsPage() {
             variant="outline"
             onClick={() => initializeMutation.mutate()}
             disabled={initializeMutation.isPending}
-            className="dark:border-[#143225] gap-1.5"
+            className="dark:border-[#332a1b] gap-1.5"
           >
             <Sparkles className="w-4 h-4" />
             Initialize Defaults
@@ -215,7 +215,7 @@ export default function SettingsPage() {
               }
             }}
             disabled={resetAllMutation.isPending}
-            className="dark:border-[#143225] text-amber-700 dark:text-amber-400 gap-1.5"
+            className="dark:border-[#332a1b] text-amber-700 dark:text-amber-400 gap-1.5"
           >
             <RotateCcw className="w-4 h-4" />
             Reset
@@ -223,7 +223,7 @@ export default function SettingsPage() {
           <Button
             onClick={() => saveMutation.mutate()}
             disabled={saveMutation.isPending || isLoading}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold gap-1.5"
+            className="bg-amber-600 hover:bg-amber-700 text-white font-semibold gap-1.5"
           >
             <Save className="w-4 h-4" />
             {saveMutation.isPending ? 'Saving...' : 'Save Settings'}
@@ -232,7 +232,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 bg-white dark:bg-[#091a13] p-1.5 rounded-xl border border-gray-200 dark:border-[#143225]">
+      <div className="flex flex-wrap gap-2 bg-white dark:bg-[#14110d] p-1.5 rounded-xl border border-gray-200 dark:border-[#332a1b]">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -242,8 +242,8 @@ export default function SettingsPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                 active
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#0c2219]'
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1c1812]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -254,11 +254,11 @@ export default function SettingsPage() {
       </div>
 
       {isLoading ? (
-        <div className="bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] rounded-xl p-12 text-center text-gray-500">
+        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center text-gray-500">
           Loading configuration...
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] rounded-xl p-6 space-y-6">
+        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-6 space-y-6">
           {activeTab === 'restaurant' && (
             <div className="space-y-6">
               <div>
@@ -276,7 +276,7 @@ export default function SettingsPage() {
                     <Input
                       value={restForm.name}
                       onChange={(e) => setRestForm({ ...restForm, name: e.target.value })}
-                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                     />
                   </div>
                   <div>
@@ -287,7 +287,7 @@ export default function SettingsPage() {
                       value={restForm.currency}
                       onChange={(e) => setRestForm({ ...restForm, currency: e.target.value })}
                       placeholder="ETB"
-                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                     />
                   </div>
                   <div>
@@ -298,7 +298,7 @@ export default function SettingsPage() {
                       type="email"
                       value={restForm.email}
                       onChange={(e) => setRestForm({ ...restForm, email: e.target.value })}
-                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                     />
                   </div>
                   <div>
@@ -308,7 +308,7 @@ export default function SettingsPage() {
                     <Input
                       value={restForm.phone}
                       onChange={(e) => setRestForm({ ...restForm, phone: e.target.value })}
-                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                     />
                   </div>
                   <div>
@@ -318,7 +318,7 @@ export default function SettingsPage() {
                     <Input
                       value={restForm.city}
                       onChange={(e) => setRestForm({ ...restForm, city: e.target.value })}
-                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                     />
                   </div>
                   <div>
@@ -328,13 +328,13 @@ export default function SettingsPage() {
                     <Input
                       value={restForm.address}
                       onChange={(e) => setRestForm({ ...restForm, address: e.target.value })}
-                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="border-t border-gray-200 dark:border-[#143225] pt-6">
+              <div className="border-t border-gray-200 dark:border-[#332a1b] pt-6">
                 <h2 className="text-base font-bold text-gray-900 dark:text-white mb-1">
                   Tax, VAT & Service Charge Rates
                 </h2>
@@ -352,7 +352,7 @@ export default function SettingsPage() {
                       min="0"
                       value={restForm.taxRate}
                       onChange={(e) => setRestForm({ ...restForm, taxRate: e.target.value })}
-                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                     />
                   </div>
                   <div>
@@ -365,7 +365,7 @@ export default function SettingsPage() {
                       min="0"
                       value={restForm.vatRate}
                       onChange={(e) => setRestForm({ ...restForm, vatRate: e.target.value })}
-                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                     />
                   </div>
                   <div>
@@ -378,7 +378,7 @@ export default function SettingsPage() {
                       min="0"
                       value={restForm.serviceCharge}
                       onChange={(e) => setRestForm({ ...restForm, serviceCharge: e.target.value })}
-                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                     />
                   </div>
                 </div>
@@ -387,7 +387,7 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={Boolean(kvForm['tax.serviceChargeEnabled'])}
                     onChange={(e) => setKey('tax.serviceChargeEnabled', e.target.checked)}
-                    className="w-4 h-4 accent-emerald-600 rounded"
+                    className="w-4 h-4 accent-amber-600 rounded"
                   />
                   Enable service charge on dine-in orders
                 </label>
@@ -405,7 +405,7 @@ export default function SettingsPage() {
                   <Input
                     value={kvForm['order.prefix'] ?? 'ORD'}
                     onChange={(e) => setKey('order.prefix', e.target.value)}
-                    className="dark:bg-[#071a12] dark:border-[#143225]"
+                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                   />
                 </div>
                 <div>
@@ -416,7 +416,7 @@ export default function SettingsPage() {
                     type="number"
                     value={kvForm['order.startNumber'] ?? 1000}
                     onChange={(e) => setKey('order.startNumber', parseInt(e.target.value, 10) || 1000)}
-                    className="dark:bg-[#071a12] dark:border-[#143225]"
+                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                   />
                 </div>
                 <div>
@@ -427,7 +427,7 @@ export default function SettingsPage() {
                     type="number"
                     value={kvForm['order.timeout'] ?? 30}
                     onChange={(e) => setKey('order.timeout', parseInt(e.target.value, 10) || 30)}
-                    className="dark:bg-[#071a12] dark:border-[#143225]"
+                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                   />
                 </div>
               </div>
@@ -440,7 +440,7 @@ export default function SettingsPage() {
                   <Input
                     value={kvForm['receipt.header'] ?? ''}
                     onChange={(e) => setKey('receipt.header', e.target.value)}
-                    className="dark:bg-[#071a12] dark:border-[#143225]"
+                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                   />
                 </div>
                 <div>
@@ -450,7 +450,7 @@ export default function SettingsPage() {
                   <Input
                     value={kvForm['receipt.footer'] ?? ''}
                     onChange={(e) => setKey('receipt.footer', e.target.value)}
-                    className="dark:bg-[#071a12] dark:border-[#143225]"
+                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                   />
                 </div>
               </div>
@@ -461,7 +461,7 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={Boolean(kvForm['order.autoPrintReceipt'])}
                     onChange={(e) => setKey('order.autoPrintReceipt', e.target.checked)}
-                    className="w-4 h-4 accent-emerald-600 rounded"
+                    className="w-4 h-4 accent-amber-600 rounded"
                   />
                   Prompt receipt printing immediately after checkout
                 </label>
@@ -470,7 +470,7 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={Boolean(kvForm['order.autoPrintKitchen'])}
                     onChange={(e) => setKey('order.autoPrintKitchen', e.target.checked)}
-                    className="w-4 h-4 accent-emerald-600 rounded"
+                    className="w-4 h-4 accent-amber-600 rounded"
                   />
                   Auto-route kitchen ticket notifications on confirmation
                 </label>
@@ -479,13 +479,13 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={Boolean(kvForm['receipt.showTax'])}
                     onChange={(e) => setKey('receipt.showTax', e.target.checked)}
-                    className="w-4 h-4 accent-emerald-600 rounded"
+                    className="w-4 h-4 accent-amber-600 rounded"
                   />
                   Show itemized Tax & VAT breakdown on receipts
                 </label>
               </div>
 
-              <div className="border-t border-gray-200 dark:border-[#143225] pt-5 space-y-4">
+              <div className="border-t border-gray-200 dark:border-[#332a1b] pt-5 space-y-4">
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 dark:text-white">
                     Table Reservation Pre-Payment &amp; Grace Policy
@@ -506,7 +506,7 @@ export default function SettingsPage() {
                       onChange={(e) =>
                         setKey('reservation.depositAmount', Math.max(1, parseFloat(e.target.value) || 200))
                       }
-                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                     />
                   </div>
                   <div>
@@ -520,7 +520,7 @@ export default function SettingsPage() {
                       onChange={(e) =>
                         setKey('reservation.graceMinutes', Math.max(5, parseInt(e.target.value, 10) || 15))
                       }
-                      className="dark:bg-[#071a12] dark:border-[#143225]"
+                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                     />
                   </div>
                 </div>
@@ -543,7 +543,7 @@ export default function SettingsPage() {
                   type="checkbox"
                   checked={Boolean(kvForm['payment.telebirr.enabled'])}
                   onChange={(e) => setKey('payment.telebirr.enabled', e.target.checked)}
-                  className="w-4 h-4 accent-emerald-600 rounded"
+                  className="w-4 h-4 accent-amber-600 rounded"
                 />
                 Accept Telebirr Payments
               </label>
@@ -552,7 +552,7 @@ export default function SettingsPage() {
                   type="checkbox"
                   checked={Boolean(kvForm['payment.cbeBirr.enabled'])}
                   onChange={(e) => setKey('payment.cbeBirr.enabled', e.target.checked)}
-                  className="w-4 h-4 accent-emerald-600 rounded"
+                  className="w-4 h-4 accent-amber-600 rounded"
                 />
                 Accept CBE Birr &amp; Bank Transfers
               </label>
@@ -572,7 +572,7 @@ export default function SettingsPage() {
                     onChange={(e) =>
                       setKey('inventory.lowStockThreshold', parseInt(e.target.value, 10) || 10)
                     }
-                    className="dark:bg-[#071a12] dark:border-[#143225]"
+                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                   />
                 </div>
                 <div>
@@ -585,7 +585,7 @@ export default function SettingsPage() {
                     onChange={(e) =>
                       setKey('inventory.expiryAlertDays', parseInt(e.target.value, 10) || 7)
                     }
-                    className="dark:bg-[#071a12] dark:border-[#143225]"
+                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
                   />
                 </div>
               </div>
@@ -596,7 +596,7 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={Boolean(kvForm['inventory.autoDeduct'])}
                     onChange={(e) => setKey('inventory.autoDeduct', e.target.checked)}
-                    className="w-4 h-4 accent-emerald-600 rounded"
+                    className="w-4 h-4 accent-amber-600 rounded"
                   />
                   Auto-deduct recipe ingredients when kitchen completes preparation
                 </label>
@@ -605,7 +605,7 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={Boolean(kvForm['notifications.lowStock'])}
                     onChange={(e) => setKey('notifications.lowStock', e.target.checked)}
-                    className="w-4 h-4 accent-emerald-600 rounded"
+                    className="w-4 h-4 accent-amber-600 rounded"
                   />
                   Enable low-stock warning notifications
                 </label>
@@ -614,7 +614,7 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={Boolean(kvForm['notifications.reservation'])}
                     onChange={(e) => setKey('notifications.reservation', e.target.checked)}
-                    className="w-4 h-4 accent-emerald-600 rounded"
+                    className="w-4 h-4 accent-amber-600 rounded"
                   />
                   Enable reservation arrival notifications
                 </label>
@@ -623,7 +623,7 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={Boolean(kvForm['notifications.email.enabled'])}
                     onChange={(e) => setKey('notifications.email.enabled', e.target.checked)}
-                    className="w-4 h-4 accent-emerald-600 rounded"
+                    className="w-4 h-4 accent-amber-600 rounded"
                   />
                   Send automated email alerts (requires SMTP configured)
                 </label>

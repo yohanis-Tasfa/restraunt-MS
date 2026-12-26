@@ -41,7 +41,7 @@ export function ManagerChartsRow({
 }: ManagerChartsRowProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <Card className="lg:col-span-2 border-gray-200 dark:border-[#143225] shadow-2xs">
+      <Card className="lg:col-span-2 border-gray-200 dark:border-[#332a1b] shadow-2xs">
         <CardHeader className="pb-2">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
@@ -76,14 +76,14 @@ export function ManagerChartsRow({
                 </div>
               </div>
 
-              <div className="flex bg-gray-100 dark:bg-[#071a12] p-0.5 rounded-md border border-gray-200 dark:border-[#143225] text-xs font-medium">
+              <div className="flex bg-gray-100 dark:bg-[#1c1812] p-0.5 rounded-md border border-gray-200 dark:border-[#332a1b] text-xs font-medium">
                 {(['1d', '7d', '30d', '90d'] as const).map((period) => (
                   <button
                     key={period}
                     onClick={() => setTimeframe(period)}
                     className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
                       timeframe === period
-                        ? 'bg-white dark:bg-[#123627] text-gray-900 dark:text-[#00e676] shadow-2xs font-bold'
+                        ? 'bg-white dark:bg-[#262016] text-gray-900 dark:text-[#eab308] shadow-2xs font-bold'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                     }`}
                   >
@@ -117,11 +117,11 @@ export function ManagerChartsRow({
                   </linearGradient>
                 </defs>
 
-                <line x1="0" y1="0" x2="600" y2="0" stroke="currentColor" className="text-gray-100 dark:text-[#143225]" strokeWidth="1" />
-                <line x1="0" y1="50" x2="600" y2="50" stroke="currentColor" className="text-gray-100 dark:text-[#143225]" strokeWidth="1" />
-                <line x1="0" y1="100" x2="600" y2="100" stroke="currentColor" className="text-gray-100 dark:text-[#143225]" strokeWidth="1" />
-                <line x1="0" y1="150" x2="600" y2="150" stroke="currentColor" className="text-gray-100 dark:text-[#143225]" strokeWidth="1" />
-                <line x1="0" y1="200" x2="600" y2="200" stroke="currentColor" className="text-gray-100 dark:text-[#143225]" strokeWidth="1" />
+                <line x1="0" y1="0" x2="600" y2="0" stroke="currentColor" className="text-gray-100 dark:text-[#332a1b]" strokeWidth="1" />
+                <line x1="0" y1="50" x2="600" y2="50" stroke="currentColor" className="text-gray-100 dark:text-[#332a1b]" strokeWidth="1" />
+                <line x1="0" y1="100" x2="600" y2="100" stroke="currentColor" className="text-gray-100 dark:text-[#332a1b]" strokeWidth="1" />
+                <line x1="0" y1="150" x2="600" y2="150" stroke="currentColor" className="text-gray-100 dark:text-[#332a1b]" strokeWidth="1" />
+                <line x1="0" y1="200" x2="600" y2="200" stroke="currentColor" className="text-gray-100 dark:text-[#332a1b]" strokeWidth="1" />
 
                 <polygon points={currentStats.revPoly} fill="url(#revenueGrad)" />
                 <polygon points={currentStats.expPoly} fill="url(#expenseGrad)" />
@@ -194,7 +194,7 @@ export function ManagerChartsRow({
         </CardContent>
       </Card>
 
-      <Card className="border-gray-200 dark:border-[#143225] shadow-2xs">
+      <Card className="border-gray-200 dark:border-[#332a1b] shadow-2xs">
         <CardHeader className="pb-2">
           <CardTitle className="text-lg font-bold text-gray-900 dark:text-white">
             Popular dishes
@@ -214,7 +214,7 @@ export function ManagerChartsRow({
                     r="40"
                     fill="none"
                     stroke="currentColor"
-                    className="text-gray-200 dark:text-[#143225]"
+                    className="text-gray-200 dark:text-[#332a1b]"
                     strokeWidth="15"
                   />
                 )}
@@ -258,7 +258,7 @@ export function ManagerChartsRow({
               dynamicPopularDishes.map((food, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between text-xs sm:text-sm py-1.5 border-b border-gray-100 dark:border-[#143225] last:border-0"
+                  className="flex items-center justify-between text-xs sm:text-sm py-1.5 border-b border-gray-100 dark:border-[#332a1b] last:border-0"
                 >
                   <div className="flex items-center gap-2.5">
                     <div className={`w-3 h-3 rounded-full ${food.color}`} />

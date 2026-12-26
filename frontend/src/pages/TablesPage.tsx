@@ -395,15 +395,15 @@ export default function TablesPage() {
   const getStatusColor = (status: TableStatus) => {
     switch (status) {
       case TableStatus.AVAILABLE:
-        return 'bg-green-50/60 dark:bg-[#091a13] border-green-200 dark:border-[#143225] text-green-700 dark:text-[#00e676]';
+        return 'bg-green-50/60 dark:bg-[#14110d] border-green-200 dark:border-[#332a1b] text-emerald-700 dark:text-emerald-400';
       case TableStatus.OCCUPIED:
-        return 'bg-red-50/60 dark:bg-[#091a13] border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-400';
+        return 'bg-red-50/60 dark:bg-[#14110d] border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-400';
       case TableStatus.RESERVED:
-        return 'bg-blue-50/60 dark:bg-[#091a13] border-blue-200 dark:border-blue-900/50 text-blue-700 dark:text-blue-400';
+        return 'bg-blue-50/60 dark:bg-[#14110d] border-blue-200 dark:border-blue-900/50 text-blue-700 dark:text-blue-400';
       case TableStatus.CLEANING:
-        return 'bg-amber-50/60 dark:bg-[#091a13] border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-400';
+        return 'bg-amber-50/60 dark:bg-[#14110d] border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-400';
       default:
-        return 'bg-gray-50 dark:bg-[#091a13] border-gray-200 dark:border-[#143225] text-gray-700 dark:text-gray-300';
+        return 'bg-gray-50 dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b] text-gray-700 dark:text-gray-300';
     }
   };
 
@@ -451,7 +451,7 @@ export default function TablesPage() {
       {/* ========================================================================= */}
       {/* HEADER SECTION WITH ROLE AWARENESS                                       */}
       {/* ========================================================================= */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-[#091a13] p-5 rounded-2xl border border-gray-200/80 dark:border-[#143225] shadow-xs">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-[#14110d] p-5 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -482,7 +482,7 @@ export default function TablesPage() {
             variant="outline"
             size="sm"
             onClick={() => refetch()}
-            className="text-xs border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#0c2219] gap-1.5 cursor-pointer"
+            className="text-xs border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1c1812] gap-1.5 cursor-pointer"
             title="Refresh tables"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -494,7 +494,7 @@ export default function TablesPage() {
             <Button
               size="sm"
               onClick={() => navigate('/admin/pos')}
-              className="bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] font-medium text-xs gap-1.5 cursor-pointer shadow-xs transition-all active:scale-[0.98]"
+              className="bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-medium text-xs gap-1.5 cursor-pointer shadow-xs transition-all active:scale-[0.98]"
             >
               <ShoppingCart className="w-4 h-4" />
               Open POS
@@ -506,7 +506,7 @@ export default function TablesPage() {
             <Button
               size="sm"
               onClick={() => setIsCreateModalOpen(true)}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-1.5 cursor-pointer"
+              className="bg-amber-600 hover:bg-amber-700 text-white text-xs gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Add Table
@@ -519,21 +519,21 @@ export default function TablesPage() {
       {/* STATISTICS CARDS                                                          */}
       {/* ========================================================================= */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        <Card className="p-3 sm:p-4 bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] shadow-xs">
+        <Card className="p-3 sm:p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] shadow-xs">
           <div>
             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Total Tables</p>
             <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mt-0.5 sm:mt-1">{stats.total}</p>
           </div>
         </Card>
 
-        <Card className="p-3 sm:p-4 bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] shadow-xs">
+        <Card className="p-3 sm:p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] shadow-xs">
           <div>
             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Available</p>
-            <p className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-[#00e676] mt-0.5 sm:mt-1">{stats.available}</p>
+            <p className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 sm:mt-1">{stats.available}</p>
           </div>
         </Card>
 
-        <Card className="p-3 sm:p-4 bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] shadow-xs">
+        <Card className="p-3 sm:p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] shadow-xs">
           <div>
             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Occupied</p>
             <p className="text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400 mt-0.5 sm:mt-1">{stats.occupied}</p>
@@ -548,7 +548,7 @@ export default function TablesPage() {
             </div>
           </Card>
         ) : (
-          <Card className="p-3 sm:p-4 bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] shadow-xs">
+          <Card className="p-3 sm:p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] shadow-xs">
             <div>
               <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Unassigned</p>
               <p className="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400 mt-0.5 sm:mt-1">{stats.unassigned}</p>
@@ -560,14 +560,14 @@ export default function TablesPage() {
       {/* ========================================================================= */}
       {/* FILTER TABS                                                               */}
       {/* ========================================================================= */}
-      <div className="flex items-center justify-between flex-wrap gap-3 bg-white dark:bg-[#091a13] px-4 py-3 rounded-xl border border-gray-200/80 dark:border-[#143225] shadow-xs">
+      <div className="flex items-center justify-between flex-wrap gap-3 bg-white dark:bg-[#14110d] px-4 py-3 rounded-xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs">
         <div className="flex items-center gap-1.5 flex-wrap">
           <button
             onClick={() => setActiveFilter('all')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
               activeFilter === 'all'
-                ? 'bg-gray-900 dark:bg-[#123627] text-white dark:text-[#00e676] shadow-xs'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#0c2219]'
+                ? 'bg-gray-900 dark:bg-[#262016] text-white dark:text-[#eab308] shadow-xs'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1c1812]'
             }`}
           >
             All Tables ({stats.total})
@@ -593,7 +593,7 @@ export default function TablesPage() {
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
               activeFilter === 'available'
                 ? 'bg-green-600 text-white shadow-xs'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#0c2219]'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1c1812]'
             }`}
           >
             Available ({stats.available})
@@ -604,7 +604,7 @@ export default function TablesPage() {
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
               activeFilter === 'occupied'
                 ? 'bg-red-600 text-white shadow-xs'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#0c2219]'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1c1812]'
             }`}
           >
             Occupied ({stats.occupied})
@@ -633,8 +633,8 @@ export default function TablesPage() {
       {/* TABLES GRID                                                               */}
       {/* ========================================================================= */}
       {filteredTables.length === 0 ? (
-        <Card className="p-12 text-center bg-white dark:bg-[#091a13] border border-gray-200 dark:border-[#143225] rounded-2xl">
-          <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#0c2219] flex items-center justify-center mx-auto mb-4">
+        <Card className="p-12 text-center bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-2xl">
+          <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center mx-auto mb-4">
             <Users className="w-8 h-8 text-gray-400 dark:text-gray-500" />
           </div>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">No tables found</h3>
@@ -646,7 +646,7 @@ export default function TablesPage() {
               : 'No tables match the current filter.'}
           </p>
           {isManager && tables.length === 0 && (
-            <Button onClick={() => setIsCreateModalOpen(true)} className="bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+            <Button onClick={() => setIsCreateModalOpen(true)} className="bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">
               <Plus className="w-4 h-4 mr-2" />
               Add First Table
             </Button>
@@ -663,7 +663,7 @@ export default function TablesPage() {
                 key={table.id}
                 className={`p-3 sm:p-4 border-2 transition-all hover:shadow-md flex flex-col justify-between ${getStatusColor(
                   table.status
-                )} ${isAssignedToMe ? 'ring-2 ring-emerald-500/50 shadow-sm' : ''}`}
+                )} ${isAssignedToMe ? 'ring-2 ring-amber-500/50 shadow-sm' : ''}`}
               >
                 <div>
                   {/* Table Card Header */}
@@ -692,29 +692,29 @@ export default function TablesPage() {
                           <button className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded-md transition-colors text-gray-600 dark:text-gray-400 cursor-pointer">
                             <MoreVertical className="w-4 h-4" />
                           </button>
-                          <div className="absolute right-0 top-8 bg-white dark:bg-[#0c2219] border border-gray-200 dark:border-[#143225] rounded-xl shadow-lg py-1 hidden group-hover:block z-20 min-w-[170px]">
+                          <div className="absolute right-0 top-8 bg-white dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] rounded-xl shadow-lg py-1 hidden group-hover:block z-20 min-w-[170px]">
                             <button
                               onClick={() => openEditModal(table)}
-                              className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#123627] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
+                              className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#262016] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
                             >
                               <Edit className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                               Edit Table
                             </button>
                             <button
                               onClick={() => openQRModal(table)}
-                              className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#123627] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
+                              className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#262016] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
                             >
                               <QrCode className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                               QR Code
                             </button>
                             <button
                               onClick={() => openWaiterModal(table)}
-                              className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#123627] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
+                              className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#262016] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
                             >
-                              <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
+                              <UserCheck className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
                               Assign Waiter
                             </button>
-                            <div className="my-1 border-t border-gray-100 dark:border-[#143225]" />
+                            <div className="my-1 border-t border-gray-100 dark:border-[#332a1b]" />
                             <button
                               onClick={() => handleDeleteTable(table.id)}
                               className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2 text-red-600 dark:text-red-400 cursor-pointer"
@@ -749,9 +749,9 @@ export default function TablesPage() {
                   {isManager ? (
                     // MANAGER VIEW: Can see and trigger assignment
                     table.assignedWaiter ? (
-                      <div className="flex items-center justify-between mb-3 bg-white/80 dark:bg-[#071a12] p-2 rounded-lg border border-gray-200 dark:border-[#143225] text-xs shadow-2xs">
+                      <div className="flex items-center justify-between mb-3 bg-white/80 dark:bg-[#1c1812] p-2 rounded-lg border border-gray-200 dark:border-[#332a1b] text-xs shadow-2xs">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676] shrink-0" />
+                          <UserCheck className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308] shrink-0" />
                           <span className="font-semibold text-gray-800 dark:text-gray-200 truncate">
                             {table.assignedWaiter.firstName} {table.assignedWaiter.lastName}
                           </span>
@@ -759,7 +759,7 @@ export default function TablesPage() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-6 px-1.5 text-[11px] font-semibold text-emerald-600 dark:text-[#00e676] hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer"
+                          className="h-6 px-1.5 text-[11px] font-semibold text-amber-600 dark:text-[#eab308] hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer"
                           onClick={() => openWaiterModal(table)}
                         >
                           Change
@@ -781,8 +781,8 @@ export default function TablesPage() {
                   ) : (
                     // WAITER VIEW: Shows only their assigned tables and open unassigned tables
                     table.assignedWaiter ? (
-                      <div className="flex items-center gap-1.5 mb-3 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100/80 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800/40 text-emerald-900 dark:text-[#00e676]">
-                        <UserCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00e676]" />
+                      <div className="flex items-center gap-1.5 mb-3 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-100/80 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/40 text-amber-900 dark:text-[#eab308]">
+                        <UserCheck className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308]" />
                         <span>Assigned to You</span>
                       </div>
                     ) : (
@@ -798,9 +798,9 @@ export default function TablesPage() {
                     {table.qrCodeUrl ? (
                       <div
                         onClick={() => openQRModal(table)}
-                        className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-[#00e676] font-medium cursor-pointer hover:underline"
+                        className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-[#eab308] font-medium cursor-pointer hover:underline"
                       >
-                        <QrCode className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00e676]" />
+                        <QrCode className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
                         <span>QR Active</span>
                       </div>
                     ) : (
@@ -811,7 +811,7 @@ export default function TablesPage() {
                       <span
                         onClick={() => openQRModal(table)}
                         title="4-digit PIN for seated guests ordering from landing page"
-                        className="px-2 py-0.5 rounded-md bg-emerald-100/80 dark:bg-[#0c2f21] border border-emerald-300/60 dark:border-[#145d3e] text-[11px] font-mono font-bold text-emerald-900 dark:text-[#00e676] cursor-pointer"
+                        className="px-2 py-0.5 rounded-md bg-amber-100/80 dark:bg-[#262016] border border-amber-300/60 dark:border-[#3d301c] text-[11px] font-mono font-bold text-amber-900 dark:text-[#eab308] cursor-pointer"
                       >
                         PIN {table.tablePin}
                       </span>
@@ -843,13 +843,13 @@ export default function TablesPage() {
                 {/* ========================================================= */}
                 {/* QUICK ACTION BUTTONS                                      */}
                 {/* ========================================================= */}
-                <div className="space-y-1.5 pt-2 border-t border-gray-200/50 dark:border-[#143225]">
+                <div className="space-y-1.5 pt-2 border-t border-gray-200/50 dark:border-[#332a1b]">
                   {/* Table AVAILABLE Actions */}
                   {table.status === TableStatus.AVAILABLE && (
                     <div className="flex flex-col gap-1.5 w-full">
                       <Button
                         size="sm"
-                        className="w-full h-8 px-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] gap-1.5 cursor-pointer shadow-xs transition-all active:scale-[0.98]"
+                        className="w-full h-8 px-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] gap-1.5 cursor-pointer shadow-xs transition-all active:scale-[0.98]"
                         onClick={() =>
                           navigate('/admin/pos', {
                             state: { tableNumber: table.number },
@@ -862,7 +862,7 @@ export default function TablesPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="w-full h-8 px-2 text-xs font-medium border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#0c2219] gap-1.5 cursor-pointer transition-all active:scale-[0.98]"
+                        className="w-full h-8 px-2 text-xs font-medium border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1c1812] gap-1.5 cursor-pointer transition-all active:scale-[0.98]"
                         onClick={() =>
                           updateStatusMutation.mutate({
                             id: table.id,
@@ -881,7 +881,7 @@ export default function TablesPage() {
                     <div className="flex flex-col gap-1.5 w-full">
                       <Button
                         size="sm"
-                        className="w-full h-8 px-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] gap-1.5 cursor-pointer shadow-xs transition-all active:scale-[0.98]"
+                        className="w-full h-8 px-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] gap-1.5 cursor-pointer shadow-xs transition-all active:scale-[0.98]"
                         onClick={() =>
                           navigate('/admin/pos', {
                             state: { tableNumber: table.number },

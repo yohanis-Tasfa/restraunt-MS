@@ -368,18 +368,18 @@ export function useGlobalNotifications() {
                 toast.dismiss(t.id);
                 window.location.href = '/admin/bill-requests';
               }}
-              className={`cursor-pointer max-w-md w-full bg-white shadow-xl rounded-xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-3.5 border-l-4 border-emerald-500 transition-all ${
+              className={`cursor-pointer max-w-md w-full bg-white shadow-xl rounded-xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-3.5 border-l-4 border-amber-500 transition-all ${
                 t.visible ? 'animate-enter' : 'animate-leave'
               }`}
             >
               <div className="flex items-center gap-3">
-                <span className="p-2 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
-                  <Receipt className="w-5 h-5 text-emerald-600" />
+                <span className="p-2 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
+                  <Receipt className="w-5 h-5 text-amber-600" />
                 </span>
                 <div>
                   <p className="text-sm font-bold text-gray-900">Bill Request — Table {tableNum}</p>
                   <p className="text-xs text-gray-600 mt-0.5">Guest requested payment receipt</p>
-                  <p className="text-[11px] text-emerald-600 font-bold mt-1">Open Bill Requests →</p>
+                  <p className="text-[11px] text-amber-600 font-bold mt-1">Open Bill Requests →</p>
                 </div>
               </div>
             </div>

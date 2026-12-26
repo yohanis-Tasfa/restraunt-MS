@@ -68,7 +68,7 @@ export default function StatsSection() {
 
   const getColorClasses = (color: string) => {
     const colors: Record<string, { bg: string; text: string }> = {
-      green: { bg: 'bg-green-600', text: 'text-green-600' },
+      green: { bg: 'bg-amber-600', text: 'text-amber-500' },
       blue: { bg: 'bg-blue-600', text: 'text-blue-600' },
       yellow: { bg: 'bg-yellow-600', text: 'text-yellow-600' },
       purple: { bg: 'bg-purple-600', text: 'text-purple-600' },
@@ -82,7 +82,7 @@ export default function StatsSection() {
       className="py-20 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden"
     >
       {/* Decorative elements */}
-      <div className="absolute top-0 left-0 w-96 h-96 bg-green-500/5 rounded-full blur-3xl" />
+      <div className="absolute top-0 left-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-yellow-500/5 rounded-full blur-3xl" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

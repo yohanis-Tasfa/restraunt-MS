@@ -188,11 +188,11 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
 
   return (
     <Dialog open={open} onOpenChange={resetAndClose}>
-      <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto bg-[#042417] text-white border border-[#145d3e]">
+      <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto bg-[#14110d] text-white border border-[#3d301c]">
         {tab !== 'CONFIRMED' && (
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-[#00e676]" />
+              <Calendar className="w-5 h-5 text-[#eab308]" />
               Reserve a Table
             </DialogTitle>
             <DialogDescription className="text-xs text-white/70">
@@ -206,8 +206,8 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                 onClick={() => setTab('BOOK')}
                 className={`flex-1 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
                   tab === 'BOOK'
-                    ? 'bg-[#00e676] text-[#032314] border-[#00e676]'
-                    : 'bg-[#083a26] text-white/75 border-[#145d3e] hover:text-white'
+                    ? 'bg-[#eab308] text-[#1a1203] border-[#eab308]'
+                    : 'bg-[#1c1812] text-white/75 border-[#3d301c] hover:text-white'
                 }`}
               >
                 New Reservation
@@ -217,8 +217,8 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                 onClick={() => setTab('LOOKUP')}
                 className={`flex-1 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
                   tab === 'LOOKUP'
-                    ? 'bg-[#00e676] text-[#032314] border-[#00e676]'
-                    : 'bg-[#083a26] text-white/75 border-[#145d3e] hover:text-white'
+                    ? 'bg-[#eab308] text-[#1a1203] border-[#eab308]'
+                    : 'bg-[#1c1812] text-white/75 border-[#3d301c] hover:text-white'
                 }`}
               >
                 Check Existing Booking
@@ -230,19 +230,19 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
         {tab === 'BOOK' && (
           <form onSubmit={handleBook} className="space-y-3.5 text-xs pt-1">
             {/* Deposit & 15-Minute Grace Policy Banner */}
-            <div className="p-3 rounded-xl bg-[#083a26] border border-[#00e676]/40 space-y-1">
+            <div className="p-3 rounded-xl bg-[#1c1812] border border-[#eab308]/40 space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-[#00e676] flex items-center gap-1.5">
+                <span className="font-bold text-[#eab308] flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4" />
                   Pre-Paid Booking Deposit Required
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-[#00e676] text-[#032314] font-extrabold text-[11px]">
+                <span className="px-2 py-0.5 rounded-full bg-[#eab308] text-[#1a1203] font-extrabold text-[11px]">
                   {depositAmount.toFixed(2)} ETB
                 </span>
               </div>
               <p className="text-[11px] text-white/80 leading-relaxed">
                 Your <strong>{depositAmount.toFixed(2)} ETB</strong> deposit is{' '}
-                <strong className="text-[#00e676]">100% credited to your dining bill</strong> when seated.
+                <strong className="text-[#eab308]">100% credited to your dining bill</strong> when seated.
                 Tables are held for a <strong>{graceMinutes}-minute grace period</strong>; forfeited if no-show.
                 Need changes? Call{' '}
                 <strong className="text-white">{branchInfo.phone || '0965324292'}</strong> directly.
@@ -251,19 +251,19 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block font-semibold text-white/80 mb-1 flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-[#00e676]" /> Date
+                  <Calendar className="w-3.5 h-3.5 text-[#eab308]" /> Date
                 </label>
                 <input
                   type="date"
                   min={new Date().toISOString().slice(0, 10)}
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white focus:border-[#00e676] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#100d09] border border-[#3d301c] text-white focus:border-[#eab308] focus:outline-none"
                 />
               </div>
               <div>
                 <label className="block font-semibold text-white/80 mb-1 flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5 text-[#00e676]" /> Party Size
+                  <Users className="w-3.5 h-3.5 text-[#eab308]" /> Party Size
                 </label>
                 <input
                   type="number"
@@ -271,18 +271,18 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                   max={20}
                   value={guests}
                   onChange={(e) => setGuests(Math.max(1, Math.min(20, parseInt(e.target.value) || 1)))}
-                  className="w-full px-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white focus:border-[#00e676] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#100d09] border border-[#3d301c] text-white focus:border-[#eab308] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
               <label className="block font-semibold text-white/80 mb-1.5 flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-[#00e676]" /> Available Time Slots
+                <Clock className="w-3.5 h-3.5 text-[#eab308]" /> Available Time Slots
               </label>
               {loadingSlots ? (
                 <div className="py-4 flex items-center justify-center text-white/70 gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#00e676]" /> Checking availability...
+                  <Loader2 className="w-4 h-4 animate-spin text-[#eab308]" /> Checking availability...
                 </div>
               ) : slots.length === 0 ? (
                 <p className="text-white/60 py-2">No slots loaded. Choose another date.</p>
@@ -296,10 +296,10 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                       onClick={() => setSelectedTime(slot.time)}
                       className={`py-2 px-2 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
                         !slot.available
-                          ? 'bg-[#031d13]/50 border-[#143225] text-white/30 cursor-not-allowed line-through'
+                          ? 'bg-[#100d09]/50 border-[#332a1b] text-white/30 cursor-not-allowed line-through'
                           : selectedTime === slot.time
-                          ? 'bg-[#00e676] text-[#032314] border-[#00e676]'
-                          : 'bg-[#083a26] text-white/85 border-[#145d3e] hover:border-[#00e676]'
+                          ? 'bg-[#eab308] text-[#1a1203] border-[#eab308]'
+                          : 'bg-[#1c1812] text-white/85 border-[#3d301c] hover:border-[#eab308]'
                       }`}
                     >
                       {slot.label}
@@ -311,37 +311,37 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div className="relative">
-                <User className="w-3.5 h-3.5 text-[#00e676] absolute left-3 top-1/2 -translate-y-1/2" />
+                <User className="w-3.5 h-3.5 text-[#eab308] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
                   placeholder="Your Full Name *"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white focus:border-[#00e676] focus:outline-none"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#100d09] border border-[#3d301c] text-white focus:border-[#eab308] focus:outline-none"
                 />
               </div>
               <div className="relative">
-                <Phone className="w-3.5 h-3.5 text-[#00e676] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Phone className="w-3.5 h-3.5 text-[#eab308] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="tel"
                   required
                   placeholder="Phone (e.g. 0911...) *"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white focus:border-[#00e676] focus:outline-none"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#100d09] border border-[#3d301c] text-white focus:border-[#eab308] focus:outline-none"
                 />
               </div>
             </div>
 
             <div className="relative">
-              <Mail className="w-3.5 h-3.5 text-[#00e676] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Mail className="w-3.5 h-3.5 text-[#eab308] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
                 placeholder="Email for confirmation (Optional)"
                 value={customerEmail}
                 onChange={(e) => setCustomerEmail(e.target.value)}
-                className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white focus:border-[#00e676] focus:outline-none"
+                className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#100d09] border border-[#3d301c] text-white focus:border-[#eab308] focus:outline-none"
               />
             </div>
 
@@ -350,11 +350,11 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
               placeholder="Special occasion, seating preference, or allergy notes (Optional)"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white focus:border-[#00e676] focus:outline-none resize-none"
+              className="w-full px-3 py-2 rounded-xl bg-[#100d09] border border-[#3d301c] text-white focus:border-[#eab308] focus:outline-none resize-none"
             />
 
             {/* Mandatory Deposit Pre-Payment Section */}
-            <div className="p-3.5 rounded-xl bg-[#083a26] border border-[#145d3e] space-y-2.5">
+            <div className="p-3.5 rounded-xl bg-[#1c1812] border border-[#3d301c] space-y-2.5">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <span className="font-bold text-white uppercase tracking-wider text-[11px]">
                   Deposit Transfer Method ({depositAmount.toFixed(2)} ETB)
@@ -367,8 +367,8 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                       onClick={() => setPaymentMethod(m)}
                       className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer ${
                         paymentMethod === m
-                          ? 'bg-[#00e676] text-[#032314]'
-                          : 'bg-[#042417] text-white/70 border border-[#145d3e]'
+                          ? 'bg-[#eab308] text-[#1a1203]'
+                          : 'bg-[#14110d] text-white/70 border border-[#3d301c]'
                       }`}
                     >
                       {m.replace('_', ' ')}
@@ -377,23 +377,23 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-[#031d13] border border-[#145d3e] text-white/85">
+              <div className="p-2.5 rounded-lg bg-[#100d09] border border-[#3d301c] text-white/85">
                 {paymentMethod === 'TELEBIRR' && (
                   <p>
                     Send <strong>{depositAmount.toFixed(2)} ETB</strong> to Telebirr Merchant:{' '}
-                    <strong className="text-[#00e676]">0911-123-456</strong> (Yoni Restaurant)
+                    <strong className="text-[#eab308]">0911-123-456</strong> (Yoni Restaurant)
                   </p>
                 )}
                 {paymentMethod === 'CBE_BIRR' && (
                   <p>
                     Send <strong>{depositAmount.toFixed(2)} ETB</strong> to CBE Birr:{' '}
-                    <strong className="text-[#00e676]">0911-123-456</strong> (Yoni Restaurant)
+                    <strong className="text-[#eab308]">0911-123-456</strong> (Yoni Restaurant)
                   </p>
                 )}
                 {paymentMethod === 'BANK_TRANSFER' && (
                   <p>
                     Transfer <strong>{depositAmount.toFixed(2)} ETB</strong> to CBE Account:{' '}
-                    <strong className="text-[#00e676]">1000-4829-19204</strong> (Yoni Restaurant)
+                    <strong className="text-[#eab308]">1000-4829-19204</strong> (Yoni Restaurant)
                   </p>
                 )}
               </div>
@@ -403,7 +403,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                 placeholder="Transaction Reference # (required if no screenshot)"
                 value={transactionRef}
                 onChange={(e) => setTransactionRef(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#031d13] border border-[#145d3e] text-white font-mono focus:border-[#00e676] focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-[#100d09] border border-[#3d301c] text-white font-mono focus:border-[#eab308] focus:outline-none"
               />
 
               <div>
@@ -418,9 +418,9 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                 {!proofPreview ? (
                   <label
                     htmlFor="reservation-deposit-proof-file"
-                    className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-dashed border-[#145d3e] hover:border-[#00e676] bg-[#031d13] cursor-pointer text-white/80"
+                    className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-dashed border-[#3d301c] hover:border-[#eab308] bg-[#100d09] cursor-pointer text-white/80"
                   >
-                    <Upload className="w-4 h-4 text-[#00e676]" />
+                    <Upload className="w-4 h-4 text-[#eab308]" />
                     <span>Upload Deposit Receipt Screenshot</span>
                   </label>
                 ) : (
@@ -428,7 +428,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                     <img
                       src={proofPreview}
                       alt="Deposit proof"
-                      className="w-full max-h-32 object-cover rounded-xl border border-[#00e676]"
+                      className="w-full max-h-32 object-cover rounded-xl border border-[#eab308]"
                     />
                     <button
                       type="button"
@@ -449,7 +449,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
             <Button
               type="submit"
               disabled={isSubmitting || !selectedTime}
-              className="w-full py-3 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-extrabold rounded-xl cursor-pointer"
+              className="w-full py-3 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-extrabold rounded-xl cursor-pointer"
             >
               {isSubmitting ? (
                 <>
@@ -471,29 +471,29 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                 placeholder="Enter Confirmation Code (e.g. RES-A1B2C3)"
                 value={lookupCode}
                 onChange={(e) => setLookupCode(e.target.value.toUpperCase())}
-                className="flex-1 px-3 py-2.5 rounded-xl bg-[#031d13] border border-[#145d3e] text-white font-mono uppercase focus:border-[#00e676] focus:outline-none"
+                className="flex-1 px-3 py-2.5 rounded-xl bg-[#100d09] border border-[#3d301c] text-white font-mono uppercase focus:border-[#eab308] focus:outline-none"
               />
               <Button
                 type="submit"
                 disabled={isLookingUp}
-                className="bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold px-4 rounded-xl cursor-pointer"
+                className="bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold px-4 rounded-xl cursor-pointer"
               >
                 {isLookingUp ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
               </Button>
             </form>
 
             {lookupResult && (
-              <div className="p-4 rounded-2xl bg-[#083a26] border border-[#145d3e] space-y-2.5">
+              <div className="p-4 rounded-2xl bg-[#1c1812] border border-[#3d301c] space-y-2.5">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <span className="font-mono font-extrabold text-sm text-[#00e676]">
+                  <span className="font-mono font-extrabold text-sm text-[#eab308]">
                     {lookupResult.confirmationCode}
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#00e676]/20 text-[#00e676] border border-[#00e676]/40">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#eab308]/20 text-[#eab308] border border-[#eab308]/40">
                       {lookupResult.status}
                     </span>
                     {lookupResult.depositStatus && lookupResult.depositStatus !== 'NONE' && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#031d13] text-white border border-[#145d3e]">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#100d09] text-white border border-[#3d301c]">
                         Deposit: {lookupResult.depositStatus.replace('_', ' ')}
                       </span>
                     )}
@@ -511,26 +511,26 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                   </p>
                 )}
                 {Number(lookupResult.depositAmount) > 0 && (
-                  <p className="text-[#00e676] font-semibold">
+                  <p className="text-[#eab308] font-semibold">
                     Pre-paid Deposit: {Number(lookupResult.depositAmount).toFixed(2)} ETB (credited on bill)
                   </p>
                 )}
                 {lookupResult.tableNumber && (
-                  <p className="text-[#00e676] font-bold">Assigned Table: {lookupResult.tableNumber}</p>
+                  <p className="text-[#eab308] font-bold">Assigned Table: {lookupResult.tableNumber}</p>
                 )}
                 {lookupResult.branch?.name && (
                   <p className="text-white/60 flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5" /> {lookupResult.branch.name}
                   </p>
                 )}
-                <div className="pt-2 border-t border-[#145d3e] text-[11px] text-white/75 flex items-center justify-between gap-2">
+                <div className="pt-2 border-t border-[#3d301c] text-[11px] text-white/75 flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1">
                     <AlertTriangle className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     Running late or need changes? Call restaurant:
                   </span>
                   <a
                     href={`tel:${lookupResult.branch?.phone || branchInfo.phone || '0965324292'}`}
-                    className="font-bold text-[#00e676] hover:underline shrink-0"
+                    className="font-bold text-[#eab308] hover:underline shrink-0"
                   >
                     {lookupResult.branch?.phone || branchInfo.phone || '0965324292'}
                   </a>
@@ -542,7 +542,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
 
         {tab === 'CONFIRMED' && confirmedReservation && (
           <div className="text-center py-4 space-y-4">
-            <div className="w-16 h-16 rounded-full bg-[#00e676]/20 border border-[#00e676]/50 flex items-center justify-center mx-auto text-[#00e676]">
+            <div className="w-16 h-16 rounded-full bg-[#eab308]/20 border border-[#eab308]/50 flex items-center justify-center mx-auto text-[#eab308]">
               <CheckCircle2 className="w-9 h-9" />
             </div>
             <div>
@@ -557,9 +557,9 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                   : 'Our host/cashier is verifying your deposit proof and will assign your table shortly.'}
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-[#083a26] border border-[#145d3e] space-y-1.5">
+            <div className="p-4 rounded-2xl bg-[#1c1812] border border-[#3d301c] space-y-1.5">
               <p className="text-[11px] uppercase tracking-wider text-white/60">Confirmation Code</p>
-              <p className="text-2xl font-mono font-extrabold text-[#00e676]">
+              <p className="text-2xl font-mono font-extrabold text-[#eab308]">
                 {confirmedReservation.confirmationCode}
               </p>
               <p className="text-xs text-white/80">
@@ -572,7 +572,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                   {format(new Date(confirmedReservation.graceExpiresAt), 'h:mm a')}
                 </p>
               )}
-              <p className="text-[11px] text-[#00e676] font-semibold">
+              <p className="text-[11px] text-[#eab308] font-semibold">
                 Deposit: {Number(confirmedReservation.depositAmount || depositAmount).toFixed(2)} ETB (
                 {String(confirmedReservation.depositStatus || 'PENDING_VERIFICATION').replace('_', ' ')})
               </p>
@@ -581,7 +581,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
               Need to change plans? Self-cancellation is disabled — please call{' '}
               <a
                 href={`tel:${confirmedReservation.branch?.phone || branchInfo.phone || '0965324292'}`}
-                className="text-[#00e676] font-bold hover:underline"
+                className="text-[#eab308] font-bold hover:underline"
               >
                 {confirmedReservation.branch?.phone || branchInfo.phone || '0965324292'}
               </a>
@@ -590,7 +590,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
             <Button
               type="button"
               onClick={resetAndClose}
-              className="w-full bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold rounded-xl cursor-pointer"
+              className="w-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-xl cursor-pointer"
             >
               Done
             </Button>

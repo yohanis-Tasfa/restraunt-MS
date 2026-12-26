@@ -20,10 +20,10 @@ export function OrderReceiptQuickModal({ order, onClose }: OrderReceiptQuickModa
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="print-slip bg-white dark:bg-[#091a13] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#143225] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        <div className="p-4 bg-gray-900 dark:bg-[#04120b] text-white flex items-center justify-between">
+      <div className="print-slip bg-white dark:bg-[#14110d] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="p-4 bg-gray-900 dark:bg-[#0b0a08] text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <FileText className="w-5 h-5 text-emerald-400" />
+            <FileText className="w-5 h-5 text-[#eab308]" />
             <div>
               <h3 className="font-mono font-bold text-sm">Receipt #{order.orderNumber}</h3>
               <p className="text-[11px] text-gray-400">
@@ -33,14 +33,14 @@ export function OrderReceiptQuickModal({ order, onClose }: OrderReceiptQuickModa
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 dark:hover:bg-[#12281d] transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 dark:hover:bg-[#262016] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="flex justify-between items-center text-xs pb-3 border-b border-gray-100 dark:border-[#143225]">
+          <div className="flex justify-between items-center text-xs pb-3 border-b border-gray-100 dark:border-[#332a1b]">
             <div>
               <span className="text-gray-400">Channel:</span>{' '}
               <strong className="text-gray-800 dark:text-gray-200 font-bold">{order.type}</strong>
@@ -71,7 +71,7 @@ export function OrderReceiptQuickModal({ order, onClose }: OrderReceiptQuickModa
             ))}
           </div>
 
-          <div className="pt-3 border-t border-gray-200 dark:border-[#143225] space-y-1.5 text-xs">
+          <div className="pt-3 border-t border-gray-200 dark:border-[#332a1b] space-y-1.5 text-xs">
             <div className="flex justify-between text-gray-600 dark:text-gray-400">
               <span>Subtotal:</span>
               <span className="font-mono text-gray-800 dark:text-gray-200 font-medium">
@@ -90,9 +90,9 @@ export function OrderReceiptQuickModal({ order, onClose }: OrderReceiptQuickModa
                 Br {order.serviceCharge.toFixed(2)}
               </span>
             </div>
-            <div className="flex justify-between text-sm font-black text-gray-900 dark:text-white pt-2 border-t border-gray-100 dark:border-[#143225]">
+            <div className="flex justify-between text-sm font-black text-gray-900 dark:text-white pt-2 border-t border-gray-100 dark:border-[#332a1b]">
               <span>Total Amount:</span>
-              <span className="font-mono text-emerald-700 dark:text-[#00e676]">
+              <span className="font-mono text-amber-700 dark:text-[#eab308]">
                 Br {order.total.toFixed(2)}
               </span>
             </div>
@@ -100,7 +100,7 @@ export function OrderReceiptQuickModal({ order, onClose }: OrderReceiptQuickModa
               <span>Payment Method:</span>
               <Badge
                 variant="outline"
-                className="font-bold text-gray-700 dark:text-gray-300 dark:border-[#143225]"
+                className="font-bold text-gray-700 dark:text-gray-300 dark:border-[#332a1b]"
               >
                 {order.paymentMethod}
               </Badge>
@@ -108,12 +108,12 @@ export function OrderReceiptQuickModal({ order, onClose }: OrderReceiptQuickModa
           </div>
         </div>
 
-        <div className="no-print p-4 bg-gray-50 dark:bg-[#07150f] border-t border-gray-200 dark:border-[#143225] flex items-center justify-end gap-2">
+        <div className="no-print p-4 bg-gray-50 dark:bg-[#100d09] border-t border-gray-200 dark:border-[#332a1b] flex items-center justify-end gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="text-xs font-semibold dark:border-[#143225] dark:text-gray-200 dark:hover:bg-[#12281d] cursor-pointer"
+            className="text-xs font-semibold dark:border-[#332a1b] dark:text-gray-200 dark:hover:bg-[#262016] cursor-pointer"
           >
             Close
           </Button>
@@ -123,7 +123,7 @@ export function OrderReceiptQuickModal({ order, onClose }: OrderReceiptQuickModa
               window.print();
               onClose();
             }}
-            className="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 cursor-pointer shadow-sm"
+            className="text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white gap-1.5 cursor-pointer shadow-sm"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print Receipt</span>
@@ -153,7 +153,7 @@ export function QuickPurchaseRequisitionModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#091a13] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#143225] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white dark:bg-[#14110d] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div className="p-4 bg-amber-600 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Package className="w-5 h-5 text-amber-200" />
@@ -170,7 +170,7 @@ export function QuickPurchaseRequisitionModal({
         <div className="p-5 space-y-4">
           {poSubmitted ? (
             <div className="py-6 text-center space-y-2">
-              <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-[#00e676] flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <h4 className="font-bold text-gray-900 dark:text-white">Purchase Order Sent!</h4>
@@ -185,7 +185,7 @@ export function QuickPurchaseRequisitionModal({
                 threshold:
               </p>
 
-              <div className="space-y-1.5 bg-gray-50 dark:bg-[#07150f] p-3 rounded-lg border border-gray-200 dark:border-[#143225] text-xs">
+              <div className="space-y-1.5 bg-gray-50 dark:bg-[#100d09] p-3 rounded-lg border border-gray-200 dark:border-[#332a1b] text-xs">
                 {lowStockItems.map((item, idx) => (
                   <div key={idx} className="flex justify-between py-0.5">
                     <span className="font-medium text-gray-800 dark:text-gray-200">{item.name}</span>
@@ -206,12 +206,12 @@ export function QuickPurchaseRequisitionModal({
           )}
         </div>
 
-        <div className="p-4 bg-gray-50 dark:bg-[#07150f] border-t border-gray-200 dark:border-[#143225] flex items-center justify-end gap-2">
+        <div className="p-4 bg-gray-50 dark:bg-[#100d09] border-t border-gray-200 dark:border-[#332a1b] flex items-center justify-end gap-2">
           {poSubmitted ? (
             <Button
               size="sm"
               onClick={onClose}
-              className="text-xs font-bold bg-gray-900 dark:bg-[#123627] text-white dark:text-[#00e676] cursor-pointer"
+              className="text-xs font-bold bg-gray-900 dark:bg-[#eab308] text-white dark:text-[#1a1203] cursor-pointer"
             >
               Done
             </Button>
@@ -221,7 +221,7 @@ export function QuickPurchaseRequisitionModal({
                 variant="outline"
                 size="sm"
                 onClick={onClose}
-                className="text-xs font-semibold dark:border-[#143225] dark:text-gray-200 dark:hover:bg-[#12281d] cursor-pointer"
+                className="text-xs font-semibold dark:border-[#332a1b] dark:text-gray-200 dark:hover:bg-[#262016] cursor-pointer"
               >
                 Cancel
               </Button>

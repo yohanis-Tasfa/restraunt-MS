@@ -1,11 +1,23 @@
-import { useState, useEffect, useRef } from 'react';
-import { ArrowRight, Star, TrendingUp, ChevronLeft, ChevronRight, Search, X, Filter, ChevronDown, Utensils, ExternalLink } from 'lucide-react';
-import { menuApi } from '../../api/menu';
-import { Link } from 'react-router-dom';
-import MenuItemModal from './MenuItemModal';
-import FloatingCart, { type CartItem } from './FloatingCart';
-import LandingOrderModal from './LandingOrderModal';
-import toast from 'react-hot-toast';
+import { useState, useEffect, useRef } from "react";
+import {
+  ArrowRight,
+  Star,
+  TrendingUp,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  X,
+  Filter,
+  ChevronDown,
+  Utensils,
+  ExternalLink,
+} from "lucide-react";
+import { menuApi } from "../../api/menu";
+import { Link } from "react-router-dom";
+import MenuItemModal from "./MenuItemModal";
+import FloatingCart, { type CartItem } from "./FloatingCart";
+import LandingOrderModal from "./LandingOrderModal";
+import toast from "react-hot-toast";
 
 // Simple UUID generator
 const generateId = () => {
@@ -48,8 +60,8 @@ export default function MenuPreviewSection() {
   const [filteredItems, setFilteredItems] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   // Slide & scroll states
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -77,17 +89,20 @@ export default function MenuPreviewSection() {
     let filtered = allItems;
 
     // Filter by category
-    if (selectedCategory !== 'all') {
-      filtered = filtered.filter(item => item.category?.id === selectedCategory);
+    if (selectedCategory !== "all") {
+      filtered = filtered.filter(
+        (item) => item.category?.id === selectedCategory,
+      );
     }
 
     // Filter by search query
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(item =>
-        item.name.toLowerCase().includes(query) ||
-        item.description?.toLowerCase().includes(query) ||
-        item.category?.name.toLowerCase().includes(query)
+      filtered = filtered.filter(
+        (item) =>
+          item.name.toLowerCase().includes(query) ||
+          item.description?.toLowerCase().includes(query) ||
+          item.category?.name.toLowerCase().includes(query),
       );
     }
 
@@ -99,7 +114,7 @@ export default function MenuPreviewSection() {
       const cats = await menuApi.getCategories();
       setCategories(Array.isArray(cats) ? cats : []);
     } catch (error) {
-      console.error('Failed to fetch categories:', error);
+      console.error("Failed to fetch categories:", error);
     }
   };
 
@@ -109,7 +124,7 @@ export default function MenuPreviewSection() {
       const items = await menuApi.getMenuItems({ isAvailable: true });
       setAllItems(Array.isArray(items) ? items : []);
     } catch (error) {
-      console.error('Failed to fetch menu items:', error);
+      console.error("Failed to fetch menu items:", error);
       setAllItems([]);
     } finally {
       setIsLoading(false);
@@ -124,13 +139,13 @@ export default function MenuPreviewSection() {
   const totalSlides = Math.max(1, slides.length);
 
   // Horizontal scroll buttons
-  const scroll = (direction: 'left' | 'right') => {
+  const scroll = (direction: "left" | "right") => {
     if (scrollContainerRef.current) {
       const container = scrollContainerRef.current;
       const scrollAmount = container.clientWidth;
       container.scrollBy({
-        left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth',
+        left: direction === "left" ? -scrollAmount : scrollAmount,
+        behavior: "smooth",
       });
     }
   };
@@ -142,7 +157,7 @@ export default function MenuPreviewSection() {
       const container = scrollContainerRef.current;
       container.scrollTo({
         left: slideIndex * container.clientWidth,
-        behavior: 'smooth',
+        behavior: "smooth",
       });
     }
   };
@@ -157,7 +172,7 @@ export default function MenuPreviewSection() {
     if (clientWidth > 0 && totalSlides > 1) {
       const newSlide = Math.min(
         totalSlides - 1,
-        Math.max(0, Math.round(scrollLeft / clientWidth))
+        Math.max(0, Math.round(scrollLeft / clientWidth)),
       );
       if (newSlide !== currentSlide) {
         setCurrentSlide(newSlide);
@@ -210,10 +225,11 @@ export default function MenuPreviewSection() {
     quantity: number,
     selectedVariant?: MenuVariant,
     selectedAddons?: MenuAddon[],
-    notes?: string
+    notes?: string,
   ) => {
     const basePrice = selectedVariant ? selectedVariant.price : item.price;
-    const addonsPrice = selectedAddons?.reduce((sum, addon) => sum + addon.price, 0) || 0;
+    const addonsPrice =
+      selectedAddons?.reduce((sum, addon) => sum + addon.price, 0) || 0;
     const itemPrice = basePrice + addonsPrice;
     const subtotal = itemPrice * quantity;
 
@@ -226,9 +242,17 @@ export default function MenuPreviewSection() {
       image: item.image,
       category: item.category,
       variant: selectedVariant
-        ? { id: selectedVariant.id, name: selectedVariant.name, price: selectedVariant.price }
+        ? {
+            id: selectedVariant.id,
+            name: selectedVariant.name,
+            price: selectedVariant.price,
+          }
         : undefined,
-      addons: selectedAddons?.map((addon) => ({ id: addon.id, name: addon.name, price: addon.price })),
+      addons: selectedAddons?.map((addon) => ({
+        id: addon.id,
+        name: addon.name,
+        price: addon.price,
+      })),
       notes,
       subtotal,
     };
@@ -247,8 +271,8 @@ export default function MenuPreviewSection() {
       cart.map((item) =>
         item.id === itemId
           ? { ...item, quantity, subtotal: item.price * quantity }
-          : item
-      )
+          : item,
+      ),
     );
   };
 
@@ -258,7 +282,7 @@ export default function MenuPreviewSection() {
 
   const handleProceedToOrder = () => {
     if (cart.length === 0) {
-      toast.error('Your cart is empty. Please add dishes first.');
+      toast.error("Your cart is empty. Please add dishes first.");
       return;
     }
     setIsOrderModalOpen(true);
@@ -269,10 +293,13 @@ export default function MenuPreviewSection() {
   };
 
   return (
-    <section id="menu" className="py-12 sm:py-16 scroll-mt-20 relative overflow-hidden bg-base-200 text-base-content border-t border-base-300 dark:border-[#12281d]">
+    <section
+      id="menu"
+      className="py-12 sm:py-16 scroll-mt-20 relative overflow-hidden bg-base-200 text-base-content border-t border-base-300 dark:border-[#332a1b]"
+    >
       {/* Decorative Background Elements */}
       <div className="absolute inset-0 opacity-5 pointer-events-none">
-        <div className="absolute top-40 right-20 w-96 h-96 bg-green-500 rounded-full blur-3xl" />
+        <div className="absolute top-40 right-20 w-96 h-96 bg-amber-500 rounded-full blur-3xl" />
         <div className="absolute bottom-40 left-20 w-72 h-72 bg-yellow-500 rounded-full blur-3xl" />
       </div>
 
@@ -282,7 +309,9 @@ export default function MenuPreviewSection() {
           {/* Main Title: Our Menu */}
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif italic font-black tracking-tight drop-shadow-sm dark:drop-shadow-2xl">
             <span className="text-base-content">Our </span>
-            <span className="text-[#00c853] dark:text-[#00e676] drop-shadow-[0_0_30px_rgba(0,230,118,0.4)]">Menu</span>
+            <span className="text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_30px_rgba(234,179,8,0.35)]">
+              Menu
+            </span>
           </h2>
 
           {/* Subtitle */}
@@ -290,16 +319,26 @@ export default function MenuPreviewSection() {
             Delicious food, made with love
           </p>
 
-          {/* Elegant Green Curved Accent Line */}
+          {/* Elegant Gold Curved Accent Line */}
           <div className="flex justify-center pt-0.5">
-            <svg className="w-48 sm:w-60 h-3 text-[#00e676] overflow-visible" viewBox="0 0 200 12" fill="none">
+            <svg
+              className="w-48 sm:w-60 h-3 text-[#eab308] overflow-visible"
+              viewBox="0 0 200 12"
+              fill="none"
+            >
               <defs>
-                <linearGradient id="menuWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#00e676" stopOpacity="0" />
-                  <stop offset="25%" stopColor="#00e676" stopOpacity="1" />
-                  <stop offset="50%" stopColor="#69f0ae" stopOpacity="1" />
-                  <stop offset="75%" stopColor="#00e676" stopOpacity="1" />
-                  <stop offset="100%" stopColor="#00e676" stopOpacity="0" />
+                <linearGradient
+                  id="menuWaveGrad"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="0%"
+                >
+                  <stop offset="0%" stopColor="#eab308" stopOpacity="0" />
+                  <stop offset="25%" stopColor="#eab308" stopOpacity="1" />
+                  <stop offset="50%" stopColor="#fde68a" stopOpacity="1" />
+                  <stop offset="75%" stopColor="#eab308" stopOpacity="1" />
+                  <stop offset="100%" stopColor="#eab308" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <path
@@ -307,7 +346,7 @@ export default function MenuPreviewSection() {
                 stroke="url(#menuWaveGrad)"
                 strokeWidth="2.5"
                 strokeLinecap="round"
-                className="filter drop-shadow-[0_0_8px_rgba(0,230,118,0.8)]"
+                className="filter drop-shadow-[0_0_8px_rgba(234,179,8,0.8)]"
               />
             </svg>
           </div>
@@ -324,11 +363,11 @@ export default function MenuPreviewSection() {
                 placeholder="Search by dish name, ingredients..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 bg-base-100 border border-base-300 dark:border-[#1b3d2e] focus:border-[#00e676] text-base-content placeholder-gray-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00e676]/25 transition shadow-sm text-sm"
+                className="w-full pl-10 pr-10 py-2.5 bg-base-100 border border-base-300 dark:border-[#3d301c] focus:border-[#eab308] text-base-content placeholder-gray-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm"
               />
               {searchQuery && (
                 <button
-                  onClick={() => setSearchQuery('')}
+                  onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-gray-400 hover:text-base-content rounded-full transition-colors cursor-pointer"
                 >
@@ -339,29 +378,33 @@ export default function MenuPreviewSection() {
 
             {/* Category Filter Dropdown */}
             <div className="relative w-full sm:w-56 flex-shrink-0">
-              <Filter className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#00c853] dark:text-[#00e676] pointer-events-none" />
+              <Filter className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-amber-700 dark:text-[#eab308] pointer-events-none" />
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 aria-label="Filter dishes by category"
-                className="w-full appearance-none pl-10 pr-9 py-2.5 bg-base-100 border border-base-300 dark:border-[#1b3d2e] focus:border-[#00e676] text-base-content font-medium rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00e676]/25 transition shadow-sm text-sm cursor-pointer"
+                className="w-full appearance-none pl-10 pr-9 py-2.5 bg-base-100 border border-base-300 dark:border-[#3d301c] focus:border-[#eab308] text-base-content font-medium rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm cursor-pointer"
               >
                 <option value="all">All Categories</option>
-                {(Array.isArray(categories) ? categories : []).map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
+                {(Array.isArray(categories) ? categories : []).map(
+                  (category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ),
+                )}
               </select>
               <ChevronDown className="absolute right-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
             </div>
           </div>
 
           <div className="flex items-center justify-center gap-3 text-xs text-base-content/70 flex-wrap">
-            <span>Seated inside? Use your table QR or 4-digit Table PIN at checkout.</span>
+            <span>
+              Seated inside? Use your table QR or 4-digit Table PIN at checkout.
+            </span>
             <Link
               to="/track"
-              className="inline-flex items-center gap-1 font-bold text-[#00c853] dark:text-[#00e676] hover:underline"
+              className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-[#eab308] hover:underline"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               Track Pre-Paid Online Order
@@ -373,7 +416,10 @@ export default function MenuPreviewSection() {
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-max items-start content-start gap-4 sm:gap-5">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-              <div key={i} className="rounded-2xl p-3.5 bg-base-100 border border-base-300 dark:border-[#1b3d2e] animate-pulse space-y-2.5">
+              <div
+                key={i}
+                className="rounded-2xl p-3.5 bg-base-100 border border-base-300 dark:border-[#3d301c] animate-pulse space-y-2.5"
+              >
                 <div className="w-full h-36 sm:h-40 rounded-xl bg-base-200" />
                 <div className="h-5 rounded w-3/4 bg-base-200" />
                 <div className="h-4 rounded w-1/2 bg-base-200" />
@@ -397,10 +443,10 @@ export default function MenuPreviewSection() {
             {totalSlides > 1 && (
               <button
                 type="button"
-                onClick={() => scroll('left')}
+                onClick={() => scroll("left")}
                 disabled={!canScrollLeft}
                 aria-label="Previous slide"
-                className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#091712]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#032314] hover:bg-[#00e676] hover:border-[#00e676] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
+                className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#14110d]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -410,10 +456,10 @@ export default function MenuPreviewSection() {
             {totalSlides > 1 && (
               <button
                 type="button"
-                onClick={() => scroll('right')}
+                onClick={() => scroll("right")}
                 disabled={!canScrollRight}
                 aria-label="Next slide"
-                className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#091712]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#032314] hover:bg-[#00e676] hover:border-[#00e676] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
+                className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#14110d]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -437,7 +483,7 @@ export default function MenuPreviewSection() {
                   {slideItems.map((item) => (
                     <div
                       key={item.id}
-                      className="group relative rounded-xl sm:rounded-2xl overflow-hidden bg-base-100 border border-base-300 dark:border-[#1b3d2e] hover:border-[#00e676]/70 transition-all duration-200 hover:-translate-y-1 shadow-sm hover:shadow-lg dark:shadow-none hover:dark:shadow-[0_12px_24px_-4px_rgba(0,230,118,0.25)] flex flex-col h-auto"
+                      className="group relative rounded-xl sm:rounded-2xl overflow-hidden bg-base-100 border border-base-300 dark:border-[#3d301c] hover:border-[#eab308]/70 transition-all duration-200 hover:-translate-y-1 shadow-sm hover:shadow-lg dark:shadow-none hover:dark:shadow-[0_12px_24px_-4px_rgba(234,179,8,0.25)] flex flex-col h-auto"
                     >
                       {/* Image */}
                       <div className="relative h-28 xs:h-32 sm:h-40 md:h-44 overflow-hidden">
@@ -449,11 +495,11 @@ export default function MenuPreviewSection() {
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
                           />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-[#00e676]/20 to-gray-200 dark:to-black/60 flex items-center justify-center text-gray-400 dark:text-gray-600">
+                          <div className="w-full h-full bg-gradient-to-br from-[#eab308]/20 to-gray-200 dark:to-black/60 flex items-center justify-center text-gray-400 dark:text-gray-600">
                             <Utensils className="w-8 h-8 sm:w-10 sm:h-10" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 dark:from-[#091712] via-transparent to-transparent opacity-60 pointer-events-none" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 dark:from-[#14110d] via-transparent to-transparent opacity-60 pointer-events-none" />
 
                         {/* Category Badge */}
                         {item.category && (
@@ -464,7 +510,7 @@ export default function MenuPreviewSection() {
                           </div>
                         )}
                         {/* Popular Badge */}
-                        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 px-1.5 sm:px-2.5 py-0.5 bg-[#00e676] text-[#032314] rounded-full font-bold text-[9px] sm:text-[11px] flex items-center gap-1 shadow-md">
+                        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 px-1.5 sm:px-2.5 py-0.5 bg-[#eab308] text-[#1a1203] rounded-full font-bold text-[9px] sm:text-[11px] flex items-center gap-1 shadow-md">
                           <TrendingUp className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                           <span className="hidden xs:inline">Popular</span>
                         </div>
@@ -474,7 +520,7 @@ export default function MenuPreviewSection() {
                       <div className="p-2 sm:p-3.5 space-y-1.5 sm:space-y-2">
                         {/* Title */}
                         <h3
-                          className="text-xs sm:text-base md:text-lg font-bold text-base-content group-hover:text-[#00c853] dark:group-hover:text-[#00e676] transition-colors duration-200 line-clamp-1"
+                          className="text-xs sm:text-base md:text-lg font-bold text-base-content group-hover:text-amber-700 dark:group-hover:text-[#eab308] transition-colors duration-200 line-clamp-1"
                           title={item.name}
                         >
                           {item.name}
@@ -482,19 +528,21 @@ export default function MenuPreviewSection() {
 
                         {/* Price & Rating */}
                         <div className="flex items-center justify-between">
-                          <span className="text-xs sm:text-base md:text-lg font-extrabold text-[#00a844] dark:text-[#00e676] leading-none">
+                          <span className="text-xs sm:text-base md:text-lg font-extrabold text-amber-700 dark:text-[#eab308] leading-none">
                             {formatPrice(item.price)}
                           </span>
                           <div className="flex items-center gap-1 px-1.5 sm:px-2 py-0.5 bg-yellow-500/10 rounded-full border border-yellow-500/30">
                             <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-yellow-500 fill-yellow-400" />
-                            <span className="text-[10px] sm:text-[11px] font-bold text-yellow-600 dark:text-yellow-400">4.8</span>
+                            <span className="text-[10px] sm:text-[11px] font-bold text-yellow-700 dark:text-yellow-400">
+                              4.8
+                            </span>
                           </div>
                         </div>
 
                         {/* Order Button */}
                         <button
                           onClick={() => handleAddToOrder(item)}
-                          className="w-full py-1.5 sm:py-2.5 px-2 sm:px-3 bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold text-xs sm:text-sm rounded-lg sm:rounded-xl transition-all duration-200 flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer shadow-sm hover:shadow-[0_0_16px_rgba(0,230,118,0.4)] active:scale-[0.98]"
+                          className="w-full py-1.5 sm:py-2.5 px-2 sm:px-3 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold text-xs sm:text-sm rounded-lg sm:rounded-xl transition-all duration-200 flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer shadow-sm hover:shadow-[0_0_16px_rgba(234,179,8,0.4)] active:scale-[0.98]"
                         >
                           <span className="hidden xs:inline">Add to Order</span>
                           <span className="xs:hidden">Add</span>
@@ -516,10 +564,11 @@ export default function MenuPreviewSection() {
                     type="button"
                     onClick={() => goToSlide(index)}
                     aria-label={`Go to slide ${index + 1}`}
-                    className={`transition-all duration-300 cursor-pointer ${currentSlide === index
-                      ? 'w-7 h-2 rounded-full bg-[#00e676] shadow-[0_0_10px_#00e676]'
-                      : 'w-2 h-2 rounded-full bg-base-300 dark:bg-white/25 hover:bg-[#00e676]/60'
-                      }`}
+                    className={`transition-all duration-300 cursor-pointer ${
+                      currentSlide === index
+                        ? "w-7 h-2 rounded-full bg-[#eab308] shadow-[0_0_10px_#eab308]"
+                        : "w-2 h-2 rounded-full bg-base-300 dark:bg-white/25 hover:bg-[#eab308]/60"
+                    }`}
                   />
                 ))}
               </div>

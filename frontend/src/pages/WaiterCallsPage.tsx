@@ -381,19 +381,19 @@ export default function WaiterCallsPage() {
       {/* ========================================================================= */}
       {/* PAGE HEADER                                                               */}
       {/* ========================================================================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 bg-white dark:bg-[#091a13] p-3.5 sm:p-5 rounded-2xl border border-gray-200/80 dark:border-[#143225] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 bg-white dark:bg-[#14110d] p-3.5 sm:p-5 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-base sm:text-xl font-bold text-gray-900 dark:text-white">
               Waiter Calls
             </h1>
             {isConnected ? (
-              <Badge className="bg-emerald-50 dark:bg-[#071a12] text-emerald-700 dark:text-[#00e676] border-emerald-200/80 dark:border-[#143225] text-[10px] sm:text-[11px] font-semibold gap-1.5 py-0.5">
+              <Badge className="bg-emerald-50 dark:bg-[#1c1812] text-emerald-700 dark:text-emerald-400 border-emerald-200/80 dark:border-[#332a1b] text-[10px] sm:text-[11px] font-semibold gap-1.5 py-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Live Connected
               </Badge>
             ) : (
-              <Badge variant="outline" className="text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400 dark:border-[#143225] gap-1 py-0.5">
+              <Badge variant="outline" className="text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400 dark:border-[#332a1b] gap-1 py-0.5">
                 <Wifi className="w-3 h-3" />
                 Connecting...
               </Badge>
@@ -408,7 +408,7 @@ export default function WaiterCallsPage() {
           <Button
             size="sm"
             onClick={() => navigate('/admin/pos')}
-            className="text-xs font-semibold h-8 sm:h-9 gap-1.5 bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] shadow-xs cursor-pointer"
+            className="text-xs font-semibold h-8 sm:h-9 gap-1.5 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] shadow-xs cursor-pointer"
           >
             <ShoppingCart className="w-3.5 h-3.5" />
             POS Terminal
@@ -426,7 +426,7 @@ export default function WaiterCallsPage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             filterStatus === 'PENDING'
               ? 'bg-rose-50/80 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 ring-2 ring-rose-500/30'
-              : 'bg-white dark:bg-[#091a13] border-gray-200/80 dark:border-[#143225] hover:border-rose-300/80 hover:bg-rose-50/20 dark:hover:bg-rose-950/20'
+              : 'bg-white dark:bg-[#14110d] border-gray-200/80 dark:border-[#332a1b] hover:border-rose-300/80 hover:bg-rose-50/20 dark:hover:bg-rose-950/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -450,7 +450,7 @@ export default function WaiterCallsPage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             filterStatus === 'ACKNOWLEDGED'
               ? 'bg-blue-50/80 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800 ring-2 ring-blue-500/30'
-              : 'bg-white dark:bg-[#091a13] border-gray-200/80 dark:border-[#143225] hover:border-blue-300/80 hover:bg-blue-50/20 dark:hover:bg-blue-950/20'
+              : 'bg-white dark:bg-[#14110d] border-gray-200/80 dark:border-[#332a1b] hover:border-blue-300/80 hover:bg-blue-50/20 dark:hover:bg-blue-950/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -473,8 +473,8 @@ export default function WaiterCallsPage() {
           onClick={() => setFilterStatus('all')}
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             filterStatus === 'all'
-              ? 'bg-emerald-50/80 dark:bg-[#071a12] border-emerald-300 dark:border-emerald-700 ring-2 ring-emerald-500/30'
-              : 'bg-white dark:bg-[#091a13] border-gray-200/80 dark:border-[#143225] hover:border-emerald-300/80 hover:bg-emerald-50/20 dark:hover:bg-[#0c2219]'
+              ? 'bg-emerald-50/80 dark:bg-[#1c1812] border-emerald-300 dark:border-emerald-700 ring-2 ring-emerald-500/30'
+              : 'bg-white dark:bg-[#14110d] border-gray-200/80 dark:border-[#332a1b] hover:border-emerald-300/80 hover:bg-emerald-50/20 dark:hover:bg-[#1c1812]'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -487,7 +487,7 @@ export default function WaiterCallsPage() {
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/40" />
             )}
           </div>
-          <p className="text-lg sm:text-2xl font-bold text-emerald-700 dark:text-[#00e676] mt-1">
+          <p className="text-lg sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">
             {calls.length}
           </p>
         </div>
@@ -496,7 +496,7 @@ export default function WaiterCallsPage() {
       {/* ========================================================================= */}
       {/* RESTRUCTURED SEARCH & FILTER TOOLBAR                                      */}
       {/* ========================================================================= */}
-      <div className="bg-white dark:bg-[#091a13] p-3 sm:p-4 rounded-2xl border border-gray-200/80 dark:border-[#143225] shadow-xs space-y-3">
+      <div className="bg-white dark:bg-[#14110d] p-3 sm:p-4 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs space-y-3">
         {/* Row 1: Search Input (flex-1) + Request Type Dropdown side-by-side */}
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Search Table */}
@@ -506,13 +506,13 @@ export default function WaiterCallsPage() {
               placeholder="Search table # (e.g. 4, T-10)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-8 h-10 text-xs sm:text-sm bg-gray-50/80 dark:bg-[#071a12] border-gray-200 dark:border-[#143225] dark:text-white rounded-xl focus:bg-white dark:focus:bg-[#071a12] transition-colors"
+              className="pl-9 pr-8 h-10 text-xs sm:text-sm bg-gray-50/80 dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] dark:text-white rounded-xl focus:bg-white dark:focus:bg-[#1c1812] transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 rounded-full hover:bg-gray-200 dark:hover:bg-[#143225] transition-colors cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 rounded-full hover:bg-gray-200 dark:hover:bg-[#332a1b] transition-colors cursor-pointer"
                 title="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
@@ -523,13 +523,13 @@ export default function WaiterCallsPage() {
           {/* Request Type Select */}
           <div className="w-36 sm:w-48 shrink-0">
             <Select value={filterType} onValueChange={setFilterType}>
-              <SelectTrigger className="w-full h-10 text-xs font-semibold rounded-xl bg-gray-50/80 dark:bg-[#071a12] border-gray-200 dark:border-[#143225] text-gray-800 dark:text-gray-200 shadow-2xs">
+              <SelectTrigger className="w-full h-10 text-xs font-semibold rounded-xl bg-gray-50/80 dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] text-gray-800 dark:text-gray-200 shadow-2xs">
                 <div className="flex items-center gap-1.5 truncate">
                   <Filter className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 shrink-0" />
                   <SelectValue placeholder="All Types" />
                 </div>
               </SelectTrigger>
-              <SelectContent className="bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225] text-gray-900 dark:text-gray-100">
+              <SelectContent className="bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-gray-100">
                 <SelectItem value="all" className="text-xs font-medium">All Types</SelectItem>
                 <SelectItem value="ORDER_READY" className="text-xs font-medium">Ready to Order</SelectItem>
                 <SelectItem value="CANCEL_REQUEST" className="text-xs font-medium">Cancel Order</SelectItem>
@@ -541,15 +541,15 @@ export default function WaiterCallsPage() {
         </div>
 
         {/* Row 2: Status Pills (All, Pending, In Progress) */}
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-100 dark:border-[#143225]/60 flex-wrap">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-100 dark:border-[#332a1b]/60 flex-wrap">
           <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 no-scrollbar">
             <button
               type="button"
               onClick={() => setFilterStatus('all')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                 filterStatus === 'all'
-                  ? 'bg-gray-900 text-white dark:bg-[#00e676] dark:text-[#032314] shadow-xs'
-                  : 'bg-gray-100/90 dark:bg-[#071a12] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#0c2219]'
+                  ? 'bg-gray-900 text-white dark:bg-[#eab308] dark:text-[#1a1203] shadow-xs'
+                  : 'bg-gray-100/90 dark:bg-[#1c1812] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#1c1812]'
               }`}
             >
               All ({calls.length})
@@ -586,9 +586,9 @@ export default function WaiterCallsPage() {
       {/* CALLS GRID LIST                                                           */}
       {/* ========================================================================= */}
       {filteredCalls.length === 0 ? (
-        <Card className="border-gray-200/80 dark:border-[#143225] bg-white dark:bg-[#091a13] shadow-xs">
+        <Card className="border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#14110d] shadow-xs">
           <CardContent className="p-12 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-[#0c2219] border border-blue-200/80 dark:border-[#143225] flex items-center justify-center text-blue-600 dark:text-[#00e676] mx-auto mb-3 shadow-2xs">
+            <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-[#1c1812] border border-blue-200/80 dark:border-[#332a1b] flex items-center justify-center text-amber-600 dark:text-[#eab308] mx-auto mb-3 shadow-2xs">
               <Bell className="w-7 h-7" />
             </div>
             <h3 className="text-base font-bold text-gray-900 dark:text-white mb-1">
@@ -608,7 +608,7 @@ export default function WaiterCallsPage() {
                   setFilterType('all');
                   setSearchQuery('');
                 }}
-                className="mt-4 text-xs dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219]"
+                className="mt-4 text-xs dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
               >
                 Clear all filters
               </Button>

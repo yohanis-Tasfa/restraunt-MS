@@ -29,7 +29,7 @@ export function ThemeToggle({
       className={cn(
         'inline-flex items-center justify-center rounded-xl border cursor-pointer select-none',
         'bg-white/90 hover:bg-gray-100 text-gray-700 border-gray-200 shadow-2xs',
-        'dark:bg-[#0c2219] dark:hover:bg-[#12281d] dark:text-gray-200 dark:border-[#143225]',
+        'dark:bg-[#1c1812] dark:hover:bg-[#2a2216] dark:text-amber-100 dark:border-[#332a1b]',
         variant === 'pill'
           ? size === 'sm'
             ? 'h-8 px-2.5 gap-1.5 text-xs font-semibold'
@@ -47,7 +47,7 @@ export function ThemeToggle({
         </>
       ) : (
         <>
-          <Moon className={cn(size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4', 'text-emerald-700 shrink-0')} />
+          <Moon className={cn(size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4', 'text-amber-700 shrink-0')} />
           {variant === 'pill' && <span className="hidden xl:inline">Dark</span>}
         </>
       )}

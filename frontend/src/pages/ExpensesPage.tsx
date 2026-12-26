@@ -330,14 +330,14 @@ export default function ExpensesPage() {
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <Button
             variant="outline"
-            className="gap-2 dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219] cursor-pointer text-xs sm:text-sm h-8 sm:h-9"
+            className="gap-2 dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer text-xs sm:text-sm h-8 sm:h-9"
           >
             <Download className="w-4 h-4" />
             <span className="hidden sm:inline">Export</span>
           </Button>
           <Button
             onClick={() => setShowCreateModal(true)}
-            className="bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] font-bold gap-2 cursor-pointer shadow-xs text-xs sm:text-sm h-8 sm:h-9"
+            className="bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-bold gap-2 cursor-pointer shadow-xs text-xs sm:text-sm h-8 sm:h-9"
           >
             <Plus className="w-4 h-4" />
             Record expense
@@ -347,25 +347,25 @@ export default function ExpensesPage() {
 
       {/* Stats Cards - 2x2 Grid on Mobile */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6">
-        <div className="bg-white dark:bg-[#091a13] rounded-lg shadow-sm border border-gray-200 dark:border-[#143225] p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1 truncate">
             {dateFilter === 'month' ? 'Total this month' : 'Total all time'}
           </p>
-          <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-[#00e676] truncate">{formatCurrency(stats.totalAmount)}</p>
+          <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-[#eab308] truncate">{formatCurrency(stats.totalAmount)}</p>
         </div>
 
-        <div className="bg-white dark:bg-[#091a13] rounded-lg shadow-sm border border-gray-200 dark:border-[#143225] p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1 truncate">Unpaid</p>
           <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-red-400 truncate">{formatCurrency(stats.unpaidAmount)}</p>
           <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">{stats.unpaidCount} entries</p>
         </div>
 
-        <div className="bg-white dark:bg-[#091a13] rounded-lg shadow-sm border border-gray-200 dark:border-[#143225] p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1 truncate">Largest category</p>
           <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white truncate">{stats.largestCategory || '-'}</p>
         </div>
 
-        <div className="bg-white dark:bg-[#091a13] rounded-lg shadow-sm border border-gray-200 dark:border-[#143225] p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1 truncate">Expense ratio</p>
           <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white truncate">38%</p>
           <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">of revenue</p>
@@ -374,7 +374,7 @@ export default function ExpensesPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Chart Section */}
-        <div className="bg-white dark:bg-[#091a13] rounded-lg shadow-sm border border-gray-200 dark:border-[#143225] p-6">
+        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-6">
           <div className="flex items-center gap-2 mb-4">
             <PieChartIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">By category</h2>
@@ -423,9 +423,9 @@ export default function ExpensesPage() {
         </div>
 
         {/* Expenses List */}
-        <div className="lg:col-span-2 bg-white dark:bg-[#091a13] rounded-lg shadow-sm border border-gray-200 dark:border-[#143225]">
+        <div className="lg:col-span-2 bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b]">
           {/* Search and Filters */}
-          <div className="p-4 border-b border-gray-200 dark:border-[#143225]">
+          <div className="p-4 border-b border-gray-200 dark:border-[#332a1b]">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="flex-1 relative">
@@ -435,7 +435,7 @@ export default function ExpensesPage() {
                     placeholder="Search expenses..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
+                    className="w-full pl-10 pr-4 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
                   />
                 </div>
                 <div className="flex gap-2">
@@ -443,8 +443,8 @@ export default function ExpensesPage() {
                     onClick={() => setDateFilter('all')}
                     className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap cursor-pointer transition-colors ${
                       dateFilter === 'all'
-                        ? 'bg-green-600 text-white font-bold'
-                        : 'bg-gray-100 dark:bg-[#0c2219] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#12281d]'
+                        ? 'bg-amber-600 text-white font-bold'
+                        : 'bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#262016]'
                     }`}
                   >
                     All time
@@ -453,8 +453,8 @@ export default function ExpensesPage() {
                     onClick={() => setDateFilter('month')}
                     className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap cursor-pointer transition-colors ${
                       dateFilter === 'month'
-                        ? 'bg-green-600 text-white font-bold'
-                        : 'bg-gray-100 dark:bg-[#0c2219] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#12281d]'
+                        ? 'bg-amber-600 text-white font-bold'
+                        : 'bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#262016]'
                     }`}
                   >
                     This month
@@ -466,8 +466,8 @@ export default function ExpensesPage() {
                   onClick={() => setCategoryFilter('All')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                     categoryFilter === 'All'
-                      ? 'bg-emerald-600 text-white dark:bg-[#00e676] dark:text-[#032314] font-bold shadow-2xs'
-                      : 'bg-gray-100 dark:bg-[#0c2219] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#12281d]'
+                      ? 'bg-amber-600 text-white dark:bg-[#eab308] dark:text-[#1a1203] font-bold shadow-2xs'
+                      : 'bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#262016]'
                   }`}
                 >
                   All
@@ -478,8 +478,8 @@ export default function ExpensesPage() {
                     onClick={() => setCategoryFilter(category)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                       categoryFilter === category
-                        ? 'bg-emerald-600 text-white dark:bg-[#00e676] dark:text-[#032314] font-bold shadow-2xs'
-                        : 'bg-gray-100 dark:bg-[#0c2219] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#12281d]'
+                        ? 'bg-amber-600 text-white dark:bg-[#eab308] dark:text-[#1a1203] font-bold shadow-2xs'
+                        : 'bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#262016]'
                     }`}
                   >
                     {category}
@@ -492,7 +492,7 @@ export default function ExpensesPage() {
           {/* Expenses Table - Amount on Far Left */}
           <div className="w-full">
             <table className="w-full text-left">
-              <thead className="bg-gray-50 dark:bg-[#07150f] border-b border-gray-200 dark:border-[#143225]">
+              <thead className="bg-gray-50 dark:bg-[#100d09] border-b border-gray-200 dark:border-[#332a1b]">
                 <tr>
                   {/* Column 1: Amount (FAR LEFT for mobile view) */}
                   <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider w-[110px] sm:w-[140px]">
@@ -516,7 +516,7 @@ export default function ExpensesPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white dark:bg-[#091a13] divide-y divide-gray-200 dark:divide-[#143225] text-xs sm:text-sm">
+              <tbody className="bg-white dark:bg-[#14110d] divide-y divide-gray-200 dark:divide-[#332a1b] text-xs sm:text-sm">
                 {isLoading && expenses.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
@@ -531,10 +531,10 @@ export default function ExpensesPage() {
                   </tr>
                 ) : (
                   filteredExpenses.map((expense: Expense) => (
-                    <tr key={expense.id} className="hover:bg-gray-50 dark:hover:bg-[#0c2f21]/30 transition-colors">
+                    <tr key={expense.id} className="hover:bg-gray-50 dark:hover:bg-[#262016]/30 transition-colors">
                       {/* 1. Amount (FAR LEFT) */}
                       <td className="px-3 sm:px-4 py-3.5 whitespace-nowrap">
-                        <div className="font-extrabold text-gray-900 dark:text-[#00e676] text-xs sm:text-sm">
+                        <div className="font-extrabold text-gray-900 dark:text-[#eab308] text-xs sm:text-sm">
                           {formatCurrency(expense.amount)}
                         </div>
                         <div className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">
@@ -550,7 +550,7 @@ export default function ExpensesPage() {
                           </p>
                           <div className="flex flex-wrap items-center gap-1 mt-0.5">
                             {expense.reference?.startsWith('PO') && (
-                              <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-[#00e676] border border-emerald-200 dark:border-emerald-800/40">
+                              <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
                                 PO
                               </span>
                             )}
@@ -568,7 +568,7 @@ export default function ExpensesPage() {
 
                       {/* 3. Category */}
                       <td className="px-2 sm:px-4 py-3.5 whitespace-nowrap">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 dark:bg-[#071a12] text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-[#143225]">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-[#332a1b]">
                           {expense.category}
                         </span>
                       </td>
@@ -663,8 +663,8 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#091a13] rounded-2xl shadow-xl border border-gray-200 dark:border-[#143225] max-w-md w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-200 dark:border-[#143225] flex items-center justify-between">
+      <div className="bg-white dark:bg-[#14110d] rounded-2xl shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b border-gray-200 dark:border-[#332a1b] flex items-center justify-between">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Record Expense</h2>
           <button
             onClick={onClose}
@@ -683,11 +683,11 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
             <select
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
               required
             >
               {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat} className="text-gray-900 dark:text-white bg-white dark:bg-[#091a13]">
+                <option key={cat} value={cat} className="text-gray-900 dark:text-white bg-white dark:bg-[#14110d]">
                   {cat}
                 </option>
               ))}
@@ -705,7 +705,7 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
               min="0"
               value={formData.amount || ''}
               onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
               placeholder="0.00"
               required
             />
@@ -719,7 +719,7 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
               rows={3}
               placeholder="What was this expense for?"
             />
@@ -734,7 +734,7 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
               type="text"
               value={formData.reference}
               onChange={(e) => setFormData({ ...formData, reference: e.target.value })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
               placeholder="e.g., Invoice #123, Bank transfer, Cash"
             />
           </div>
@@ -748,7 +748,7 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
               type="date"
               value={formData.date}
               onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
               required
             />
           </div>
@@ -761,11 +761,11 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
             <select
               value={formData.status}
               onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
             >
-              <option value="PENDING" className="text-gray-900 dark:text-white bg-white dark:bg-[#091a13]">Pending</option>
-              <option value="APPROVED" className="text-gray-900 dark:text-white bg-white dark:bg-[#091a13]">Paid</option>
-              <option value="REJECTED" className="text-gray-900 dark:text-white bg-white dark:bg-[#091a13]">Rejected</option>
+              <option value="PENDING" className="text-gray-900 dark:text-white bg-white dark:bg-[#14110d]">Pending</option>
+              <option value="APPROVED" className="text-gray-900 dark:text-white bg-white dark:bg-[#14110d]">Paid</option>
+              <option value="REJECTED" className="text-gray-900 dark:text-white bg-white dark:bg-[#14110d]">Rejected</option>
             </select>
           </div>
 
@@ -775,14 +775,14 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
               type="button"
               variant="outline"
               onClick={onClose}
-              className="flex-1 dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219] cursor-pointer"
+              className="flex-1 dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
               disabled={createMutation.isPending}
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold cursor-pointer"
+              className="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer"
               disabled={createMutation.isPending}
             >
               {createMutation.isPending ? 'Saving...' : 'Record Expense'}

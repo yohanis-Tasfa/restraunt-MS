@@ -9,15 +9,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-green-600 text-white shadow hover:bg-green-700",
+        default: "bg-amber-600 text-white shadow hover:bg-amber-700",
         destructive: "bg-red-600 text-white shadow-sm hover:bg-red-700",
         outline:
-          "border border-gray-300 dark:border-[#143225] bg-white dark:bg-[#091a13] text-gray-700 dark:text-gray-200 shadow-sm hover:bg-gray-50 dark:hover:bg-[#12281d] hover:text-gray-900 dark:hover:text-white",
+          "border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#14110d] text-gray-700 dark:text-gray-200 shadow-sm hover:bg-gray-50 dark:hover:bg-[#1c1812] hover:text-gray-900 dark:hover:text-white",
         secondary:
-          "bg-gray-100 dark:bg-[#12281d] text-gray-900 dark:text-gray-100 shadow-sm hover:bg-gray-200 dark:hover:bg-[#1b3d2e]",
+          "bg-gray-100 dark:bg-[#1c1812] text-gray-900 dark:text-gray-100 shadow-sm hover:bg-gray-200 dark:hover:bg-[#2a2216]",
         ghost:
-          "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#12281d] hover:text-gray-900 dark:hover:text-white",
-        link: "text-green-600 dark:text-[#00e676] underline-offset-4 hover:underline",
+          "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1c1812] hover:text-gray-900 dark:hover:text-white",
+        link: "text-amber-600 dark:text-[#eab308] underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2",

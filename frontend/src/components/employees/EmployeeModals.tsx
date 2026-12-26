@@ -43,8 +43,8 @@ export function AddEmployeeModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#091a13] rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border dark:border-[#143225]">
-        <div className="sticky top-0 bg-white dark:bg-[#0c2219] border-b border-gray-200 dark:border-[#143225] px-6 py-4 flex items-center justify-between z-10">
+      <div className="bg-white dark:bg-[#14110d] rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border dark:border-[#332a1b]">
+        <div className="sticky top-0 bg-white dark:bg-[#1c1812] border-b border-gray-200 dark:border-[#332a1b] px-6 py-4 flex items-center justify-between z-10">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Add New Employee</h2>
           <button
             onClick={onClose}
@@ -69,7 +69,7 @@ export function AddEmployeeModal({
                 required
                 value={formData.firstName || ''}
                 onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
             <div>
@@ -81,7 +81,7 @@ export function AddEmployeeModal({
                 required
                 value={formData.lastName || ''}
                 onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
             <div>
@@ -93,7 +93,7 @@ export function AddEmployeeModal({
                 required
                 value={formData.email || ''}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
             <div>
@@ -104,7 +104,7 @@ export function AddEmployeeModal({
                 type="tel"
                 value={formData.phone || ''}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
 
@@ -122,7 +122,7 @@ export function AddEmployeeModal({
                 required
                 value={formData.username || ''}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
             <div>
@@ -134,7 +134,7 @@ export function AddEmployeeModal({
                 required
                 value={formData.password || ''}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
             <div>
@@ -145,13 +145,13 @@ export function AddEmployeeModal({
                 required
                 value={formData.roleId || ''}
                 onChange={(e) => setFormData({ ...formData, roleId: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               >
-                <option value="" className="dark:bg-[#091a13]">
+                <option value="" className="dark:bg-[#14110d]">
                   Select Role
                 </option>
                 {roles.map((role) => (
-                  <option key={role.id} value={role.id} className="dark:bg-[#091a13]">
+                  <option key={role.id} value={role.id} className="dark:bg-[#14110d]">
                     {role.name}
                   </option>
                 ))}
@@ -164,13 +164,13 @@ export function AddEmployeeModal({
               <select
                 value={formData.branchId || ''}
                 onChange={(e) => setFormData({ ...formData, branchId: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               >
-                <option value="" className="dark:bg-[#091a13]">
+                <option value="" className="dark:bg-[#14110d]">
                   Select Branch
                 </option>
                 {branches.map((branch) => (
-                  <option key={branch.id} value={branch.id} className="dark:bg-[#091a13]">
+                  <option key={branch.id} value={branch.id} className="dark:bg-[#14110d]">
                     {branch.name}
                   </option>
                 ))}
@@ -191,7 +191,7 @@ export function AddEmployeeModal({
                 required
                 value={formData.employeeCode || ''}
                 onChange={(e) => setFormData({ ...formData, employeeCode: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
             <div>
@@ -202,13 +202,13 @@ export function AddEmployeeModal({
                 required
                 value={formData.department || ''}
                 onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               >
-                <option value="" className="dark:bg-[#091a13]">
+                <option value="" className="dark:bg-[#14110d]">
                   Select Department
                 </option>
                 {departments.map((dept) => (
-                  <option key={dept} value={dept} className="dark:bg-[#091a13]">
+                  <option key={dept} value={dept} className="dark:bg-[#14110d]">
                     {dept}
                   </option>
                 ))}
@@ -223,7 +223,7 @@ export function AddEmployeeModal({
                 required
                 value={formData.position || ''}
                 onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
             <div>
@@ -236,10 +236,10 @@ export function AddEmployeeModal({
                 onChange={(e) =>
                   setFormData({ ...formData, employmentType: e.target.value as any })
                 }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               >
                 {employmentTypes.map((type) => (
-                  <option key={type.value} value={type.value} className="dark:bg-[#091a13]">
+                  <option key={type.value} value={type.value} className="dark:bg-[#14110d]">
                     {type.label}
                   </option>
                 ))}
@@ -256,7 +256,7 @@ export function AddEmployeeModal({
                 onChange={(e) =>
                   setFormData({ ...formData, salary: parseFloat(e.target.value) || 0 })
                 }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500 font-semibold"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 font-semibold"
               />
             </div>
             <div>
@@ -268,7 +268,7 @@ export function AddEmployeeModal({
                 required
                 value={formData.hireDate || ''}
                 onChange={(e) => setFormData({ ...formData, hireDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
 
@@ -285,7 +285,7 @@ export function AddEmployeeModal({
                 type="text"
                 value={formData.bankAccount || ''}
                 onChange={(e) => setFormData({ ...formData, bankAccount: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
                 placeholder="e.g. 100012345678"
               />
             </div>
@@ -297,22 +297,22 @@ export function AddEmployeeModal({
                 type="text"
                 value={formData.emergencyContact || ''}
                 onChange={(e) => setFormData({ ...formData, emergencyContact: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-200 dark:border-[#143225]">
+          <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-200 dark:border-[#332a1b]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#0c2219] text-sm font-medium cursor-pointer"
+              className="px-4 py-2 border border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1c1812] text-sm font-medium cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] rounded-lg text-sm font-bold shadow-sm cursor-pointer"
+              className="px-5 py-2 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] rounded-lg text-sm font-bold shadow-sm cursor-pointer"
             >
               Add Employee
             </button>
@@ -348,8 +348,8 @@ export function EditEmployeeModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#091a13] rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border dark:border-[#143225]">
-        <div className="sticky top-0 bg-white dark:bg-[#0c2219] border-b border-gray-200 dark:border-[#143225] px-6 py-4 flex items-center justify-between z-10">
+      <div className="bg-white dark:bg-[#14110d] rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border dark:border-[#332a1b]">
+        <div className="sticky top-0 bg-white dark:bg-[#1c1812] border-b border-gray-200 dark:border-[#332a1b] px-6 py-4 flex items-center justify-between z-10">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Edit Employee</h2>
           <button
             onClick={onClose}
@@ -368,7 +368,7 @@ export function EditEmployeeModal({
                 type="text"
                 value={formData.firstName || ''}
                 onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
             <div>
@@ -379,7 +379,7 @@ export function EditEmployeeModal({
                 type="text"
                 value={formData.lastName || ''}
                 onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
             <div>
@@ -390,7 +390,7 @@ export function EditEmployeeModal({
                 type="email"
                 value={formData.email || ''}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
             <div>
@@ -401,7 +401,7 @@ export function EditEmployeeModal({
                 type="tel"
                 value={formData.phone || ''}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
             <div>
@@ -411,10 +411,10 @@ export function EditEmployeeModal({
               <select
                 value={formData.department || ''}
                 onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               >
                 {departments.map((dept) => (
-                  <option key={dept} value={dept} className="dark:bg-[#091a13]">
+                  <option key={dept} value={dept} className="dark:bg-[#14110d]">
                     {dept}
                   </option>
                 ))}
@@ -428,7 +428,7 @@ export function EditEmployeeModal({
                 type="text"
                 value={formData.position || ''}
                 onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               />
             </div>
             <div>
@@ -441,7 +441,7 @@ export function EditEmployeeModal({
                 onChange={(e) =>
                   setFormData({ ...formData, salary: parseFloat(e.target.value) || 0 })
                 }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500 font-semibold"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 font-semibold"
               />
             </div>
             <div>
@@ -451,10 +451,10 @@ export function EditEmployeeModal({
               <select
                 value={formData.status || ''}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#143225] dark:bg-[#071a12] dark:text-white rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               >
                 {statuses.map((status) => (
-                  <option key={status.value} value={status.value} className="dark:bg-[#091a13]">
+                  <option key={status.value} value={status.value} className="dark:bg-[#14110d]">
                     {status.label}
                   </option>
                 ))}
@@ -462,17 +462,17 @@ export function EditEmployeeModal({
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-200 dark:border-[#143225]">
+          <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-200 dark:border-[#332a1b]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#0c2219] text-sm font-medium cursor-pointer"
+              className="px-4 py-2 border border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1c1812] text-sm font-medium cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] rounded-lg text-sm font-bold shadow-sm cursor-pointer"
+              className="px-5 py-2 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] rounded-lg text-sm font-bold shadow-sm cursor-pointer"
             >
               Save Changes
             </button>
@@ -502,8 +502,8 @@ export function ViewEmployeeModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#091a13] rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border dark:border-[#143225]">
-        <div className="sticky top-0 bg-white dark:bg-[#0c2219] border-b border-gray-200 dark:border-[#143225] px-6 py-4 flex items-center justify-between z-10">
+      <div className="bg-white dark:bg-[#14110d] rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border dark:border-[#332a1b]">
+        <div className="sticky top-0 bg-white dark:bg-[#1c1812] border-b border-gray-200 dark:border-[#332a1b] px-6 py-4 flex items-center justify-between z-10">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Employee Details</h2>
           <button
             onClick={onClose}
@@ -513,8 +513,8 @@ export function ViewEmployeeModal({
           </button>
         </div>
         <div className="p-6">
-          <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-200 dark:border-[#143225]">
-            <div className="w-16 h-16 bg-emerald-100 dark:bg-[#0c2219] rounded-full flex items-center justify-center text-emerald-700 dark:text-[#00e676] font-bold text-xl">
+          <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-200 dark:border-[#332a1b]">
+            <div className="w-16 h-16 bg-amber-100 dark:bg-[#1c1812] rounded-full flex items-center justify-center text-amber-700 dark:text-[#eab308] font-bold text-xl">
               {employee.user.firstName[0]}
               {employee.user.lastName[0]}
             </div>
@@ -529,7 +529,7 @@ export function ViewEmployeeModal({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-gray-50 dark:bg-[#071a12] p-4 rounded-lg border dark:border-[#143225]">
+            <div className="bg-gray-50 dark:bg-[#1c1812] p-4 rounded-lg border dark:border-[#332a1b]">
               <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-2">
                 Role &amp; Access
               </h4>
@@ -539,21 +539,21 @@ export function ViewEmployeeModal({
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{employee.user.email}</p>
             </div>
 
-            <div className="bg-gray-50 dark:bg-[#071a12] p-4 rounded-lg border dark:border-[#143225]">
+            <div className="bg-gray-50 dark:bg-[#1c1812] p-4 rounded-lg border dark:border-[#332a1b]">
               <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-2">
                 Compensation
               </h4>
-              <p className="text-lg font-bold text-gray-900 dark:text-[#00e676]">
+              <p className="text-lg font-bold text-gray-900 dark:text-[#eab308]">
                 {formatCurrency(employee.salary)}
               </p>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Monthly Basic</p>
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-200 dark:border-[#143225]">
+          <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-200 dark:border-[#332a1b]">
             <button
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#0c2219] text-sm font-medium cursor-pointer"
+              className="px-4 py-2 border border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1c1812] text-sm font-medium cursor-pointer"
             >
               Close
             </button>
@@ -562,7 +562,7 @@ export function ViewEmployeeModal({
                 onClose();
                 onEdit(employee);
               }}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] rounded-lg text-sm font-bold flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] rounded-lg text-sm font-bold flex items-center gap-2 cursor-pointer"
             >
               <Edit2 className="w-4 h-4" />
               Edit Employee

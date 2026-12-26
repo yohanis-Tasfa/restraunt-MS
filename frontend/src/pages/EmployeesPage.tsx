@@ -599,7 +599,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
     <div className="p-3 sm:p-5 lg:p-6 w-full max-w-full">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-emerald-700 text-white px-5 py-3 rounded-lg shadow-xl text-sm font-medium animate-in fade-in slide-in-from-top-4">
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-amber-700 text-white px-5 py-3 rounded-lg shadow-xl text-sm font-medium animate-in fade-in slide-in-from-top-4">
           <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
           <span>{toastMessage}</span>
           <button onClick={() => setToastMessage(null)} className="ml-3 hover:opacity-80">
@@ -620,7 +620,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
 
           <button
             onClick={() => openProcessModalForEmployee()}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium text-sm shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-medium text-sm shadow-sm cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Process Monthly Payroll
@@ -630,17 +630,17 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
 
       {/* Payroll KPI Cards - 2x2 Grid on Mobile */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6">
-            <div className="bg-white dark:bg-[#091a13] p-3.5 sm:p-5 rounded-xl border border-gray-200 dark:border-[#143225] shadow-sm">
+            <div className="bg-white dark:bg-[#14110d] p-3.5 sm:p-5 rounded-xl border border-gray-200 dark:border-[#332a1b] shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">
                   Monthly Payroll
                 </span>
               </div>
-              <p className="text-base sm:text-2xl font-bold text-gray-900 dark:text-[#00e676] mt-1 sm:mt-2 truncate">{formatCurrency(totalPayrollAmount)}</p>
+              <p className="text-base sm:text-2xl font-bold text-gray-900 dark:text-[#eab308] mt-1 sm:mt-2 truncate">{formatCurrency(totalPayrollAmount)}</p>
               <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">{payrolls.length} payslips recorded</p>
             </div>
 
-            <div className="bg-white dark:bg-[#091a13] p-3.5 sm:p-5 rounded-xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/20 dark:bg-amber-950/10 shadow-sm">
+            <div className="bg-white dark:bg-[#14110d] p-3.5 sm:p-5 rounded-xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/20 dark:bg-amber-950/10 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] sm:text-xs font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider truncate">
                   Pending Disbursal
@@ -654,17 +654,17 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-[#091a13] p-3.5 sm:p-5 rounded-xl border border-emerald-200 dark:border-emerald-900/40 bg-emerald-50/20 dark:bg-emerald-950/10 shadow-sm">
+            <div className="bg-white dark:bg-[#14110d] p-3.5 sm:p-5 rounded-xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/20 dark:bg-amber-950/10 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] sm:text-xs font-semibold text-emerald-700 dark:text-[#00e676] uppercase tracking-wider truncate">
+                <span className="text-[10px] sm:text-xs font-semibold text-amber-700 dark:text-[#eab308] uppercase tracking-wider truncate">
                   Paid Out
                 </span>
               </div>
-              <p className="text-base sm:text-2xl font-bold text-emerald-600 dark:text-[#00e676] mt-1 sm:mt-2 truncate">{formatCurrency(paidOutAmount)}</p>
-              <p className="text-[10px] sm:text-xs text-emerald-700 dark:text-emerald-300 mt-1 truncate">Recorded transfers</p>
+              <p className="text-base sm:text-2xl font-bold text-amber-600 dark:text-[#eab308] mt-1 sm:mt-2 truncate">{formatCurrency(paidOutAmount)}</p>
+              <p className="text-[10px] sm:text-xs text-amber-700 dark:text-amber-300 mt-1 truncate">Recorded transfers</p>
             </div>
 
-            <div className="bg-white dark:bg-[#091a13] p-3.5 sm:p-5 rounded-xl border border-gray-200 dark:border-[#143225] shadow-sm">
+            <div className="bg-white dark:bg-[#14110d] p-3.5 sm:p-5 rounded-xl border border-gray-200 dark:border-[#332a1b] shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">
                   Staff Enrolled
@@ -676,12 +676,12 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
           </div>
 
           {/* Payroll Slips Table with Integrated Toolbar */}
-          <div className="bg-white dark:bg-[#091a13] rounded-lg shadow-sm border border-gray-200 dark:border-[#143225] overflow-hidden">
+          <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] overflow-hidden">
             {/* Integrated Toolbar inside the table card */}
-            <div className="px-4 py-3 border-b border-gray-200 dark:border-[#143225] bg-white dark:bg-[#091a13] flex flex-wrap items-center justify-between gap-3">
+            <div className="px-4 py-3 border-b border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#14110d] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-bold text-gray-900 dark:text-white">Payroll Records</h3>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-[#0c2219] text-gray-600 dark:text-gray-300 font-medium">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-[#1c1812] text-gray-600 dark:text-gray-300 font-medium">
                   {filteredPayrolls.length} slips
                 </span>
               </div>
@@ -695,14 +695,14 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                     placeholder="Search staff, code, slip #..."
                     value={payrollSearch}
                     onChange={(e) => setPayrollSearch(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-emerald-500 placeholder-gray-400 dark:placeholder-gray-500"
+                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 placeholder-gray-400 dark:placeholder-gray-500"
                   />
                 </div>
 
                 <select
                   value={payrollStatusFilter}
                   onChange={(e) => setPayrollStatusFilter(e.target.value)}
-                  className="px-2.5 py-1.5 text-xs bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-emerald-500"
+                  className="px-2.5 py-1.5 text-xs bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500"
                 >
                   <option value="">All Statuses</option>
                   <option value="PENDING">Pending Disbursal</option>
@@ -712,7 +712,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                 <select
                   value={payrollPeriodFilter}
                   onChange={(e) => setPayrollPeriodFilter(e.target.value)}
-                  className="px-2.5 py-1.5 text-xs bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-emerald-500"
+                  className="px-2.5 py-1.5 text-xs bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500"
                 >
                   <option value="">All Periods</option>
                   <option value="2026-10">October 2026</option>
@@ -727,7 +727,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                       setPayrollStatusFilter('');
                       setPayrollPeriodFilter('');
                     }}
-                    className="px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white bg-gray-100 dark:bg-[#0c2219] hover:bg-gray-200 dark:hover:bg-[#12281d] rounded-lg transition-colors cursor-pointer"
+                    className="px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white bg-gray-100 dark:bg-[#1c1812] hover:bg-gray-200 dark:hover:bg-[#262016] rounded-lg transition-colors cursor-pointer"
                   >
                     Reset
                   </button>
@@ -744,15 +744,15 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                 </p>
                 <button
                   onClick={() => openProcessModalForEmployee()}
-                  className="px-5 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium cursor-pointer"
+                  className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm font-medium cursor-pointer"
                 >
                   + Process Monthly Payroll
                 </button>
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full divide-y divide-gray-200 dark:divide-[#143225]">
-                  <thead className="bg-gray-50 dark:bg-[#071a12]">
+                <table className="w-full divide-y divide-gray-200 dark:divide-[#332a1b]">
+                  <thead className="bg-gray-50 dark:bg-[#1c1812]">
                     <tr>
                       <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                         Slip / Period
@@ -780,7 +780,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white dark:bg-[#091a13] divide-y divide-gray-200 dark:divide-[#143225]">
+                  <tbody className="bg-white dark:bg-[#14110d] divide-y divide-gray-200 dark:divide-[#332a1b]">
                     {filteredPayrolls.map((payroll) => {
                       const periodDate = payroll.period ? new Date(payroll.period) : new Date();
                       const periodLabel = periodDate.toLocaleDateString('en-US', {
@@ -795,7 +795,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                       const allowancesOt = (payroll.allowances || 0) + (payroll.overtime || 0);
 
                       return (
-                        <tr key={payroll.id} className="hover:bg-gray-50 dark:hover:bg-[#0c2f21]/30 transition-colors">
+                        <tr key={payroll.id} className="hover:bg-gray-50 dark:hover:bg-[#262016]/30 transition-colors">
                           <td className="px-4 py-3.5 whitespace-nowrap">
                             <div className="font-mono text-xs font-bold text-gray-900 dark:text-white">
                               PAY-{payroll.id.slice(-5).toUpperCase()}
@@ -805,14 +805,14 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
 
                           <td className="px-4 py-3.5 whitespace-nowrap">
                             <div className="flex items-center">
-                              <div className="flex-shrink-0 h-9 w-9 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-[#00e676] rounded-full flex items-center justify-center font-bold text-xs">
+                              <div className="flex-shrink-0 h-9 w-9 bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-[#eab308] rounded-full flex items-center justify-center font-bold text-xs">
                                 {payroll.employee?.user?.firstName?.[0] || 'E'}
                                 {payroll.employee?.user?.lastName?.[0] || ''}
                               </div>
                               <div className="ml-3">
                                 <div className="text-sm font-medium text-gray-900 dark:text-white flex items-center gap-1.5">
                                   {empName}
-                                  <span className="text-xs px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#0c2219] font-mono text-gray-600 dark:text-gray-300 font-semibold border border-transparent dark:border-[#143225]">
+                                  <span className="text-xs px-1.5 py-0.5 rounded bg-gray-100 dark:bg-[#1c1812] font-mono text-gray-600 dark:text-gray-300 font-semibold border border-transparent dark:border-[#332a1b]">
                                     {empCode}
                                   </span>
                                 </div>
@@ -825,7 +825,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                             {formatCurrency(payroll.basicSalary)}
                           </td>
 
-                          <td className="px-4 py-3.5 whitespace-nowrap text-sm text-emerald-700 dark:text-[#00e676] font-medium">
+                          <td className="px-4 py-3.5 whitespace-nowrap text-sm text-amber-700 dark:text-[#eab308] font-medium">
                             +{formatCurrency(allowancesOt)}
                           </td>
 
@@ -834,7 +834,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                           </td>
 
                           <td className="px-4 py-3.5 whitespace-nowrap">
-                            <div className="text-base font-bold text-gray-900 dark:text-[#00e676]">
+                            <div className="text-base font-bold text-gray-900 dark:text-[#eab308]">
                               {formatCurrency(payroll.netSalary)}
                             </div>
                           </td>
@@ -842,7 +842,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                           <td className="px-4 py-3.5 whitespace-nowrap">
                             {payroll.status === 'PAID' ? (
                               <div>
-                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-[#00e676] border border-emerald-300 dark:border-emerald-800/60">
+                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800/60">
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                   Disbursed
                                 </span>
@@ -865,7 +865,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                               {payroll.status !== 'PAID' ? (
                                 <button
                                   onClick={() => openPaymentModal(payroll)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-colors cursor-pointer"
                                 >
                                   <Camera className="w-4 h-4" />
                                   Pay &amp; Attach Proof
@@ -885,7 +885,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                                         setShowProofViewerModal(true);
                                       }}
                                       title="View Uploaded Transfer Screenshot"
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-emerald-700 dark:text-[#00e676] bg-emerald-50 dark:bg-[#0c2219] hover:bg-emerald-100 dark:hover:bg-[#123627] border border-emerald-200 dark:border-[#143225] rounded-lg transition-colors cursor-pointer"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-amber-700 dark:text-[#eab308] bg-amber-50 dark:bg-[#1c1812] hover:bg-amber-100 dark:hover:bg-[#262016] border border-amber-200 dark:border-[#332a1b] rounded-lg transition-colors cursor-pointer"
                                     >
                                       <ImageIcon className="w-3.5 h-3.5" />
                                       Screenshot
@@ -897,7 +897,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                                       setSelectedPayroll(payroll);
                                       setShowSlipModal(true);
                                     }}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-[#0c2219] hover:bg-gray-200 dark:hover:bg-[#12281d] rounded-lg transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-[#1c1812] hover:bg-gray-200 dark:hover:bg-[#262016] rounded-lg transition-colors cursor-pointer"
                                   >
                                     <FileText className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400" />
                                     View Slip
@@ -911,7 +911,7 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
                                   setShowSlipModal(true);
                                 }}
                                 title="Full Details"
-                                className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#0c2219] rounded-lg transition-colors cursor-pointer"
+                                className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1c1812] rounded-lg transition-colors cursor-pointer"
                               >
                                 <Eye className="w-4 h-4" />
                               </button>

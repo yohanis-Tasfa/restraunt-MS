@@ -1,22 +1,27 @@
-import { useState, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { useLocation } from 'react-router-dom';
-import { menuApi, type MenuCategory } from '../api/menu';
-import { ordersApi } from '../api/orders';
-import { useAuthStore } from '../store/authStore';
-import { useCartStore } from '../store/cartStore';
-import { Button } from '../components/ui/button';
-import { Badge } from '../components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { Dialog, DialogContent } from '../components/ui/dialog';
-import { LogOut, ShoppingCart, User, Bell } from 'lucide-react';
-import MenuSection from '../components/pos/MenuSection';
-import { ThemeToggle } from '../components/ui/ThemeToggle';
-import CartSection from '../components/pos/CartSection';
-import CheckoutDialog from '../components/pos/CheckoutDialog';
-import ActiveCallsPanel from '../components/pos/ActiveCallsPanel';
-import { useActiveCalls } from '../hooks/useWaiterCalls';
-import toast from 'react-hot-toast';
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "react-router-dom";
+import { menuApi, type MenuCategory } from "../api/menu";
+import { ordersApi } from "../api/orders";
+import { useAuthStore } from "../store/authStore";
+import { useCartStore } from "../store/cartStore";
+import { Button } from "../components/ui/button";
+import { Badge } from "../components/ui/badge";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "../components/ui/tabs";
+import { Dialog, DialogContent } from "../components/ui/dialog";
+import { LogOut, ShoppingCart, User, Bell } from "lucide-react";
+import MenuSection from "../components/pos/MenuSection";
+import { ThemeToggle } from "../components/ui/ThemeToggle";
+import CartSection from "../components/pos/CartSection";
+import CheckoutDialog from "../components/pos/CheckoutDialog";
+import ActiveCallsPanel from "../components/pos/ActiveCallsPanel";
+import { useActiveCalls } from "../hooks/useWaiterCalls";
+import toast from "react-hot-toast";
 
 // Active Calls Indicator Component
 function ActiveCallsIndicator() {
@@ -31,7 +36,7 @@ function ActiveCallsIndicator() {
     <>
       <Button
         onClick={() => setIsPanelOpen(true)}
-        className="relative bg-green-600 hover:bg-green-700 text-white"
+        className="relative bg-amber-600 hover:bg-amber-700 text-white"
         size="sm"
       >
         <Bell className="w-4 h-4 mr-2" />
@@ -40,11 +45,8 @@ function ActiveCallsIndicator() {
           {calls.length}
         </Badge>
       </Button>
-      
-      <ActiveCallsPanel 
-        open={isPanelOpen} 
-        onOpenChange={setIsPanelOpen}
-      />
+
+      <ActiveCallsPanel open={isPanelOpen} onOpenChange={setIsPanelOpen} />
     </>
   );
 }
@@ -52,15 +54,19 @@ function ActiveCallsIndicator() {
 export default function POSPage() {
   const location = useLocation();
   const { user, logout } = useAuthStore();
-  const { items, getItemCount, addItem, clearCart, getTotal, setRates } = useCartStore();
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const { items, getItemCount, addItem, clearCart, getTotal, setRates } =
+    useCartStore();
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
-  const [checkoutPrefillData, setCheckoutPrefillData] = useState<{
-    tableNumber?: string;
-    orderType?: any;
-    callId?: string;
-  } | undefined>(undefined);
+  const [checkoutPrefillData, setCheckoutPrefillData] = useState<
+    | {
+        tableNumber?: string;
+        orderType?: any;
+        callId?: string;
+      }
+    | undefined
+  >(undefined);
 
   // Sync live tax, VAT, and dine-in service charge rates from restaurant settings
   useEffect(() => {
@@ -86,20 +92,20 @@ export default function POSPage() {
     if (state?.customerCart && state.customerCart.items.length > 0) {
       // Clear existing cart
       clearCart();
-      
+
       // Set prefill data for checkout including callId
       const prefill = {
         tableNumber: state.tableNumber,
-        orderType: state.orderType || 'DINE_IN',
+        orderType: state.orderType || "DINE_IN",
         callId: state.callId, // Pass the callId so we can complete the call
       };
       setCheckoutPrefillData(prefill);
-      
+
       // Load customer's cart items with proper variant & addon structure
       state.customerCart.items.forEach((item: any) => {
         const rawAddons = Array.isArray(item.addons) ? item.addons : [];
         const normalizedAddons = rawAddons.map((addon: any, aIdx: number) => {
-          const isObj = typeof addon === 'object' && addon !== null;
+          const isObj = typeof addon === "object" && addon !== null;
           const addonId = isObj
             ? addon.id || item.addonIds?.[aIdx] || `addon-${aIdx}`
             : item.addonIds?.[aIdx] || `addon-${aIdx}`;
@@ -119,16 +125,17 @@ export default function POSPage() {
         });
 
         const addonsSum = normalizedAddons.reduce(
-          (sum: number, a: any) => sum + Number(a.price || 0) * Number(a.quantity || 1),
-          0
+          (sum: number, a: any) =>
+            sum + Number(a.price || 0) * Number(a.quantity || 1),
+          0,
         );
         const rawUnitPrice = Number(item.price || 0);
         const effectiveVariantPrice =
           item.variant?.price != null
             ? Number(item.variant.price)
             : addonsSum > 0 && rawUnitPrice >= addonsSum
-            ? rawUnitPrice - addonsSum
-            : rawUnitPrice;
+              ? rawUnitPrice - addonsSum
+              : rawUnitPrice;
 
         const variantId = item.variantId || item.variant?.id;
         const variantName = item.variantName || item.variant?.name;
@@ -140,7 +147,7 @@ export default function POSPage() {
             name: item.name,
             price: effectiveVariantPrice,
             image: item.image,
-            categoryId: item.category?.id || item.categoryId || '',
+            categoryId: item.category?.id || item.categoryId || "",
             isAvailable: true,
           },
           unitPrice: effectiveVariantPrice,
@@ -158,20 +165,22 @@ export default function POSPage() {
           specialInstructions: item.notes || item.specialInstructions,
         });
       });
-      
-      toast.success(`Loaded ${state.customerCart.items.length} items from Table ${state.tableNumber}`);
+
+      toast.success(
+        `Loaded ${state.customerCart.items.length} items from Table ${state.tableNumber}`,
+      );
 
       // Auto-open checkout modal so waiter can immediately submit order
       if (state.autoOpenCheckout) {
         setIsCheckoutOpen(true);
       }
-      
+
       // Clear navigation state so it doesn't reload on refresh
       window.history.replaceState({}, document.title);
     } else if (state?.tableNumber) {
       setCheckoutPrefillData({
         tableNumber: state.tableNumber,
-        orderType: 'DINE_IN',
+        orderType: "DINE_IN",
       });
       toast.success(`Table ${state.tableNumber} selected for POS order`);
       window.history.replaceState({}, document.title);
@@ -180,19 +189,24 @@ export default function POSPage() {
 
   // Fetch menu categories
   const { data: categories = [], isLoading: categoriesLoading } = useQuery({
-    queryKey: ['menu-categories', user?.restaurant?.id],
+    queryKey: ["menu-categories", user?.restaurant?.id],
     queryFn: () => menuApi.getCategories(user?.restaurant?.id),
     enabled: !!user?.restaurant?.id,
   });
 
   // Fetch menu items
   const { data: menuItems = [], isLoading: itemsLoading } = useQuery({
-    queryKey: ['menu-items', user?.restaurant?.id, user?.branch?.id, selectedCategory],
+    queryKey: [
+      "menu-items",
+      user?.restaurant?.id,
+      user?.branch?.id,
+      selectedCategory,
+    ],
     queryFn: () =>
       menuApi.getMenuItems({
         restaurantId: user?.restaurant?.id,
         branchId: user?.branch?.id,
-        categoryId: selectedCategory === 'all' ? undefined : selectedCategory,
+        categoryId: selectedCategory === "all" ? undefined : selectedCategory,
         isAvailable: true,
       }),
     enabled: !!user?.restaurant?.id,
@@ -217,15 +231,17 @@ export default function POSPage() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50 dark:bg-[#07130e] text-gray-900 dark:text-gray-100">
+    <div className="h-screen flex flex-col bg-gray-50 dark:bg-[#0b0a08] text-gray-900 dark:text-gray-100">
       {/* Header */}
-      <header className="bg-white dark:bg-[#091a13] border-b border-gray-200 dark:border-[#143225] px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm shrink-0">
+      <header className="bg-white dark:bg-[#14110d] border-b border-gray-200 dark:border-[#332a1b] px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <div>
-              <h1 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-tight">POS System</h1>
+              <h1 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-tight">
+                POS System
+              </h1>
               <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
-                {user?.branch?.name || 'Main Branch'}
+                {user?.branch?.name || "Main Branch"}
               </p>
             </div>
           </div>
@@ -236,12 +252,12 @@ export default function POSPage() {
               onClick={() => setIsMobileCartOpen(true)}
               variant="outline"
               size="sm"
-              className="lg:hidden relative border-gray-200 dark:border-[#143225] dark:bg-[#0c2219] text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#12281d] h-8 sm:h-9 px-2.5"
+              className="lg:hidden relative border-gray-200 dark:border-[#332a1b] dark:bg-[#1c1812] text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#262016] h-8 sm:h-9 px-2.5"
             >
-              <ShoppingCart className="w-4 h-4 text-[#00e676]" />
+              <ShoppingCart className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
               <span className="ml-1 text-xs font-semibold">Cart</span>
               {getItemCount() > 0 && (
-                <Badge className="ml-1.5 bg-[#00e676] text-[#032314] font-black h-4 px-1.5 text-[10px]">
+                <Badge className="ml-1.5 bg-[#eab308] text-[#1a1203] font-black h-4 px-1.5 text-[10px]">
                   {getItemCount()}
                 </Badge>
               )}
@@ -251,14 +267,19 @@ export default function POSPage() {
             <ActiveCallsIndicator />
 
             <ThemeToggle size="sm" />
-            
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-gray-50 dark:bg-[#0c2219] border border-transparent dark:border-[#143225] rounded-lg">
-              <User className="w-4 h-4 text-gray-600 dark:text-[#00e676]" />
+
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-gray-50 dark:bg-[#1c1812] border border-transparent dark:border-[#332a1b] rounded-lg">
+              <User className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
               <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-200 max-w-[120px] truncate">
                 {user?.firstName} {user?.lastName}
               </span>
             </div>
-            <Button variant="outline" size="sm" onClick={handleLogout} className="dark:border-[#143225] dark:text-gray-200 dark:hover:bg-[#12281d] cursor-pointer h-8 sm:h-9 px-2.5 sm:px-3 text-xs sm:text-sm">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleLogout}
+              className="dark:border-[#332a1b] dark:text-gray-200 dark:hover:bg-[#262016] cursor-pointer h-8 sm:h-9 px-2.5 sm:px-3 text-xs sm:text-sm"
+            >
               <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
               <span className="hidden xs:inline">Logout</span>
             </Button>
@@ -269,14 +290,23 @@ export default function POSPage() {
       {/* Main Content - Two Column Layout */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* Left Side - Menu */}
-        <div className="flex-1 flex flex-col overflow-hidden bg-gray-50 dark:bg-[#07130e]">
+        <div className="flex-1 flex flex-col overflow-hidden bg-gray-50 dark:bg-[#0b0a08]">
           {/* Category Tabs */}
-          <div className="bg-white dark:bg-[#091a13] border-b border-gray-200 dark:border-[#143225] px-2.5 sm:px-4 py-2 sm:py-3 shrink-0">
+          <div className="bg-white dark:bg-[#14110d] border-b border-gray-200 dark:border-[#332a1b] px-2.5 sm:px-4 py-2 sm:py-3 shrink-0">
             <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-              <TabsList className="w-full justify-start overflow-x-auto no-scrollbar bg-gray-100 dark:bg-[#071a12] border border-gray-200 dark:border-[#143225] p-1 flex-nowrap">
-                <TabsTrigger value="all" className="whitespace-nowrap text-xs sm:text-sm px-2.5 sm:px-3 py-1 dark:data-[state=active]:bg-[#123627] dark:data-[state=active]:text-[#00e676] dark:text-gray-300">All Items</TabsTrigger>
+              <TabsList className="w-full justify-start overflow-x-auto no-scrollbar bg-gray-100 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] p-1 flex-nowrap">
+                <TabsTrigger
+                  value="all"
+                  className="whitespace-nowrap text-xs sm:text-sm px-2.5 sm:px-3 py-1 dark:data-[state=active]:bg-[#262016] dark:data-[state=active]:text-[#eab308] dark:text-gray-300"
+                >
+                  All Items
+                </TabsTrigger>
                 {categories.map((category: MenuCategory) => (
-                  <TabsTrigger key={category.id} value={category.id} className="whitespace-nowrap text-xs sm:text-sm px-2.5 sm:px-3 py-1 dark:data-[state=active]:bg-[#123627] dark:data-[state=active]:text-[#00e676] dark:text-gray-300">
+                  <TabsTrigger
+                    key={category.id}
+                    value={category.id}
+                    className="whitespace-nowrap text-xs sm:text-sm px-2.5 sm:px-3 py-1 dark:data-[state=active]:bg-[#262016] dark:data-[state=active]:text-[#eab308] dark:text-gray-300"
+                  >
                     {category.name}
                   </TabsTrigger>
                 ))}
@@ -285,7 +315,7 @@ export default function POSPage() {
           </div>
 
           {/* Menu Items Grid */}
-          <div className="flex-1 overflow-y-auto p-2.5 sm:p-4 bg-gray-50 dark:bg-[#07130e] pb-24 lg:pb-4">
+          <div className="flex-1 overflow-y-auto p-2.5 sm:p-4 bg-gray-50 dark:bg-[#0b0a08] pb-24 lg:pb-4">
             <MenuSection
               items={menuItems}
               isLoading={itemsLoading || categoriesLoading}
@@ -294,7 +324,7 @@ export default function POSPage() {
         </div>
 
         {/* Right Side - Cart (Desktop) */}
-        <div className="hidden lg:flex w-80 xl:w-96 bg-white dark:bg-[#091a13] border-l border-gray-200 dark:border-[#143225] flex-col shadow-lg shrink-0">
+        <div className="hidden lg:flex w-80 xl:w-96 bg-white dark:bg-[#14110d] border-l border-gray-200 dark:border-[#332a1b] flex-col shadow-lg shrink-0">
           <CartSection onCheckout={handleCheckout} />
         </div>
 
@@ -304,13 +334,15 @@ export default function POSPage() {
             <button
               type="button"
               onClick={() => setIsMobileCartOpen(true)}
-              className="w-full bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-black py-3 px-4 rounded-xl shadow-[0_8px_25px_rgba(0,230,118,0.45)] flex items-center justify-between transition-transform active:scale-98 cursor-pointer"
+              className="w-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-black py-3 px-4 rounded-xl shadow-[0_8px_25px_rgba(234,179,8,0.45)] flex items-center justify-between transition-transform active:scale-98 cursor-pointer"
             >
               <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-[#032314] text-[#00e676] flex items-center justify-center text-xs font-black">
+                <span className="w-6 h-6 rounded-full bg-[#1a1203] text-[#eab308] flex items-center justify-center text-xs font-black">
                   {getItemCount()}
                 </span>
-                <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wide">Review Order</span>
+                <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wide">
+                  Review Order
+                </span>
               </div>
               <div className="flex items-center gap-1.5 font-black text-sm">
                 <span>{getTotal().toFixed(2)} ብር</span>
@@ -323,12 +355,14 @@ export default function POSPage() {
 
       {/* Mobile Cart Dialog */}
       <Dialog open={isMobileCartOpen} onOpenChange={setIsMobileCartOpen}>
-        <DialogContent className="sm:max-w-md max-h-[85vh] h-[80vh] p-0 overflow-hidden flex flex-col bg-white dark:bg-[#091a13] border-gray-200 dark:border-[#143225]">
+        <DialogContent className="sm:max-w-md max-h-[85vh] h-[80vh] p-0 overflow-hidden flex flex-col bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
           <div className="flex-1 overflow-hidden">
-            <CartSection onCheckout={() => {
-              setIsMobileCartOpen(false);
-              handleCheckout();
-            }} />
+            <CartSection
+              onCheckout={() => {
+                setIsMobileCartOpen(false);
+                handleCheckout();
+              }}
+            />
           </div>
         </DialogContent>
       </Dialog>

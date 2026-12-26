@@ -48,8 +48,8 @@ export default function MenuItemCard({
 
   return (
     <div
-      className={`bg-white dark:bg-[#091a13] rounded-lg overflow-hidden border-2 hover:shadow-lg transition-all group ${
-        isSelected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-200 dark:border-[#143225]'
+      className={`bg-white dark:bg-[#14110d] rounded-lg overflow-hidden border-2 hover:shadow-lg transition-all group ${
+        isSelected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-200 dark:border-[#332a1b]'
       }`}
     >
       {/* Image */}
@@ -92,7 +92,7 @@ export default function MenuItemCard({
                     e.stopPropagation();
                     onMoveUp?.();
                   }}
-                  className="p-1.5 bg-white dark:bg-[#0c2219] rounded-lg shadow-lg hover:bg-gray-50 dark:hover:bg-[#12281d] cursor-pointer"
+                  className="p-1.5 bg-white dark:bg-[#1c1812] rounded-lg shadow-lg hover:bg-gray-50 dark:hover:bg-[#262016] cursor-pointer"
                   title="Move up"
                 >
                   <ChevronUp className="w-4 h-4 text-gray-600 dark:text-gray-300" />
@@ -104,7 +104,7 @@ export default function MenuItemCard({
                     e.stopPropagation();
                     onMoveDown?.();
                   }}
-                  className="p-1.5 bg-white dark:bg-[#0c2219] rounded-lg shadow-lg hover:bg-gray-50 dark:hover:bg-[#12281d] cursor-pointer"
+                  className="p-1.5 bg-white dark:bg-[#1c1812] rounded-lg shadow-lg hover:bg-gray-50 dark:hover:bg-[#262016] cursor-pointer"
                   title="Move down"
                 >
                   <ChevronDown className="w-4 h-4 text-gray-600 dark:text-gray-300" />
@@ -115,7 +115,7 @@ export default function MenuItemCard({
             <div className="absolute top-2 right-2">
               <button
                 onClick={() => setShowMenu(!showMenu)}
-                className="p-2 bg-white dark:bg-[#0c2219] rounded-lg shadow-lg hover:bg-gray-50 dark:hover:bg-[#12281d] cursor-pointer"
+                className="p-2 bg-white dark:bg-[#1c1812] rounded-lg shadow-lg hover:bg-gray-50 dark:hover:bg-[#262016] cursor-pointer"
               >
                 <MoreVertical className="w-4 h-4 text-gray-600 dark:text-gray-300" />
               </button>
@@ -123,13 +123,13 @@ export default function MenuItemCard({
               {showMenu && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setShowMenu(false)} />
-                  <div className="absolute top-full right-0 mt-1 w-48 bg-white dark:bg-[#0c2219] rounded-lg shadow-xl border border-gray-200 dark:border-[#143225] py-1 z-20">
+                  <div className="absolute top-full right-0 mt-1 w-48 bg-white dark:bg-[#1c1812] rounded-lg shadow-xl border border-gray-200 dark:border-[#332a1b] py-1 z-20">
                     <button
                       onClick={() => {
                         onEdit();
                         setShowMenu(false);
                       }}
-                      className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#123627] flex items-center gap-2 cursor-pointer"
+                      className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#262016] flex items-center gap-2 cursor-pointer"
                     >
                       <Edit className="w-4 h-4" />
                       Edit dish
@@ -139,7 +139,7 @@ export default function MenuItemCard({
                         onManageOptions();
                         setShowMenu(false);
                       }}
-                      className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#123627] flex items-center gap-2 cursor-pointer"
+                      className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#262016] flex items-center gap-2 cursor-pointer"
                     >
                       <Layers className="w-4 h-4" />
                       Variants & Addons
@@ -149,7 +149,7 @@ export default function MenuItemCard({
                         onToggleAvailability();
                         setShowMenu(false);
                       }}
-                      className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#123627] flex items-center gap-2 cursor-pointer"
+                      className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#262016] flex items-center gap-2 cursor-pointer"
                     >
                       {item.isAvailable ? (
                         <>
@@ -168,12 +168,12 @@ export default function MenuItemCard({
                         onDuplicate();
                         setShowMenu(false);
                       }}
-                      className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#123627] flex items-center gap-2 cursor-pointer"
+                      className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#262016] flex items-center gap-2 cursor-pointer"
                     >
                       <Copy className="w-4 h-4" />
                       Duplicate
                     </button>
-                    <hr className="my-1 border-gray-100 dark:border-[#143225]" />
+                    <hr className="my-1 border-gray-100 dark:border-[#332a1b]" />
                     <button
                       onClick={() => {
                         onDelete();
@@ -201,11 +201,11 @@ export default function MenuItemCard({
       </div>
 
       {/* Content */}
-      <div className="p-4 bg-white dark:bg-[#091a13]">
+      <div className="p-4 bg-white dark:bg-[#14110d]">
         <h3 className="font-semibold text-gray-900 dark:text-white text-base mb-1 flex items-center gap-1.5">
           {item.name}
           {item.isVegetarian && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 font-medium">
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 font-medium">
               Veg
             </span>
           )}
@@ -224,14 +224,14 @@ export default function MenuItemCard({
 
         <div className="mb-3 flex items-center justify-between gap-2 flex-wrap">
           {item.category && (
-            <span className="inline-block px-2 py-1 text-xs bg-gray-100 dark:bg-[#0c2219] text-gray-700 dark:text-gray-300 rounded border border-transparent dark:border-[#143225]">
+            <span className="inline-block px-2 py-1 text-xs bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 rounded border border-transparent dark:border-[#332a1b]">
               {item.category.name}
             </span>
           )}
           <button
             type="button"
             onClick={onManageOptions}
-            className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded bg-emerald-50 dark:bg-[#123627] text-emerald-700 dark:text-[#00e676] hover:bg-emerald-100 dark:hover:bg-[#1a4a35] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded bg-amber-50 dark:bg-[#262016] text-amber-700 dark:text-[#eab308] hover:bg-amber-100 dark:hover:bg-[#3d301c] transition-colors cursor-pointer"
           >
             <Layers className="w-3 h-3" />
             {(item.variants?.length || 0) + (item.addons?.length || 0) > 0
@@ -240,7 +240,7 @@ export default function MenuItemCard({
           </button>
         </div>
 
-        <div className="text-lg font-extrabold text-green-600 dark:text-[#00e676]">
+        <div className="text-lg font-extrabold text-amber-600 dark:text-[#eab308]">
           Br {item.price.toFixed(2)}
         </div>
       </div>

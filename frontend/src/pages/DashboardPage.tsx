@@ -648,13 +648,13 @@ export default function DashboardPage() {
         {/* Date Filter & Date Picker (Top Right) */}
         <div className="flex items-center gap-2.5 flex-wrap self-start sm:self-auto">
           {/* Preset Buttons */}
-          <div className="inline-flex items-center rounded-xl bg-gray-100 dark:bg-[#071a12] p-1 border border-gray-200 dark:border-[#143225]">
+          <div className="inline-flex items-center rounded-xl bg-gray-100 dark:bg-[#1c1812] p-1 border border-gray-200 dark:border-[#332a1b]">
             <button
               type="button"
               onClick={() => handlePresetChange('today')}
               className={`px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
                 dateFilter === 'today'
-                  ? 'bg-emerald-600 text-white shadow-sm font-semibold'
+                  ? 'bg-amber-600 text-white shadow-sm font-semibold'
                   : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white font-medium'
               }`}
             >
@@ -665,7 +665,7 @@ export default function DashboardPage() {
               onClick={() => handlePresetChange('week')}
               className={`px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
                 dateFilter === 'week'
-                  ? 'bg-emerald-600 text-white shadow-sm font-semibold'
+                  ? 'bg-amber-600 text-white shadow-sm font-semibold'
                   : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white font-medium'
               }`}
             >
@@ -676,7 +676,7 @@ export default function DashboardPage() {
               onClick={() => handlePresetChange('month')}
               className={`px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
                 dateFilter === 'month'
-                  ? 'bg-emerald-600 text-white shadow-sm font-semibold'
+                  ? 'bg-amber-600 text-white shadow-sm font-semibold'
                   : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white font-medium'
               }`}
             >
@@ -687,7 +687,7 @@ export default function DashboardPage() {
               onClick={() => handlePresetChange('all')}
               className={`px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
                 dateFilter === 'all'
-                  ? 'bg-emerald-600 text-white shadow-sm font-semibold'
+                  ? 'bg-amber-600 text-white shadow-sm font-semibold'
                   : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white font-medium'
               }`}
             >
@@ -697,7 +697,7 @@ export default function DashboardPage() {
 
           {/* Individual Date Picker */}
           <div className="relative flex items-center">
-            <Calendar className="w-3.5 h-3.5 text-gray-400 dark:text-[#00e676]/70 absolute left-2.5 pointer-events-none" />
+            <Calendar className="w-3.5 h-3.5 text-gray-400 dark:text-[#eab308]/70 absolute left-2.5 pointer-events-none" />
             <input
               type="date"
               value={selectedDate}
@@ -705,16 +705,16 @@ export default function DashboardPage() {
               title="Pick an individual date"
               className={`pl-8 pr-7 py-1.5 text-xs rounded-xl border transition-all cursor-pointer [color-scheme:light] dark:[color-scheme:dark] ${
                 dateFilter === 'custom' && selectedDate
-                  ? 'border-emerald-500 bg-emerald-50/60 dark:bg-[#0f2d1e] text-emerald-900 dark:text-[#00e676] font-semibold ring-2 ring-emerald-500/20'
-                  : 'border-gray-200 dark:border-[#143225] bg-white dark:bg-[#071a12] text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-[#1a4231]'
-              } focus:outline-none focus:ring-2 focus:ring-emerald-500/40 shadow-sm`}
+                  ? 'border-amber-500 bg-amber-50/60 dark:bg-[#262016] text-amber-900 dark:text-[#eab308] font-semibold ring-2 ring-amber-500/20'
+                  : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-[#473822]'
+              } focus:outline-none focus:ring-2 focus:ring-amber-500/40 shadow-sm`}
             />
             {selectedDate && (
               <button
                 type="button"
                 onClick={handleClearDate}
                 title="Clear selected date"
-                className="absolute right-2 p-0.5 rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#143225] transition-colors"
+                className="absolute right-2 p-0.5 rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#332a1b] transition-colors"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -726,13 +726,13 @@ export default function DashboardPage() {
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6">
         {/* Sales Card */}
-        <Card className="border-gray-200 dark:border-[#143225] shadow-2xs hover:shadow-sm transition-shadow">
+        <Card className="border-gray-200 dark:border-[#332a1b] shadow-2xs hover:shadow-sm transition-shadow">
           <CardContent className="p-3.5 sm:p-5 md:p-6">
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
               <span className="text-[11px] sm:text-xs md:text-sm text-gray-500 dark:text-gray-400 font-medium truncate">
                 Sales ({periodLabel})
               </span>
-              <span className="text-[10px] sm:text-xs font-bold text-green-700 dark:text-[#00e676] bg-green-50 dark:bg-green-950/40 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-green-200 dark:border-green-800/60 flex items-center gap-0.5 sm:gap-1 shrink-0">
+              <span className="text-[10px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-0.5 sm:gap-1 shrink-0">
                 <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
                 {statsSummary.growth}
               </span>
@@ -744,13 +744,13 @@ export default function DashboardPage() {
         </Card>
 
         {/* Orders Card */}
-        <Card className="border-gray-200 dark:border-[#143225] shadow-2xs hover:shadow-sm transition-shadow">
+        <Card className="border-gray-200 dark:border-[#332a1b] shadow-2xs hover:shadow-sm transition-shadow">
           <CardContent className="p-3.5 sm:p-5 md:p-6">
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
               <span className="text-[11px] sm:text-xs md:text-sm text-gray-500 dark:text-gray-400 font-medium truncate">
                 Orders ({periodLabel})
               </span>
-              <span className="text-[10px] sm:text-xs font-bold text-green-700 dark:text-[#00e676] bg-green-50 dark:bg-green-950/40 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-green-200 dark:border-green-800/60 flex items-center gap-0.5 sm:gap-1 shrink-0">
+              <span className="text-[10px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-0.5 sm:gap-1 shrink-0">
                 <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
                 {statsSummary.ordersGrowth}
               </span>
@@ -762,13 +762,13 @@ export default function DashboardPage() {
         </Card>
 
         {/* Profit Card */}
-        <Card className="border-gray-200 dark:border-[#143225] shadow-2xs hover:shadow-sm transition-shadow">
+        <Card className="border-gray-200 dark:border-[#332a1b] shadow-2xs hover:shadow-sm transition-shadow">
           <CardContent className="p-3.5 sm:p-5 md:p-6">
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
               <span className="text-[11px] sm:text-xs md:text-sm text-gray-500 dark:text-gray-400 font-medium truncate">
                 {isDemoMode ? `Est. Profit (${periodLabel})` : `Net Revenue (${periodLabel})`}
               </span>
-              <span className="text-[10px] sm:text-xs font-bold text-green-700 dark:text-[#00e676] bg-green-50 dark:bg-green-950/40 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-green-200 dark:border-green-800/60 flex items-center gap-0.5 sm:gap-1 shrink-0">
+              <span className="text-[10px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-0.5 sm:gap-1 shrink-0">
                 <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
                 {statsSummary.profitGrowth}
               </span>
@@ -780,7 +780,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* Inventory Alerts */}
-        <Card className="border-gray-200 dark:border-[#143225] shadow-2xs hover:shadow-sm transition-shadow">
+        <Card className="border-gray-200 dark:border-[#332a1b] shadow-2xs hover:shadow-sm transition-shadow">
           <CardContent className="p-3.5 sm:p-5 md:p-6">
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
               <span className="text-[11px] sm:text-xs md:text-sm text-gray-500 dark:text-gray-400 font-medium truncate">
@@ -789,7 +789,7 @@ export default function DashboardPage() {
               <span className={`text-[10px] sm:text-xs font-bold px-1.5 sm:px-2.5 py-0.5 rounded-full border flex items-center gap-0.5 sm:gap-1 shrink-0 ${
                 urgentLowStockCount > 0
                   ? 'text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60'
-                  : 'text-emerald-700 dark:text-[#00e676] bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60'
+                  : 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60'
               }`}>
                 <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
                 {urgentLowStockCount} urgent

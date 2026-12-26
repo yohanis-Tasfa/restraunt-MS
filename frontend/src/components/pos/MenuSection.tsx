@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import type { MenuItem } from '../../api/menu';
-import { Card } from '../ui/card';
-import { Badge } from '../ui/badge';
-import { Button } from '../ui/button';
-import { useCartStore } from '../../store/cartStore';
-import { Plus, Clock } from 'lucide-react';
-import MenuItemModal from '../public/MenuItemModal';
-import toast from 'react-hot-toast';
+import { useState } from "react";
+import type { MenuItem } from "../../api/menu";
+import { Card } from "../ui/card";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { useCartStore } from "../../store/cartStore";
+import { Plus, Clock } from "lucide-react";
+import MenuItemModal from "../public/MenuItemModal";
+import toast from "react-hot-toast";
 
 interface MenuSectionProps {
   items: MenuItem[];
@@ -48,13 +48,15 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
     quantity: number,
     selectedVariant?: any,
     selectedAddons?: any[],
-    notes?: string
+    notes?: string,
   ) => {
     addItem({
       menuItemId: item.id,
       menuItem: item,
       quantity,
-      unitPrice: selectedVariant ? Number(selectedVariant.price) : Number(item.price),
+      unitPrice: selectedVariant
+        ? Number(selectedVariant.price)
+        : Number(item.price),
       variantId: selectedVariant?.id,
       variant: selectedVariant
         ? {
@@ -98,11 +100,15 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#0c2219] flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center mx-auto mb-4">
             <Plus className="w-8 h-8 text-gray-400 dark:text-gray-500" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">No items available</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">No menu items found in this category</p>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
+            No items available
+          </h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            No menu items found in this category
+          </p>
         </div>
       </div>
     );
@@ -113,7 +119,7 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
       {items.map((item) => (
         <Card
           key={item.id}
-          className="group hover:shadow-lg dark:hover:shadow-[0_8px_20px_rgba(0,230,118,0.15)] border-gray-200 dark:border-[#143225] dark:bg-[#091a13] transition-all overflow-hidden flex flex-col rounded-xl sm:rounded-2xl"
+          className="group hover:shadow-lg dark:hover:shadow-[0_8px_20px_rgba(234,179,8,0.15)] border-gray-200 dark:border-[#332a1b] dark:bg-[#14110d] transition-all overflow-hidden flex flex-col rounded-xl sm:rounded-2xl"
         >
           {/* Item Image */}
           <div className="aspect-[4/3] bg-gradient-to-br from-gray-100 to-gray-200 dark:from-black/40 dark:to-black/80 relative overflow-hidden">
@@ -131,17 +137,22 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
 
             {!item.isAvailable && (
               <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                <Badge variant="destructive" className="text-xs">Unavailable</Badge>
+                <Badge variant="destructive" className="text-xs">
+                  Unavailable
+                </Badge>
               </div>
             )}
           </div>
 
           {/* Item Details */}
-          <div className="p-2.5 sm:p-3.5 flex flex-col flex-1 bg-white dark:bg-[#091a13]">
-            <h3 className="font-bold text-xs sm:text-sm md:text-base text-gray-900 dark:text-white mb-1 line-clamp-1" title={item.name}>
+          <div className="p-2.5 sm:p-3.5 flex flex-col flex-1 bg-white dark:bg-[#14110d]">
+            <h3
+              className="font-bold text-xs sm:text-sm md:text-base text-gray-900 dark:text-white mb-1 line-clamp-1"
+              title={item.name}
+            >
               {item.name}
             </h3>
-            
+
             {item.description && (
               <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 mb-2 line-clamp-1 sm:line-clamp-2 leading-relaxed">
                 {item.description}
@@ -149,10 +160,10 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
             )}
 
             <div className="flex items-center justify-between mb-2 sm:mb-3 mt-auto pt-1">
-              <span className="text-xs sm:text-base font-extrabold text-green-600 dark:text-[#00e676]">
+              <span className="text-xs sm:text-base font-extrabold text-amber-600 dark:text-[#eab308]">
                 {item.price.toFixed(2)} ብር
               </span>
-              
+
               {item.preparationTime && (
                 <div className="flex items-center gap-1 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
                   <Clock className="w-3 h-3 text-gray-400 dark:text-gray-500" />
@@ -163,15 +174,15 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
 
             <Button
               size="sm"
-              className="w-full h-7 sm:h-8 text-xs bg-[#00e676] hover:bg-[#00c853] text-[#032314] font-bold shadow-xs cursor-pointer active:scale-95"
+              className="w-full h-7 sm:h-8 text-xs bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold shadow-xs cursor-pointer active:scale-95"
               onClick={() => handleAddToCart(item)}
               disabled={!item.isAvailable}
             >
               <Plus className="w-3.5 h-3.5 mr-1" />
               <span className="hidden xs:inline">
                 {(item.variants?.length || 0) + (item.addons?.length || 0) > 0
-                  ? 'Select Options'
-                  : 'Add to Cart'}
+                  ? "Select Options"
+                  : "Add to Cart"}
               </span>
               <span className="xs:hidden">Add</span>
             </Button>

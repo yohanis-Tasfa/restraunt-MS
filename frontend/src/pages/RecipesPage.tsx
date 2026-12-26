@@ -86,7 +86,7 @@ export default function RecipesPage() {
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <ChefHat className="w-8 h-8 text-green-600 dark:text-[#00e676]" />
+            <ChefHat className="w-8 h-8 text-amber-600 dark:text-[#eab308]" />
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Recipes</h1>
           </div>
           <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -96,18 +96,18 @@ export default function RecipesPage() {
 
         <Link
           to="/admin/ingredients"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-amber-50 dark:bg-[#0c2219] text-amber-800 dark:text-[#00e676] border border-amber-300 dark:border-[#143225] hover:bg-amber-100 dark:hover:bg-[#123627] text-xs font-bold transition-all shrink-0 shadow-2xs"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-amber-50 dark:bg-[#1c1812] text-amber-800 dark:text-[#eab308] border border-amber-300 dark:border-[#332a1b] hover:bg-amber-100 dark:hover:bg-[#262016] text-xs font-bold transition-all shrink-0 shadow-2xs"
         >
-          <PackagePlus className="w-4 h-4 text-amber-600 dark:text-[#00e676]" />
+          <PackagePlus className="w-4 h-4 text-amber-600 dark:text-[#eab308]" />
           <span>Check Live Ingredients & Request Stock</span>
         </Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column - Menu Items List */}
-        <div id="menu-items-list-container" className="lg:col-span-1 bg-white dark:bg-[#091a13] rounded-lg shadow border border-transparent dark:border-[#143225] scroll-mt-6">
+        <div id="menu-items-list-container" className="lg:col-span-1 bg-white dark:bg-[#14110d] rounded-lg shadow border border-transparent dark:border-[#332a1b] scroll-mt-6">
           {/* Search */}
-          <div className="p-4 border-b border-gray-200 dark:border-[#143225]">
+          <div className="p-4 border-b border-gray-200 dark:border-[#332a1b]">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 w-5 h-5" />
               <input
@@ -115,7 +115,7 @@ export default function RecipesPage() {
                 placeholder="Search menu items..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
+                className="w-full pl-10 pr-4 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
               />
             </div>
           </div>
@@ -134,7 +134,7 @@ export default function RecipesPage() {
                   onClick={() => queryClient.invalidateQueries({ queryKey: ['recipes-menu-items'] })}
                   variant="outline"
                   size="sm"
-                  className="dark:border-[#143225] dark:text-gray-200 dark:hover:bg-[#0c2219]"
+                  className="dark:border-[#332a1b] dark:text-gray-200 dark:hover:bg-[#1c1812]"
                 >
                   Retry
                 </Button>
@@ -150,7 +150,7 @@ export default function RecipesPage() {
                 {/* Items with recipe */}
                 {itemsWithRecipe.length > 0 && (
                   <div>
-                    <div className="px-4 py-2 bg-gray-50 dark:bg-[#071a12] border-b border-gray-200 dark:border-[#143225]">
+                    <div className="px-4 py-2 bg-gray-50 dark:bg-[#1c1812] border-b border-gray-200 dark:border-[#332a1b]">
                       <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">
                         With Recipe ({itemsWithRecipe.length})
                       </p>
@@ -159,8 +159,8 @@ export default function RecipesPage() {
                       <button
                         key={item.id}
                         onClick={() => handleSelectMenuItem(item.id)}
-                        className={`w-full text-left px-4 py-3 border-b border-gray-100 dark:border-[#143225] hover:bg-gray-50 dark:hover:bg-[#0c2f21]/30 transition cursor-pointer ${
-                          selectedMenuItem === item.id ? 'bg-green-50 dark:bg-[#072417] border-l-4 border-l-green-600 dark:border-l-[#00e676]' : ''
+                        className={`w-full text-left px-4 py-3 border-b border-gray-100 dark:border-[#332a1b] hover:bg-gray-50 dark:hover:bg-[#262016]/30 transition cursor-pointer ${
+                          selectedMenuItem === item.id ? 'bg-amber-50 dark:bg-[#262016] border-l-4 border-l-amber-600 dark:border-l-[#eab308]' : ''
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -171,7 +171,7 @@ export default function RecipesPage() {
                               className="w-12 h-12 rounded-lg object-cover"
                             />
                           ) : (
-                            <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-[#0c2219] flex items-center justify-center">
+                            <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center">
                               <Package className="w-6 h-6 text-gray-400 dark:text-gray-500" />
                             </div>
                           )}
@@ -182,7 +182,7 @@ export default function RecipesPage() {
                               <span className="text-xs text-gray-600 dark:text-gray-300">
                                 {item.ingredientCount} ingredients
                               </span>
-                              <span className="text-xs font-bold text-green-600 dark:text-[#00e676]">
+                              <span className="text-xs font-bold text-amber-600 dark:text-[#eab308]">
                                 {formatPercentage(item.profitPercentage)} profit
                               </span>
                             </div>
@@ -196,7 +196,7 @@ export default function RecipesPage() {
                 {/* Items without recipe */}
                 {itemsWithoutRecipe.length > 0 && (
                   <div>
-                    <div className="px-4 py-2 bg-gray-50 dark:bg-[#071a12] border-b border-gray-200 dark:border-[#143225]">
+                    <div className="px-4 py-2 bg-gray-50 dark:bg-[#1c1812] border-b border-gray-200 dark:border-[#332a1b]">
                       <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">
                         No Recipe ({itemsWithoutRecipe.length})
                       </p>
@@ -205,8 +205,8 @@ export default function RecipesPage() {
                       <button
                         key={item.id}
                         onClick={() => handleSelectMenuItem(item.id)}
-                        className={`w-full text-left px-4 py-3 border-b border-gray-100 dark:border-[#143225] hover:bg-gray-50 dark:hover:bg-[#0c2f21]/30 transition cursor-pointer ${
-                          selectedMenuItem === item.id ? 'bg-green-50 dark:bg-[#072417] border-l-4 border-l-green-600 dark:border-l-[#00e676]' : ''
+                        className={`w-full text-left px-4 py-3 border-b border-gray-100 dark:border-[#332a1b] hover:bg-gray-50 dark:hover:bg-[#262016]/30 transition cursor-pointer ${
+                          selectedMenuItem === item.id ? 'bg-amber-50 dark:bg-[#262016] border-l-4 border-l-amber-600 dark:border-l-[#eab308]' : ''
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -217,7 +217,7 @@ export default function RecipesPage() {
                               className="w-12 h-12 rounded-lg object-cover"
                             />
                           ) : (
-                            <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-[#0c2219] flex items-center justify-center">
+                            <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center">
                               <Package className="w-6 h-6 text-gray-400 dark:text-gray-500" />
                             </div>
                           )}
@@ -243,13 +243,13 @@ export default function RecipesPage() {
         {/* Right Column - Recipe Details */}
         <div ref={detailsRef} className="lg:col-span-2 scroll-mt-6">
           {!selectedMenuItem ? (
-            <div className="bg-white dark:bg-[#091a13] rounded-lg shadow border border-transparent dark:border-[#143225] p-12 text-center">
+            <div className="bg-white dark:bg-[#14110d] rounded-lg shadow border border-transparent dark:border-[#332a1b] p-12 text-center">
               <ChefHat className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Select a menu item</h3>
               <p className="text-gray-500 dark:text-gray-400">Choose a menu item from the list to view or edit its recipe</p>
             </div>
           ) : isLoadingRecipe ? (
-            <div className="bg-white dark:bg-[#091a13] rounded-lg shadow border border-transparent dark:border-[#143225] p-12 text-center text-gray-500 dark:text-gray-400">
+            <div className="bg-white dark:bg-[#14110d] rounded-lg shadow border border-transparent dark:border-[#332a1b] p-12 text-center text-gray-500 dark:text-gray-400">
               Loading recipe...
             </div>
           ) : recipe ? (
@@ -333,7 +333,7 @@ function RecipeDetails({
           <button
             type="button"
             onClick={onBackToList}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-[#00e676] bg-emerald-50 dark:bg-[#0c2219] px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-[#143225] hover:bg-emerald-100 dark:hover:bg-[#123627] transition-all cursor-pointer shadow-2xs"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-[#eab308] bg-amber-50 dark:bg-[#1c1812] px-3 py-1.5 rounded-lg border border-amber-200 dark:border-[#332a1b] hover:bg-amber-100 dark:hover:bg-[#262016] transition-all cursor-pointer shadow-2xs"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Menu List</span>
@@ -342,10 +342,10 @@ function RecipeDetails({
         </div>
       )}
       {/* Menu Item Info Card */}
-      <div className="bg-white dark:bg-[#091a13] rounded-lg shadow border border-transparent dark:border-[#143225] p-6">
+      <div className="bg-white dark:bg-[#14110d] rounded-lg shadow border border-transparent dark:border-[#332a1b] p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">{recipe.menuItemName}</h2>
-          <span className="text-lg font-extrabold text-gray-900 dark:text-[#00e676]">
+          <span className="text-lg font-extrabold text-gray-900 dark:text-[#eab308]">
             {formatCurrency(recipe.menuItemPrice)}
           </span>
         </div>
@@ -360,12 +360,12 @@ function RecipeDetails({
             <p className="text-lg font-bold text-gray-900 dark:text-blue-200">{formatCurrency(recipe.totalCost)}</p>
           </div>
 
-          <div className="bg-green-50 dark:bg-[#072417] border border-green-100 dark:border-green-900/40 rounded-lg p-4">
+          <div className="bg-green-50 dark:bg-[#1c1812] border border-green-100 dark:border-green-900/40 rounded-lg p-4">
             <div className="flex items-center gap-2 mb-1">
-              <TrendingUp className="w-4 h-4 text-green-600 dark:text-[#00e676]" />
-              <p className="text-xs text-green-600 dark:text-[#00e676] font-medium">Profit</p>
+              <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Profit</p>
             </div>
-            <p className="text-lg font-bold text-gray-900 dark:text-[#00e676]">{formatCurrency(recipe.profitMargin)}</p>
+            <p className="text-lg font-bold text-gray-900 dark:text-emerald-400">{formatCurrency(recipe.profitMargin)}</p>
           </div>
 
           <div className="bg-purple-50 dark:bg-[#1a0f2e] border border-purple-100 dark:border-purple-900/40 rounded-lg p-4">
@@ -379,12 +379,12 @@ function RecipeDetails({
       </div>
 
       {/* Ingredients List */}
-      <div className="bg-white dark:bg-[#091a13] rounded-lg shadow border border-transparent dark:border-[#143225]">
-        <div className="p-4 border-b border-gray-200 dark:border-[#143225] flex items-center justify-between">
+      <div className="bg-white dark:bg-[#14110d] rounded-lg shadow border border-transparent dark:border-[#332a1b]">
+        <div className="p-4 border-b border-gray-200 dark:border-[#332a1b] flex items-center justify-between">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Ingredients</h3>
           <Button
             onClick={onAddIngredient}
-            className="bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] font-bold gap-2 cursor-pointer shadow-xs"
+            className="bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-bold gap-2 cursor-pointer shadow-xs"
             size="sm"
           >
             <Plus className="w-4 h-4" />
@@ -398,24 +398,24 @@ function RecipeDetails({
             <p className="text-gray-500 dark:text-gray-400 mb-4">No ingredients added yet</p>
             <Button
               onClick={onAddIngredient}
-              className="bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00e676] dark:hover:bg-[#00c853] text-white dark:text-[#032314] font-bold gap-2 cursor-pointer shadow-xs"
+              className="bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-bold gap-2 cursor-pointer shadow-xs"
             >
               <Plus className="w-4 h-4" />
               Add First Ingredient
             </Button>
           </div>
         ) : (
-          <div className="divide-y divide-gray-200 dark:divide-[#143225]">
+          <div className="divide-y divide-gray-200 dark:divide-[#332a1b]">
             {recipe.recipeItems.map((item: RecipeItem) => {
               const itemCost = (item.inventory.cost || 0) * item.quantity;
               return (
                 <div
                   key={item.id}
-                  className="p-4 hover:bg-gray-50 dark:hover:bg-[#0c2f21]/30 transition flex items-center justify-between"
+                  className="p-4 hover:bg-gray-50 dark:hover:bg-[#262016]/30 transition flex items-center justify-between"
                 >
                   <div className="flex-1">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-[#0c2219] flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center">
                         <Package className="w-5 h-5 text-gray-400 dark:text-gray-500" />
                       </div>
                       <div>
@@ -428,7 +428,7 @@ function RecipeDetails({
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <p className="text-sm font-bold text-gray-900 dark:text-[#00e676]">{formatCurrency(itemCost)}</p>
+                      <p className="text-sm font-bold text-gray-900 dark:text-[#eab308]">{formatCurrency(itemCost)}</p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">
                         @ {formatCurrency(item.inventory.cost || 0)}/{item.inventory.unit}
                       </p>
@@ -527,8 +527,8 @@ function AddIngredientModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#091a13] rounded-lg shadow-xl border border-gray-200 dark:border-[#143225] max-w-md w-full">
-        <div className="p-6 border-b border-gray-200 dark:border-[#143225]">
+      <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-md w-full">
+        <div className="p-6 border-b border-gray-200 dark:border-[#332a1b]">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white">Add Ingredient</h3>
         </div>
 
@@ -544,7 +544,7 @@ function AddIngredientModal({
                 const item = inventoryItems.find(i => i.id === e.target.value);
                 if (item) setUnit(item.unit);
               }}
-              className="w-full px-3 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-green-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500"
               required
             >
               <option value="">Select ingredient...</option>
@@ -566,7 +566,7 @@ function AddIngredientModal({
               min="0.01"
               value={quantity}
               onChange={(e) => setQuantity(parseFloat(e.target.value))}
-              className="w-full px-3 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-green-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500"
               required
             />
           </div>
@@ -579,7 +579,7 @@ function AddIngredientModal({
               type="text"
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
-              className="w-full px-3 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-green-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500"
               placeholder="e.g., kg, g, pieces"
               required
             />
@@ -589,7 +589,7 @@ function AddIngredientModal({
             <div className="bg-blue-50 dark:bg-[#092233] border border-blue-200 dark:border-blue-900/50 rounded-lg p-3">
               <p className="text-sm text-blue-900 dark:text-blue-200">
                 <span className="font-medium">Estimated cost:</span>{' '}
-                <span className="font-bold text-blue-950 dark:text-[#00e676]">
+                <span className="font-bold text-blue-950 dark:text-[#eab308]">
                   Br {((selectedItem.cost || 0) * quantity).toFixed(2)}
                 </span>
               </p>
@@ -601,14 +601,14 @@ function AddIngredientModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="flex-1 dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219]"
+              className="flex-1 dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
               disabled={createMutation.isPending}
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold"
+              className="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold"
               disabled={createMutation.isPending}
             >
               {createMutation.isPending ? 'Adding...' : 'Add Ingredient'}
@@ -651,8 +651,8 @@ function EditIngredientModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#091a13] rounded-lg shadow-xl border border-gray-200 dark:border-[#143225] max-w-md w-full">
-        <div className="p-6 border-b border-gray-200 dark:border-[#143225]">
+      <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-md w-full">
+        <div className="p-6 border-b border-gray-200 dark:border-[#332a1b]">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white">Edit Ingredient</h3>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{recipeItem.inventory.name}</p>
         </div>
@@ -668,7 +668,7 @@ function EditIngredientModal({
               min="0.01"
               value={quantity}
               onChange={(e) => setQuantity(parseFloat(e.target.value))}
-              className="w-full px-3 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-green-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500"
               required
             />
           </div>
@@ -681,7 +681,7 @@ function EditIngredientModal({
               type="text"
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
-              className="w-full px-3 py-2 bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg focus:ring-2 focus:ring-green-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500"
               required
             />
           </div>
@@ -691,14 +691,14 @@ function EditIngredientModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="flex-1 dark:border-[#143225] dark:text-gray-300 dark:hover:bg-[#0c2219]"
+              className="flex-1 dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
               disabled={updateMutation.isPending}
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold"
+              className="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold"
               disabled={updateMutation.isPending}
             >
               {updateMutation.isPending ? 'Saving...' : 'Save Changes'}

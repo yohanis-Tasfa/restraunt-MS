@@ -74,11 +74,11 @@ export function AddUserModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#091a13] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-[#143225]">
-        <div className="p-5 border-b border-gray-200 dark:border-[#143225] flex items-center justify-between">
+      <div className="bg-white dark:bg-[#14110d] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-[#332a1b]">
+        <div className="p-5 border-b border-gray-200 dark:border-[#332a1b] flex items-center justify-between">
           <div>
             <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <UserPlus className="w-5 h-5 text-emerald-600 dark:text-[#00e676]" />
+              <UserPlus className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
               Add New User / Staff Member
             </h3>
             <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -104,7 +104,7 @@ export function AddUserModal({
                 required
                 value={formData.firstName}
                 onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
                 placeholder="Malkitu"
               />
             </div>
@@ -117,7 +117,7 @@ export function AddUserModal({
                 required
                 value={formData.lastName}
                 onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
                 placeholder="Tasfa"
               />
             </div>
@@ -139,7 +139,7 @@ export function AddUserModal({
                   username: formData.username || emailVal.split('@')[0],
                 });
               }}
-              className="w-full px-3 py-2 text-sm bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"
+              className="w-full px-3 py-2 text-sm bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
               placeholder="malkitu@gmail.com"
             />
           </div>
@@ -153,7 +153,7 @@ export function AddUserModal({
                 type="text"
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none font-mono"
                 placeholder="malkitu"
               />
             </div>
@@ -165,7 +165,7 @@ export function AddUserModal({
                 type="tel"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
                 placeholder="+251 911 000 000"
               />
             </div>
@@ -179,7 +179,7 @@ export function AddUserModal({
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, password: generateRandomPassword() })}
-                className="text-[11px] text-emerald-600 dark:text-[#00e676] hover:underline font-medium flex items-center gap-1 cursor-pointer"
+                className="text-[11px] text-amber-600 dark:text-[#eab308] hover:underline font-medium flex items-center gap-1 cursor-pointer"
               >
                 <Sparkles className="w-3 h-3" /> Generate Secure Password
               </button>
@@ -190,7 +190,7 @@ export function AddUserModal({
                 required
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="w-full pl-3 pr-10 py-2 text-sm bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono"
+                className="w-full pl-3 pr-10 py-2 text-sm bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none font-mono"
                 placeholder="••••••••"
               />
               <button
@@ -212,7 +212,7 @@ export function AddUserModal({
                 required
                 value={formData.roleId}
                 onChange={(e) => setFormData({ ...formData, roleId: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none bg-white dark:bg-[#071a12] text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white"
               >
                 <option value="">Select Role</option>
                 {roles.map((r) => (
@@ -230,7 +230,7 @@ export function AddUserModal({
               <select
                 value={formData.branchId}
                 onChange={(e) => setFormData({ ...formData, branchId: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none bg-white dark:bg-[#071a12] text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white"
               >
                 <option value="">All / Main Branch</option>
                 {branches.map((b) => (
@@ -242,7 +242,7 @@ export function AddUserModal({
             </div>
           </div>
 
-          <div className="p-3.5 bg-gray-50 dark:bg-[#071a12] rounded-xl border border-gray-200 dark:border-[#143225] space-y-2.5">
+          <div className="p-3.5 bg-gray-50 dark:bg-[#1c1812] rounded-xl border border-gray-200 dark:border-[#332a1b] space-y-2.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
                 <span>Payout & Bank Account (For Payroll Disbursal)</span>
@@ -257,7 +257,7 @@ export function AddUserModal({
                       bankAccountNumber: formData.phone,
                     })
                   }
-                  className="text-[11px] text-emerald-700 dark:text-[#00e676] hover:underline font-medium flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] text-amber-700 dark:text-[#eab308] hover:underline font-medium flex items-center gap-1 cursor-pointer"
                 >
                   Use Phone for Telebirr
                 </button>
@@ -272,7 +272,7 @@ export function AddUserModal({
                 <select
                   value={formData.bankProvider}
                   onChange={(e) => setFormData({ ...formData, bankProvider: e.target.value })}
-                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#091a13] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none focus:ring-2 focus:ring-amber-500"
                 >
                   <option value="Telebirr">Telebirr Mobile Money</option>
                   <option value="Commercial Bank of Ethiopia (CBE)">
@@ -294,7 +294,7 @@ export function AddUserModal({
                   type="text"
                   value={formData.bankAccountNumber}
                   onChange={(e) => setFormData({ ...formData, bankAccountNumber: e.target.value })}
-                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#091a13] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none focus:ring-2 focus:ring-amber-500 font-mono"
                   placeholder="e.g. 0912345678 or 100012345678"
                 />
               </div>
@@ -304,15 +304,15 @@ export function AddUserModal({
             </p>
           </div>
 
-          <div className="p-3.5 bg-emerald-50/60 dark:bg-[#072417] rounded-xl border border-emerald-100 dark:border-emerald-900/40 space-y-2.5">
+          <div className="p-3.5 bg-amber-50/60 dark:bg-[#1c1812] rounded-xl border border-amber-100 dark:border-amber-900/40 space-y-2.5">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={formData.enrollPayroll}
                 onChange={(e) => setFormData({ ...formData, enrollPayroll: e.target.checked })}
-                className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 border-gray-300"
+                className="w-4 h-4 text-amber-600 rounded focus:ring-amber-500 border-gray-300"
               />
-              <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-300">
+              <span className="text-xs font-semibold text-amber-900 dark:text-amber-300">
                 Also enroll as Salaried Employee in Payroll
               </span>
             </label>
@@ -320,26 +320,26 @@ export function AddUserModal({
             {formData.enrollPayroll && (
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 <div>
-                  <label className="block text-[11px] font-medium text-emerald-800 dark:text-emerald-300 mb-0.5">
+                  <label className="block text-[11px] font-medium text-amber-800 dark:text-amber-300 mb-0.5">
                     Employee Code
                   </label>
                   <input
                     type="text"
                     value={formData.employeeCode}
                     onChange={(e) => setFormData({ ...formData, employeeCode: e.target.value })}
-                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#091a13] text-gray-900 dark:text-white border border-emerald-200 dark:border-[#143225] rounded-lg outline-none font-mono"
+                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-amber-200 dark:border-[#332a1b] rounded-lg outline-none font-mono"
                     placeholder="W1"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-emerald-800 dark:text-emerald-300 mb-0.5">
+                  <label className="block text-[11px] font-medium text-amber-800 dark:text-amber-300 mb-0.5">
                     Base Salary (ETB)
                   </label>
                   <input
                     type="number"
                     value={formData.salary}
                     onChange={(e) => setFormData({ ...formData, salary: Number(e.target.value) })}
-                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#091a13] text-gray-900 dark:text-white border border-emerald-200 dark:border-[#143225] rounded-lg outline-none"
+                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-amber-200 dark:border-[#332a1b] rounded-lg outline-none"
                     placeholder="10000"
                   />
                 </div>
@@ -370,18 +370,18 @@ export function AddUserModal({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-gray-200 dark:border-[#143225] flex justify-end gap-2">
+          <div className="pt-3 border-t border-gray-200 dark:border-[#332a1b] flex justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-gray-50 dark:hover:bg-[#0c2219] cursor-pointer"
+              className="px-4 py-2 border border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-gray-50 dark:hover:bg-[#1c1812] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={actionLoading}
-              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition disabled:opacity-50 cursor-pointer"
+              className="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold rounded-xl shadow-sm transition disabled:opacity-50 cursor-pointer"
             >
               {actionLoading ? 'Creating User...' : 'Create Account'}
             </button>
@@ -429,8 +429,8 @@ export function ResetPasswordModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#091a13] rounded-2xl max-w-md w-full shadow-2xl border border-gray-100 dark:border-[#143225] p-6 space-y-5">
-        <div className="flex items-center justify-between border-b border-gray-100 dark:border-[#143225] pb-3">
+      <div className="bg-white dark:bg-[#14110d] rounded-2xl max-w-md w-full shadow-2xl border border-gray-100 dark:border-[#332a1b] p-6 space-y-5">
+        <div className="flex items-center justify-between border-b border-gray-100 dark:border-[#332a1b] pb-3">
           <div className="flex items-center gap-2.5 text-amber-600 dark:text-amber-400">
             <Key className="w-5 h-5" />
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">Reset Credentials</h3>
@@ -462,7 +462,7 @@ export function ResetPasswordModal({
               <button
                 type="button"
                 onClick={() => setNewPassword(generateRandomPassword())}
-                className="text-[11px] text-emerald-600 dark:text-[#00e676] hover:underline font-medium flex items-center gap-1 cursor-pointer"
+                className="text-[11px] text-amber-600 dark:text-[#eab308] hover:underline font-medium flex items-center gap-1 cursor-pointer"
               >
                 <Sparkles className="w-3 h-3" /> Generate New
               </button>
@@ -473,7 +473,7 @@ export function ResetPasswordModal({
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full pl-3 pr-10 py-2.5 text-sm bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none font-mono"
+                className="w-full pl-3 pr-10 py-2.5 text-sm bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none font-mono"
               />
               <button
                 type="button"
@@ -485,7 +485,7 @@ export function ResetPasswordModal({
             </div>
           </div>
 
-          <div className="p-3.5 bg-gray-50 dark:bg-[#071a12] rounded-xl border border-gray-200 dark:border-[#143225] text-xs space-y-1 font-mono">
+          <div className="p-3.5 bg-gray-50 dark:bg-[#1c1812] rounded-xl border border-gray-200 dark:border-[#332a1b] text-xs space-y-1 font-mono">
             <div className="text-gray-500 dark:text-gray-400 text-[10px] uppercase font-sans font-bold">
               Shareable Credentials:
             </div>
@@ -493,7 +493,7 @@ export function ResetPasswordModal({
             <div className="text-gray-800 dark:text-gray-200 font-semibold">
               Username: {user.username}
             </div>
-            <div className="text-emerald-700 dark:text-[#00e676] font-bold">
+            <div className="text-amber-700 dark:text-[#eab308] font-bold">
               Password: {newPassword}
             </div>
           </div>
@@ -521,10 +521,10 @@ export function ResetPasswordModal({
             <button
               type="button"
               onClick={onCopyCredentials}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#0c2219] rounded-xl text-xs font-semibold transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1c1812] rounded-xl text-xs font-semibold transition cursor-pointer"
             >
               {copiedSuccess ? (
-                <Check className="w-4 h-4 text-emerald-600 dark:text-[#00e676]" />
+                <Check className="w-4 h-4 text-amber-600 dark:text-[#eab308]" />
               ) : (
                 <Copy className="w-4 h-4" />
               )}
@@ -535,7 +535,7 @@ export function ResetPasswordModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3.5 py-2 text-gray-600 dark:text-gray-300 text-xs font-semibold hover:bg-gray-100 dark:hover:bg-[#0c2219] rounded-xl cursor-pointer"
+                className="px-3.5 py-2 text-gray-600 dark:text-gray-300 text-xs font-semibold hover:bg-gray-100 dark:hover:bg-[#1c1812] rounded-xl cursor-pointer"
               >
                 Close
               </button>
@@ -581,10 +581,10 @@ export function EditUserModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#091a13] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-[#143225] p-6 space-y-4">
-        <div className="flex items-center justify-between border-b border-gray-200 dark:border-[#143225] pb-3">
+      <div className="bg-white dark:bg-[#14110d] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-[#332a1b] p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-gray-200 dark:border-[#332a1b] pb-3">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <Edit2 className="w-5 h-5 text-emerald-600 dark:text-[#00e676]" />
+            <Edit2 className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
             Edit User Details
           </h3>
           <button
@@ -606,7 +606,7 @@ export function EditUserModal({
                 required
                 value={editFormData.firstName}
                 onChange={(e) => setEditFormData({ ...editFormData, firstName: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
               />
             </div>
             <div>
@@ -618,7 +618,7 @@ export function EditUserModal({
                 required
                 value={editFormData.lastName}
                 onChange={(e) => setEditFormData({ ...editFormData, lastName: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
               />
             </div>
           </div>
@@ -632,7 +632,7 @@ export function EditUserModal({
               required
               value={editFormData.email}
               onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
-              className="w-full px-3 py-2 text-sm bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"
+              className="w-full px-3 py-2 text-sm bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
             />
           </div>
 
@@ -645,7 +645,7 @@ export function EditUserModal({
                 type="text"
                 value={editFormData.username}
                 onChange={(e) => setEditFormData({ ...editFormData, username: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none font-mono"
               />
             </div>
             <div>
@@ -656,7 +656,7 @@ export function EditUserModal({
                 type="tel"
                 value={editFormData.phone}
                 onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#071a12] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
               />
             </div>
           </div>
@@ -670,7 +670,7 @@ export function EditUserModal({
                 required
                 value={editFormData.roleId}
                 onChange={(e) => setEditFormData({ ...editFormData, roleId: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none bg-white dark:bg-[#071a12] text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white"
               >
                 {roles.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -687,7 +687,7 @@ export function EditUserModal({
               <select
                 value={editFormData.branchId}
                 onChange={(e) => setEditFormData({ ...editFormData, branchId: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#143225] rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none bg-white dark:bg-[#071a12] text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#332a1b] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white"
               >
                 <option value="">All / Main Branch</option>
                 {branches.map((b) => (
@@ -699,7 +699,7 @@ export function EditUserModal({
             </div>
           </div>
 
-          <div className="p-3.5 bg-gray-50 dark:bg-[#071a12] rounded-xl border border-gray-200 dark:border-[#143225] space-y-2.5">
+          <div className="p-3.5 bg-gray-50 dark:bg-[#1c1812] rounded-xl border border-gray-200 dark:border-[#332a1b] space-y-2.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
                 <span>Payout & Bank Account (For Payroll Disbursal)</span>
@@ -714,7 +714,7 @@ export function EditUserModal({
                       bankAccountNumber: editFormData.phone,
                     })
                   }
-                  className="text-[11px] text-emerald-700 dark:text-[#00e676] hover:underline font-medium flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] text-amber-700 dark:text-[#eab308] hover:underline font-medium flex items-center gap-1 cursor-pointer"
                 >
                   Use Phone for Telebirr
                 </button>
@@ -729,7 +729,7 @@ export function EditUserModal({
                 <select
                   value={editFormData.bankProvider}
                   onChange={(e) => setEditFormData({ ...editFormData, bankProvider: e.target.value })}
-                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#091a13] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none focus:ring-2 focus:ring-amber-500"
                 >
                   <option value="Telebirr">Telebirr Mobile Money</option>
                   <option value="Commercial Bank of Ethiopia (CBE)">
@@ -753,13 +753,13 @@ export function EditUserModal({
                   onChange={(e) =>
                     setEditFormData({ ...editFormData, bankAccountNumber: e.target.value })
                   }
-                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#091a13] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none focus:ring-2 focus:ring-amber-500 font-mono"
                   placeholder="e.g. 0912345678 or 100012345678"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 pt-1 border-t border-gray-200 dark:border-[#143225]">
+            <div className="grid grid-cols-2 gap-2.5 pt-1 border-t border-gray-200 dark:border-[#332a1b]">
               <div>
                 <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">
                   Staff Code
@@ -770,7 +770,7 @@ export function EditUserModal({
                   onChange={(e) =>
                     setEditFormData({ ...editFormData, employeeCode: e.target.value })
                   }
-                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#091a13] text-gray-900 dark:text-white border border-gray-300 dark:border-[#143225] rounded-lg outline-none font-mono"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none font-mono"
                   placeholder="EMP-101"
                 />
               </div>
@@ -784,25 +784,25 @@ export function EditUserModal({
                   onChange={(e) =>
                     setEditFormData({ ...editFormData, salary: Number(e.target.value) })
                   }
-                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#091a13] text-gray-900 dark:text-[#00e676] border border-gray-300 dark:border-[#143225] rounded-lg outline-none font-semibold"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-[#eab308] border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none font-semibold"
                   placeholder="10000"
                 />
               </div>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-gray-200 dark:border-[#143225] flex justify-end gap-2">
+          <div className="pt-3 border-t border-gray-200 dark:border-[#332a1b] flex justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 dark:border-[#143225] text-gray-700 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-gray-50 dark:hover:bg-[#0c2219] cursor-pointer"
+              className="px-4 py-2 border border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-gray-50 dark:hover:bg-[#1c1812] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={actionLoading}
-              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition disabled:opacity-50 cursor-pointer"
+              className="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold rounded-xl shadow-sm transition disabled:opacity-50 cursor-pointer"
             >
               {actionLoading ? 'Saving...' : 'Save Changes'}
             </button>
