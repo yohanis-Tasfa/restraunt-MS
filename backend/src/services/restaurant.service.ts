@@ -1,6 +1,7 @@
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination';
+import { SettingKeys, settingService } from './setting.service';
 
 interface CreateRestaurantData {
   name: string;
@@ -51,6 +52,12 @@ export class RestaurantService {
       throw new ApiError(404, 'Restaurant configuration not found');
     }
 
+    const [kitchenMode, autoPrintKitchen, defaultDineInPayment] = await Promise.all([
+      settingService.getValue(SettingKeys.KITCHEN_MODE, 'TABLET_KDS'),
+      settingService.getValue(SettingKeys.AUTO_PRINT_KITCHEN, true),
+      settingService.getValue(SettingKeys.DEFAULT_DINE_IN_PAYMENT, 'POST_PAID'),
+    ]);
+
     return {
       id: restaurant.id,
       name: restaurant.name,
@@ -63,6 +70,9 @@ export class RestaurantService {
       serviceCharge: restaurant.serviceCharge,
       currency: restaurant.currency,
       deliveryFee: 100,
+      kitchenMode: kitchenMode === 'PAPER_KOT' ? 'PAPER_KOT' : 'TABLET_KDS',
+      autoPrintKitchen: Boolean(autoPrintKitchen),
+      defaultDineInPayment: defaultDineInPayment === 'PRE_PAID' ? 'PRE_PAID' : 'POST_PAID',
       mainBranch: restaurant.branches[0] || null,
     };
   }

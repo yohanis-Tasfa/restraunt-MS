@@ -1,4 +1,5 @@
 import apiClient from './client';
+import { getGuestDeviceId } from './customer-session';
 
 export interface WaiterCall {
   id: string;
@@ -106,8 +107,10 @@ export const waiterCallsApi = {
     sessionId: string;
     requestType: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'CANCEL_REQUEST' | 'OTHER';
     selectedItems?: any;
+    deviceId?: string;
   }): Promise<WaiterCall> => {
-    return await apiClient.post('/waiter-calls', data);
+    const deviceId = data.deviceId || getGuestDeviceId();
+    return await apiClient.post('/waiter-calls', { ...data, deviceId });
   },
 
   // Acknowledge a call (waiter accepts)
@@ -123,6 +126,11 @@ export const waiterCallsApi = {
   // Cancel a call
   cancelCall: async (id: string, reason?: string): Promise<WaiterCall> => {
     return await apiClient.post(`/waiter-calls/${id}/cancel`, { reason });
+  },
+
+  // Mark a call as fake/prank and temporarily block caller device
+  markFakeCall: async (id: string, reason?: string): Promise<WaiterCall> => {
+    return await apiClient.post(`/waiter-calls/${id}/mark-fake`, { reason });
   },
 
   // Update call notes

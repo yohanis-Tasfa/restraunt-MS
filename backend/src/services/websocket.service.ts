@@ -12,6 +12,7 @@ interface AuthenticatedSocket extends Socket {
 class WebSocketService {
   private io: Server | null = null;
   private orderNotificationTimers: Map<string, NodeJS.Timeout[]> = new Map(); // Track timers by orderId
+  private waiterCallTimers: Map<string, NodeJS.Timeout[]> = new Map(); // Track escalation timers by callId
 
   initialize(httpServer: HTTPServer) {
     this.io = new Server(httpServer, {
@@ -104,10 +105,108 @@ class WebSocketService {
     }
     
     console.log(`Emitted waiter-call:created to branch:${branchId}`);
+    this.scheduleWaiterCallEscalation(call, branchId, restaurantId);
+  }
+
+  scheduleWaiterCallEscalation(call: any, branchId: string, restaurantId: string) {
+    if (!this.io || !call?.id) return;
+
+    this.cancelWaiterCallNotifications(call.id);
+
+    const callId = call.id;
+    const timers: NodeJS.Timeout[] = [];
+    const tableLabel = call.table?.number || 'Unknown';
+    const requestLabels: Record<string, string> = {
+      ORDER_READY: 'Order Ready',
+      BILL_REQUEST: 'Bill Request',
+      CANCEL_REQUEST: 'Cancel Order Request',
+      ASSISTANCE: 'Assistance',
+      OTHER: 'Request',
+    };
+    const label = requestLabels[call.requestType] || 'Service';
+
+    // Remind every 30s (at 30s, 60s, 90s) until waiter taps Going / Ack
+    [30000, 60000, 90000].forEach((delay, index) => {
+      const timer = setTimeout(() => {
+        const reminderPayload = {
+          call,
+          message: `Reminder: Table ${tableLabel} (${label}) still waiting (${(index + 1) * 30}s)`,
+          reminderCount: index + 1,
+          elapsedSeconds: (index + 1) * 30,
+          timestamp: new Date().toISOString(),
+        };
+
+        if (call.waiterId) {
+          this.io?.to(`user:${call.waiterId}`).emit('waiter-call:reminder', reminderPayload);
+        }
+        if (branchId) {
+          this.io?.to(`branch:${branchId}`).emit('waiter-call:reminder', reminderPayload);
+        }
+      }, delay);
+      timers.push(timer);
+    });
+
+    // After 2 minutes, escalate branch-wide to all floor staff & managers
+    const escalationTimer = setTimeout(() => {
+      const escalationPayload = {
+        call,
+        message: `URGENT: Table ${tableLabel} (${label}) unanswered for 2 minutes!`,
+        escalated: true,
+        elapsedSeconds: 120,
+        timestamp: new Date().toISOString(),
+      };
+
+      if (branchId) {
+        this.io?.to(`branch:${branchId}`).emit('waiter-call:escalation', escalationPayload);
+      }
+      if (restaurantId) {
+        this.io?.to(`restaurant:${restaurantId}`).emit('waiter-call:escalation', escalationPayload);
+      }
+
+      this.waiterCallTimers.delete(callId);
+    }, 120000);
+
+    timers.push(escalationTimer);
+    this.waiterCallTimers.set(callId, timers);
+  }
+
+  emitWaiterCallBumped(call: any, branchId: string, restaurantId: string) {
+    if (!this.io) return;
+
+    const tableLabel = call.table?.number || 'Unknown';
+    const payload = {
+      call,
+      message: `Table ${tableLabel} pressed Call Waiter again!`,
+      timestamp: new Date().toISOString(),
+    };
+
+    if (branchId) {
+      this.io.to(`branch:${branchId}`).emit('waiter-call:bumped', payload);
+    }
+    if (restaurantId) {
+      this.io.to(`restaurant:${restaurantId}`).emit('waiter-call:bumped', payload);
+    }
+    if (call.waiterId) {
+      this.io.to(`user:${call.waiterId}`).emit('waiter-call:bumped', payload);
+    }
+
+    this.scheduleWaiterCallEscalation(call, branchId, restaurantId);
+  }
+
+  cancelWaiterCallNotifications(callId: string) {
+    const timers = this.waiterCallTimers.get(callId);
+    if (timers) {
+      timers.forEach((timer) => clearTimeout(timer));
+      this.waiterCallTimers.delete(callId);
+    }
   }
 
   emitWaiterCallAcknowledged(call: any, branchId: string, restaurantId: string) {
     if (!this.io) return;
+
+    if (call?.id) {
+      this.cancelWaiterCallNotifications(call.id);
+    }
 
     this.io.to(`branch:${branchId}`).emit('waiter-call:acknowledged', call);
     this.io.to(`restaurant:${restaurantId}`).emit('waiter-call:acknowledged', call);
@@ -118,6 +217,10 @@ class WebSocketService {
   emitWaiterCallCompleted(call: any, branchId: string, restaurantId: string) {
     if (!this.io) return;
 
+    if (call?.id) {
+      this.cancelWaiterCallNotifications(call.id);
+    }
+
     this.io.to(`branch:${branchId}`).emit('waiter-call:completed', call);
     this.io.to(`restaurant:${restaurantId}`).emit('waiter-call:completed', call);
     
@@ -126,6 +229,10 @@ class WebSocketService {
 
   emitWaiterCallCancelled(call: any, branchId: string, restaurantId: string) {
     if (!this.io) return;
+
+    if (call?.id) {
+      this.cancelWaiterCallNotifications(call.id);
+    }
 
     this.io.to(`branch:${branchId}`).emit('waiter-call:cancelled', call);
     this.io.to(`restaurant:${restaurantId}`).emit('waiter-call:cancelled', call);
@@ -462,6 +569,36 @@ class WebSocketService {
       this.orderNotificationTimers.delete(orderId);
       console.log(`Cancelled all pending notifications for order: ${orderId}`);
     }
+  }
+
+  // Emit KOT print job to cashier / desktop print station in Paper KOT mode
+  emitKotPrintNeeded(
+    payload: {
+      order: any;
+      items?: any[];
+      clientOrigin?: 'MOBILE' | 'DESKTOP';
+      isAddOn?: boolean;
+    },
+    branchId: string,
+    restaurantId: string
+  ) {
+    if (!this.io) return;
+
+    const eventPayload = {
+      ...payload,
+      timestamp: new Date().toISOString(),
+    };
+
+    if (branchId) {
+      this.io.to(`branch:${branchId}`).emit('kot:print_needed', eventPayload);
+    }
+    if (restaurantId) {
+      this.io.to(`restaurant:${restaurantId}`).emit('kot:print_needed', eventPayload);
+    }
+
+    console.log(
+      `Emitted kot:print_needed (${payload.clientOrigin || 'DESKTOP'}) to branch:${branchId} - Order: ${payload.order?.orderNumber}`
+    );
   }
 
   // Get instance

@@ -21,6 +21,7 @@ import { onlineOrderService } from './orders/online-order.service';
 import { orderSplitTransferService } from './orders/order-split-transfer.service';
 import { getDailyOrderStats, getWaiterOrderStats } from './orders/order-analytics';
 import { ReservationService } from './reservation.service';
+import { SettingKeys, settingService } from './setting.service';
 
 const inventoryService = new InventoryService();
 const reservationService = new ReservationService();
@@ -368,9 +369,14 @@ export class OrderService {
 
     const orderNumber = await this.generateOrderNumber(data.branchId);
     const isPaidOnCreate =
-      data.type !== 'DINE_IN' &&
       data.paymentStatus === 'PAID' &&
       Boolean(data.paymentMethod);
+
+    const [kitchenMode, autoPrintKitchen] = await Promise.all([
+      settingService.getValue(SettingKeys.KITCHEN_MODE, 'TABLET_KDS'),
+      settingService.getValue(SettingKeys.AUTO_PRINT_KITCHEN, true),
+    ]);
+    const isPaperKot = kitchenMode === 'PAPER_KOT';
 
     const order = await prisma.$transaction(async (tx) => {
       const discount = Math.round(manualDiscount * 100) / 100;
@@ -386,7 +392,7 @@ export class OrderService {
         data: {
           orderNumber,
           type: data.type,
-          status: 'PENDING',
+          status: isPaperKot ? 'PREPARING' : 'PENDING',
           branchId: data.branchId,
           tableId: data.tableId,
           customerId: data.customerId,
@@ -520,6 +526,22 @@ export class OrderService {
 
     const restaurantId = branch?.restaurantId || '';
     websocketService.emitOrderCreated(order, data.branchId, restaurantId);
+
+    if (data.callId) {
+      websocketService.cancelWaiterCallNotifications(data.callId);
+    }
+
+    if (isPaperKot || autoPrintKitchen) {
+      websocketService.emitKotPrintNeeded(
+        {
+          order,
+          items: order.items,
+          clientOrigin: data.clientOrigin || 'DESKTOP',
+        },
+        data.branchId,
+        restaurantId
+      );
+    }
 
     // Non-blocking recipe inventory deduction (idempotent)
     inventoryService.tryAutoDeductForOrder(order.id).catch((err) => {
@@ -676,10 +698,16 @@ export class OrderService {
       updateData.deliveryDriverName = deliveryDriverName.trim();
     }
 
-    if (status === 'COMPLETED') {
+    let effectiveStatus = status;
+    if (status === 'SERVED' && order.type === 'DINE_IN' && order.paymentStatus === 'PAID') {
+      effectiveStatus = 'COMPLETED';
+      updateData.status = 'COMPLETED';
+    }
+
+    if (effectiveStatus === 'COMPLETED') {
       updateData.completedAt = new Date();
-      
-      // Free up table & close session if it's a table order and no other active orders remain
+
+      // Close active customer sessions when all table orders finish, keeping table OCCUPIED until cleared manually
       if (order.tableId) {
         const otherActive = await prisma.order.count({
           where: {
@@ -692,10 +720,6 @@ export class OrderService {
           await prisma.customerSession.updateMany({
             where: { tableId: order.tableId, status: 'ACTIVE' },
             data: { status: 'COMPLETED', endedAt: new Date() },
-          });
-          await prisma.table.update({
-            where: { id: order.tableId },
-            data: { status: 'AVAILABLE', tablePin: generateTablePin() },
           });
         }
       }
@@ -807,7 +831,12 @@ export class OrderService {
     return { message: 'Waiter re-notified successfully' };
   }
 
-  async addItems(orderId: string, items: OrderItemInput[], callId?: string) {
+  async addItems(
+    orderId: string,
+    items: OrderItemInput[],
+    callId?: string,
+    clientOrigin?: 'MOBILE' | 'DESKTOP'
+  ) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: { branch: { include: { restaurant: true } } },
@@ -831,10 +860,17 @@ export class OrderService {
       order.discount
     );
 
-    // If the order had already passed kitchen prep, return it to PREPARING so the new items appear on KDS
-    const nextStatus = ['READY', 'HANDED_OVER', 'SERVED'].includes(order.status)
-      ? 'PREPARING'
-      : order.status;
+    const [kitchenMode, autoPrintKitchen] = await Promise.all([
+      settingService.getValue(SettingKeys.KITCHEN_MODE, 'TABLET_KDS'),
+      settingService.getValue(SettingKeys.AUTO_PRINT_KITCHEN, true),
+    ]);
+    const isPaperKot = kitchenMode === 'PAPER_KOT';
+
+    // If the order had already passed kitchen prep (or we're in Paper KOT mode), set to PREPARING so the new items flow cleanly
+    const nextStatus =
+      isPaperKot || ['READY', 'HANDED_OVER', 'SERVED'].includes(order.status)
+        ? 'PREPARING'
+        : order.status;
 
     const updated = await prisma.$transaction(async (tx) => {
       await tx.orderItem.createMany({
@@ -875,6 +911,10 @@ export class OrderService {
       return resOrder;
     });
 
+    if (callId) {
+      websocketService.cancelWaiterCallNotifications(callId);
+    }
+
     websocketService.emitOrderStatusUpdated(
       updated,
       order.branchId,
@@ -885,6 +925,28 @@ export class OrderService {
       order.branchId,
       order.branch?.restaurantId || ''
     );
+
+    if (isPaperKot || autoPrintKitchen) {
+      const kotItems = orderItems.map((oi) => {
+        const match = updated.items.find(
+          (ui: any) => ui.menuItemId === oi.menuItemId && ui.quantity === oi.quantity
+        );
+        return {
+          ...oi,
+          menuItem: match?.menuItem,
+        };
+      });
+      websocketService.emitKotPrintNeeded(
+        {
+          order: updated,
+          items: kotItems,
+          clientOrigin: clientOrigin || 'DESKTOP',
+          isAddOn: true,
+        },
+        order.branchId,
+        order.branch?.restaurantId || ''
+      );
+    }
 
     return updated;
   }

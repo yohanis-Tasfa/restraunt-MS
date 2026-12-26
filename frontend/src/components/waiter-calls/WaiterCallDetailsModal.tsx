@@ -7,6 +7,7 @@ import {
   CreditCard,
   Loader2,
   PlusCircle,
+  ShieldAlert,
   ShoppingCart,
   User,
   XCircle,
@@ -45,6 +46,7 @@ export interface WaiterCallDetailsModalProps {
   onCollectPayment: (call: WaiterCall) => void;
   onComplete: (call: WaiterCall) => void;
   onCancel: (call: WaiterCall) => void;
+  onMarkFake?: (call: WaiterCall) => void;
 }
 
 export default function WaiterCallDetailsModal({
@@ -69,6 +71,7 @@ export default function WaiterCallDetailsModal({
   onCollectPayment,
   onComplete,
   onCancel,
+  onMarkFake,
 }: WaiterCallDetailsModalProps) {
   if (!call) return null;
 
@@ -375,6 +378,18 @@ export default function WaiterCallDetailsModal({
             <XCircle className="w-3.5 h-3.5" />
             Cancel Call
           </Button>
+          {onMarkFake && (call.status === 'PENDING' || call.status === 'ACKNOWLEDGED') && (
+            <Button
+              size="sm"
+              onClick={() => onMarkFake(call)}
+              variant="ghost"
+              className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs gap-1 cursor-pointer"
+              disabled={isActionLoading}
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              Mark Fake
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

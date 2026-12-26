@@ -62,6 +62,8 @@ export default function SettingsPage() {
     'order.timeout': 30,
     'order.autoPrintReceipt': false,
     'order.autoPrintKitchen': true,
+    'kitchen.mode': 'TABLET_KDS',
+    'order.defaultDineInPayment': 'POST_PAID',
     'receipt.header': 'Thank you for dining with us!',
     'receipt.footer': 'Please visit us again!',
     'receipt.showTax': true,
@@ -472,7 +474,7 @@ export default function SettingsPage() {
                     onChange={(e) => setKey('order.autoPrintKitchen', e.target.checked)}
                     className="w-4 h-4 accent-amber-600 rounded"
                   />
-                  Auto-route kitchen ticket notifications on confirmation
+                  Auto-send KOT print jobs to cashier desktop station on fire
                 </label>
                 <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
                   <input
@@ -483,6 +485,51 @@ export default function SettingsPage() {
                   />
                   Show itemized Tax & VAT breakdown on receipts
                 </label>
+              </div>
+
+              <div className="border-t border-gray-200 dark:border-[#332a1b] pt-6 space-y-4">
+                <div>
+                  <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                    Kitchen Mode &amp; Dine-In Payment Workflow
+                  </h3>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    Choose between a live Kitchen Display Screen or traditional Paper KOT printing, plus counter pre-pay defaults.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                      Kitchen Fulfillment Mode
+                    </label>
+                    <select
+                      value={kvForm['kitchen.mode'] || 'TABLET_KDS'}
+                      onChange={(e) => setKey('kitchen.mode', e.target.value)}
+                      className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    >
+                      <option value="TABLET_KDS">Tablet / Screen KDS (Digital Kitchen Display)</option>
+                      <option value="PAPER_KOT">Paper KOT Mode (Printed Slip + Waiter Mark Served)</option>
+                    </select>
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
+                      In Paper KOT mode, chefs use zero screens; orders start in prep and waiters tap 1 button to mark Served.
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                      Default Dine-In POS Checkout Mode
+                    </label>
+                    <select
+                      value={kvForm['order.defaultDineInPayment'] || 'POST_PAID'}
+                      onChange={(e) => setKey('order.defaultDineInPayment', e.target.value)}
+                      className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    >
+                      <option value="POST_PAID">Pay Later (Open Table Tab After Dining)</option>
+                      <option value="PRE_PAID">Pay Now (Counter Pre-Paid Ordering)</option>
+                    </select>
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
+                      Cashiers can still switch between Pay Now and Pay Later on any individual order.
+                    </p>
+                  </div>
+                </div>
               </div>
 
               <div className="border-t border-gray-200 dark:border-[#332a1b] pt-5 space-y-4">

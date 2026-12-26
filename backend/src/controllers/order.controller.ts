@@ -81,6 +81,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     discount,
     paymentMethod,
     paymentStatus,
+    clientOrigin,
     callId,
     reservationId,
   } = req.body;
@@ -106,6 +107,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
       discount: discount !== undefined && discount !== '' ? parseFloat(discount) : undefined,
       paymentMethod,
       paymentStatus,
+      clientOrigin,
       callId,
       reservationId,
     },
@@ -275,13 +277,13 @@ export const notifyWaiter = asyncHandler(async (req: Request, res: Response) => 
 
 export const addItems = asyncHandler(async (req: Request, res: Response) => {
   const id = req.params.id as string;
-  const { items, callId } = req.body;
+  const { items, callId, clientOrigin } = req.body;
 
   if (!items || items.length === 0) {
     throw new ApiError(400, 'Items array is required');
   }
 
-  const order = await orderService.addItems(id, items, callId);
+  const order = await orderService.addItems(id, items, callId, clientOrigin);
 
   res.status(200).json(
     new ApiResponse(200, order, 'Items added to order successfully')

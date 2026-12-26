@@ -14,6 +14,7 @@ import {
 import OrderDetailsModal from '../components/orders/OrderDetailsModal';
 import { OrdersTable } from '../components/orders/OrdersTable';
 import ThermalReceiptModal from '../components/orders/ThermalReceiptModal';
+import { KitchenPrintModal } from '../components/kitchen/KitchenModals';
 import RefundPaymentModal from '../components/orders/RefundPaymentModal';
 import { ordersApi, OrderStatus, OrderType, type Order } from '../api/orders';
 import { paymentsApi } from '../api/payments';
@@ -66,7 +67,28 @@ export default function OrdersPage() {
   const [openProofReview, setOpenProofReview] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [orderToPrint, setOrderToPrint] = useState<{ order: Order; type: 'BILL' | 'RECEIPT' } | null>(null);
+  const [kotToPrint, setKotToPrint] = useState<Order | null>(null);
   const [refundModalOrder, setRefundModalOrder] = useState<Order | null>(null);
+
+  const { data: publicConfig } = useQuery({
+    queryKey: ['public-restaurant-config'],
+    queryFn: () => ordersApi.getPublicConfig(),
+    staleTime: 60_000,
+  });
+  const isPaperKotMode = publicConfig?.kitchenMode === 'PAPER_KOT';
+
+  const handleOpenPrintKot = async (order: Order) => {
+    try {
+      if (!order.items || order.items.length === 0) {
+        const fullOrder = await ordersApi.getOrder(order.id);
+        setKotToPrint(fullOrder);
+      } else {
+        setKotToPrint(order);
+      }
+    } catch {
+      setKotToPrint(order);
+    }
+  };
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [paymentFilter, setPaymentFilter] = useState<string>('all');
 
@@ -822,6 +844,7 @@ export default function OrdersPage() {
         onRequestBill={handleRequestBill}
         onProcessPayment={handleProcessPayment}
         onCancelOrder={handleCancelOrder}
+        isPaperKotMode={isPaperKotMode}
       />
 
       {/* Pagination */}
@@ -869,6 +892,8 @@ export default function OrdersPage() {
         onRequestBill={handleRequestBill}
         onProcessPayment={handleProcessPayment}
         onOpenPrintSlip={handleOpenPrintSlip}
+        onPrintKot={handleOpenPrintKot}
+        isPaperKotMode={isPaperKotMode}
         onVerifyPayment={(payload) => verifyPaymentMutation.mutate(payload)}
         onResolveIssue={(payload) => resolveIssueMutation.mutate(payload)}
         onOpenRefundModal={setRefundModalOrder}
@@ -890,6 +915,13 @@ export default function OrdersPage() {
         orderToPrint={orderToPrint}
         branchName={user?.branch?.name}
         onClose={() => setOrderToPrint(null)}
+      />
+
+      {/* Printable Kitchen Order Ticket Modal */}
+      <KitchenPrintModal
+        order={kotToPrint}
+        branchName={user?.branch?.name || 'Main Branch'}
+        onClose={() => setKotToPrint(null)}
       />
 
       {/* Payment Dialog */}

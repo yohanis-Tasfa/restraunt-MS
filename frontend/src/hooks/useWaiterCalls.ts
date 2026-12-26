@@ -68,6 +68,7 @@ export function useWaiterCalls(params?: WaiterCallsQueryParams, enableSound = fa
     socket.on('waiter-call:completed', handleCallEvent);
     socket.on('waiter-call:cancelled', handleCallEvent);
     socket.on('waiter-call:updated', handleCallEvent);
+    socket.on('waiter-call:bumped', handleCallEvent);
 
     return () => {
       socket.off('waiter-call:created', handleCallEvent);
@@ -75,6 +76,7 @@ export function useWaiterCalls(params?: WaiterCallsQueryParams, enableSound = fa
       socket.off('waiter-call:completed', handleCallEvent);
       socket.off('waiter-call:cancelled', handleCallEvent);
       socket.off('waiter-call:updated', handleCallEvent);
+      socket.off('waiter-call:bumped', handleCallEvent);
     };
   }, [socket, queryClient, params]);
 
@@ -230,17 +232,32 @@ export function useActiveCalls(enableSound = false) {
       });
     };
 
+    // Helper to update call in cache (inserting if missing)
+    const updateCallInCache = (updatedCall: WaiterCall) => {
+      queryClient.setQueryData(['waiter-calls-active'], (oldData: WaiterCall[] | undefined) => {
+        if (!oldData) return [updatedCall];
+        const exists = oldData.some((c) => c.id === updatedCall.id);
+        return exists
+          ? oldData.map((c) => (c.id === updatedCall.id ? updatedCall : c))
+          : [updatedCall, ...oldData];
+      });
+    };
+
     const handleCallUpdated = (call: WaiterCall) => {
       console.log('WebSocket: waiter-call:updated', call);
       updateCallInCache(call);
     };
 
-    // Helper to update call in cache
-    const updateCallInCache = (updatedCall: WaiterCall) => {
-      queryClient.setQueryData(['waiter-calls-active'], (oldData: WaiterCall[] | undefined) => {
-        if (!oldData) return [updatedCall];
-        return oldData.map((c) => (c.id === updatedCall.id ? updatedCall : c));
-      });
+    const handleCallBumped = (payload: any) => {
+      const bumpedCall = payload?.call || payload;
+      if (bumpedCall?.id) {
+        updateCallInCache(bumpedCall);
+      } else {
+        queryClient.invalidateQueries({ queryKey: ['waiter-calls-active'] });
+      }
+      if (enableSound && audioRef.current) {
+        audioRef.current.play();
+      }
     };
 
     // Subscribe to events
@@ -249,6 +266,7 @@ export function useActiveCalls(enableSound = false) {
     socket.on('waiter-call:completed', handleCallCompleted);
     socket.on('waiter-call:cancelled', handleCallCancelled);
     socket.on('waiter-call:updated', handleCallUpdated);
+    socket.on('waiter-call:bumped', handleCallBumped);
 
     // Cleanup listeners
     return () => {
@@ -257,6 +275,7 @@ export function useActiveCalls(enableSound = false) {
       socket.off('waiter-call:completed', handleCallCompleted);
       socket.off('waiter-call:cancelled', handleCallCancelled);
       socket.off('waiter-call:updated', handleCallUpdated);
+      socket.off('waiter-call:bumped', handleCallBumped);
     };
   }, [socket, queryClient, enableSound]);
 
@@ -315,6 +334,20 @@ export function useWaiterCallActions() {
     },
   });
 
+  const markFakeMutation = useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
+      waiterCallsApi.markFakeCall(id, reason),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['waiter-calls'] });
+      queryClient.invalidateQueries({ queryKey: ['waiter-calls-active'] });
+      useNotificationStore.getState().resolveWaiterCallNotifications(variables.id, { newStatus: 'CANCELLED' });
+      toast.success('Fake call dismissed & caller blocked for 2 hours');
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to mark fake call');
+    },
+  });
+
   const updateNotesMutation = useMutation({
     mutationFn: ({ id, notes }: { id: string; notes: string }) =>
       waiterCallsApi.updateNotes(id, notes),
@@ -331,11 +364,13 @@ export function useWaiterCallActions() {
     acknowledge: acknowledgeMutation.mutate,
     complete: completeMutation.mutate,
     cancel: cancelMutation.mutate,
+    markFake: markFakeMutation.mutate,
     updateNotes: updateNotesMutation.mutate,
     isLoading:
       acknowledgeMutation.isPending ||
       completeMutation.isPending ||
       cancelMutation.isPending ||
+      markFakeMutation.isPending ||
       updateNotesMutation.isPending,
   };
 }

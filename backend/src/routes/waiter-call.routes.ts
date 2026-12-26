@@ -8,8 +8,8 @@ const staffCallRoles = authorize('Waiter', 'Cashier', 'Manager', 'Owner', 'Admin
 
 // Public routes (for customers)
 
-// Create a new waiter call (customer calls waiter)
-router.post('/', rateLimiter(15 * 60 * 1000, 30), waiterCallController.createCall);
+// Create a new waiter call (customer calls waiter — service enforces 60s per-table cooldown & device block)
+router.post('/', rateLimiter(15 * 60 * 1000, 60), waiterCallController.createCall);
 
 // Protected routes (for floor & management staff only)
 router.use(authenticate, staffCallRoles);
@@ -46,6 +46,9 @@ router.post('/:id/complete', waiterCallController.completeCall);
 
 // Cancel call
 router.post('/:id/cancel', waiterCallController.cancelCall);
+
+// Mark call as fake/prank and temporarily block caller
+router.post('/:id/mark-fake', waiterCallController.markFakeCall);
 
 // Update call notes
 router.patch('/:id/notes', waiterCallController.updateNotes);

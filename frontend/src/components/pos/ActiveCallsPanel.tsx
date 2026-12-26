@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Bell, Clock, ShoppingCart, Receipt, Ban } from "lucide-react";
+import { Bell, Clock, ShoppingCart, Receipt, Ban, ShieldAlert } from "lucide-react";
 import {
   useActiveCalls,
   useWaiterCallActions,
 } from "../../hooks/useWaiterCalls";
+import FakeCallConfirmDialog from "../waiter-calls/FakeCallConfirmDialog";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
 import {
@@ -53,8 +54,9 @@ export default function ActiveCallsPanel({
 }: ActiveCallsPanelProps) {
   const [selectedBillRequest, setSelectedBillRequest] = useState<any>(null);
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
+  const [fakeTargetCall, setFakeTargetCall] = useState<any>(null);
   const { calls, isLoading, refetch } = useActiveCalls(false);
-  const { acknowledge, complete } = useWaiterCallActions();
+  const { acknowledge, complete, markFake, isLoading: isActionLoading } = useWaiterCallActions();
   const navigate = useNavigate();
 
   const pendingCalls = calls.filter((call) => call.status === "PENDING");
@@ -275,6 +277,15 @@ export default function ActiveCallsPanel({
                               >
                                 Complete
                               </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                title="Mark as fake / prank call"
+                                onClick={() => setFakeTargetCall(call)}
+                                className="px-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                              >
+                                <ShieldAlert className="w-4 h-4" />
+                              </Button>
                             </>
                           )}
                         </div>
@@ -402,6 +413,30 @@ export default function ActiveCallsPanel({
           onPaymentComplete={handlePaymentComplete}
         />
       )}
+
+      <FakeCallConfirmDialog
+        open={Boolean(fakeTargetCall)}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setFakeTargetCall(null);
+        }}
+        tableNumber={fakeTargetCall?.table?.number?.replace(/^T/i, "")}
+        requestTypeLabel={
+          fakeTargetCall ? requestTypeLabels[fakeTargetCall.requestType] : undefined
+        }
+        isLoading={isActionLoading}
+        onConfirm={(reason) => {
+          if (!fakeTargetCall) return;
+          markFake(
+            { id: fakeTargetCall.id, reason },
+            {
+              onSuccess: () => {
+                setFakeTargetCall(null);
+                refetch();
+              },
+            }
+          );
+        }}
+      />
     </>
   );
 }

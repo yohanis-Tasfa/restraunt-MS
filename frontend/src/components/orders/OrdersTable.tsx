@@ -36,6 +36,7 @@ interface OrdersTableProps {
   onRequestBill: (order: Order) => void;
   onProcessPayment: (order: Order) => void;
   onCancelOrder: (orderId: string) => void;
+  isPaperKotMode?: boolean;
 }
 
 export function OrdersTable({
@@ -56,6 +57,7 @@ export function OrdersTable({
   onRequestBill,
   onProcessPayment,
   onCancelOrder,
+  isPaperKotMode = false,
 }: OrdersTableProps) {
   return (
     <div className="bg-white dark:bg-[#14110d] rounded-xl border border-gray-200 dark:border-[#332a1b] overflow-hidden shadow-xs w-full">
@@ -93,7 +95,8 @@ export function OrdersTable({
                   const isUnpaid = order.paymentStatus === 'UNPAID';
                   const isAwaitingHandover =
                     order.status === OrderStatus.READY ||
-                    order.status === OrderStatus.HANDED_OVER;
+                    order.status === OrderStatus.HANDED_OVER ||
+                    (isPaperKotMode && order.status === OrderStatus.PREPARING);
 
                   if (isCashier) {
                     return (

@@ -126,6 +126,7 @@ export interface CreateOrderData {
   discount?: number;
   paymentMethod?: string;
   paymentStatus?: 'UNPAID' | 'PAID';
+  clientOrigin?: 'MOBILE' | 'DESKTOP';
   callId?: string;
 }
 
@@ -141,6 +142,9 @@ export interface PublicRestaurantConfig {
   serviceCharge: number;
   currency: string;
   deliveryFee: number;
+  kitchenMode?: 'TABLET_KDS' | 'PAPER_KOT';
+  autoPrintKitchen?: boolean;
+  defaultDineInPayment?: 'POST_PAID' | 'PRE_PAID';
   mainBranch?: {
     id: string;
     name: string;
@@ -353,9 +357,14 @@ export const ordersApi = {
   addItems: async (
     orderId: string,
     items: CreateOrderData['items'],
-    callId?: string
+    callId?: string,
+    clientOrigin?: 'MOBILE' | 'DESKTOP'
   ): Promise<Order> => {
-    const response = await apiClient.post(`/orders/${orderId}/items`, { items, callId });
+    const response = await apiClient.post(`/orders/${orderId}/items`, {
+      items,
+      callId,
+      clientOrigin,
+    });
     return response.data;
   },
 

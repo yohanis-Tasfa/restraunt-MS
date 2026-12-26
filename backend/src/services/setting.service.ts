@@ -27,6 +27,9 @@ export const SettingKeys = {
   AUTO_PRINT_RECEIPT: 'order.autoPrintReceipt',
   AUTO_PRINT_KITCHEN: 'order.autoPrintKitchen',
   ORDER_TIMEOUT: 'order.timeout',
+  KITCHEN_MODE: 'kitchen.mode',
+  DEFAULT_DINE_IN_PAYMENT: 'order.defaultDineInPayment',
+  WAITER_CALL_BLOCKED_CALLERS: 'waiterCalls.blockedCallers',
   
   // Payment Settings
   PAYMENT_METHODS: 'payment.methods',
@@ -281,6 +284,9 @@ export class SettingService {
       [SettingKeys.AUTO_PRINT_RECEIPT]: false,
       [SettingKeys.AUTO_PRINT_KITCHEN]: true,
       [SettingKeys.ORDER_TIMEOUT]: 30, // minutes
+      [SettingKeys.KITCHEN_MODE]: 'TABLET_KDS',
+      [SettingKeys.DEFAULT_DINE_IN_PAYMENT]: 'POST_PAID',
+      [SettingKeys.WAITER_CALL_BLOCKED_CALLERS]: {},
 
       // Payment Settings
       [SettingKeys.PAYMENT_METHODS]: ['CASH', 'CARD', 'MOBILE', 'TELEBIRR', 'CBE_BIRR'],
@@ -366,3 +372,5 @@ export class SettingService {
     return this.getByCategory('system');
   }
 }
+
+export const settingService = new SettingService();

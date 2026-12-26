@@ -42,6 +42,7 @@ import LiveOrderStatusTracker, {
   type ActiveOrderData,
 } from "../components/public/LiveOrderStatusTracker";
 import BillRequestDialog from "../components/public/BillRequestDialog";
+import { useWaiterCallCooldown } from "../hooks/useWaiterCallCooldown";
 
 interface CartItem {
   id: string;
@@ -77,6 +78,10 @@ export default function CustomerMenuPage() {
   const setCustomerCart = useCustomerCartStore(
     (state) => state.setCustomerCart,
   );
+  const { getRemainingSeconds, startCooldown, handleCallError } =
+    useWaiterCallCooldown(session?.id || qrCode || "guest");
+  const orderReadyCooldown = getRemainingSeconds("ORDER_READY");
+  const assistanceCooldown = getRemainingSeconds("ASSISTANCE");
 
   // Validate QR code and create/get session
   const {
@@ -354,6 +359,7 @@ export default function CustomerMenuPage() {
         selectedItems: cartData,
       });
 
+      startCooldown("ORDER_READY", 60);
       setIsCartOpen(false);
       setCart([]);
       toast.success(
@@ -361,9 +367,10 @@ export default function CustomerMenuPage() {
         { duration: 6000 },
       );
     } catch (err: any) {
-      toast.error(
-        err.response?.data?.message ||
-          "Failed to notify waiter. Please try again.",
+      handleCallError(
+        err,
+        "ORDER_READY",
+        "Failed to notify waiter. Please try again.",
       );
     }
   };
@@ -846,10 +853,13 @@ export default function CustomerMenuPage() {
 
               <Button
                 onClick={handleCallWaiterWithCart}
-                className="w-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold py-3.5 rounded-xl shadow-[0_0_20px_rgba(234,179,8,0.4)] text-sm cursor-pointer"
+                disabled={orderReadyCooldown > 0}
+                className="w-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold py-3.5 rounded-xl shadow-[0_0_20px_rgba(234,179,8,0.4)] text-sm cursor-pointer disabled:opacity-60"
               >
                 <Bell className="w-4 h-4 mr-2" />
-                Call Waiter to Place Order
+                {orderReadyCooldown > 0
+                  ? `Waiter Notified • Call again in ${orderReadyCooldown}s`
+                  : "Call Waiter to Place Order"}
               </Button>
             </div>
           )}
@@ -871,24 +881,33 @@ export default function CustomerMenuPage() {
 
           <div className="space-y-2.5 py-3">
             <button
+              disabled={assistanceCooldown > 0}
               onClick={async () => {
-                await waiterCallApi.createCall({
-                  sessionId: session.id,
-                  requestType: "ASSISTANCE",
-                  selectedItems: {
-                    notes: "Customer requested waiter assistance",
-                  },
-                });
-                setIsCallWaiterOpen(false);
-                toast.success(
-                  "Waiter called! Someone will be with you shortly.",
-                );
+                if (assistanceCooldown > 0) return;
+                try {
+                  await waiterCallApi.createCall({
+                    sessionId: session.id,
+                    requestType: "ASSISTANCE",
+                    selectedItems: {
+                      notes: "Customer requested waiter assistance",
+                    },
+                  });
+                  startCooldown("ASSISTANCE", 60);
+                  setIsCallWaiterOpen(false);
+                  toast.success(
+                    "Waiter called! Someone will be with you shortly.",
+                  );
+                } catch (err: any) {
+                  handleCallError(err, "ASSISTANCE");
+                }
               }}
-              className="w-full p-3.5 rounded-xl bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] hover:border-amber-500 dark:hover:border-[#eab308] text-left transition-all cursor-pointer flex items-center justify-between"
+              className="w-full p-3.5 rounded-xl bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] hover:border-amber-500 dark:hover:border-[#eab308] text-left transition-all cursor-pointer flex items-center justify-between disabled:opacity-60"
             >
               <div>
                 <p className="text-sm font-bold text-gray-900 dark:text-white">
-                  Call Waiter
+                  {assistanceCooldown > 0
+                    ? `Waiter Notified (${assistanceCooldown}s)`
+                    : "Call Waiter"}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-white/60">
                   Water, napkins, questions, or help

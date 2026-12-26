@@ -1,10 +1,72 @@
 import prisma from '../config/database';
+import { ApiError } from '../utils/ApiError';
+import { SettingKeys, settingService } from './setting.service';
 import { websocketService } from './websocket.service';
+
+const WAITER_CALL_COOLDOWN_SECONDS = 60;
+const FAKE_CALL_BLOCK_DURATION_MS = 2 * 60 * 60 * 1000; // 2 hours
+
+interface CallerInfo {
+  deviceId?: string;
+  ip?: string;
+  ua?: string;
+}
 
 interface CreateCallData {
   sessionId: string;
   requestType: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'CANCEL_REQUEST' | 'OTHER';
   selectedItems?: any; // JSON data of selected menu items or order metadata
+  callerInfo?: CallerInfo;
+}
+
+// Track last notification/bump timestamp per active WaiterCall id (no DB migration required)
+const lastNotifiedAtByCallId = new Map<string, number>();
+// Remember caller fingerprint associated with each WaiterCall & session for 1-tap fake-call blocking
+const callCallerMap = new Map<string, CallerInfo>();
+// In-memory blocked device/client timestamps (hydrated lazily from SettingKeys.WAITER_CALL_BLOCKED_CALLERS)
+let blockedCallersCache: Map<string, number> | null = null;
+
+function getCallerBlockKey(info?: CallerInfo): string | null {
+  if (!info) return null;
+  if (info.deviceId && info.deviceId.trim().length > 0) {
+    return `dev:${info.deviceId.trim()}`;
+  }
+  if (info.ip && info.ip !== 'unknown') {
+    return `ipua:${info.ip}:${(info.ua || '').slice(0, 60)}`;
+  }
+  return null;
+}
+
+async function getBlockedCallers(): Promise<Map<string, number>> {
+  if (!blockedCallersCache) {
+    const saved = await settingService.getValue(SettingKeys.WAITER_CALL_BLOCKED_CALLERS, {});
+    const map = new Map<string, number>();
+    const now = Date.now();
+    if (saved && typeof saved === 'object') {
+      for (const [key, until] of Object.entries(saved)) {
+        if (typeof until === 'number' && until > now) {
+          map.set(key, until);
+        }
+      }
+    }
+    blockedCallersCache = map;
+  }
+  return blockedCallersCache;
+}
+
+async function persistBlockedCallers(map: Map<string, number>) {
+  const now = Date.now();
+  const obj: Record<string, number> = {};
+  for (const [key, until] of map.entries()) {
+    if (until > now) {
+      obj[key] = until;
+    } else {
+      map.delete(key);
+    }
+  }
+  await settingService.set(SettingKeys.WAITER_CALL_BLOCKED_CALLERS, obj).catch((err: any) => {
+    console.error('[WaiterCall] Failed to persist blocked callers setting:', err);
+  });
 }
 
 async function attachActiveOrderToCalls<T extends { tableId: string; selectedItems?: any }>(calls: T[]) {
@@ -55,11 +117,27 @@ interface CallStatsFilters {
 }
 
 export const waiterCallService = {
-  // Create a new waiter call
+  // Create a new waiter call (with 1 active pending call dedupe + 60s cooldown + block check)
   async createCall(data: CreateCallData) {
-    const { sessionId, requestType, selectedItems } = data;
+    const { sessionId, requestType, selectedItems, callerInfo } = data;
 
-    // Get session with table and assigned waiter
+    // 1. Check whether this device/client is temporarily blocked for prank/fake calls
+    const blockKey = getCallerBlockKey(callerInfo);
+    if (blockKey) {
+      const blocked = await getBlockedCallers();
+      const blockedUntil = blocked.get(blockKey);
+      if (blockedUntil && blockedUntil > Date.now()) {
+        const retryAfterSeconds = Math.max(1, Math.ceil((blockedUntil - Date.now()) / 1000));
+        throw new ApiError(
+          429,
+          'Waiter call privileges for this device are temporarily paused. Please wave a staff member directly.',
+          true,
+          { code: 'CALLER_BLOCKED', retryAfterSeconds }
+        );
+      }
+    }
+
+    // 2. Get session with table and assigned waiter
     const session = await prisma.customerSession.findUnique({
       where: { id: sessionId },
       include: {
@@ -69,6 +147,7 @@ export const waiterCallService = {
             branch: {
               select: {
                 id: true,
+                restaurantId: true,
               },
             },
           },
@@ -77,7 +156,153 @@ export const waiterCallService = {
     });
 
     if (!session) {
-      throw new Error('Session not found');
+      throw new ApiError(404, 'Session not found');
+    }
+
+    if (session.status !== 'ACTIVE') {
+      throw new ApiError(
+        403,
+        'This table session has ended. Please scan the table QR code again or ask staff for help.',
+        true,
+        { code: 'SESSION_CLOSED' }
+      );
+    }
+
+    // 3. Enforce single active PENDING call per (tableId, requestType) & 60s customer cooldown
+    const existingPending = await prisma.waiterCall.findFirst({
+      where: {
+        tableId: session.tableId,
+        requestType,
+        status: 'PENDING',
+      },
+      include: {
+        session: true,
+        table: {
+          select: {
+            id: true,
+            number: true,
+            capacity: true,
+            branchId: true,
+            branch: {
+              select: {
+                restaurantId: true,
+              },
+            },
+          },
+        },
+        waiter: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (existingPending) {
+      const lastPingMs = Math.max(
+        lastNotifiedAtByCallId.get(existingPending.id) || 0,
+        existingPending.createdAt.getTime()
+      );
+      const elapsedSec = Math.floor((Date.now() - lastPingMs) / 1000);
+
+      if (elapsedSec < WAITER_CALL_COOLDOWN_SECONDS) {
+        const retryAfterSeconds = Math.max(1, WAITER_CALL_COOLDOWN_SECONDS - elapsedSec);
+        throw new ApiError(
+          429,
+          `Waiter was already notified for Table ${session.table.number}. You can call again in ${retryAfterSeconds}s.`,
+          true,
+          {
+            code: 'WAITER_CALL_COOLDOWN',
+            retryAfterSeconds,
+            existingCallId: existingPending.id,
+            cooldownEndsAt: new Date(lastPingMs + WAITER_CALL_COOLDOWN_SECONDS * 1000).toISOString(),
+          }
+        );
+      }
+
+      // >= 60s elapsed while still PENDING: bump priority & re-notify staff instead of creating duplicate rows
+      const bumpedCall = await prisma.waiterCall.update({
+        where: { id: existingPending.id },
+        data: {
+          priority: Math.min((existingPending.priority || 0) + 5, 100),
+          ...(selectedItems !== undefined ? { selectedItems } : {}),
+        },
+        include: {
+          session: true,
+          table: {
+            select: {
+              id: true,
+              number: true,
+              capacity: true,
+              branchId: true,
+              branch: {
+                select: {
+                  restaurantId: true,
+                },
+              },
+            },
+          },
+          waiter: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+            },
+          },
+        },
+      });
+
+      lastNotifiedAtByCallId.set(bumpedCall.id, Date.now());
+      if (callerInfo) {
+        callCallerMap.set(bumpedCall.id, callerInfo);
+      }
+
+      const [enrichedBumped] = await attachActiveOrderToCalls([bumpedCall]);
+      if (bumpedCall.table.branchId && bumpedCall.table.branch.restaurantId) {
+        websocketService.emitWaiterCallBumped(
+          enrichedBumped,
+          bumpedCall.table.branchId,
+          bumpedCall.table.branch.restaurantId
+        );
+      }
+
+      return {
+        ...enrichedBumped,
+        bumped: true,
+        cooldownSeconds: WAITER_CALL_COOLDOWN_SECONDS,
+      };
+    }
+
+    // Check recent ACKNOWLEDGED call (< 30s) so guests don't re-spam a waiter already walking over
+    const recentAck = await prisma.waiterCall.findFirst({
+      where: {
+        tableId: session.tableId,
+        requestType,
+        status: 'ACKNOWLEDGED',
+        acknowledgedAt: { gte: new Date(Date.now() - 30000) },
+      },
+      orderBy: { acknowledgedAt: 'desc' },
+    });
+    if (recentAck?.acknowledgedAt) {
+      const retryAfterSeconds = Math.max(
+        1,
+        Math.ceil((recentAck.acknowledgedAt.getTime() + 30000 - Date.now()) / 1000)
+      );
+      throw new ApiError(
+        429,
+        `A waiter is already heading to Table ${session.table.number}. You can call again in ${retryAfterSeconds}s.`,
+        true,
+        {
+          code: 'WAITER_CALL_COOLDOWN',
+          retryAfterSeconds,
+          existingCallId: recentAck.id,
+        }
+      );
     }
 
     // If no waiter assigned to table, find any available waiter in the branch
@@ -154,6 +379,10 @@ export const waiterCallService = {
     });
 
     const [enrichedCall] = await attachActiveOrderToCalls([call]);
+    lastNotifiedAtByCallId.set(call.id, Date.now());
+    if (callerInfo) {
+      callCallerMap.set(call.id, callerInfo);
+    }
 
     // Emit WebSocket event
     if (call.table.branchId && call.table.branch.restaurantId) {
@@ -423,6 +652,94 @@ export const waiterCallService = {
     });
 
     // Emit WebSocket event
+    if (call.table.branchId && call.table.branch?.restaurantId) {
+      websocketService.emitWaiterCallCancelled(
+        call,
+        call.table.branchId,
+        call.table.branch.restaurantId
+      );
+    }
+
+    return call;
+  },
+
+  // Mark call as fake/prank: cancel call, abandon guest session if no active orders, and block caller for 2h
+  async markFakeCall(id: string, staffName?: string, reason?: string) {
+    const existing = await prisma.waiterCall.findUnique({
+      where: { id },
+      include: {
+        table: {
+          select: {
+            id: true,
+            number: true,
+            branchId: true,
+            branch: { select: { restaurantId: true } },
+          },
+        },
+      },
+    });
+
+    if (!existing) {
+      throw new ApiError(404, 'Waiter call not found');
+    }
+
+    const noteText =
+      reason?.trim() ||
+      `Marked as fake/prank call by ${staffName || 'staff'}`;
+
+    const call = await prisma.waiterCall.update({
+      where: { id },
+      data: {
+        status: 'CANCELLED',
+        notes: noteText,
+      },
+      include: {
+        session: true,
+        table: {
+          select: {
+            id: true,
+            number: true,
+            branchId: true,
+            branch: { select: { restaurantId: true } },
+          },
+        },
+        waiter: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+          },
+        },
+      },
+    });
+
+    // Abandon caller's session if the table currently has no active orders (keeps table AVAILABLE)
+    const activeOrdersCount = await prisma.order.count({
+      where: {
+        tableId: existing.tableId,
+        status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'HANDED_OVER', 'SERVED'] },
+      },
+    });
+
+    if (activeOrdersCount === 0) {
+      await prisma.customerSession.updateMany({
+        where: { id: existing.sessionId, status: 'ACTIVE' },
+        data: { status: 'ABANDONED', endedAt: new Date() },
+      });
+    }
+
+    // Block caller fingerprint for 2 hours
+    const callerInfo = callCallerMap.get(id);
+    const blockKey = getCallerBlockKey(callerInfo);
+    if (blockKey) {
+      const blocked = await getBlockedCallers();
+      blocked.set(blockKey, Date.now() + FAKE_CALL_BLOCK_DURATION_MS);
+      await persistBlockedCallers(blocked);
+    }
+
+    lastNotifiedAtByCallId.delete(id);
+    callCallerMap.delete(id);
+
     if (call.table.branchId && call.table.branch?.restaurantId) {
       websocketService.emitWaiterCallCancelled(
         call,

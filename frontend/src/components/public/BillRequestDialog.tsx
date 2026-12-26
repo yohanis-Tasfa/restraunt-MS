@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { waiterCallApi } from "../../api/customer-session";
+import { useWaiterCallCooldown } from "../../hooks/useWaiterCallCooldown";
 
 interface BillRequestDialogProps {
   open: boolean;
@@ -60,6 +61,10 @@ export default function BillRequestDialog({
   const [selectedMethod, setSelectedMethod] =
     useState<PaymentMethodType>("CASH");
   const [isSuccess, setIsSuccess] = useState(false);
+  const { getRemainingSeconds, startCooldown, handleCallError } = useWaiterCallCooldown(
+    sessionId || String(tableNumber)
+  );
+  const billCooldownRemaining = getRemainingSeconds("BILL_REQUEST");
 
   // Request bill mutation using authenticated-free apiClient waiter call
   const requestBillMutation = useMutation({
@@ -90,12 +95,15 @@ export default function BillRequestDialog({
       });
     },
     onSuccess: () => {
+      startCooldown("BILL_REQUEST", 60);
       setIsSuccess(true);
       toast.success("Bill requested! Staff has been notified.");
     },
     onError: (error: any) => {
-      toast.error(
-        error.message || "Failed to request bill. Please call your waiter.",
+      handleCallError(
+        error,
+        "BILL_REQUEST",
+        "Failed to request bill. Please call your waiter."
       );
     },
   });
@@ -324,14 +332,19 @@ export default function BillRequestDialog({
               Cancel
             </Button>
             <Button
-              className="flex-1 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-xl py-2.5 text-xs shadow-[0_0_15px_rgba(234,179,8,0.3)] cursor-pointer"
+              className="flex-1 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-xl py-2.5 text-xs shadow-[0_0_15px_rgba(234,179,8,0.3)] cursor-pointer disabled:opacity-60"
               onClick={handleRequestBill}
-              disabled={requestBillMutation.isPending}
+              disabled={requestBillMutation.isPending || billCooldownRemaining > 0}
             >
               {requestBillMutation.isPending ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
                   <span>Requesting...</span>
+                </>
+              ) : billCooldownRemaining > 0 ? (
+                <>
+                  <Receipt className="w-3.5 h-3.5 mr-1.5" />
+                  <span>Bill Requested ({billCooldownRemaining}s)</span>
                 </>
               ) : (
                 <>

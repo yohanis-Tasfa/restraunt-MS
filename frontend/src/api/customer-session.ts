@@ -122,15 +122,34 @@ export const customerSessionApi = {
   },
 };
 
+export function getGuestDeviceId(): string {
+  const key = 'rms_guest_device_id';
+  try {
+    let existing = window.localStorage.getItem(key);
+    if (!existing) {
+      existing =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `dev_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      window.localStorage.setItem(key, existing);
+    }
+    return existing;
+  } catch {
+    return `dev_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
 export const waiterCallApi = {
   // Create a new waiter call (customer calls waiter)
   createCall: async (data: {
     sessionId: string;
     requestType: 'ASSISTANCE' | 'ORDER_READY' | 'BILL_REQUEST' | 'CANCEL_REQUEST' | 'OTHER';
     selectedItems?: any;
+    deviceId?: string;
   }): Promise<WaiterCall> => {
+    const deviceId = data.deviceId || getGuestDeviceId();
     // apiClient already unwraps response.data via interceptor
-    return await apiClient.post('/waiter-calls', data);
+    return await apiClient.post('/waiter-calls', { ...data, deviceId });
   },
 
   // Get call by ID

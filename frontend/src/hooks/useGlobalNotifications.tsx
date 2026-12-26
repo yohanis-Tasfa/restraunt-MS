@@ -219,6 +219,74 @@ export function useGlobalNotifications() {
       resolveWaiterCallNotifications(call.id, { newStatus: 'CANCELLED' });
     };
 
+    const handleWaiterCallReminder = (data: any) => {
+      if (!['Waiter', 'Manager', 'Admin', 'Owner', 'Super Admin'].includes(userRole)) return;
+      const call = data?.call || data;
+      if (!call?.id) return;
+      const tableNum = call.table?.number ? String(call.table.number).replace(/^T/i, '') : 'N/A';
+      const elapsedSec = data?.elapsedSeconds || (data?.reminderCount || 1) * 30;
+
+      addNotification({
+        type: 'WAITER_CALL',
+        title: `Reminder: Table ${tableNum} Still Waiting (${elapsedSec}s)`,
+        message: data?.message || `Table ${tableNum} has been waiting for a waiter`,
+        tableNumber: tableNum,
+        callId: call.id,
+        link: '/admin/waiter-calls',
+        targetRoles: ['Waiter', 'Manager', 'Admin', 'Owner', 'Super Admin'],
+        priority: 'urgent',
+        status: 'PENDING',
+      });
+
+      toast(
+        `Reminder: Table ${tableNum} still waiting (${elapsedSec}s)!`,
+        { duration: 6000, position: 'top-right' }
+      );
+    };
+
+    const handleWaiterCallEscalation = (data: any) => {
+      if (!['Waiter', 'Manager', 'Admin', 'Owner', 'Super Admin'].includes(userRole)) return;
+      const call = data?.call || data;
+      if (!call?.id) return;
+      const tableNum = call.table?.number ? String(call.table.number).replace(/^T/i, '') : 'N/A';
+
+      addNotification({
+        type: 'WAITER_CALL',
+        title: `URGENT: Table ${tableNum} Unanswered (2+ Min)`,
+        message: data?.message || `Table ${tableNum} call escalated to all floor staff`,
+        tableNumber: tableNum,
+        callId: call.id,
+        link: '/admin/waiter-calls',
+        targetRoles: ['Waiter', 'Manager', 'Admin', 'Owner', 'Super Admin'],
+        priority: 'urgent',
+        status: 'PENDING',
+      });
+
+      toast.error(
+        `URGENT: Table ${tableNum} unanswered for 2 minutes! Any waiter please assist.`,
+        { duration: 10000, position: 'top-right' }
+      );
+    };
+
+    const handleWaiterCallBumped = (data: any) => {
+      if (!['Waiter', 'Manager', 'Admin', 'Owner', 'Super Admin'].includes(userRole)) return;
+      const call = data?.call || data;
+      if (!call?.id) return;
+      const tableNum = call.table?.number ? String(call.table.number).replace(/^T/i, '') : 'N/A';
+
+      addNotification({
+        type: 'WAITER_CALL',
+        title: `Table ${tableNum} Called Again`,
+        message: data?.message || `Table ${tableNum} re-requested waiter attention`,
+        tableNumber: tableNum,
+        callId: call.id,
+        link: '/admin/waiter-calls',
+        targetRoles: ['Waiter', 'Manager', 'Admin', 'Owner', 'Super Admin'],
+        priority: 'urgent',
+        status: 'PENDING',
+      });
+    };
+
     // 4. Kitchen Order Ready for Waiter Pickup
     // STRICT RBAC: Waiters, Managers, Admins. NEVER Cashier or Kitchen Staff!
     const handleOrderReady = (data: any) => {
@@ -471,6 +539,9 @@ export function useGlobalNotifications() {
     socket.on('waiter-call:acknowledged', handleWaiterCallAcknowledged);
     socket.on('waiter-call:completed', handleWaiterCallCompleted);
     socket.on('waiter-call:cancelled', handleWaiterCallCancelled);
+    socket.on('waiter-call:reminder', handleWaiterCallReminder);
+    socket.on('waiter-call:escalation', handleWaiterCallEscalation);
+    socket.on('waiter-call:bumped', handleWaiterCallBumped);
     socket.on('order:ready', handleOrderReady);
     socket.on('order:ready:reminder', handleOrderReadyReminder);
     socket.on('order:ready:escalation', handleOrderReadyEscalation);
@@ -488,6 +559,9 @@ export function useGlobalNotifications() {
       socket.off('waiter-call:acknowledged', handleWaiterCallAcknowledged);
       socket.off('waiter-call:completed', handleWaiterCallCompleted);
       socket.off('waiter-call:cancelled', handleWaiterCallCancelled);
+      socket.off('waiter-call:reminder', handleWaiterCallReminder);
+      socket.off('waiter-call:escalation', handleWaiterCallEscalation);
+      socket.off('waiter-call:bumped', handleWaiterCallBumped);
       socket.off('order:ready', handleOrderReady);
       socket.off('order:ready:reminder', handleOrderReadyReminder);
       socket.off('order:ready:escalation', handleOrderReadyEscalation);

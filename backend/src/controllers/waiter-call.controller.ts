@@ -6,19 +6,40 @@ export const waiterCallController = {
   // Create a new waiter call (customer calls waiter)
   async createCall(req: Request, res: Response, next: NextFunction) {
     try {
-      const { sessionId, requestType, selectedItems } = req.body;
+      const { sessionId, requestType, selectedItems, deviceId } = req.body;
 
       if (!sessionId) {
         return res.status(400).json({ message: 'Session ID is required' });
       }
 
+      const forwardedFor = req.headers['x-forwarded-for'];
+      const clientIp = Array.isArray(forwardedFor)
+        ? forwardedFor[0]
+        : typeof forwardedFor === 'string'
+        ? forwardedFor.split(',')[0].trim()
+        : req.ip || 'unknown';
+
+      const headerDeviceId = req.headers['x-device-id'];
+      const resolvedDeviceId =
+        typeof deviceId === 'string' && deviceId.trim()
+          ? deviceId.trim()
+          : typeof headerDeviceId === 'string' && headerDeviceId.trim()
+          ? headerDeviceId.trim()
+          : undefined;
+
       const call = await waiterCallService.createCall({
         sessionId,
         requestType: requestType || 'ASSISTANCE',
         selectedItems,
+        callerInfo: {
+          deviceId: resolvedDeviceId,
+          ip: clientIp,
+          ua: typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : undefined,
+        },
       });
 
-      return res.status(201).json(call);
+      const statusCode = (call as any)?.bumped ? 200 : 201;
+      return res.status(statusCode).json(call);
     } catch (error) {
       return next(error);
     }
@@ -95,6 +116,23 @@ export const waiterCallController = {
       const { reason } = req.body;
 
       const call = await waiterCallService.cancelCall(id, reason);
+
+      res.json(call);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  // Mark call as fake/prank and block caller temporarily
+  async markFakeCall(req: Request, res: Response, next: NextFunction) {
+    try {
+      const id = getParam(req, 'id');
+      const { reason } = req.body || {};
+      const staffName = req.user
+        ? `${req.user.firstName || ''} ${req.user.lastName || ''}`.trim()
+        : undefined;
+
+      const call = await waiterCallService.markFakeCall(id, staffName, reason);
 
       res.json(call);
     } catch (error) {

@@ -17,6 +17,7 @@ import {
 import { cn } from "../../lib/utils";
 import { waiterCallApi } from "../../api/customer-session";
 import toast from "react-hot-toast";
+import { useWaiterCallCooldown } from "../../hooks/useWaiterCallCooldown";
 
 export interface ActiveOrderData {
   id: string;
@@ -173,6 +174,12 @@ export default function LiveOrderStatusTracker({
     },
   ];
 
+  const { getRemainingSeconds, startCooldown, handleCallError } = useWaiterCallCooldown(
+    sessionId || String(tableNumber)
+  );
+  const assistanceCooldown = getRemainingSeconds("ASSISTANCE");
+  const cancelCooldown = getRemainingSeconds("CANCEL_REQUEST");
+
   const handleCallWaiterAssistance = async () => {
     if (!sessionId) {
       toast.error(
@@ -180,6 +187,7 @@ export default function LiveOrderStatusTracker({
       );
       return;
     }
+    if (assistanceCooldown > 0) return;
     setIsCallingAssistance(true);
     try {
       await waiterCallApi.createCall({
@@ -192,13 +200,15 @@ export default function LiveOrderStatusTracker({
           notes: "Customer requested assistance at table",
         },
       });
+      startCooldown("ASSISTANCE", 60);
       toast.success(
         `Waiter notified! Someone is coming to Table ${tableNumber}.`,
       );
     } catch (err: any) {
-      toast.error(
-        err?.response?.data?.message ||
-          `Failed to notify waiter for Table ${tableNumber}.`,
+      handleCallError(
+        err,
+        "ASSISTANCE",
+        `Failed to notify waiter for Table ${tableNumber}.`
       );
     } finally {
       setIsCallingAssistance(false);
@@ -225,6 +235,7 @@ export default function LiveOrderStatusTracker({
           notes: `Cancel request for #${order.orderNumber}: ${finalReason}`,
         },
       });
+      startCooldown("CANCEL_REQUEST", 60);
       setShowCancelForm(false);
       setCustomReason("");
       toast.success(
@@ -233,9 +244,7 @@ export default function LiveOrderStatusTracker({
       );
       onRefreshOrder?.();
     } catch (err: any) {
-      toast.error(
-        err?.response?.data?.message || "Failed to send cancellation request.",
-      );
+      handleCallError(err, "CANCEL_REQUEST", "Failed to send cancellation request.");
     } finally {
       setIsSendingCancel(false);
     }
@@ -503,15 +512,19 @@ export default function LiveOrderStatusTracker({
                 <button
                   type="button"
                   onClick={handleCallWaiterAssistance}
-                  disabled={isCallingAssistance}
-                  className="flex-1 min-w-[110px] py-2.5 px-3 bg-white hover:bg-gray-100 dark:bg-[#1c1812] dark:hover:bg-[#262016] border border-gray-200 dark:border-[#3d301c] text-gray-800 dark:text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  disabled={isCallingAssistance || assistanceCooldown > 0}
+                  className="flex-1 min-w-[110px] py-2.5 px-3 bg-white hover:bg-gray-100 dark:bg-[#1c1812] dark:hover:bg-[#262016] border border-gray-200 dark:border-[#3d301c] text-gray-800 dark:text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                 >
                   {isCallingAssistance ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
                     <Bell className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308]" />
                   )}
-                  <span>Call Waiter</span>
+                  <span>
+                    {assistanceCooldown > 0
+                      ? `Waiter Notified (${assistanceCooldown}s)`
+                      : "Call Waiter"}
+                  </span>
                 </button>
 
                 {order.paymentStatus !== "PAID" &&
@@ -586,7 +599,7 @@ export default function LiveOrderStatusTracker({
                   <button
                     type="button"
                     onClick={handleSendCancelRequest}
-                    disabled={isSendingCancel}
+                    disabled={isSendingCancel || cancelCooldown > 0}
                     className="w-full py-2 px-3 bg-red-600 hover:bg-red-500 text-white font-bold rounded-lg text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     {isSendingCancel ? (
@@ -594,7 +607,11 @@ export default function LiveOrderStatusTracker({
                     ) : (
                       <Ban className="w-3.5 h-3.5" />
                     )}
-                    <span>Send Cancel Request to Waiter</span>
+                    <span>
+                      {cancelCooldown > 0
+                        ? `Request Sent (${cancelCooldown}s)`
+                        : "Send Cancel Request to Waiter"}
+                    </span>
                   </button>
                 </div>
               )}

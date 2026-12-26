@@ -60,6 +60,8 @@ interface OrderDetailsModalProps {
   onRequestBill: (order: Order) => void;
   onProcessPayment: (order: Order) => void;
   onOpenPrintSlip: (order: Order, type: 'BILL' | 'RECEIPT') => void;
+  onPrintKot?: (order: Order) => void;
+  isPaperKotMode?: boolean;
   onVerifyPayment: (payload: { orderId: string; approved: boolean; reason?: string }) => void;
   onResolveIssue: (payload: { orderId: string; note?: string }) => void;
   onOpenRefundModal: (order: Order) => void;
@@ -83,6 +85,8 @@ export default function OrderDetailsModal({
   onRequestBill,
   onProcessPayment,
   onOpenPrintSlip,
+  onPrintKot,
+  isPaperKotMode = false,
   onVerifyPayment,
   onResolveIssue,
   onOpenRefundModal,
@@ -772,7 +776,8 @@ export default function OrderDetailsModal({
                   const canConfirmOffPremise =
                     order.type !== 'DINE_IN' &&
                     (order.status === OrderStatus.READY ||
-                      order.status === OrderStatus.HANDED_OVER);
+                      order.status === OrderStatus.HANDED_OVER ||
+                      (isPaperKotMode && order.status === OrderStatus.PREPARING));
                   return (
                     <div className="flex gap-2 w-full flex-wrap">
                       {canConfirmOffPremise && (
@@ -806,6 +811,19 @@ export default function OrderDetailsModal({
                         >
                           <Receipt className="w-4 h-4" />
                           Print Payment Receipt
+                        </Button>
+                      )}
+                      {onPrintKot && order.status !== OrderStatus.AWAITING_VERIFICATION && (
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            onOpenChange(false);
+                            onPrintKot(order);
+                          }}
+                          className="gap-1.5 dark:border-[#332a1b] dark:text-gray-200 cursor-pointer"
+                        >
+                          <Printer className="w-4 h-4" />
+                          Print KOT
                         </Button>
                       )}
                       <Button variant="outline" onClick={() => onOpenChange(false)} className="px-4">
@@ -904,7 +922,8 @@ export default function OrderDetailsModal({
 
               {!isCashier &&
                 (order.status === OrderStatus.READY ||
-                  order.status === OrderStatus.HANDED_OVER) && (
+                  order.status === OrderStatus.HANDED_OVER ||
+                  (isPaperKotMode && order.status === OrderStatus.PREPARING)) && (
                   <Button
                     onClick={() => onStatusChange(order.id, getHandoverNextStatus(order))}
                     disabled={isUpdatingStatus}
@@ -914,6 +933,20 @@ export default function OrderDetailsModal({
                     {getHandoverButtonLabel(order)}
                   </Button>
                 )}
+
+              {onPrintKot && !isCashier && order.status !== OrderStatus.AWAITING_VERIFICATION && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    onOpenChange(false);
+                    onPrintKot(order);
+                  }}
+                  className="gap-1.5 dark:border-[#332a1b] dark:text-gray-200 cursor-pointer"
+                >
+                  <Printer className="w-4 h-4" />
+                  Print KOT
+                </Button>
+              )}
 
               {!isCashier &&
                 order.status !== OrderStatus.CANCELLED &&
@@ -936,7 +969,7 @@ export default function OrderDetailsModal({
                         Start Preparing
                       </Button>
                     )}
-                    {order.status === OrderStatus.PREPARING && (
+                    {!isPaperKotMode && order.status === OrderStatus.PREPARING && (
                       <Button
                         onClick={() => onStatusChange(order.id, OrderStatus.READY)}
                         className="flex-1 bg-green-600 hover:bg-green-700 text-white"

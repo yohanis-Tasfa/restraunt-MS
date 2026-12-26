@@ -16,6 +16,7 @@ import NotificationBellDropdown from "../notifications/NotificationBellDropdown"
 import { ThemeToggle } from "../ui/ThemeToggle";
 import { useDemoModeStore } from "../../store/demoModeStore";
 import { useAuthStore } from "../../store/authStore";
+import CashierKOTStationDialog from "../kitchen/CashierKOTStationDialog";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -173,6 +174,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
         </footer>
       </div>
+
+      {/* Cashier Desktop KOT Print Station Modal */}
+      <CashierKOTStationDialog />
     </div>
   );
 }

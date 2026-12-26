@@ -218,6 +218,11 @@ export class OnlineOrderService {
       );
     }
 
+    const kitchenMode = approved
+      ? await prisma.setting.findUnique({ where: { key: 'kitchen.mode' } }).then((s) => s?.value)
+      : null;
+    const isPaperKot = kitchenMode === 'PAPER_KOT';
+
     const updated = await prisma.$transaction(async (tx) => {
       if (approved) {
         await tx.payment.updateMany({
@@ -227,7 +232,10 @@ export class OnlineOrderService {
 
         return tx.order.update({
           where: { id: orderId },
-          data: { status: 'PENDING', paymentStatus: 'PAID' },
+          data: {
+            status: isPaperKot ? 'PREPARING' : 'PENDING',
+            paymentStatus: 'PAID',
+          },
           include: {
             items: {
               include: { menuItem: { select: { id: true, name: true, image: true } } },
@@ -280,6 +288,18 @@ export class OnlineOrderService {
         order.branchId,
         order.branch?.restaurantId || ''
       );
+
+      if (isPaperKot) {
+        websocketService.emitKotPrintNeeded(
+          {
+            order: updated,
+            items: updated.items,
+            clientOrigin: 'DESKTOP',
+          },
+          order.branchId,
+          order.branch?.restaurantId || ''
+        );
+      }
     }
 
     websocketService.emitOrderStatusUpdated(

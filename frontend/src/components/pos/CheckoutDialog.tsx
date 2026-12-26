@@ -15,8 +15,10 @@ import { useAuthStore } from '../../store/authStore';
 import { ordersApi, OrderType, type CreateOrderData } from '../../api/orders';
 import { tablesApi } from '../../api/tables';
 import { waiterCallsApi } from '../../api/waiter-calls';
-import { CreditCard, Banknote, Smartphone, Printer, CheckCircle, Utensils } from 'lucide-react';
+import { CreditCard, Banknote, Smartphone, Printer, CheckCircle, Utensils, Receipt } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { KitchenPrintModal } from '../kitchen/KitchenModals';
+import ThermalReceiptModal from '../orders/ThermalReceiptModal';
 
 interface CheckoutDialogProps {
   open: boolean;
@@ -57,6 +59,23 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderNumber, setOrderNumber] = useState<string>('');
   const [createdOrderType, setCreatedOrderType] = useState<OrderType>(OrderType.DINE_IN);
+  const [dineInPaymentTiming, setDineInPaymentTiming] = useState<'POST_PAID' | 'PRE_PAID'>('POST_PAID');
+  const [createdOrder, setCreatedOrder] = useState<any>(null);
+  const [createdPaidStatus, setCreatedPaidStatus] = useState<'UNPAID' | 'PAID'>('UNPAID');
+  const [showKotPrintModal, setShowKotPrintModal] = useState(false);
+  const [showReceiptPrintModal, setShowReceiptPrintModal] = useState(false);
+
+  const { data: publicConfig } = useQuery({
+    queryKey: ['public-restaurant-config'],
+    queryFn: () => ordersApi.getPublicConfig(),
+    staleTime: 60_000,
+  });
+
+  useEffect(() => {
+    if (open && publicConfig?.defaultDineInPayment) {
+      setDineInPaymentTiming(publicConfig.defaultDineInPayment);
+    }
+  }, [open, publicConfig?.defaultDineInPayment]);
 
   // Fetch all tables (not just available ones, because customer might already be at the table)
   const { data: tablesResponse } = useQuery({
@@ -106,6 +125,8 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
       console.log('🔍 Checking for callId in prefillData:', prefillData);
       
       setOrderNumber(data.orderNumber);
+      setCreatedOrder(data);
+      setCreatedPaidStatus(data.paymentStatus === 'PAID' ? 'PAID' : 'UNPAID');
       setCreatedOrderType(orderType);
       setIsSuccess(true);
       clearCart();
@@ -181,10 +202,17 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
         })),
         notes: item.specialInstructions,
       })),
-      // For dine-in, create order WITHOUT payment (traditional restaurant)
-      // For takeaway/delivery, payment is settled immediately
-      paymentMethod: orderType === OrderType.DINE_IN ? undefined : paymentMethod,
-      paymentStatus: orderType === OrderType.DINE_IN ? 'UNPAID' : 'PAID',
+      // Dine-in can be Post-Paid (traditional open tab) OR Pre-Paid at Counter
+      paymentMethod:
+        orderType === OrderType.DINE_IN && dineInPaymentTiming === 'POST_PAID'
+          ? undefined
+          : paymentMethod,
+      paymentStatus:
+        orderType === OrderType.DINE_IN && dineInPaymentTiming === 'POST_PAID'
+          ? 'UNPAID'
+          : 'PAID',
+      clientOrigin:
+        typeof window !== 'undefined' && window.innerWidth < 1024 ? 'MOBILE' : 'DESKTOP',
       callId: prefillData?.callId,
     };
 
@@ -195,8 +223,13 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
     if (isSuccess) {
       setIsSuccess(false);
       setOrderNumber('');
+      setCreatedOrder(null);
+      setCreatedPaidStatus('UNPAID');
+      setShowKotPrintModal(false);
+      setShowReceiptPrintModal(false);
       setSelectedTable('');
       setOrderType(OrderType.DINE_IN);
+      setDineInPaymentTiming(publicConfig?.defaultDineInPayment || 'POST_PAID');
       setPaymentMethod('CASH');
       setCustomerName('');
       setCustomerPhone('');
@@ -217,63 +250,98 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
   // Success View
   if (isSuccess) {
     const isDineIn = createdOrderType === OrderType.DINE_IN;
-    
-    return (
-      <Dialog open={open} onOpenChange={handleClose}>
-        <DialogContent className="sm:max-w-md bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
-          <div className="text-center py-6">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-[#1c1812] flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
-            </div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              {isDineIn ? 'Order Sent to Kitchen!' : 'Order Placed!'}
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">Order #{orderNumber}</p>
-            
-            {isDineIn ? (
-              // Dine-in: Show unpaid status
-              <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 rounded-xl p-4 mb-6">
-                <p className="text-sm text-blue-800 dark:text-blue-300 font-medium mb-2">Payment Status</p>
-                <Badge className="bg-orange-100 dark:bg-amber-950/60 text-orange-700 dark:text-amber-300 border-orange-300 dark:border-amber-800">
-                  UNPAID - Collect After Service
-                </Badge>
-                <p className="text-sm text-blue-700 dark:text-blue-300 mt-3">
-                  Order Total: <strong className="text-gray-900 dark:text-white">{total.toFixed(2)} ብር</strong>
-                </p>
-                <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
-                  Payment will be collected when customer requests bill
-                </p>
-              </div>
-            ) : (
-              // Takeaway/Delivery: Show paid status
-              <div className="bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4 mb-6">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Amount</p>
-                <p className="text-3xl font-extrabold text-amber-600 dark:text-[#eab308]">{total.toFixed(2)} ብር</p>
-                <Badge className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800/60 mt-2">
-                  PAID - {paymentMethod}
-                </Badge>
-              </div>
-            )}
+    const isPrePaidOrSettled = createdPaidStatus === 'PAID';
 
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                className="flex-1 dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
-                onClick={handleClose}
-              >
-                <Printer className="w-4 h-4 mr-2" />
-                Print {isDineIn ? 'Kitchen Ticket' : 'Receipt'}
-              </Button>
-              <Button
-                className="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer"
-                onClick={handleClose}
-              >
-                New Order
-              </Button>
+    return (
+      <>
+        <Dialog
+          open={open && !showKotPrintModal && !showReceiptPrintModal}
+          onOpenChange={handleClose}
+        >
+          <DialogContent className="sm:max-w-md bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+            <div className="text-center py-6">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-[#1c1812] flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                {isDineIn ? 'Order Sent to Kitchen!' : 'Order Placed!'}
+              </h2>
+              <p className="text-gray-600 dark:text-gray-400 mb-4">Order #{orderNumber}</p>
+
+              {isPrePaidOrSettled ? (
+                <div className="bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4 mb-6">
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Amount</p>
+                  <p className="text-3xl font-extrabold text-amber-600 dark:text-[#eab308]">
+                    {total.toFixed(2)} ብር
+                  </p>
+                  <Badge className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800/60 mt-2">
+                    {isDineIn ? `PRE-PAID DINE-IN - ${paymentMethod}` : `PAID - ${paymentMethod}`}
+                  </Badge>
+                </div>
+              ) : (
+                <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 rounded-xl p-4 mb-6">
+                  <p className="text-sm text-blue-800 dark:text-blue-300 font-medium mb-2">
+                    Payment Status
+                  </p>
+                  <Badge className="bg-orange-100 dark:bg-amber-950/60 text-orange-700 dark:text-amber-300 border-orange-300 dark:border-amber-800">
+                    UNPAID - Collect After Service
+                  </Badge>
+                  <p className="text-sm text-blue-700 dark:text-blue-300 mt-3">
+                    Order Total:{' '}
+                    <strong className="text-gray-900 dark:text-white">{total.toFixed(2)} ብር</strong>
+                  </p>
+                  <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
+                    Payment will be collected when customer requests bill
+                  </p>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  className="flex-1 min-w-[130px] dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
+                  onClick={() => setShowKotPrintModal(true)}
+                >
+                  <Printer className="w-4 h-4 mr-1.5" />
+                  Print KOT
+                </Button>
+                {isPrePaidOrSettled && (
+                  <Button
+                    variant="outline"
+                    className="flex-1 min-w-[130px] dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
+                    onClick={() => setShowReceiptPrintModal(true)}
+                  >
+                    <Receipt className="w-4 h-4 mr-1.5" />
+                    Print Receipt
+                  </Button>
+                )}
+                <Button
+                  className="flex-1 min-w-[130px] bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer"
+                  onClick={handleClose}
+                >
+                  New Order
+                </Button>
+              </div>
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </DialogContent>
+        </Dialog>
+
+        <KitchenPrintModal
+          order={showKotPrintModal ? createdOrder : null}
+          branchName={user?.branch?.name || 'Main Branch'}
+          onClose={() => setShowKotPrintModal(false)}
+        />
+
+        <ThermalReceiptModal
+          orderToPrint={
+            showReceiptPrintModal && createdOrder
+              ? { order: createdOrder, type: 'RECEIPT' }
+              : null
+          }
+          branchName={user?.branch?.name}
+          onClose={() => setShowReceiptPrintModal(false)}
+        />
+      </>
     );
   }
 
@@ -437,8 +505,41 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
             </div>
           </div>
 
-          {/* Payment Method - Only for TAKEAWAY and DELIVERY */}
-          {orderType !== OrderType.DINE_IN && (
+          {/* Dine-In Counter Payment Timing */}
+          {orderType === OrderType.DINE_IN && (
+            <div>
+              <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">
+                Dine-In Payment Timing
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDineInPaymentTiming('POST_PAID')}
+                  className={`px-3 py-2 rounded-lg border-2 text-xs font-semibold transition-colors cursor-pointer ${
+                    dineInPaymentTiming === 'POST_PAID'
+                      ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#262016] text-amber-800 dark:text-[#eab308]'
+                      : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-700 dark:text-gray-300'
+                  }`}
+                >
+                  Pay Later (After Dining)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDineInPaymentTiming('PRE_PAID')}
+                  className={`px-3 py-2 rounded-lg border-2 text-xs font-semibold transition-colors cursor-pointer ${
+                    dineInPaymentTiming === 'PRE_PAID'
+                      ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#262016] text-amber-800 dark:text-[#eab308]'
+                      : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-700 dark:text-gray-300'
+                  }`}
+                >
+                  Pay Now (Counter Pre-Paid)
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Payment Method - Takeaway/Delivery or Pre-Paid Dine-In */}
+          {(orderType !== OrderType.DINE_IN || dineInPaymentTiming === 'PRE_PAID') && (
             <div>
               <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">Payment Method</label>
               <div className="grid grid-cols-3 gap-2">
@@ -483,7 +584,15 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
           {orderType === OrderType.DINE_IN && (
             <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 rounded-lg p-3">
               <p className="text-sm text-blue-800 dark:text-blue-300">
-                <strong>Note:</strong> Order will be sent to kitchen. Payment will be collected after service.
+                {dineInPaymentTiming === 'PRE_PAID' ? (
+                  <>
+                    <strong>Pre-Paid Counter Order:</strong> Payment ({paymentMethod}) is settled now and the order goes straight to the kitchen.
+                  </>
+                ) : (
+                  <>
+                    <strong>Pay Later Tab:</strong> Order will be sent to kitchen. Payment will be collected after service.
+                  </>
+                )}
               </p>
             </div>
           )}
@@ -581,7 +690,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
             >
               {createOrderMutation.isPending 
                 ? 'Processing...' 
-                : orderType === OrderType.DINE_IN 
+                : orderType === OrderType.DINE_IN && dineInPaymentTiming === 'POST_PAID'
                   ? 'Send to Kitchen' 
                   : 'Place Order & Pay'}
             </Button>

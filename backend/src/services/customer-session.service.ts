@@ -134,12 +134,7 @@ export const customerSessionService = {
       },
     });
 
-    // Update table status to OCCUPIED
-    await prisma.table.update({
-      where: { id: table.id },
-      data: { status: 'OCCUPIED' },
-    });
-
+    // Table remains AVAILABLE until a waiter confirms the order and fires it to the kitchen
     return session;
   },
 
@@ -218,12 +213,7 @@ export const customerSessionService = {
       },
     });
 
-    // Update table status to OCCUPIED
-    await prisma.table.update({
-      where: { id: table.id },
-      data: { status: 'OCCUPIED' },
-    });
-
+    // Table remains AVAILABLE until a waiter confirms the order and fires it to the kitchen
     return session;
   },
 

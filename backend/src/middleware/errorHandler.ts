@@ -10,11 +10,13 @@ export const errorHandler = (
   let statusCode = 500;
   let message = 'Internal Server Error';
   let isOperational = false;
+  let extraData: Record<string, any> | undefined;
 
   if (err instanceof ApiError) {
     statusCode = err.statusCode;
     message = err.message;
     isOperational = err.isOperational;
+    extraData = err.data;
   } else {
     message = err.message || message;
   }
@@ -32,6 +34,7 @@ export const errorHandler = (
   res.status(statusCode).json({
     success: false,
     message,
+    ...(extraData || {}),
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
   });
 };

@@ -2,7 +2,6 @@ import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import { CreatePaymentData, RefundPaymentData, PaymentQueryParams } from '../types/payment.types';
 import { websocketService } from './websocket.service';
-import { generateTablePin } from '../utils/tablePin';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination';
 import { buildDateRangeFilter } from '../utils/dateRange';
 
@@ -200,14 +199,7 @@ export class PaymentService {
             endedAt: new Date(),
           },
         });
-
-        await prisma.table.update({
-          where: { id: order.tableId },
-          data: {
-            status: 'AVAILABLE',
-            tablePin: generateTablePin(),
-          },
-        });
+        // Keep table status OCCUPIED after payment so staff manually mark it AVAILABLE once guests leave
       }
     }
 

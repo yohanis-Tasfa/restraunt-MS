@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import PaymentCollectionDialog from '../components/pos/PaymentCollectionDialog';
 import WaiterCallCard from '../components/waiter-calls/WaiterCallCard';
 import WaiterCallDetailsModal from '../components/waiter-calls/WaiterCallDetailsModal';
+import FakeCallConfirmDialog from '../components/waiter-calls/FakeCallConfirmDialog';
 import {
   Bell,
   CheckCircle2,
@@ -43,10 +44,11 @@ export default function WaiterCallsPage() {
   const isManagerOrAdmin = ['Owner', 'Admin', 'Super Admin', 'Manager'].includes(userRole);
 
   const { calls, isLoading, refetch, isConnected } = useActiveCalls();
-  const { acknowledge, complete, cancel, isLoading: isActionLoading } = useWaiterCallActions();
+  const { acknowledge, complete, cancel, markFake, isLoading: isActionLoading } = useWaiterCallActions();
   const { getCustomerCart } = useCustomerCartStore();
 
   const [selectedCall, setSelectedCall] = useState<WaiterCall | null>(null);
+  const [fakeTargetCall, setFakeTargetCall] = useState<WaiterCall | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -108,6 +110,24 @@ export default function WaiterCallsPage() {
     cancel({ id: call.id, reason: notes || undefined });
     setShowDetailsModal(false);
     setSelectedCall(null);
+  };
+
+  const handleOpenMarkFake = (call: WaiterCall) => {
+    setShowDetailsModal(false);
+    setFakeTargetCall(call);
+  };
+
+  const handleConfirmMarkFake = (reason: string) => {
+    if (!fakeTargetCall) return;
+    markFake(
+      { id: fakeTargetCall.id, reason },
+      {
+        onSuccess: () => {
+          setFakeTargetCall(null);
+          setSelectedCall(null);
+        },
+      }
+    );
   };
 
   const handleCollectPayment = (call: WaiterCall) => {
@@ -210,7 +230,8 @@ export default function WaiterCallsPage() {
             : undefined,
           notes: item.notes,
         })),
-        call.id
+        call.id,
+        typeof window !== 'undefined' && window.innerWidth < 1024 ? 'MOBILE' : 'DESKTOP'
       );
       toast.success(`Added ${itemsToAdd.length} item(s) to Open Order #${orderNum}`);
       setShowDetailsModal(false);
@@ -645,6 +666,7 @@ export default function WaiterCallsPage() {
                       onApproveCancel={handleApproveCancelOrder}
                       onDeclineCancel={handleDeclineCancelOrder}
                       onCollectPayment={handleCollectPayment}
+                      onMarkFake={handleOpenMarkFake}
                       getRequestTypeBadge={getRequestTypeBadge}
                       getStatusBadge={getStatusBadge}
                       isActionLoading={isActionLoading || isProcessingCancelOrRound}
@@ -684,6 +706,7 @@ export default function WaiterCallsPage() {
                       onApproveCancel={handleApproveCancelOrder}
                       onDeclineCancel={handleDeclineCancelOrder}
                       onCollectPayment={handleCollectPayment}
+                      onMarkFake={handleOpenMarkFake}
                       getRequestTypeBadge={getRequestTypeBadge}
                       getStatusBadge={getStatusBadge}
                       isActionLoading={isActionLoading || isProcessingCancelOrRound}
@@ -719,6 +742,20 @@ export default function WaiterCallsPage() {
         onCollectPayment={handleCollectPayment}
         onComplete={handleComplete}
         onCancel={handleCancel}
+        onMarkFake={handleOpenMarkFake}
+      />
+
+      <FakeCallConfirmDialog
+        open={Boolean(fakeTargetCall)}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setFakeTargetCall(null);
+        }}
+        tableNumber={fakeTargetCall?.table?.number?.replace(/^T/i, '')}
+        requestTypeLabel={
+          fakeTargetCall ? getRequestTypeLabel(fakeTargetCall.requestType) : undefined
+        }
+        isLoading={isActionLoading}
+        onConfirm={handleConfirmMarkFake}
       />
 
       {/* Payment Collection Dialog */}

@@ -6,6 +6,7 @@ import {
   Ban,
   CreditCard,
   CheckCircle2,
+  ShieldAlert,
 } from 'lucide-react';
 import type { WaiterCall } from '../../api/waiter-calls';
 import { Button } from '../ui/button';
@@ -22,6 +23,7 @@ export interface WaiterCallCardProps {
   onApproveCancel: (call: WaiterCall) => void;
   onDeclineCancel: (call: WaiterCall) => void;
   onCollectPayment: (call: WaiterCall) => void;
+  onMarkFake?: (call: WaiterCall) => void;
   getRequestTypeBadge: (type: string) => JSX.Element;
   getStatusBadge: (status: string) => JSX.Element;
   isActionLoading: boolean;
@@ -39,6 +41,7 @@ export default function WaiterCallCard({
   onApproveCancel,
   onDeclineCancel,
   onCollectPayment,
+  onMarkFake,
   getRequestTypeBadge,
   getStatusBadge,
   isActionLoading,
@@ -314,6 +317,18 @@ export default function WaiterCallCard({
           >
             Details
           </Button>
+          {onMarkFake && call.status === 'PENDING' && (
+            <Button
+              size="sm"
+              variant="ghost"
+              title="Mark as fake / prank call"
+              onClick={() => onMarkFake(call)}
+              disabled={isActionLoading}
+              className="px-2 text-xs h-8 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+            </Button>
+          )}
         </div>
       </div>
     </Card>
