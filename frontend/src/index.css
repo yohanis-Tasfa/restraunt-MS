@@ -12,11 +12,6 @@
     --base-300: 235 227 210; /* #ebe3d2 */
     --base-content: 23 20 15; /* #17140f */
     --ring: 217 119 6; /* #d97706 */
-
-    --rms-canvas: 250 248 244; /* #faf8f4 */
-    --rms-surface: 255 255 255; /* #ffffff */
-    --rms-surface-muted: 244 239 229; /* #f4efe5 */
-    --rms-border: 230 222 206; /* #e6dece */
   }
 
   .dark,
@@ -26,11 +21,6 @@
     --base-300: 28 24 18; /* #1c1812 */
     --base-content: 250 247 240; /* #faf7f0 */
     --ring: 234 179 8; /* #eab308 */
-
-    --rms-canvas: 11 10 8; /* #0b0a08 */
-    --rms-surface: 20 17 13; /* #14110d */
-    --rms-surface-muted: 28 24 18; /* #1c1812 */
-    --rms-border: 51 42 27; /* #332a1b */
   }
 
   html {

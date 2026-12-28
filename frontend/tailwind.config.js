@@ -16,24 +16,6 @@ export default {
         "base-200": "rgb(var(--base-200) / <alpha-value>)",
         "base-300": "rgb(var(--base-300) / <alpha-value>)",
         "base-content": "rgb(var(--base-content) / <alpha-value>)",
-        surface: {
-          DEFAULT: "rgb(var(--rms-surface) / <alpha-value>)",
-          muted: "rgb(var(--rms-surface-muted) / <alpha-value>)",
-          border: "rgb(var(--rms-border) / <alpha-value>)",
-          canvas: "rgb(var(--rms-canvas) / <alpha-value>)",
-        },
-        primary: {
-          DEFAULT: "#eab308",
-          foreground: "#1a1203",
-        },
-        secondary: {
-          DEFAULT: "#f3f4f6",
-          foreground: "#1f2937",
-        },
-        accent: {
-          DEFAULT: "#eab308",
-          foreground: "#1a1203",
-        },
       },
       boxShadow: {
         "2xs": "0 1px 0 0 rgb(0 0 0 / 0.04)",
