@@ -388,6 +388,15 @@ export class OrderService {
         discount
       );
 
+      let immediatePaymentNotes = 'Collected immediately at POS checkout';
+      if (isPaidOnCreate && data.paymentMethod === 'CASH' && data.amountReceived !== undefined) {
+        if (!Number.isFinite(data.amountReceived) || data.amountReceived < total - 0.01) {
+          throw new ApiError(400, 'Cash received must be greater than or equal to order total');
+        }
+        const changeAmount = Math.max(0, Math.round((data.amountReceived - total) * 100) / 100);
+        immediatePaymentNotes = `Cash received: ${data.amountReceived.toFixed(2)} ETB, Change: ${changeAmount.toFixed(2)} ETB`;
+      }
+
       const created = await tx.order.create({
         data: {
           orderNumber,
@@ -421,8 +430,11 @@ export class OrderService {
                   create: {
                     amount: total,
                     method: data.paymentMethod as any,
+                    reference: data.transactionRef || undefined,
+                    transactionRef: data.transactionRef || undefined,
+                    proofImageUrl: data.proofImageUrl || undefined,
                     status: 'completed',
-                    notes: 'Collected immediately at POS checkout',
+                    notes: immediatePaymentNotes,
                   },
                 },
               }
@@ -450,6 +462,20 @@ export class OrderService {
             select: {
               id: true,
               number: true,
+              assignedWaiter: {
+                select: {
+                  id: true,
+                  firstName: true,
+                  lastName: true,
+                },
+              },
+            },
+          },
+          createdBy: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
             },
           },
           payments: true,

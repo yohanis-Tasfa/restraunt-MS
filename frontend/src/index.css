@@ -222,18 +222,27 @@
     visibility: visible !important;
     color: #000000 !important;
     background: #ffffff !important;
-    border-color: #cbd5e1 !important;
+    border-color: #1f2937 !important;
   }
 
   .print-slip {
     position: fixed !important;
     left: 0 !important;
+    right: 0 !important;
     top: 0 !important;
     width: 100% !important;
     max-width: 80mm !important;
     margin: 0 auto !important;
     padding: 8px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
     z-index: 99999 !important;
+  }
+
+  .print-slip.print-slip-kot {
+    max-width: 88mm !important;
+    padding: 10px !important;
   }
 
   .print-slip.print-slip-wide {

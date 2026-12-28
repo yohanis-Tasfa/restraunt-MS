@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { format } from 'date-fns';
 import { Printer, ChefHat, CheckCircle2, Smartphone, Monitor, Trash2 } from 'lucide-react';
+import KitchenTicketSlip from './KitchenTicketSlip';
 import { useWebSocket } from '../../contexts/WebSocketContext';
 import { useAuthStore } from '../../store/authStore';
 import {
@@ -230,61 +230,14 @@ export default function CashierKOTStationDialog({
                 )}
               </div>
 
-              <div className="print-slip border border-gray-300 dark:border-[#332a1b] p-4 rounded-lg bg-white dark:bg-[#1c1812] font-mono text-xs space-y-3 text-gray-900 dark:text-gray-100 max-h-[55vh] overflow-y-auto">
-                <div className="text-center border-b border-dashed border-gray-300 dark:border-[#332a1b] pb-2">
-                  <h3 className="font-extrabold text-sm uppercase tracking-wider text-gray-900 dark:text-white">
-                    {currentJob.isAddOn ? 'KITCHEN ADD-ON TICKET' : 'KITCHEN ORDER TICKET'}
-                  </h3>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                    {user?.branch?.name || currentJob.order?.branch?.name || 'Main Branch'}
-                  </p>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
-                    {format(new Date(currentJob.order?.createdAt || currentJob.timestamp), 'MMM dd, yyyy HH:mm:ss')}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between border-b border-dashed border-gray-300 dark:border-[#332a1b] pb-2 font-bold text-sm text-gray-900 dark:text-white">
-                  <span>
-                    {currentJob.order?.table?.number
-                      ? `TABLE ${currentJob.order.table.number}`
-                      : currentJob.order?.type || 'ORDER'}
-                  </span>
-                  <span>#{String(currentJob.order?.orderNumber || '').slice(-8)}</span>
-                </div>
-
-                {currentJob.order?.paymentStatus === 'PAID' && (
-                  <div className="text-[11px] font-bold uppercase tracking-wide text-center py-1 rounded bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900">
-                    PRE-PAID AT COUNTER ({currentJob.order.paymentMethod || 'PAID'})
-                  </div>
-                )}
-
-                <div className="space-y-2 py-1">
-                  {currentJob.items.map((it: any, idx: number) => (
-                    <div key={idx} className="border-b border-dotted border-gray-200 dark:border-[#2a2217] pb-1.5 last:border-b-0">
-                      <div className="flex justify-between font-bold text-sm text-gray-900 dark:text-white">
-                        <span>
-                          {it.quantity}x {it.menuItem?.name || it.name || 'Dish'}
-                        </span>
-                      </div>
-                      {it.variantName && (
-                        <p className="text-[11px] text-gray-600 dark:text-gray-400 pl-4">
-                          Variant: {it.variantName}
-                        </p>
-                      )}
-                      {it.notes && (
-                        <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 pl-4 italic">
-                          Note: {it.notes}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                {currentJob.order?.notes && (
-                  <div className="border-t border-dashed border-gray-300 dark:border-[#332a1b] pt-2 text-[11px] font-semibold text-amber-700 dark:text-[#eab308]">
-                    ORDER NOTE: {currentJob.order.notes}
-                  </div>
-                )}
+              <div className="max-h-[55vh] overflow-y-auto">
+                <KitchenTicketSlip
+                  order={currentJob.order}
+                  items={currentJob.items}
+                  branchName={user?.branch?.name || currentJob.order?.branch?.name || 'Main Branch'}
+                  isAddOn={currentJob.isAddOn}
+                  fallbackTimestamp={currentJob.timestamp}
+                />
               </div>
             </div>
           )}

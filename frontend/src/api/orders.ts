@@ -126,6 +126,9 @@ export interface CreateOrderData {
   discount?: number;
   paymentMethod?: string;
   paymentStatus?: 'UNPAID' | 'PAID';
+  amountReceived?: number;
+  transactionRef?: string;
+  proofImageUrl?: string;
   clientOrigin?: 'MOBILE' | 'DESKTOP';
   callId?: string;
 }

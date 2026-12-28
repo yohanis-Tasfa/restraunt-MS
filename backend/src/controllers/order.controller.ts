@@ -81,6 +81,9 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     discount,
     paymentMethod,
     paymentStatus,
+    amountReceived,
+    transactionRef,
+    proofImageUrl,
     clientOrigin,
     callId,
     reservationId,
@@ -107,6 +110,12 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
       discount: discount !== undefined && discount !== '' ? parseFloat(discount) : undefined,
       paymentMethod,
       paymentStatus,
+      amountReceived:
+        amountReceived !== undefined && amountReceived !== ''
+          ? parseFloat(amountReceived)
+          : undefined,
+      transactionRef: transactionRef ? String(transactionRef).trim() : undefined,
+      proofImageUrl: proofImageUrl ? String(proofImageUrl).trim() : undefined,
       clientOrigin,
       callId,
       reservationId,

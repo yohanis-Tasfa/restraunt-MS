@@ -14,6 +14,9 @@ export interface CreateOrderData {
   discount?: number;
   paymentMethod?: 'CASH' | 'CARD' | 'MOBILE' | 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER';
   paymentStatus?: 'UNPAID' | 'PAID';
+  amountReceived?: number;
+  transactionRef?: string;
+  proofImageUrl?: string;
   clientOrigin?: 'MOBILE' | 'DESKTOP';
   callId?: string;
   reservationId?: string;

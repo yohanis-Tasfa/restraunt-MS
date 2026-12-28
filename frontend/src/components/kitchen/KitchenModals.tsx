@@ -1,6 +1,6 @@
-import { format } from 'date-fns';
 import { History, Printer, RotateCcw } from 'lucide-react';
 import { OrderStatus, type Order } from '../../api/orders';
+import KitchenTicketSlip from './KitchenTicketSlip';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import {
@@ -219,61 +219,39 @@ export function KitchenPrintModal({ order, branchName, onClose }: KitchenPrintMo
   return (
     <Dialog open={!!order} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
-        <DialogHeader>
+        <DialogHeader className="no-print">
           <DialogTitle className="text-base font-bold text-gray-900 dark:text-white">
             Kitchen Order Ticket (KOT)
           </DialogTitle>
+          <DialogDescription className="text-xs text-gray-500 dark:text-gray-400">
+            Ready for kitchen rail or 80mm thermal printer
+          </DialogDescription>
         </DialogHeader>
 
         {order && (
-          <div className="print-slip border border-gray-200 dark:border-[#332a1b] p-4 rounded-lg bg-white dark:bg-[#1c1812] font-mono text-xs space-y-3 text-gray-900 dark:text-gray-100">
-            <div className="text-center border-b border-gray-200 dark:border-[#332a1b] pb-2">
-              <h3 className="font-bold text-sm uppercase text-gray-900 dark:text-white">
-                KITCHEN ORDER TICKET
-              </h3>
-              <p className="text-gray-500 dark:text-gray-400">{branchName}</p>
-              <p className="text-gray-400 dark:text-gray-500 mt-0.5">
-                {format(new Date(order.createdAt), 'MMM dd, yyyy HH:mm:ss')}
-              </p>
-            </div>
-
-            <div className="flex justify-between border-b border-gray-200 dark:border-[#332a1b] pb-2 font-bold text-sm text-gray-900 dark:text-white">
-              <span>{order.table?.number ? `TABLE: ${order.table.number}` : order.type}</span>
-              <span>#{order.orderNumber ? order.orderNumber.slice(-8) : ''}</span>
-            </div>
-
-            <div className="space-y-1.5 py-1">
-              {(order.items || []).map((it: any, i: number) => (
-                <div key={i} className="flex justify-between">
-                  <span className="font-bold text-gray-900 dark:text-white">
-                    {it.quantity}x {it.menuItem?.name || it.name}
-                  </span>
-                  {it.notes && (
-                    <span className="text-[10px] text-gray-500 dark:text-gray-400 italic block">
-                      ({it.notes})
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {order.specialInstructions && (
-              <div className="border-t border-gray-200 dark:border-[#332a1b] pt-2 font-bold text-red-600 dark:text-red-400">
-                SPECIAL: {order.specialInstructions}
-              </div>
-            )}
-
-            <div className="no-print pt-3 border-t border-gray-200 dark:border-[#332a1b] flex gap-2">
-              <Button
-                className="w-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold cursor-pointer"
-                onClick={() => window.print()}
-              >
-                <Printer className="w-4 h-4 mr-1.5" />
-                Print Physical Chit
-              </Button>
-            </div>
+          <div className="max-h-[62vh] overflow-y-auto">
+            <KitchenTicketSlip order={order} branchName={branchName} />
           </div>
         )}
+
+        <DialogFooter className="no-print gap-2 sm:gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClose}
+            className="cursor-pointer dark:border-[#332a1b]"
+          >
+            Close
+          </Button>
+          <Button
+            type="button"
+            className="flex-1 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold cursor-pointer"
+            onClick={() => window.print()}
+          >
+            <Printer className="w-4 h-4 mr-1.5" />
+            Print Physical Chit
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
