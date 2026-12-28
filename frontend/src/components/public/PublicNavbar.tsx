@@ -64,23 +64,23 @@ export default function PublicNavbar({
         "fixed top-0 left-0 right-0 z-50 transition-[padding] duration-200 border-b",
         "bg-white/95 border-gray-200 text-slate-900 shadow-sm",
         "dark:bg-[#14110d]/95 dark:border-[#332a1b] dark:text-white dark:shadow-lg dark:shadow-black/30",
-        isScrolled ? "py-3 backdrop-blur-xl" : "py-4 sm:py-5 backdrop-blur-md",
+        isScrolled ? "py-1.5 backdrop-blur-xl" : "py-2 sm:py-2.5 backdrop-blur-md",
       )}
     >
       <div className="w-full max-w-[95%] xl:max-w-[1650px] 2xl:max-w-[1750px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Logo / Brand Name */}
-          <Link to="/" className="flex flex-col leading-none group py-1">
-            <span className="font-serif italic font-bold text-xl sm:text-2xl tracking-wide text-slate-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-[#eab308]">
+        <div className="flex items-center justify-between h-10 sm:h-11">
+          {/* Logo / Brand Name (Compact Single Row) */}
+          <Link to="/" className="inline-flex items-baseline gap-2 leading-none group py-0.5">
+            <span className="font-serif italic font-bold text-lg sm:text-xl tracking-wide text-slate-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-[#eab308]">
               Yoni
             </span>
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-[#eab308] dark:drop-shadow-[0_0_8px_rgba(234,179,8,0.45)]">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-[#eab308]">
               Restaurant
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-7">
+          <div className="hidden md:flex items-center gap-6">
             {navItems.map((item) => {
               const isActive = activeSection === item.section;
               return (
@@ -89,7 +89,7 @@ export default function PublicNavbar({
                   href={item.href}
                   onClick={(e) => handleNavClick(e, item.section!)}
                   className={cn(
-                    "text-sm font-medium relative py-1 cursor-pointer",
+                    "text-xs sm:text-[13px] font-medium relative py-1 cursor-pointer",
                     isActive
                       ? "text-amber-700 dark:text-[#eab308] font-bold"
                       : "text-slate-700 dark:text-white/90 hover:text-amber-700 dark:hover:text-[#eab308]",
@@ -97,38 +97,38 @@ export default function PublicNavbar({
                 >
                   {item.label}
                   {isActive && (
-                    <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-amber-600 dark:bg-[#eab308] rounded-full dark:shadow-[0_0_8px_#eab308]" />
+                    <span className="absolute -bottom-0.5 left-0 right-0 h-0.5 bg-amber-600 dark:bg-[#eab308] rounded-full dark:shadow-[0_0_8px_#eab308]" />
                   )}
                 </a>
               );
             })}
             <Link
               to="/track"
-              className="text-sm font-medium text-slate-700 dark:text-white/90 hover:text-amber-700 dark:hover:text-[#eab308] py-1"
+              className="text-xs sm:text-[13px] font-medium text-slate-700 dark:text-white/90 hover:text-amber-700 dark:hover:text-[#eab308] py-1"
             >
               Track Order
             </Link>
           </div>
 
           {/* Actions & Staff Login */}
-          <div className="hidden md:flex items-center gap-3">
-            <ThemeToggle variant="pill" size="md" />
+          <div className="hidden md:flex items-center gap-2.5">
+            <ThemeToggle variant="pill" size="sm" />
 
             <Link
               to="/admin/login"
-              className="px-4 py-2 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-xl text-xs sm:text-sm shadow-sm dark:shadow-[0_0_15px_rgba(234,179,8,0.3)] dark:hover:shadow-[0_0_25px_rgba(234,179,8,0.5)]"
+              className="px-3.5 py-1.5 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-lg text-xs shadow-sm dark:shadow-[0_0_12px_rgba(234,179,8,0.28)]"
             >
               Staff Portal
             </Link>
           </div>
 
           {/* Mobile Menu & Theme Button */}
-          <div className="md:hidden flex items-center gap-2">
+          <div className="md:hidden flex items-center gap-1.5">
             <ThemeToggle variant="icon" size="sm" />
 
             <Link
               to="/admin/login"
-              className="px-3 py-1.5 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-lg text-xs"
+              className="px-2.5 py-1 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-lg text-[11px]"
             >
               Staff
             </Link>
@@ -137,12 +137,12 @@ export default function PublicNavbar({
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle mobile menu"
-              className="p-2 rounded-xl bg-gray-100 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] text-slate-700 dark:text-white hover:bg-gray-200 dark:hover:bg-[#262016] cursor-pointer"
+              className="p-1.5 rounded-lg bg-gray-100 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] text-slate-700 dark:text-white hover:bg-gray-200 dark:hover:bg-[#262016] cursor-pointer"
             >
               {isMobileMenuOpen ? (
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               ) : (
-                <Menu className="w-5 h-5" />
+                <Menu className="w-4 h-4" />
               )}
             </button>
           </div>
