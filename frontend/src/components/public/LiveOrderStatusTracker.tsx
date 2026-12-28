@@ -250,7 +250,12 @@ export default function LiveOrderStatusTracker({
     }
   };
 
-  const formatPrice = (price: number) => `${price.toFixed(2)} ETB`;
+  const formatPrice = (price?: number | string | null) =>
+    `${Number(price ?? 0).toFixed(2)} ETB`;
+
+  if (!order?.id) {
+    return null;
+  }
 
   // Minimized Floating Pill
   if (isDismissed) {
@@ -263,8 +268,8 @@ export default function LiveOrderStatusTracker({
         >
           <span className="w-2.5 h-2.5 rounded-full bg-amber-500 dark:bg-[#eab308] animate-pulse" />
           <span>
-            Active Order #{order.orderNumber.slice(-4)} (
-            {steps[currentStep].label})
+            Active Order #{String(order.orderNumber || "").slice(-4)} (
+            {steps[currentStep]?.label || "Active"})
           </span>
           <ChevronUp className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308]" />
         </button>
@@ -472,7 +477,11 @@ export default function LiveOrderStatusTracker({
                       </div>
                     </div>
                     <span className="text-gray-900 dark:text-white/90 font-semibold flex-shrink-0">
-                      {formatPrice(item.subtotal || item.price * item.quantity)}
+                      {formatPrice(
+                        item.subtotal ??
+                          Number(item.price ?? item.menuItem?.price ?? 0) *
+                            Number(item.quantity || 1),
+                      )}
                     </span>
                   </div>
                 ))}

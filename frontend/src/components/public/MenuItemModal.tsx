@@ -82,9 +82,13 @@ export default function MenuItemModal({
   };
 
   const calculateTotal = () => {
-    let total = selectedVariant ? selectedVariant.price : item.price;
+    let total = Number(
+      selectedVariant
+        ? selectedVariant.price
+        : (item.price ?? item.variants?.[0]?.price ?? 0),
+    );
     selectedAddons.forEach((addon) => {
-      total += addon.price;
+      total += Number(addon.price ?? 0);
     });
     return total * quantity;
   };
@@ -94,7 +98,8 @@ export default function MenuItemModal({
     onClose();
   };
 
-  const formatPrice = (price: number) => `${price.toFixed(2)} ETB`;
+  const formatPrice = (price?: number | string | null) =>
+    `${Number(price ?? 0).toFixed(2)} ETB`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 dark:bg-black/80 backdrop-blur-sm">

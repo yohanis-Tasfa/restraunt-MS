@@ -54,7 +54,8 @@ export default function FloatingCart({
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = items.reduce((sum, item) => sum + item.subtotal, 0);
 
-  const formatPrice = (price: number) => `${price.toFixed(2)} ETB`;
+  const formatPrice = (price?: number | string | null) =>
+    `${Number(price ?? 0).toFixed(2)} ETB`;
 
   if (items.length === 0) return null;
 

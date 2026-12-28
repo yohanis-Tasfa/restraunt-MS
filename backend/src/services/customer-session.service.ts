@@ -180,6 +180,20 @@ export const customerSessionService = {
         tableId: table.id,
         status: 'ACTIVE',
       },
+      include: {
+        table: {
+          include: {
+            assignedWaiter: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     if (activeSession) {

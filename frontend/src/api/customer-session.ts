@@ -1,4 +1,4 @@
-import apiClient from './client';
+import apiClient, { unwrapData } from './client';
 
 export interface CustomerSession {
   id: string;
@@ -86,7 +86,8 @@ export const customerSessionApi = {
     const response: any = await apiClient.get(
       `/customer-sessions/table/${encodeURIComponent(tableIdentifier)}/active-order`
     );
-    return response?.data ?? response ?? null;
+    const order = unwrapData(response);
+    return order && typeof order === 'object' && 'id' in order ? order : null;
   },
 
   // Get session by ID

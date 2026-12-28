@@ -288,8 +288,8 @@ export default function MenuPreviewSection() {
     setIsOrderModalOpen(true);
   };
 
-  const formatPrice = (price: number) => {
-    return `${price.toFixed(2)} ETB`;
+  const formatPrice = (price?: number | string | null) => {
+    return `${Number(price ?? 0).toFixed(2)} ETB`;
   };
 
   return (

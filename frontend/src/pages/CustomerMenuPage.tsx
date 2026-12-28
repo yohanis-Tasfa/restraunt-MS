@@ -195,7 +195,9 @@ export default function CustomerMenuPage() {
       const data = await customerSessionApi.getActiveOrderByTable(
         session.table.id,
       );
-      setActiveOrder(data || null);
+      setActiveOrder(
+        data && typeof data === "object" && "id" in data ? data : null,
+      );
     } catch (err) {
       console.error("Failed to poll active order:", err);
     }
@@ -555,7 +557,7 @@ export default function CustomerMenuPage() {
             >
               <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>
-                {cartTotal > 0 ? `${cartTotal.toFixed(0)} ETB` : "Cart"}
+                {cartTotal > 0 ? `${Number(cartTotal || 0).toFixed(0)} ETB` : "Cart"}
               </span>
               {cartItemCount > 0 && (
                 <span className="bg-[#1a1203] text-[#eab308] text-[10px] font-extrabold rounded-full w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center">
@@ -669,7 +671,7 @@ export default function CustomerMenuPage() {
 
                   <div className="flex items-center justify-between pt-1 gap-1">
                     <span className="text-xs sm:text-sm md:text-base font-extrabold text-amber-700 dark:text-[#eab308] truncate">
-                      {item.price.toFixed(2)} ETB
+                      {Number(item.price ?? item.variants?.[0]?.price ?? 0).toFixed(2)} ETB
                     </span>
                     <button
                       type="button"
@@ -706,7 +708,7 @@ export default function CustomerMenuPage() {
                 </span>
               </div>
               <div className="flex items-center gap-1.5 font-black text-sm">
-                <span>{cartTotal.toFixed(2)} ETB</span>
+                <span>{Number(cartTotal || 0).toFixed(2)} ETB</span>
                 <ArrowRight className="w-4 h-4" />
               </div>
             </button>
@@ -807,7 +809,7 @@ export default function CustomerMenuPage() {
                         </p>
                       )}
                       <p className="text-xs font-extrabold text-amber-700 dark:text-[#eab308] mt-0.5">
-                        {ci.subtotal.toFixed(2)} ETB
+                        {Number(ci.subtotal ?? 0).toFixed(2)} ETB
                       </p>
                     </div>
 
@@ -847,7 +849,7 @@ export default function CustomerMenuPage() {
                   Total Amount
                 </span>
                 <span className="text-xl font-extrabold text-amber-700 dark:text-[#eab308]">
-                  {cartTotal.toFixed(2)} ETB
+                  {Number(cartTotal || 0).toFixed(2)} ETB
                 </span>
               </div>
 
