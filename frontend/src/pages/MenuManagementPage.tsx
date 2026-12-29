@@ -82,8 +82,8 @@ export default function MenuManagementPage() {
       toast.success('Menu item updated successfully');
       setEditingItem(null);
     },
-    onError: () => {
-      toast.error('Failed to update menu item');
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to update menu item');
     },
   });
 
@@ -687,6 +687,7 @@ export default function MenuManagementPage() {
           categories={categories}
           onClose={() => setIsCreateModalOpen(false)}
           onSave={(data) => createMutation.mutate(data)}
+          isSaving={createMutation.isPending}
         />
       )}
 
@@ -699,6 +700,7 @@ export default function MenuManagementPage() {
           onSave={(data) =>
             updateMutation.mutate({ id: editingItem.id, data })
           }
+          isSaving={updateMutation.isPending}
         />
       )}
 

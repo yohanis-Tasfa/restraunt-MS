@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Upload, Trash2, X } from 'lucide-react';
+import { Upload, Trash2, X, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
   menuApi,
@@ -16,6 +16,7 @@ interface MenuItemModalProps {
   categories: MenuCategory[];
   onClose: () => void;
   onSave: (data: CreateMenuItemInput) => void;
+  isSaving?: boolean;
 }
 
 const SAMPLE_IMAGES = [
@@ -25,7 +26,7 @@ const SAMPLE_IMAGES = [
   'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500',
 ];
 
-export default function MenuItemModal({ item, categories, onClose, onSave }: MenuItemModalProps) {
+export default function MenuItemModal({ item, categories, onClose, onSave, isSaving = false }: MenuItemModalProps) {
   const [formData, setFormData] = useState({
     name: item?.name || '',
     description: item?.description || '',
@@ -288,11 +289,22 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving || isUploading) return;
     if (!formData.categoryId) {
       toast.error('Please select a category');
       return;
     }
-    onSave(formData);
+    const trimmedImage = formData.image.trim();
+    if (
+      trimmedImage &&
+      !trimmedImage.startsWith('http://') &&
+      !trimmedImage.startsWith('https://') &&
+      !trimmedImage.startsWith('/')
+    ) {
+      toast.error('Please enter a valid image URL (https://...) or local path (/images/...)');
+      return;
+    }
+    onSave({ ...formData, image: trimmedImage });
   };
 
   return (
@@ -513,13 +525,14 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
             {uploadMethod === 'url' && (
               <>
                 <input
-                  type="url"
+                  type="text"
+                  inputMode="url"
                   value={formData.image}
                   onChange={(e) => {
                     setFormData({ ...formData, image: e.target.value });
                     setImagePreview(e.target.value);
                   }}
-                  placeholder="https://example.com/image.jpg"
+                  placeholder="https://example.com/image.jpg or /images/menu/dish.jpg"
                   className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                 />
                 <div className="flex gap-2 mt-2 overflow-x-auto pb-2">
@@ -665,16 +678,31 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer"
+              disabled={isSaving}
+              className="flex-1 px-4 py-2 border border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={isUploading}
-              className="flex-1 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isUploading || isSaving}
+              className="flex-1 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
             >
-              {isUploading ? 'Uploading Image...' : item ? 'Update Item' : 'Create Item'}
+              {isUploading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Uploading Image...</span>
+                </>
+              ) : isSaving ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>{item ? 'Updating...' : 'Creating...'}</span>
+                </>
+              ) : item ? (
+                'Update Item'
+              ) : (
+                'Create Item'
+              )}
             </button>
           </div>
         </form>
