@@ -192,14 +192,14 @@ export default function DeliveryLocationPicker({
   };
 
   return (
-    <div className="p-3 rounded-xl bg-[#1c1812] border border-[#3d301c] space-y-2.5">
+    <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 dark:bg-[#141b2b] dark:border-[#283044] space-y-2.5">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
-          <p className="font-semibold text-white text-xs flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-[#eab308]" />
+          <p className="font-semibold text-gray-900 dark:text-white text-xs flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308]" />
             Map Location for Delivery Driver (Optional)
           </p>
-          <p className="text-[11px] text-white/60 mt-0.5">
+          <p className="text-[11px] text-gray-500 dark:text-white/60 mt-0.5">
             Drop a pin or share GPS so the rider gets Google Maps directions straight to your gate.
           </p>
         </div>
@@ -210,12 +210,12 @@ export default function DeliveryLocationPicker({
           type="button"
           onClick={handleUseCurrentGps}
           disabled={isLocating}
-          className="px-3 py-2 rounded-xl bg-[#060504] hover:bg-[#262016] border border-[#3d301c] hover:border-[#eab308] text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+          className="px-3 py-2 rounded-xl bg-white hover:bg-gray-100 border border-gray-300 hover:border-amber-500 text-gray-800 dark:bg-[#0d111a] dark:hover:bg-[#1e273b] dark:border-[#283044] dark:hover:border-[#eab308] text-xs font-semibold dark:text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
         >
           {isLocating ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#eab308]" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-700 dark:text-[#eab308]" />
           ) : (
-            <LocateFixed className="w-3.5 h-3.5 text-[#eab308]" />
+            <LocateFixed className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308]" />
           )}
           <span>{isLocating ? 'Locating...' : 'Use My GPS'}</span>
         </button>
@@ -223,29 +223,29 @@ export default function DeliveryLocationPicker({
         <button
           type="button"
           onClick={() => setIsMapOpen((prev) => !prev)}
-          className="px-3 py-2 rounded-xl bg-[#060504] hover:bg-[#262016] border border-[#3d301c] hover:border-[#eab308] text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          className="px-3 py-2 rounded-xl bg-white hover:bg-gray-100 border border-gray-300 hover:border-amber-500 text-gray-800 dark:bg-[#0d111a] dark:hover:bg-[#1e273b] dark:border-[#283044] dark:hover:border-[#eab308] text-xs font-semibold dark:text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
         >
-          <MapPin className="w-3.5 h-3.5 text-[#eab308]" />
+          <MapPin className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308]" />
           <span>{isMapOpen ? 'Hide Map' : 'Pick on Map'}</span>
           {isMapOpen ? (
-            <ChevronUp className="w-3.5 h-3.5 text-white/60" />
+            <ChevronUp className="w-3.5 h-3.5 text-gray-500 dark:text-white/60" />
           ) : (
-            <ChevronDown className="w-3.5 h-3.5 text-white/60" />
+            <ChevronDown className="w-3.5 h-3.5 text-gray-500 dark:text-white/60" />
           )}
         </button>
       </div>
 
       {value && (
-        <div className="p-2 rounded-lg bg-[#100d09] border border-[#eab308]/40 flex items-center justify-between gap-2 flex-wrap text-[11px]">
-          <div className="text-white/85 font-mono">
-            Pin: <span className="text-[#eab308] font-bold">{value.latitude.toFixed(6)}, {value.longitude.toFixed(6)}</span>
+        <div className="p-2 rounded-lg bg-white border border-amber-300 dark:bg-[#121622] dark:border-[#eab308]/40 flex items-center justify-between gap-2 flex-wrap text-[11px]">
+          <div className="text-gray-700 dark:text-white/85 font-mono">
+            Pin: <span className="text-amber-700 dark:text-[#eab308] font-bold">{value.latitude.toFixed(6)}, {value.longitude.toFixed(6)}</span>
           </div>
           <div className="flex items-center gap-2">
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${value.latitude},${value.longitude}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[#eab308] hover:underline font-semibold"
+              className="inline-flex items-center gap-1 text-amber-700 dark:text-[#eab308] hover:underline font-semibold"
             >
               <Navigation className="w-3 h-3" />
               Preview
@@ -253,7 +253,7 @@ export default function DeliveryLocationPicker({
             <button
               type="button"
               onClick={() => onChange(null)}
-              className="inline-flex items-center gap-1 text-red-400 hover:text-red-300 cursor-pointer"
+              className="inline-flex items-center gap-1 text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 cursor-pointer"
               title="Clear map pin"
             >
               <Trash2 className="w-3 h-3" />
@@ -267,9 +267,9 @@ export default function DeliveryLocationPicker({
         <div className="space-y-1.5">
           <div
             ref={mapContainerRef}
-            className="w-full h-52 sm:h-56 rounded-xl overflow-hidden border border-[#3d301c] z-0"
+            className="w-full h-52 sm:h-56 rounded-xl overflow-hidden border border-gray-300 dark:border-[#283044] z-0"
           />
-          <p className="text-[10px] text-white/60 text-center">
+          <p className="text-[10px] text-gray-500 dark:text-white/60 text-center">
             Tap anywhere on the map or drag the gold pin to set your exact drop-off point.
           </p>
         </div>
