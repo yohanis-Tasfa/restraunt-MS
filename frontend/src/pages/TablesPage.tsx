@@ -6,7 +6,6 @@ import { employeesApi, type Employee } from '../api/employees';
 import { customerSessionApi } from '../api/customer-session';
 import { useAuthStore } from '../store/authStore';
 import { Button } from '../components/ui/button';
-import { Badge } from '../components/ui/badge';
 import { Card } from '../components/ui/card';
 import {
   TableFormModal,
@@ -18,21 +17,57 @@ import {
   Edit,
   Trash2,
   Users,
-  Clock,
   CheckCircle,
-  XCircle,
-  AlertCircle,
   MoreVertical,
   QrCode,
   RefreshCw,
   UserCheck,
+  UserMinus,
   ShoppingCart,
-  ShieldCheck,
-  Utensils,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 type TableFilter = 'all' | 'my' | 'available' | 'occupied' | 'unassigned';
+
+function formatTableLabel(number: string): string {
+  const trimmed = number.trim();
+  return /^t\d/i.test(trimmed) ? trimmed : `Table ${trimmed}`;
+}
+
+function getStatusMeta(status: TableStatus) {
+  switch (status) {
+    case TableStatus.AVAILABLE:
+      return {
+        label: 'Available',
+        accent: 'border-l-emerald-500',
+        pill: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400',
+      };
+    case TableStatus.OCCUPIED:
+      return {
+        label: 'Occupied',
+        accent: 'border-l-rose-500',
+        pill: 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400',
+      };
+    case TableStatus.RESERVED:
+      return {
+        label: 'Reserved',
+        accent: 'border-l-blue-500',
+        pill: 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-400',
+      };
+    case TableStatus.CLEANING:
+      return {
+        label: 'Cleaning',
+        accent: 'border-l-amber-500',
+        pill: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400',
+      };
+    default:
+      return {
+        label: status.replace('_', ' '),
+        accent: 'border-l-gray-400',
+        pill: 'bg-gray-100 text-gray-700 dark:bg-[#1e273b] dark:text-gray-300',
+      };
+  }
+}
 
 export default function TablesPage() {
   const { user } = useAuthStore();
@@ -45,6 +80,7 @@ export default function TablesPage() {
   const isWaiter = userRole === 'Waiter';
 
   const [activeFilter, setActiveFilter] = useState<TableFilter>('all');
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isQRModalOpen, setIsQRModalOpen] = useState(false);
@@ -111,15 +147,19 @@ export default function TablesPage() {
     };
   }, [accessibleTables, user?.id]);
 
-  // Filtered tables based on selected tab
+  // Filtered & naturally sorted tables (T1, T2, ..., T9, T10)
   const filteredTables = useMemo(() => {
-    return accessibleTables.filter((table: Table) => {
-      if (activeFilter === 'my') return table.assignedWaiterId === user?.id;
-      if (activeFilter === 'available') return table.status === TableStatus.AVAILABLE;
-      if (activeFilter === 'occupied') return table.status === TableStatus.OCCUPIED;
-      if (activeFilter === 'unassigned') return !table.assignedWaiterId;
-      return true;
-    });
+    return accessibleTables
+      .filter((table: Table) => {
+        if (activeFilter === 'my') return table.assignedWaiterId === user?.id;
+        if (activeFilter === 'available') return table.status === TableStatus.AVAILABLE;
+        if (activeFilter === 'occupied') return table.status === TableStatus.OCCUPIED;
+        if (activeFilter === 'unassigned') return !table.assignedWaiterId;
+        return true;
+      })
+      .sort((a: Table, b: Table) =>
+        a.number.localeCompare(b.number, undefined, { numeric: true, sensitivity: 'base' })
+      );
   }, [accessibleTables, activeFilter, user?.id]);
 
   // Create table mutation (Manager only)
@@ -177,10 +217,35 @@ export default function TablesPage() {
     },
   });
 
+  // Keep modal table synced with latest fetched table data (QR, PIN, waiter, status)
+  const liveSelectedTable = useMemo(() => {
+    if (!selectedTable) return null;
+    return tables.find((t: Table) => t.id === selectedTable.id) ?? selectedTable;
+  }, [tables, selectedTable]);
+
   // Generate QR code mutation (Manager only)
   const generateQRMutation = useMutation({
     mutationFn: tablesApi.generateQRCode,
-    onSuccess: () => {
+    onSuccess: (updated) => {
+      setSelectedTable((prev) =>
+        prev && prev.id === updated.id
+          ? { ...prev, qrCodeUrl: updated.qrCodeUrl, qrCodeData: updated.qrCodeData }
+          : prev
+      );
+      queryClient.setQueriesData<{ data: Table[]; pagination: any }>(
+        { queryKey: ['tables'] },
+        (old) =>
+          old?.data
+            ? {
+                ...old,
+                data: old.data.map((t) =>
+                  t.id === updated.id
+                    ? { ...t, qrCodeUrl: updated.qrCodeUrl, qrCodeData: updated.qrCodeData }
+                    : t
+                ),
+              }
+            : old
+      );
       queryClient.invalidateQueries({ queryKey: ['tables'] });
       toast.success('QR code generated successfully');
     },
@@ -192,7 +257,26 @@ export default function TablesPage() {
   // Regenerate QR code mutation (Manager only)
   const regenerateQRMutation = useMutation({
     mutationFn: tablesApi.regenerateQRCode,
-    onSuccess: () => {
+    onSuccess: (updated) => {
+      setSelectedTable((prev) =>
+        prev && prev.id === updated.id
+          ? { ...prev, qrCodeUrl: updated.qrCodeUrl, qrCodeData: updated.qrCodeData }
+          : prev
+      );
+      queryClient.setQueriesData<{ data: Table[]; pagination: any }>(
+        { queryKey: ['tables'] },
+        (old) =>
+          old?.data
+            ? {
+                ...old,
+                data: old.data.map((t) =>
+                  t.id === updated.id
+                    ? { ...t, qrCodeUrl: updated.qrCodeUrl, qrCodeData: updated.qrCodeData }
+                    : t
+                ),
+              }
+            : old
+      );
       queryClient.invalidateQueries({ queryKey: ['tables'] });
       toast.success('QR code regenerated successfully');
     },
@@ -392,53 +476,19 @@ export default function TablesPage() {
     });
   };
 
-  const getStatusColor = (status: TableStatus) => {
-    switch (status) {
-      case TableStatus.AVAILABLE:
-        return 'bg-green-50/60 dark:bg-[#0d111a] border-green-200 dark:border-[#283044] text-emerald-700 dark:text-emerald-400';
-      case TableStatus.OCCUPIED:
-        return 'bg-red-50/60 dark:bg-[#0d111a] border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-400';
-      case TableStatus.RESERVED:
-        return 'bg-blue-50/60 dark:bg-[#0d111a] border-blue-200 dark:border-blue-900/50 text-blue-700 dark:text-blue-400';
-      case TableStatus.CLEANING:
-        return 'bg-amber-50/60 dark:bg-[#0d111a] border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-400';
-      default:
-        return 'bg-gray-50 dark:bg-[#0d111a] border-gray-200 dark:border-[#283044] text-gray-700 dark:text-gray-300';
-    }
-  };
-
-  const getStatusIcon = (status: TableStatus) => {
-    switch (status) {
-      case TableStatus.AVAILABLE:
-        return <CheckCircle className="w-4 h-4 text-green-600" />;
-      case TableStatus.OCCUPIED:
-        return <XCircle className="w-4 h-4 text-red-600" />;
-      case TableStatus.RESERVED:
-        return <Clock className="w-4 h-4 text-blue-600" />;
-      case TableStatus.CLEANING:
-        return <AlertCircle className="w-4 h-4 text-amber-600" />;
-      default:
-        return null;
-    }
-  };
-
-  const getStatusLabel = (status: TableStatus) => {
-    return status.replace('_', ' ');
-  };
-
   if (isLoading) {
     return (
-      <div className="p-6">
+      <div className="p-4 sm:p-6 max-w-[1600px] mx-auto">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-gray-200 rounded w-1/4" />
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="h-9 bg-gray-200 dark:bg-[#141b2b] rounded-lg w-40" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-24 bg-gray-200 rounded-xl" />
+              <div key={i} className="h-18 bg-gray-200 dark:bg-[#141b2b] rounded-xl" />
             ))}
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
             {[...Array(10)].map((_, i) => (
-              <div key={i} className="h-56 bg-gray-200 rounded-xl" />
+              <div key={i} className="h-36 bg-gray-200 dark:bg-[#141b2b] rounded-xl" />
             ))}
           </div>
         </div>
@@ -447,409 +497,380 @@ export default function TablesPage() {
   }
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto text-gray-900 dark:text-gray-100">
-      {/* ========================================================================= */}
-      {/* HEADER SECTION WITH ROLE AWARENESS                                       */}
-      {/* ========================================================================= */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-[#0d111a] p-5 rounded-2xl border border-gray-200/80 dark:border-[#283044] shadow-xs">
-        <div>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              {isWaiter ? 'Table Service & Floor' : 'Table Management'}
-            </h1>
-            {isManager && (
-              <Badge className="bg-purple-100 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border-purple-200 dark:border-purple-800/40 text-xs font-semibold gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                Manager Controls
-              </Badge>
-            )}
-            {isWaiter && (
-              <Badge className="bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800/40 text-xs font-semibold gap-1">
-                <Utensils className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                Waiter Service View
-              </Badge>
-            )}
-          </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            {isWaiter
-              ? 'Viewing your assigned tables and open unassigned tables. Other servers\' tables are private.'
-              : 'Manage dining room tables, seating capacities, floor layout, and waiter assignments'}
-          </p>
-        </div>
+    <div className="p-4 sm:p-6 space-y-4 max-w-[1600px] mx-auto text-gray-900 dark:text-gray-100">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+          {isWaiter ? 'My Tables' : 'Tables'}
+        </h1>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={() => refetch()}
-            className="text-xs border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#141b2b] gap-1.5 cursor-pointer"
+            className="h-9 px-3 text-xs border-gray-200 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#141b2b] gap-1.5 cursor-pointer"
             title="Refresh tables"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            Refresh
+            <span className="hidden sm:inline">Refresh</span>
           </Button>
 
-          {/* Waiter quick action: Go to POS */}
           {isWaiter && (
             <Button
               size="sm"
               onClick={() => navigate('/admin/pos')}
-              className="bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-medium text-xs gap-1.5 cursor-pointer shadow-xs transition-all active:scale-[0.98]"
+              className="h-9 px-3.5 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-semibold text-xs gap-1.5 cursor-pointer"
             >
-              <ShoppingCart className="w-4 h-4" />
+              <ShoppingCart className="w-3.5 h-3.5" />
               Open POS
             </Button>
           )}
 
-          {/* Manager only: Add Table Button */}
           {isManager && (
             <Button
               size="sm"
               onClick={() => setIsCreateModalOpen(true)}
-              className="bg-amber-600 hover:bg-amber-700 text-white text-xs gap-1.5 cursor-pointer"
+              className="h-9 px-3.5 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-semibold text-xs gap-1.5 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
               Add Table
             </Button>
           )}
         </div>
       </div>
 
-      {/* ========================================================================= */}
-      {/* STATISTICS CARDS                                                          */}
-      {/* ========================================================================= */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        <Card className="p-3 sm:p-4 bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] shadow-xs">
-          <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Total Tables</p>
-            <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mt-0.5 sm:mt-1">{stats.total}</p>
-          </div>
-        </Card>
+      {/* Compact Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="px-4 py-3 rounded-xl bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044]">
+          <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-white leading-tight mt-0.5">{stats.total}</p>
+        </div>
 
-        <Card className="p-3 sm:p-4 bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] shadow-xs">
-          <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Available</p>
-            <p className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 sm:mt-1">{stats.available}</p>
-          </div>
-        </Card>
+        <div className="px-4 py-3 rounded-xl bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044]">
+          <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Available</p>
+          <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 leading-tight mt-0.5">{stats.available}</p>
+        </div>
 
-        <Card className="p-3 sm:p-4 bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] shadow-xs">
-          <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Occupied</p>
-            <p className="text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400 mt-0.5 sm:mt-1">{stats.occupied}</p>
-          </div>
-        </Card>
+        <div className="px-4 py-3 rounded-xl bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044]">
+          <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Occupied</p>
+          <p className="text-2xl font-bold text-rose-600 dark:text-rose-400 leading-tight mt-0.5">{stats.occupied}</p>
+        </div>
 
-        {isWaiter ? (
-          <Card className="p-3 sm:p-4 bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/80 dark:border-blue-900/40 shadow-xs">
-            <div>
-              <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 uppercase tracking-wide">My Assigned</p>
-              <p className="text-xl sm:text-2xl font-bold text-blue-800 dark:text-blue-200 mt-0.5 sm:mt-1">{stats.myTables}</p>
-            </div>
-          </Card>
-        ) : (
-          <Card className="p-3 sm:p-4 bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] shadow-xs">
-            <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Unassigned</p>
-              <p className="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400 mt-0.5 sm:mt-1">{stats.unassigned}</p>
-            </div>
-          </Card>
+        <div className="px-4 py-3 rounded-xl bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044]">
+          <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            {isWaiter ? 'My Assigned' : 'Unassigned'}
+          </p>
+          <p
+            className={`text-2xl font-bold leading-tight mt-0.5 ${
+              isWaiter ? 'text-blue-600 dark:text-blue-400' : 'text-amber-600 dark:text-[#eab308]'
+            }`}
+          >
+            {isWaiter ? stats.myTables : stats.unassigned}
+          </p>
+        </div>
+      </div>
+
+      {/* Filter Pills */}
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <button
+          onClick={() => setActiveFilter('all')}
+          className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+            activeFilter === 'all'
+              ? 'bg-gray-900 dark:bg-[#1e273b] text-white dark:text-[#eab308]'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
+          }`}
+        >
+          All <span className="opacity-70 ml-0.5">{stats.total}</span>
+        </button>
+
+        {isWaiter && (
+          <button
+            onClick={() => setActiveFilter('my')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+              activeFilter === 'my'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
+            }`}
+          >
+            My Tables <span className="opacity-70 ml-0.5">{stats.myTables}</span>
+          </button>
         )}
+
+        <button
+          onClick={() => setActiveFilter('available')}
+          className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+            activeFilter === 'available'
+              ? 'bg-emerald-600 text-white'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
+          }`}
+        >
+          Available <span className="opacity-70 ml-0.5">{stats.available}</span>
+        </button>
+
+        <button
+          onClick={() => setActiveFilter('occupied')}
+          className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+            activeFilter === 'occupied'
+              ? 'bg-rose-600 text-white'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
+          }`}
+        >
+          Occupied <span className="opacity-70 ml-0.5">{stats.occupied}</span>
+        </button>
+
+        <button
+          onClick={() => setActiveFilter('unassigned')}
+          className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+            activeFilter === 'unassigned'
+              ? 'bg-amber-600 dark:bg-[#eab308] text-white dark:text-[#1a1203]'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
+          }`}
+        >
+          Unassigned <span className="opacity-70 ml-0.5">{stats.unassigned}</span>
+        </button>
       </div>
 
-      {/* ========================================================================= */}
-      {/* FILTER TABS                                                               */}
-      {/* ========================================================================= */}
-      <div className="flex items-center justify-between flex-wrap gap-3 bg-white dark:bg-[#0d111a] px-4 py-3 rounded-xl border border-gray-200/80 dark:border-[#283044] shadow-xs">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <button
-            onClick={() => setActiveFilter('all')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-              activeFilter === 'all'
-                ? 'bg-gray-900 dark:bg-[#1e273b] text-white dark:text-[#eab308] shadow-xs'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
-            }`}
-          >
-            All Tables ({stats.total})
-          </button>
-
-          {/* Waiter specific filter: My Tables */}
-          {isWaiter && (
-            <button
-              onClick={() => setActiveFilter('my')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1 cursor-pointer ${
-                activeFilter === 'my'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/30 hover:bg-blue-100 dark:hover:bg-blue-900/40 border border-blue-200 dark:border-blue-800/40'
-              }`}
-            >
-              <UserCheck className="w-3.5 h-3.5" />
-              My Tables ({stats.myTables})
-            </button>
-          )}
-
-          <button
-            onClick={() => setActiveFilter('available')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-              activeFilter === 'available'
-                ? 'bg-green-600 text-white shadow-xs'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
-            }`}
-          >
-            Available ({stats.available})
-          </button>
-
-          <button
-            onClick={() => setActiveFilter('occupied')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-              activeFilter === 'occupied'
-                ? 'bg-red-600 text-white shadow-xs'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
-            }`}
-          >
-            Occupied ({stats.occupied})
-          </button>
-
-          {/* Unassigned / Open Tables filter */}
-          <button
-            onClick={() => setActiveFilter('unassigned')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1 cursor-pointer ${
-              activeFilter === 'unassigned'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 border border-amber-200 dark:border-amber-800/40'
-            }`}
-          >
-            <AlertCircle className="w-3.5 h-3.5" />
-            Unassigned ({stats.unassigned})
-          </button>
-        </div>
-
-        <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-          Showing {filteredTables.length} of {accessibleTables.length} tables
-        </div>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* TABLES GRID                                                               */}
-      {/* ========================================================================= */}
+      {/* Tables Grid */}
       {filteredTables.length === 0 ? (
-        <Card className="p-12 text-center bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-2xl">
-          <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#141b2b] flex items-center justify-center mx-auto mb-4">
-            <Users className="w-8 h-8 text-gray-400 dark:text-gray-500" />
+        <Card className="p-12 text-center bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl">
+          <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-[#141b2b] flex items-center justify-center mx-auto mb-3">
+            <Users className="w-6 h-6 text-gray-400 dark:text-gray-500" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">No tables found</h3>
+          <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">No tables found</h3>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
             {activeFilter === 'my'
-              ? 'You do not have any tables assigned yet. Ask a manager to assign tables to you.'
+              ? 'No tables are assigned to you yet.'
               : activeFilter === 'unassigned'
-              ? 'All tables currently have an assigned waiter!'
+              ? 'All tables currently have an assigned waiter.'
               : 'No tables match the current filter.'}
           </p>
           {isManager && tables.length === 0 && (
-            <Button onClick={() => setIsCreateModalOpen(true)} className="bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">
-              <Plus className="w-4 h-4 mr-2" />
+            <Button
+              size="sm"
+              onClick={() => setIsCreateModalOpen(true)}
+              className="bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] cursor-pointer"
+            >
+              <Plus className="w-4 h-4 mr-1.5" />
               Add First Table
             </Button>
           )}
         </Card>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
           {filteredTables.map((table: Table) => {
             const isAssignedToMe = isWaiter && table.assignedWaiterId === user?.id;
             const hasActiveSession = Boolean(table.customerSessions && table.customerSessions.length > 0);
+            const isClearingThis =
+              clearTableMutation.isPending && clearTableMutation.variables?.id === table.id;
+            const isUpdatingThis =
+              updateStatusMutation.isPending && updateStatusMutation.variables?.id === table.id;
+            const isMenuOpen = openMenuId === table.id;
+            const statusMeta = getStatusMeta(table.status);
 
             return (
-              <Card
+              <div
                 key={table.id}
-                className={`p-3 sm:p-4 border-2 transition-all hover:shadow-md flex flex-col justify-between ${getStatusColor(
-                  table.status
-                )} ${isAssignedToMe ? 'ring-2 ring-amber-500/50 shadow-sm' : ''}`}
+                className={`relative flex flex-col justify-between gap-3 rounded-xl bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] border-l-[3px] ${statusMeta.accent} p-3.5 transition-colors hover:bg-gray-50/60 dark:hover:bg-[#141b2b]/80 ${
+                  isAssignedToMe ? 'ring-1 ring-amber-500/40 dark:ring-[#eab308]/40' : ''
+                }`}
               >
-                <div>
-                  {/* Table Card Header */}
-                  <div className="flex items-center justify-between mb-2.5">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {getStatusIcon(table.status)}
-                      <span className="font-bold text-base sm:text-lg text-gray-900 dark:text-white">
-                        Table {table.number}
+                {/* Row 1: Title, Status Pill & Overflow Menu */}
+                <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-bold text-base text-gray-900 dark:text-white truncate">
+                      {formatTableLabel(table.number)}
+                    </span>
+                    {hasActiveSession && (
+                      <span
+                        title="Active QR session"
+                        className="relative flex h-2 w-2 shrink-0"
+                      >
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500" />
                       </span>
-                    </div>
+                    )}
+                  </div>
 
-                    {/* Top Right Action Area */}
-                    <div className="flex items-center gap-1">
-                      {/* For Waiter: Direct QR view button (no menu needed) */}
-                      {isWaiter ? (
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium leading-none ${statusMeta.pill}`}>
+                      {statusMeta.label}
+                    </span>
+
+                    {isWaiter ? (
+                      <button
+                        onClick={() => openQRModal(table)}
+                        title="QR Code & PIN"
+                        className="p-1 rounded-md text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1e273b] transition-colors cursor-pointer"
+                      >
+                        <QrCode className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      <div className="relative">
+                        <button
+                          onClick={() => setOpenMenuId(isMenuOpen ? null : table.id)}
+                          aria-label="Table options"
+                          className={`p-1 rounded-md transition-colors cursor-pointer ${
+                            isMenuOpen
+                              ? 'bg-gray-100 dark:bg-[#1e273b] text-gray-900 dark:text-white'
+                              : 'text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1e273b]'
+                          }`}
+                        >
+                          <MoreVertical className="w-4 h-4" />
+                        </button>
+
+                        {isMenuOpen && (
+                          <>
+                            <div
+                              className="fixed inset-0 z-20"
+                              onClick={() => setOpenMenuId(null)}
+                            />
+                            <div className="absolute right-0 top-8 z-30 w-44 rounded-xl bg-white dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] shadow-lg py-1">
+                              <button
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  openEditModal(table);
+                                }}
+                                className="w-full px-3 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#1e273b] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
+                              >
+                                <Edit className="w-3.5 h-3.5 text-blue-500" />
+                                Edit Table
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  openQRModal(table);
+                                }}
+                                className="w-full px-3 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#1e273b] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
+                              >
+                                <QrCode className="w-3.5 h-3.5 text-amber-500 dark:text-[#eab308]" />
+                                QR Code & PIN
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  openWaiterModal(table);
+                                }}
+                                className="w-full px-3 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#1e273b] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
+                              >
+                                <UserCheck className="w-3.5 h-3.5 text-emerald-500" />
+                                {table.assignedWaiter ? 'Change Waiter' : 'Assign Waiter'}
+                              </button>
+                              {table.assignedWaiter && (
+                                <button
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    unassignWaiterMutation.mutate(table.id);
+                                  }}
+                                  className="w-full px-3 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#1e273b] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
+                                >
+                                  <UserMinus className="w-3.5 h-3.5 text-gray-400" />
+                                  Unassign Waiter
+                                </button>
+                              )}
+                              <div className="my-1 border-t border-gray-100 dark:border-[#283044]" />
+                              <button
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  handleDeleteTable(table.id);
+                                }}
+                                className="w-full px-3 py-2 text-left text-xs font-medium hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2 text-rose-600 dark:text-rose-400 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Delete Table
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Row 2: Compact Metadata (seats, QR/PIN, waiter) */}
+                <div className="space-y-1 text-xs text-gray-500 dark:text-gray-400">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1">
+                      <Users className="w-3.5 h-3.5 shrink-0" />
+                      {table.capacity} seats
+                    </span>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {table.qrCodeUrl && (
                         <button
                           onClick={() => openQRModal(table)}
-                          title="View QR Code"
-                          className="p-1.5 hover:bg-black/5 dark:hover:bg-white/10 rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer"
+                          title="QR active — click to view"
+                          className="text-amber-600 dark:text-[#eab308] hover:opacity-80 cursor-pointer"
                         >
-                          <QrCode className="w-4 h-4" />
+                          <QrCode className="w-3.5 h-3.5" />
                         </button>
-                      ) : (
-                        /* For Manager: 3-dot management dropdown */
-                        <div className="relative group">
-                          <button className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded-md transition-colors text-gray-600 dark:text-gray-400 cursor-pointer">
-                            <MoreVertical className="w-4 h-4" />
-                          </button>
-                          <div className="absolute right-0 top-8 bg-white dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl shadow-lg py-1 hidden group-hover:block z-20 min-w-[170px]">
-                            <button
-                              onClick={() => openEditModal(table)}
-                              className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#1e273b] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
-                            >
-                              <Edit className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                              Edit Table
-                            </button>
-                            <button
-                              onClick={() => openQRModal(table)}
-                              className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#1e273b] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
-                            >
-                              <QrCode className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                              QR Code
-                            </button>
-                            <button
-                              onClick={() => openWaiterModal(table)}
-                              className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#1e273b] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
-                            >
-                              <UserCheck className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
-                              Assign Waiter
-                            </button>
-                            <div className="my-1 border-t border-gray-100 dark:border-[#283044]" />
-                            <button
-                              onClick={() => handleDeleteTable(table.id)}
-                              className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2 text-red-600 dark:text-red-400 cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              Delete Table
-                            </button>
-                          </div>
-                        </div>
+                      )}
+                      {table.tablePin && (
+                        <button
+                          onClick={() => openQRModal(table)}
+                          title="Click to view QR & rotate PIN"
+                          className="font-mono text-[11px] text-gray-500 dark:text-gray-400 hover:text-amber-600 dark:hover:text-[#eab308] transition-colors cursor-pointer"
+                        >
+                          PIN {table.tablePin}
+                        </button>
                       )}
                     </div>
                   </div>
 
-                  {/* My Table Highlight Badge */}
-                  {isAssignedToMe && (
-                    <div className="mb-2.5">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800/40">
-                        Assigned to You
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Capacity */}
-                  <div className="flex items-center gap-2 mb-3 text-xs text-gray-600 dark:text-gray-400">
-                    <Users className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400" />
-                    <span>Capacity: {table.capacity} seats</span>
-                  </div>
-
-                  {/* ========================================================= */}
-                  {/* ROLE-BASED WAITER ASSIGNMENT DISPLAY                     */}
-                  {/* ========================================================= */}
-                  {isManager ? (
-                    // MANAGER VIEW: Can see and trigger assignment
-                    table.assignedWaiter ? (
-                      <div className="flex items-center justify-between mb-3 bg-white/80 dark:bg-[#141b2b] p-2 rounded-lg border border-gray-200 dark:border-[#283044] text-xs shadow-2xs">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <UserCheck className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308] shrink-0" />
-                          <span className="font-semibold text-gray-800 dark:text-gray-200 truncate">
-                            {table.assignedWaiter.firstName} {table.assignedWaiter.lastName}
-                          </span>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-6 px-1.5 text-[11px] font-semibold text-amber-600 dark:text-[#eab308] hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer"
-                          onClick={() => openWaiterModal(table)}
-                        >
-                          Change
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="mb-3">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="w-full text-xs border-dashed border-orange-300 dark:border-amber-700/50 text-orange-700 dark:text-amber-400 hover:bg-orange-50 dark:hover:bg-amber-950/30 font-medium gap-1 cursor-pointer"
-                          onClick={() => openWaiterModal(table)}
-                        >
-                          <UserCheck className="w-3.5 h-3.5" />
-                          Assign Waiter
-                        </Button>
-                      </div>
-                    )
-                  ) : (
-                    // WAITER VIEW: Shows only their assigned tables and open unassigned tables
-                    table.assignedWaiter ? (
-                      <div className="flex items-center gap-1.5 mb-3 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-100/80 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/40 text-amber-900 dark:text-[#eab308]">
-                        <UserCheck className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308]" />
-                        <span>Assigned to You</span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1.5 mb-3 px-2.5 py-1.5 rounded-lg bg-amber-50/80 dark:bg-amber-950/30 border border-dashed border-amber-200 dark:border-amber-800/40 text-xs font-medium text-amber-800 dark:text-amber-300">
-                        <Users className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                        <span>Unassigned • Open Table</span>
-                      </div>
-                    )
-                  )}
-
-                  {/* QR Active status badge + 4-digit table PIN */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    {table.qrCodeUrl ? (
-                      <div
-                        onClick={() => openQRModal(table)}
-                        className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-[#eab308] font-medium cursor-pointer hover:underline"
+                  <div className="flex items-center min-w-0">
+                    {isManager ? (
+                      <button
+                        onClick={() => openWaiterModal(table)}
+                        className="inline-flex items-center gap-1 text-xs truncate hover:text-amber-600 dark:hover:text-[#eab308] transition-colors cursor-pointer"
+                        title={table.assignedWaiter ? 'Change waiter' : 'Assign waiter'}
                       >
-                        <QrCode className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
-                        <span>QR Active</span>
-                      </div>
+                        <UserCheck
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            table.assignedWaiter
+                              ? 'text-amber-600 dark:text-[#eab308]'
+                              : 'text-gray-400 dark:text-gray-500'
+                          }`}
+                        />
+                        <span
+                          className={`truncate ${
+                            table.assignedWaiter
+                              ? 'font-medium text-gray-700 dark:text-gray-200'
+                              : 'text-gray-400 dark:text-gray-500'
+                          }`}
+                        >
+                          {table.assignedWaiter
+                            ? `${table.assignedWaiter.firstName} ${table.assignedWaiter.lastName}`
+                            : 'Assign waiter'}
+                        </span>
+                      </button>
                     ) : (
-                      <span className="text-[11px] text-gray-400">No QR</span>
-                    )}
-
-                    {table.tablePin && (
-                      <span
-                        onClick={() => openQRModal(table)}
-                        title="4-digit PIN for seated guests ordering from landing page"
-                        className="px-2 py-0.5 rounded-md bg-amber-100/80 dark:bg-[#1e273b] border border-amber-300/60 dark:border-[#283044] text-[11px] font-mono font-bold text-amber-900 dark:text-[#eab308] cursor-pointer"
-                      >
-                        PIN {table.tablePin}
+                      <span className="inline-flex items-center gap-1 truncate">
+                        <UserCheck
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            table.assignedWaiter ? 'text-amber-600 dark:text-[#eab308]' : 'text-gray-400'
+                          }`}
+                        />
+                        <span
+                          className={
+                            table.assignedWaiter
+                              ? 'font-medium text-amber-700 dark:text-[#eab308]'
+                              : 'text-gray-400 dark:text-gray-500'
+                          }
+                        >
+                          {table.assignedWaiter ? 'Assigned to you' : 'Open table'}
+                        </span>
                       </span>
                     )}
                   </div>
-
-                  {/* Active Digital Session Badge if present */}
-                  {hasActiveSession && (
-                    <div className="flex items-center gap-1.5 mb-2.5 px-2 py-1 rounded-md bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/40 text-[11px] font-semibold text-blue-800 dark:text-blue-300">
-                      <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600 dark:bg-blue-400"></span>
-                      </span>
-                      <span>Active QR Session</span>
-                    </div>
-                  )}
-
-                  {/* Status Badge */}
-                  <Badge
-                    variant="outline"
-                    className={`w-full justify-center text-xs font-semibold py-1 mb-3 ${getStatusColor(
-                      table.status
-                    )}`}
-                  >
-                    {getStatusLabel(table.status)}
-                  </Badge>
                 </div>
 
-                {/* ========================================================= */}
-                {/* QUICK ACTION BUTTONS                                      */}
-                {/* ========================================================= */}
-                <div className="space-y-1.5 pt-2 border-t border-gray-200/50 dark:border-[#283044]">
-                  {/* Table AVAILABLE Actions */}
+                {/* Row 3: Uniform Single-Row Actions */}
+                <div className="mt-auto pt-2.5 border-t border-gray-100 dark:border-[#1e273b] flex items-center gap-2">
                   {table.status === TableStatus.AVAILABLE && (
-                    <div className="flex flex-col gap-1.5 w-full">
+                    <>
                       <Button
                         size="sm"
-                        className="w-full h-8 px-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] gap-1.5 cursor-pointer shadow-xs transition-all active:scale-[0.98]"
+                        className="flex-1 h-8 px-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] gap-1 cursor-pointer"
                         onClick={() =>
                           navigate('/admin/pos', {
                             state: { tableNumber: table.number },
@@ -857,12 +878,13 @@ export default function TablesPage() {
                         }
                       >
                         <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">Take Order</span>
+                        Order
                       </Button>
                       <Button
                         size="sm"
                         variant="outline"
-                        className="w-full h-8 px-2 text-xs font-medium border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#141b2b] gap-1.5 cursor-pointer transition-all active:scale-[0.98]"
+                        disabled={isUpdatingThis}
+                        className="h-8 px-2.5 text-xs font-medium border-gray-200 dark:border-[#283044] bg-transparent text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1e273b] cursor-pointer"
                         onClick={() =>
                           updateStatusMutation.mutate({
                             id: table.id,
@@ -870,18 +892,16 @@ export default function TablesPage() {
                           })
                         }
                       >
-                        <Users className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 shrink-0" />
-                        <span className="truncate">Seat Guests</span>
+                        Seat
                       </Button>
-                    </div>
+                    </>
                   )}
 
-                  {/* Table OCCUPIED Actions */}
                   {table.status === TableStatus.OCCUPIED && (
-                    <div className="flex flex-col gap-1.5 w-full">
+                    <>
                       <Button
                         size="sm"
-                        className="w-full h-8 px-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] gap-1.5 cursor-pointer shadow-xs transition-all active:scale-[0.98]"
+                        className="flex-1 h-8 px-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] gap-1 cursor-pointer"
                         onClick={() =>
                           navigate('/admin/pos', {
                             state: { tableNumber: table.number },
@@ -889,32 +909,31 @@ export default function TablesPage() {
                         }
                       >
                         <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">Take Order (POS)</span>
+                        Order
                       </Button>
                       <Button
                         size="sm"
-                        className="w-full h-8 px-2 text-xs font-medium bg-orange-600 hover:bg-orange-700 text-white gap-1.5 cursor-pointer shadow-xs transition-all active:scale-[0.98]"
+                        variant="outline"
+                        title={
+                          hasActiveSession
+                            ? 'End active QR session & clear table'
+                            : 'Clear table and mark available'
+                        }
+                        className="h-8 px-2.5 text-xs font-medium border-orange-300 dark:border-orange-800/60 bg-transparent text-orange-600 dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-950/30 cursor-pointer"
                         onClick={() => clearTableMutation.mutate(table)}
-                        disabled={clearTableMutation.isPending}
+                        disabled={isClearingThis}
                       >
-                        <CheckCircle className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">
-                          {clearTableMutation.isPending
-                            ? 'Clearing Table...'
-                            : hasActiveSession
-                            ? 'End Session & Clear Table'
-                            : 'Clear Table (Set Available)'}
-                        </span>
+                        {isClearingThis ? '...' : 'Clear'}
                       </Button>
-                    </div>
+                    </>
                   )}
 
-                  {/* Cleaning or Reserved Table Action */}
                   {table.status !== TableStatus.AVAILABLE && table.status !== TableStatus.OCCUPIED && (
                     <Button
                       size="sm"
                       variant="outline"
-                      className="w-full h-8 px-2 text-xs font-medium border-emerald-600/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 dark:border-emerald-800/40 cursor-pointer gap-1.5 transition-all active:scale-[0.98]"
+                      disabled={isUpdatingThis}
+                      className="w-full h-8 px-2 text-xs font-medium border-emerald-300 dark:border-emerald-800/60 bg-transparent text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 cursor-pointer gap-1.5"
                       onClick={() =>
                         updateStatusMutation.mutate({
                           id: table.id,
@@ -922,12 +941,12 @@ export default function TablesPage() {
                         })
                       }
                     >
-                      <CheckCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span className="truncate">Mark as Available</span>
+                      <CheckCircle className="w-3.5 h-3.5 shrink-0" />
+                      {isUpdatingThis ? 'Updating...' : 'Set Available'}
                     </Button>
                   )}
                 </div>
-              </Card>
+              </div>
             );
           })}
         </div>
@@ -963,7 +982,7 @@ export default function TablesPage() {
       <TableQRModal
         open={isQRModalOpen}
         onOpenChange={setIsQRModalOpen}
-        table={selectedTable}
+        table={liveSelectedTable}
         isManager={isManager}
         isRotatingPin={rotatePinMutation.isPending}
         isGeneratingQR={generateQRMutation.isPending}
@@ -978,7 +997,7 @@ export default function TablesPage() {
         <WaiterAssignmentModal
           open={isWaiterModalOpen}
           onOpenChange={setIsWaiterModalOpen}
-          table={selectedTable}
+          table={liveSelectedTable}
           waiters={waiters}
           selectedWaiterId={selectedWaiterId}
           setSelectedWaiterId={setSelectedWaiterId}

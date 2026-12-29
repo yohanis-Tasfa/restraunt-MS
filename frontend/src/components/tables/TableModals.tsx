@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Download, QrCode, RefreshCw } from 'lucide-react';
 import type { Table } from '../../api/tables';
 import type { Employee } from '../../api/employees';
@@ -19,6 +20,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select';
+
+function formatTableLabel(number?: string): string {
+  if (!number) return '';
+  const trimmed = number.trim();
+  return /^t\d/i.test(trimmed) ? trimmed : `Table ${trimmed}`;
+}
 
 interface TableFormModalProps {
   mode: 'create' | 'edit';
@@ -94,7 +101,7 @@ export function TableFormModal({
           <Button
             onClick={onSubmit}
             disabled={isPending}
-            className="bg-amber-600 hover:bg-amber-700 text-white font-bold"
+            className="bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-semibold"
           >
             {isPending
               ? isEdit
@@ -137,27 +144,33 @@ export function TableQRModal({
   onRegenerateQR,
   onDownloadQR,
 }: TableQRModalProps) {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [table?.qrCodeUrl]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+      <DialogContent className="max-w-sm bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
-            QR Code - Table {table?.number}
+            QR Code — {formatTableLabel(table?.number)}
           </DialogTitle>
           <DialogDescription className="text-gray-500 dark:text-gray-400">
             {isManager
-              ? 'Generate, download, or regenerate table digital QR code'
-              : 'Customer ordering QR code for quick scanning and ordering'}
+              ? 'Scan, download, or regenerate the table QR code'
+              : 'Show this QR code to seated guests to order'}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           {table && (
-            <div className="flex items-center justify-between p-3.5 rounded-xl bg-amber-50 dark:bg-[#141b2b] border border-amber-200 dark:border-[#283044]">
+            <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-50 dark:bg-[#141b2b] border border-amber-200 dark:border-[#283044]">
               <div>
                 <p className="text-[11px] uppercase tracking-wider font-semibold text-amber-800 dark:text-[#eab308]">
-                  Seated Guest Join PIN
+                  Guest Join PIN
                 </p>
-                <p className="text-2xl font-mono font-extrabold tracking-widest text-gray-900 dark:text-white mt-0.5">
+                <p className="text-2xl font-mono font-extrabold tracking-widest text-gray-900 dark:text-white leading-tight mt-0.5">
                   {table.tablePin || '----'}
                 </p>
               </div>
@@ -166,7 +179,7 @@ export function TableQRModal({
                 variant="outline"
                 onClick={() => onRotatePin(table.id)}
                 disabled={isRotatingPin}
-                className="text-xs dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#141b2b] cursor-pointer"
+                className="h-8 px-2.5 text-xs dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b] cursor-pointer"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 mr-1.5 ${isRotatingPin ? 'animate-spin' : ''}`}
@@ -177,56 +190,87 @@ export function TableQRModal({
           )}
 
           {table?.qrCodeUrl ? (
-            <>
-              <div className="flex justify-center p-6 bg-gray-50 dark:bg-white rounded-xl border border-gray-200 dark:border-[#283044]">
-                <img
-                  src={table.qrCodeUrl}
-                  alt={`QR Code for Table ${table.number}`}
-                  className="w-64 h-64 object-contain"
-                />
+            <div className="space-y-3">
+              <div className="relative flex items-center justify-center p-4 bg-white rounded-xl border border-gray-200 dark:border-[#283044] mx-auto w-fit">
+                {imgError ? (
+                  <div className="w-52 h-52 flex flex-col items-center justify-center text-center gap-2 text-gray-500">
+                    <QrCode className="w-8 h-8 text-gray-400" />
+                    <p className="text-xs">Failed to load QR image.</p>
+                    {isManager && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-xs"
+                        onClick={() => onRegenerateQR(table.id)}
+                        disabled={isRegeneratingQR}
+                      >
+                        Try Regenerating
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <img
+                    src={table.qrCodeUrl}
+                    alt={`QR Code for ${formatTableLabel(table.number)}`}
+                    className={`w-52 h-52 object-contain transition-opacity ${
+                      isRegeneratingQR ? 'opacity-40' : 'opacity-100'
+                    }`}
+                    onError={() => setImgError(true)}
+                  />
+                )}
+                {isRegeneratingQR && (
+                  <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-white/60">
+                    <RefreshCw className="w-6 h-6 text-amber-600 animate-spin" />
+                  </div>
+                )}
               </div>
               <div className="flex gap-2">
                 {isManager && (
                   <Button
                     variant="outline"
-                    className="flex-1 text-xs dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
+                    className="flex-1 h-9 text-xs dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b] cursor-pointer"
                     onClick={() => onRegenerateQR(table.id)}
                     disabled={isRegeneratingQR}
                   >
-                    <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 mr-1.5 ${isRegeneratingQR ? 'animate-spin' : ''}`}
+                    />
                     {isRegeneratingQR ? 'Regenerating...' : 'Regenerate'}
                   </Button>
                 )}
                 <Button
-                  variant="outline"
-                  className="flex-1 text-xs dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
+                  className="flex-1 h-9 text-xs font-semibold bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] cursor-pointer"
                   onClick={() => onDownloadQR(table.id, table.number)}
                 >
                   <Download className="w-3.5 h-3.5 mr-1.5" />
                   Download PNG
                 </Button>
               </div>
-            </>
+            </div>
           ) : (
-            <div className="text-center py-8">
-              <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#141b2b] flex items-center justify-center mx-auto mb-4">
-                <QrCode className="w-8 h-8 text-gray-400 dark:text-gray-500" />
+            <div className="text-center py-6 rounded-xl border border-dashed border-gray-200 dark:border-[#283044] bg-gray-50/60 dark:bg-[#141b2b]/50">
+              <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-[#1e273b] flex items-center justify-center mx-auto mb-3">
+                <QrCode className="w-6 h-6 text-gray-400 dark:text-gray-500" />
               </div>
-              <p className="text-gray-600 dark:text-gray-400 mb-4 text-sm">
+              <p className="text-gray-600 dark:text-gray-400 mb-4 text-xs">
                 No QR code generated yet for this table
               </p>
               {isManager ? (
                 <Button
                   onClick={() => onGenerateQR(table?.id || '')}
-                  disabled={isGeneratingQR}
-                  className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold"
+                  disabled={isGeneratingQR || !table?.id}
+                  className="h-9 px-4 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] text-xs font-semibold cursor-pointer"
                 >
-                  <QrCode className="w-4 h-4 mr-2" />
+                  {isGeneratingQR ? (
+                    <RefreshCw className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                  ) : (
+                    <QrCode className="w-3.5 h-3.5 mr-1.5" />
+                  )}
                   {isGeneratingQR ? 'Generating...' : 'Generate QR Code'}
                 </Button>
               ) : (
                 <p className="text-xs text-gray-400">
-                  Please request a manager to generate this QR code
+                  Ask a manager to generate this QR code
                 </p>
               )}
             </div>
@@ -236,7 +280,7 @@ export function TableQRModal({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
+            className="h-9 text-xs dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#1e273b] cursor-pointer"
           >
             Close
           </Button>
@@ -276,7 +320,7 @@ export function WaiterAssignmentModal({
       <DialogContent className="bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
-            Assign Waiter - Table {table?.number}
+            Assign Waiter — {formatTableLabel(table?.number)}
           </DialogTitle>
           <DialogDescription className="text-gray-500 dark:text-gray-400">
             Assign or change the primary server assigned to this table
@@ -351,7 +395,7 @@ export function WaiterAssignmentModal({
           <Button
             onClick={onAssign}
             disabled={isAssigning || !selectedWaiterId}
-            className="bg-amber-600 hover:bg-amber-700 text-white font-bold"
+            className="bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-semibold"
           >
             {isAssigning ? 'Assigning...' : 'Assign Waiter'}
           </Button>
