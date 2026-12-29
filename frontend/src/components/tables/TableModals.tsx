@@ -44,7 +44,7 @@ export function TableFormModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
             {isEdit ? 'Edit Table' : 'Add New Table'}
@@ -139,7 +139,7 @@ export function TableQRModal({
 }: TableQRModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
             QR Code - Table {table?.number}
@@ -273,7 +273,7 @@ export function WaiterAssignmentModal({
 }: WaiterAssignmentModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
             Assign Waiter - Table {table?.number}
@@ -320,7 +320,7 @@ export function WaiterAssignmentModal({
               >
                 <SelectValue placeholder="Choose a waiter" />
               </SelectTrigger>
-              <SelectContent className="bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+              <SelectContent className="bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
                 {waiters.length === 0 ? (
                   <div className="p-2 text-sm text-gray-500 dark:text-gray-400">
                     No active waiters found

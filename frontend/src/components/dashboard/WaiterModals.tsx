@@ -44,7 +44,7 @@ export function WaiterShiftHandoverModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-lg p-6 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white"
+        className="max-w-lg p-6 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white"
         hideCloseButton
       >
         <DialogHeader>
@@ -234,7 +234,7 @@ export function WaiterOrderDetailsModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-md p-6 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white"
+        className="max-w-md p-6 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white"
         hideCloseButton
       >
         <DialogHeader>

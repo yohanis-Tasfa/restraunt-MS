@@ -60,7 +60,7 @@ export function OrdersTable({
   isPaperKotMode = false,
 }: OrdersTableProps) {
   return (
-    <div className="bg-white dark:bg-[#14110d] rounded-xl border border-gray-200 dark:border-[#332a1b] overflow-hidden shadow-xs w-full">
+    <div className="bg-white dark:bg-[#060504] rounded-xl border border-gray-200 dark:border-[#332a1b] overflow-hidden shadow-xs w-full">
       <div className="grid grid-cols-[135px_50px_65px_1fr] sm:grid-cols-[170px_70px_90px_1fr] gap-2 sm:gap-4 px-3 sm:px-4 py-3 bg-gray-50/90 dark:bg-[#100d09] border-b border-gray-200 dark:border-[#332a1b] text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider items-center">
         <div>Action</div>
         <div>Order</div>

@@ -43,7 +43,7 @@ export function ApprovePurchaseOrderModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white dark:bg-[#060504] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div className="p-4 bg-blue-700 dark:bg-blue-800 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CheckCircle className="w-5 h-5 text-blue-200" />
@@ -96,7 +96,7 @@ export function ApprovePurchaseOrderModal({
           </div>
         </div>
 
-        <div className="p-4 bg-gray-50 dark:bg-[#14110d] border-t border-gray-200 dark:border-[#332a1b] flex items-center justify-end gap-2">
+        <div className="p-4 bg-gray-50 dark:bg-[#060504] border-t border-gray-200 dark:border-[#332a1b] flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
@@ -136,7 +136,7 @@ export function ReceivePurchaseOrderModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white dark:bg-[#060504] rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div className="p-4 bg-amber-700 dark:bg-amber-800 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <PackageCheck className="w-5 h-5 text-amber-200" />
@@ -190,7 +190,7 @@ export function ReceivePurchaseOrderModal({
           </div>
         </div>
 
-        <div className="p-4 bg-gray-50 dark:bg-[#14110d] border-t border-gray-200 dark:border-[#332a1b] flex items-center justify-end gap-2">
+        <div className="p-4 bg-gray-50 dark:bg-[#060504] border-t border-gray-200 dark:border-[#332a1b] flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
@@ -260,7 +260,7 @@ export function CreatePurchaseOrderModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+      <div className="bg-white dark:bg-[#060504] rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
         <div className="p-4 bg-gray-900 dark:bg-black/80 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <ShoppingCart className="w-5 h-5 text-amber-400" />
@@ -339,7 +339,7 @@ export function CreatePurchaseOrderModal({
                         <select
                           value={item.inventoryId}
                           onChange={(e) => onIngredientChange(item.id, e.target.value)}
-                          className="w-full px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg bg-white dark:bg-[#14110d] text-gray-900 dark:text-white font-medium focus:ring-2 focus:ring-amber-500"
+                          className="w-full px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg bg-white dark:bg-[#060504] text-gray-900 dark:text-white font-medium focus:ring-2 focus:ring-amber-500"
                         >
                           <optgroup label="Standard Ingredients">
                             {availableIngredients.map((ing) => (
@@ -357,7 +357,7 @@ export function CreatePurchaseOrderModal({
                             placeholder="Enter ingredient name..."
                             value={item.name}
                             onChange={(e) => onFieldChange(item.id, 'name', e.target.value)}
-                            className="w-full px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg bg-white dark:bg-[#14110d] text-gray-900 dark:text-white font-medium focus:ring-2 focus:ring-amber-500"
+                            className="w-full px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg bg-white dark:bg-[#060504] text-gray-900 dark:text-white font-medium focus:ring-2 focus:ring-amber-500"
                             autoFocus
                           />
                           <button
@@ -402,7 +402,7 @@ export function CreatePurchaseOrderModal({
                             Math.max(0, parseFloat(e.target.value) || 0)
                           )
                         }
-                        className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg bg-white dark:bg-[#14110d] text-gray-900 dark:text-white font-mono font-bold text-right"
+                        className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg bg-white dark:bg-[#060504] text-gray-900 dark:text-white font-mono font-bold text-right"
                       />
                     </div>
 
@@ -413,7 +413,7 @@ export function CreatePurchaseOrderModal({
                       <select
                         value={item.unit}
                         onChange={(e) => onFieldChange(item.id, 'unit', e.target.value)}
-                        className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg bg-white dark:bg-[#14110d] text-gray-900 dark:text-white font-medium"
+                        className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg bg-white dark:bg-[#060504] text-gray-900 dark:text-white font-medium"
                       >
                         <option value="kg">kg</option>
                         <option value="L">L</option>
@@ -440,7 +440,7 @@ export function CreatePurchaseOrderModal({
                             Math.max(0, parseFloat(e.target.value) || 0)
                           )
                         }
-                        className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg bg-white dark:bg-[#14110d] text-gray-900 dark:text-[#eab308] font-mono font-bold text-right"
+                        className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg bg-white dark:bg-[#060504] text-gray-900 dark:text-[#eab308] font-mono font-bold text-right"
                       />
                     </div>
 
@@ -485,7 +485,7 @@ export function CreatePurchaseOrderModal({
           </div>
         </div>
 
-        <div className="p-4 bg-gray-50 dark:bg-[#14110d] border-t border-gray-200 dark:border-[#332a1b] flex flex-wrap items-center justify-end gap-2 shrink-0">
+        <div className="p-4 bg-gray-50 dark:bg-[#060504] border-t border-gray-200 dark:border-[#332a1b] flex flex-wrap items-center justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={onClose}

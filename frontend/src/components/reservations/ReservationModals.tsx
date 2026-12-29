@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import {
   ReservationStatus,
+  getReservationGuestName,
+  getReservationGuestPhone,
   type Reservation,
   type ReservationDepositStatus,
 } from '../../api/reservations';
@@ -140,7 +142,7 @@ export function CreateReservationModal({
 }: CreateReservationModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">New Reservation</DialogTitle>
           <DialogDescription className="text-gray-500 dark:text-gray-400">
@@ -395,7 +397,7 @@ export function CreateReservationModal({
                   id="depositMethod"
                   value={formData.depositMethod}
                   onChange={(e) => setFormData({ ...formData, depositMethod: e.target.value })}
-                  className="w-full h-10 px-2.5 rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#14110d] text-sm dark:text-white"
+                  className="w-full h-10 px-2.5 rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-sm dark:text-white"
                 >
                   <option value="TELEBIRR">Telebirr</option>
                   <option value="CBE_BIRR">CBE Birr</option>
@@ -506,7 +508,7 @@ export function ReservationDetailsModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">Reservation Details</DialogTitle>
         </DialogHeader>
@@ -517,18 +519,18 @@ export function ReservationDetailsModal({
               <div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">Customer</p>
                 <p className="font-medium text-gray-900 dark:text-white">
-                  {reservation.customer.firstName} {reservation.customer.lastName}
+                  {getReservationGuestName(reservation)}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">Phone</p>
-                {reservation.customer.phone ? (
+                {getReservationGuestPhone(reservation) ? (
                   <a
-                    href={`tel:${reservation.customer.phone}`}
+                    href={`tel:${getReservationGuestPhone(reservation)}`}
                     className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-[#eab308] hover:underline"
                   >
                     <Phone className="w-3.5 h-3.5" />
-                    {reservation.customer.phone}
+                    {getReservationGuestPhone(reservation)}
                   </a>
                 ) : (
                   <p className="font-medium text-gray-900 dark:text-white">-</p>
@@ -598,9 +600,9 @@ export function ReservationDetailsModal({
                     Hold deadline: {format(new Date(graceInfo.graceDeadlineMs), 'p')} — Call guest to check before marking No-Show.
                   </p>
                 </div>
-                {reservation.customer.phone && (
+                {getReservationGuestPhone(reservation) && (
                   <a
-                    href={`tel:${reservation.customer.phone}`}
+                    href={`tel:${getReservationGuestPhone(reservation)}`}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold"
                   >
                     <Phone className="w-3.5 h-3.5" />
@@ -680,7 +682,7 @@ export function ReservationDetailsModal({
                                   className={`px-2 py-1 rounded text-xs font-semibold border cursor-pointer ${
                                     picked
                                       ? 'bg-amber-600 text-white border-amber-600'
-                                      : 'bg-white dark:bg-[#14110d] text-gray-700 dark:text-gray-300 border-gray-300 dark:border-[#332a1b]'
+                                      : 'bg-white dark:bg-[#060504] text-gray-700 dark:text-gray-300 border-gray-300 dark:border-[#332a1b]'
                                   }`}
                                 >
                                   T{t.number} ({t.capacity}p)
@@ -767,7 +769,7 @@ export function ReservationDetailsModal({
                         <select
                           value={selectedOrderId}
                           onChange={(e) => setSelectedOrderId(e.target.value)}
-                          className="flex-1 min-w-[180px] h-9 px-2.5 rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#14110d] text-xs dark:text-white"
+                          className="flex-1 min-w-[180px] h-9 px-2.5 rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-xs dark:text-white"
                         >
                           {openDineInOrders.map((ord) => (
                             <option key={ord.id} value={ord.id}>

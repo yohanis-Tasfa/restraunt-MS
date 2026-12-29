@@ -78,7 +78,7 @@ export default function WaiterCallDetailsModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-lg p-6 bg-white dark:bg-[#14110d] border dark:border-[#332a1b]"
+        className="max-w-lg p-6 bg-white dark:bg-[#060504] border dark:border-[#332a1b]"
         hideCloseButton
       >
         <DialogHeader>

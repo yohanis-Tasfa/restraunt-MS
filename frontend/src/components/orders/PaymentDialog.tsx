@@ -247,7 +247,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
   if (isSuccess) {
     return (
       <Dialog open={open} onOpenChange={handleClose}>
-        <DialogContent className="sm:max-w-md bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+        <DialogContent className="sm:max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
           <div className="text-center py-6">
             <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-[#1c1812] flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
@@ -303,7 +303,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
   // Payment View
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">Process Payment</DialogTitle>
           <DialogDescription className="text-gray-500 dark:text-gray-400">
@@ -396,7 +396,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
                       className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
                         splitEvenCount === ways
                           ? 'bg-amber-600 dark:bg-[#eab308] text-white dark:text-[#1a1203] border-amber-600 dark:border-[#eab308]'
-                          : 'bg-white dark:bg-[#14110d] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-[#332a1b]'
+                          : 'bg-white dark:bg-[#060504] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-[#332a1b]'
                       }`}
                     >
                       {ways === 1 ? 'Full Due' : `1/${ways} (${share})`}

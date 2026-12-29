@@ -227,14 +227,14 @@ export default function InventoryPage() {
 
       {/* Alert Cards - 2x2/3-grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4">
-        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3 sm:p-4">
+        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3 sm:p-4">
           <div className="min-w-0 pr-1">
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">Total Items</p>
             <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mt-1">{baseItems.length}</p>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3 sm:p-4">
+        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3 sm:p-4">
           <div className="min-w-0 pr-1">
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">Low Stock</p>
             <p className="text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400 mt-1 truncate">
@@ -243,7 +243,7 @@ export default function InventoryPage() {
           </div>
         </div>
 
-        <div className="col-span-2 md:col-span-1 bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3 sm:p-4">
+        <div className="col-span-2 md:col-span-1 bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3 sm:p-4">
           <div className="min-w-0 pr-1">
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">Expiring Soon</p>
             <p className="text-xl sm:text-2xl font-bold text-yellow-600 dark:text-yellow-400 mt-1 truncate">
@@ -254,7 +254,7 @@ export default function InventoryPage() {
       </div>
 
       {/* Filters and Search */}
-      <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-4">
+      <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-4">
         <div className="flex flex-col md:flex-row gap-4">
           {/* Search */}
           <div className="flex-1 relative">
@@ -319,9 +319,9 @@ export default function InventoryPage() {
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="w-full md:w-64 px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
             >
-              <option value="" className="text-gray-900 dark:text-white bg-white dark:bg-[#14110d]">All Categories</option>
+              <option value="" className="text-gray-900 dark:text-white bg-white dark:bg-[#060504]">All Categories</option>
               {categories?.map((category) => (
-                <option key={category} value={category} className="text-gray-900 dark:text-white bg-white dark:bg-[#14110d]">
+                <option key={category} value={category} className="text-gray-900 dark:text-white bg-white dark:bg-[#060504]">
                   {category}
                 </option>
               ))}
@@ -332,7 +332,7 @@ export default function InventoryPage() {
 
       {/* Inventory List */}
       {items.length === 0 ? (
-        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-12">
+        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-12">
           <div className="text-center">
             <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center mx-auto mb-4">
               <Package className="w-10 h-10 text-gray-400 dark:text-gray-500" />
@@ -349,7 +349,7 @@ export default function InventoryPage() {
           </div>
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] overflow-hidden">
+        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50 dark:bg-[#100d09] border-b border-gray-200 dark:border-[#332a1b]">
@@ -383,7 +383,7 @@ export default function InventoryPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white dark:bg-[#14110d] divide-y divide-gray-200 dark:divide-[#332a1b]">
+              <tbody className="bg-white dark:bg-[#060504] divide-y divide-gray-200 dark:divide-[#332a1b]">
                 {items.map((item) => {
                   const status = getStockStatus(item);
                   const StatusIcon = status.icon;

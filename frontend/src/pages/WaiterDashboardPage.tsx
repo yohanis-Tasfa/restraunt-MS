@@ -334,7 +334,7 @@ export default function WaiterDashboardPage() {
       {/* ========================================================================= */}
       {/* HEADER SECTION WITH DEMO/LIVE TOGGLE & QUICK ACTIONS                      */}
       {/* ========================================================================= */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-[#14110d] p-4 sm:p-5 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-[#060504] p-4 sm:p-5 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
             <Utensils className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -433,7 +433,7 @@ export default function WaiterDashboardPage() {
       {/* ========================================================================= */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {/* 1. Total Sales Made */}
-        <Card className="border-amber-100 dark:border-[#332a1b] bg-gradient-to-br from-white dark:from-[#14110d] via-white dark:via-[#14110d] to-amber-50/40 dark:to-amber-950/20 shadow-xs hover:shadow-sm transition-shadow">
+        <Card className="border-amber-100 dark:border-[#332a1b] bg-gradient-to-br from-white dark:from-[#060504] via-white dark:via-[#060504] to-amber-50/40 dark:to-amber-950/20 shadow-xs hover:shadow-sm transition-shadow">
           <CardContent className="p-3 sm:p-5">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">
@@ -458,7 +458,7 @@ export default function WaiterDashboardPage() {
         </Card>
 
         {/* 2. Paid Orders Finalized */}
-        <Card className="border-blue-100 dark:border-[#332a1b] bg-gradient-to-br from-white dark:from-[#14110d] via-white dark:via-[#14110d] to-blue-50/40 dark:to-blue-950/20 shadow-xs hover:shadow-sm transition-shadow">
+        <Card className="border-blue-100 dark:border-[#332a1b] bg-gradient-to-br from-white dark:from-[#060504] via-white dark:via-[#060504] to-blue-50/40 dark:to-blue-950/20 shadow-xs hover:shadow-sm transition-shadow">
           <CardContent className="p-3 sm:p-5">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">
@@ -483,7 +483,7 @@ export default function WaiterDashboardPage() {
         </Card>
 
         {/* 3. Tips Earned */}
-        <Card className="border-amber-100 dark:border-[#332a1b] bg-gradient-to-br from-white dark:from-[#14110d] via-white dark:via-[#14110d] to-amber-50/40 dark:to-amber-950/20 shadow-xs hover:shadow-sm transition-shadow">
+        <Card className="border-amber-100 dark:border-[#332a1b] bg-gradient-to-br from-white dark:from-[#060504] via-white dark:via-[#060504] to-amber-50/40 dark:to-amber-950/20 shadow-xs hover:shadow-sm transition-shadow">
           <CardContent className="p-3 sm:p-5">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">
@@ -513,7 +513,7 @@ export default function WaiterDashboardPage() {
         </Card>
 
         {/* 4. Service Efficiency & Satisfaction */}
-        <Card className="border-purple-100 dark:border-[#332a1b] bg-gradient-to-br from-white dark:from-[#14110d] via-white dark:via-[#14110d] to-purple-50/40 dark:to-purple-950/20 shadow-xs hover:shadow-sm transition-shadow">
+        <Card className="border-purple-100 dark:border-[#332a1b] bg-gradient-to-br from-white dark:from-[#060504] via-white dark:via-[#060504] to-purple-50/40 dark:to-purple-950/20 shadow-xs hover:shadow-sm transition-shadow">
           <CardContent className="p-3 sm:p-5">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">
@@ -578,7 +578,7 @@ export default function WaiterDashboardPage() {
       {/* ========================================================================= */}
       {/* QUICK ACTIONS BAR                                                         */}
       {/* ========================================================================= */}
-      <Card className="border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#14110d] shadow-xs">
+      <Card className="border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#060504] shadow-xs">
         <CardHeader className="py-3 px-5 border-b border-gray-100 dark:border-[#332a1b]">
           <CardTitle className="text-sm font-bold text-gray-800 dark:text-white">Quick Actions</CardTitle>
         </CardHeader>

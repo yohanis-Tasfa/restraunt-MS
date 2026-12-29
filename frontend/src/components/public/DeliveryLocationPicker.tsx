@@ -33,7 +33,7 @@ const createDeliveryPinIcon = () =>
 const createRestaurantIcon = () =>
   L.divIcon({
     className: 'rms-restaurant-pin',
-    html: `<div style="transform:translate(-50%,-50%);padding:2px 6px;border-radius:9999px;background:#14110d;color:#eab308;border:1.5px solid #eab308;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.4);">
+    html: `<div style="transform:translate(-50%,-50%);padding:2px 6px;border-radius:9999px;background:#060504;color:#eab308;border:1.5px solid #eab308;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.4);">
       Yoni Restaurant
     </div>`,
     iconSize: [0, 0],
@@ -210,7 +210,7 @@ export default function DeliveryLocationPicker({
           type="button"
           onClick={handleUseCurrentGps}
           disabled={isLocating}
-          className="px-3 py-2 rounded-xl bg-[#14110d] hover:bg-[#262016] border border-[#3d301c] hover:border-[#eab308] text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+          className="px-3 py-2 rounded-xl bg-[#060504] hover:bg-[#262016] border border-[#3d301c] hover:border-[#eab308] text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
         >
           {isLocating ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin text-[#eab308]" />
@@ -223,7 +223,7 @@ export default function DeliveryLocationPicker({
         <button
           type="button"
           onClick={() => setIsMapOpen((prev) => !prev)}
-          className="px-3 py-2 rounded-xl bg-[#14110d] hover:bg-[#262016] border border-[#3d301c] hover:border-[#eab308] text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          className="px-3 py-2 rounded-xl bg-[#060504] hover:bg-[#262016] border border-[#3d301c] hover:border-[#eab308] text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
         >
           <MapPin className="w-3.5 h-3.5 text-[#eab308]" />
           <span>{isMapOpen ? 'Hide Map' : 'Pick on Map'}</span>

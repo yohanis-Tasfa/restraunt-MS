@@ -118,7 +118,7 @@ export default function WaiterTipsPage() {
   return (
     <div className="p-3 sm:p-5 md:p-6 text-gray-900 dark:text-gray-100">
       {/* Header */}
-      <div className="bg-white dark:bg-[#14110d] p-3.5 sm:p-5 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs mb-4 sm:mb-6">
+      <div className="bg-white dark:bg-[#060504] p-3.5 sm:p-5 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs mb-4 sm:mb-6">
         <div>
           <h1 className="text-base sm:text-xl font-bold text-gray-900 dark:text-white">
             My Tips
@@ -137,7 +137,7 @@ export default function WaiterTipsPage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             statusFilter === 'all'
               ? 'bg-amber-50/80 dark:bg-[#1c1812] border-amber-300 dark:border-amber-700 ring-2 ring-amber-500/30'
-              : 'bg-white dark:bg-[#14110d] border-gray-200/80 dark:border-[#332a1b] hover:border-amber-300/80 hover:bg-amber-50/20 dark:hover:bg-[#1c1812]'
+              : 'bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] hover:border-amber-300/80 hover:bg-amber-50/20 dark:hover:bg-[#1c1812]'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -165,7 +165,7 @@ export default function WaiterTipsPage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             statusFilter === 'PENDING'
               ? 'bg-amber-50/80 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 ring-2 ring-amber-500/30'
-              : 'bg-white dark:bg-[#14110d] border-gray-200/80 dark:border-[#332a1b] hover:border-amber-300/80 hover:bg-amber-50/20 dark:hover:bg-amber-950/20'
+              : 'bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] hover:border-amber-300/80 hover:bg-amber-50/20 dark:hover:bg-amber-950/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -193,7 +193,7 @@ export default function WaiterTipsPage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             statusFilter === 'PAID'
               ? 'bg-blue-50/80 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800 ring-2 ring-blue-500/30'
-              : 'bg-white dark:bg-[#14110d] border-gray-200/80 dark:border-[#332a1b] hover:border-blue-300/80 hover:bg-blue-50/20 dark:hover:bg-blue-950/20'
+              : 'bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] hover:border-blue-300/80 hover:bg-blue-50/20 dark:hover:bg-blue-950/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -217,7 +217,7 @@ export default function WaiterTipsPage() {
       </div>
 
       {/* Restructured Filters: Status Pills + Date Period Tabs */}
-      <div className="bg-white dark:bg-[#14110d] p-3 sm:p-4 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs space-y-2.5 mb-4 sm:mb-6">
+      <div className="bg-white dark:bg-[#060504] p-3 sm:p-4 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs space-y-2.5 mb-4 sm:mb-6">
         {/* Tier 1: Status Filter Segmented Controls */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 no-scrollbar">
@@ -287,7 +287,7 @@ export default function WaiterTipsPage() {
       </div>
 
       {/* Tips Table */}
-      <div className="bg-white dark:bg-[#14110d] rounded-2xl border border-gray-200/80 dark:border-[#332a1b] overflow-hidden shadow-xs w-full">
+      <div className="bg-white dark:bg-[#060504] rounded-2xl border border-gray-200/80 dark:border-[#332a1b] overflow-hidden shadow-xs w-full">
         {tips.length === 0 ? (
           <div className="text-center py-12">
             <DollarSign className="w-12 h-12 text-gray-400 dark:text-gray-600 mx-auto mb-3" />

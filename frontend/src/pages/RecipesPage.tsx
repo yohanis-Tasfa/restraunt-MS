@@ -105,7 +105,7 @@ export default function RecipesPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column - Menu Items List */}
-        <div id="menu-items-list-container" className="lg:col-span-1 bg-white dark:bg-[#14110d] rounded-lg shadow border border-transparent dark:border-[#332a1b] scroll-mt-6">
+        <div id="menu-items-list-container" className="lg:col-span-1 bg-white dark:bg-[#060504] rounded-lg shadow border border-transparent dark:border-[#332a1b] scroll-mt-6">
           {/* Search */}
           <div className="p-4 border-b border-gray-200 dark:border-[#332a1b]">
             <div className="relative">
@@ -243,13 +243,13 @@ export default function RecipesPage() {
         {/* Right Column - Recipe Details */}
         <div ref={detailsRef} className="lg:col-span-2 scroll-mt-6">
           {!selectedMenuItem ? (
-            <div className="bg-white dark:bg-[#14110d] rounded-lg shadow border border-transparent dark:border-[#332a1b] p-12 text-center">
+            <div className="bg-white dark:bg-[#060504] rounded-lg shadow border border-transparent dark:border-[#332a1b] p-12 text-center">
               <ChefHat className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Select a menu item</h3>
               <p className="text-gray-500 dark:text-gray-400">Choose a menu item from the list to view or edit its recipe</p>
             </div>
           ) : isLoadingRecipe ? (
-            <div className="bg-white dark:bg-[#14110d] rounded-lg shadow border border-transparent dark:border-[#332a1b] p-12 text-center text-gray-500 dark:text-gray-400">
+            <div className="bg-white dark:bg-[#060504] rounded-lg shadow border border-transparent dark:border-[#332a1b] p-12 text-center text-gray-500 dark:text-gray-400">
               Loading recipe...
             </div>
           ) : recipe ? (
@@ -342,7 +342,7 @@ function RecipeDetails({
         </div>
       )}
       {/* Menu Item Info Card */}
-      <div className="bg-white dark:bg-[#14110d] rounded-lg shadow border border-transparent dark:border-[#332a1b] p-6">
+      <div className="bg-white dark:bg-[#060504] rounded-lg shadow border border-transparent dark:border-[#332a1b] p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">{recipe.menuItemName}</h2>
           <span className="text-lg font-extrabold text-gray-900 dark:text-[#eab308]">
@@ -379,7 +379,7 @@ function RecipeDetails({
       </div>
 
       {/* Ingredients List */}
-      <div className="bg-white dark:bg-[#14110d] rounded-lg shadow border border-transparent dark:border-[#332a1b]">
+      <div className="bg-white dark:bg-[#060504] rounded-lg shadow border border-transparent dark:border-[#332a1b]">
         <div className="p-4 border-b border-gray-200 dark:border-[#332a1b] flex items-center justify-between">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Ingredients</h3>
           <Button
@@ -527,7 +527,7 @@ function AddIngredientModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-md w-full">
+      <div className="bg-white dark:bg-[#060504] rounded-lg shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-md w-full">
         <div className="p-6 border-b border-gray-200 dark:border-[#332a1b]">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white">Add Ingredient</h3>
         </div>
@@ -651,7 +651,7 @@ function EditIngredientModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-md w-full">
+      <div className="bg-white dark:bg-[#060504] rounded-lg shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-md w-full">
         <div className="p-6 border-b border-gray-200 dark:border-[#332a1b]">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white">Edit Ingredient</h3>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{recipeItem.inventory.name}</p>

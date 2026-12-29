@@ -50,7 +50,7 @@ export default function FakeCallConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="sm:max-w-md bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-red-600 dark:text-red-400">
             <ShieldAlert className="w-5 h-5" />

@@ -70,7 +70,7 @@ function ThemedToaster() {
       toastOptions={{
         style: isDark
           ? {
-              background: "#14110d",
+              background: "#060504",
               color: "#faf7f0",
               border: "1px solid #332a1b",
             }

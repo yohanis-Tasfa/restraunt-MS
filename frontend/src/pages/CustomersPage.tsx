@@ -323,7 +323,7 @@ export default function CustomersPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#0b0a08] text-gray-900 dark:text-gray-100 min-h-screen space-y-6">
+    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#060504] text-gray-900 dark:text-gray-100 min-h-screen space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -346,7 +346,7 @@ export default function CustomersPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4">
+        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4">
           <div className="text-xs font-medium text-gray-500 dark:text-gray-400">Total Customers</div>
           <div className="text-2xl font-extrabold text-gray-900 dark:text-white mt-1">
             {stats.totalCustomers}
@@ -355,7 +355,7 @@ export default function CustomersPage() {
             {stats.activeCustomers} with orders
           </div>
         </div>
-        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4">
+        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4">
           <div className="text-xs font-medium text-gray-500 dark:text-gray-400">VIP Guests</div>
           <div className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">
             {stats.segments.vip}
@@ -364,13 +364,13 @@ export default function CustomersPage() {
             {stats.segments.regular} regular • {stats.segments.new} new
           </div>
         </div>
-        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4">
+        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4">
           <div className="text-xs font-medium text-gray-500 dark:text-gray-400">Outstanding Loyalty Points</div>
           <div className="text-2xl font-extrabold text-amber-600 dark:text-[#eab308] mt-1">
             {stats.totalLoyaltyPoints.toLocaleString()}
           </div>
         </div>
-        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4">
+        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4">
           <div className="text-xs font-medium text-gray-500 dark:text-gray-400">Avg. Customer Spend</div>
           <div className="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">
             Br {Number(stats.averageOrderValue || 0).toFixed(0)}
@@ -379,7 +379,7 @@ export default function CustomersPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <Input
@@ -408,11 +408,11 @@ export default function CustomersPage() {
 
       {/* Customer Cards Grid */}
       {isLoading && !isDemoMode ? (
-        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center text-gray-500">
+        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center text-gray-500">
           Loading customers...
         </div>
       ) : filteredCustomers.length === 0 ? (
-        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center text-gray-500">
+        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center text-gray-500">
           No customers matched your filter.
         </div>
       ) : (
@@ -420,7 +420,7 @@ export default function CustomersPage() {
           {filteredCustomers.map((customer) => (
             <div
               key={customer.id}
-              className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-5 flex flex-col justify-between gap-4"
+              className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-5 flex flex-col justify-between gap-4"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
@@ -528,7 +528,7 @@ export default function CustomersPage() {
       {/* Add / Edit Customer Modal */}
       {isFormOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+          <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#332a1b]">
               <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                 {editingCustomer ? 'Edit Customer' : 'Add Customer'}
@@ -649,7 +649,7 @@ export default function CustomersPage() {
       {/* Loyalty Points Adjustment Modal */}
       {loyaltyCustomer && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-md w-full shadow-2xl">
+          <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-md w-full shadow-2xl">
             <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#332a1b]">
               <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
                 <Award className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
@@ -718,7 +718,7 @@ export default function CustomersPage() {
       {/* Customer History Modal */}
       {historyCustomer && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-xl w-full max-h-[85vh] overflow-y-auto shadow-2xl">
+          <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-xl w-full max-h-[85vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#332a1b]">
               <div>
                 <h2 className="text-lg font-bold text-gray-900 dark:text-white">

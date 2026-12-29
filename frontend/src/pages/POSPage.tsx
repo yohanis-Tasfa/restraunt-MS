@@ -231,9 +231,9 @@ export default function POSPage() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50 dark:bg-[#0b0a08] text-gray-900 dark:text-gray-100">
+    <div className="h-screen flex flex-col bg-gray-50 dark:bg-[#060504] text-gray-900 dark:text-gray-100">
       {/* Header */}
-      <header className="bg-white dark:bg-[#14110d] border-b border-gray-200 dark:border-[#332a1b] px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm shrink-0">
+      <header className="bg-white dark:bg-[#060504] border-b border-gray-200 dark:border-[#332a1b] px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <div>
@@ -290,9 +290,9 @@ export default function POSPage() {
       {/* Main Content - Two Column Layout */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* Left Side - Menu */}
-        <div className="flex-1 flex flex-col overflow-hidden bg-gray-50 dark:bg-[#0b0a08]">
+        <div className="flex-1 flex flex-col overflow-hidden bg-gray-50 dark:bg-[#060504]">
           {/* Category Tabs */}
-          <div className="bg-white dark:bg-[#14110d] border-b border-gray-200 dark:border-[#332a1b] px-2.5 sm:px-4 py-2 sm:py-3 shrink-0">
+          <div className="bg-white dark:bg-[#060504] border-b border-gray-200 dark:border-[#332a1b] px-2.5 sm:px-4 py-2 sm:py-3 shrink-0">
             <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
               <TabsList className="w-full justify-start overflow-x-auto no-scrollbar bg-gray-100 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] p-1 flex-nowrap">
                 <TabsTrigger
@@ -315,7 +315,7 @@ export default function POSPage() {
           </div>
 
           {/* Menu Items Grid */}
-          <div className="flex-1 overflow-y-auto p-2.5 sm:p-4 bg-gray-50 dark:bg-[#0b0a08] pb-24 lg:pb-4">
+          <div className="flex-1 overflow-y-auto p-2.5 sm:p-4 bg-gray-50 dark:bg-[#060504] pb-24 lg:pb-4">
             <MenuSection
               items={menuItems}
               isLoading={itemsLoading || categoriesLoading}
@@ -324,7 +324,7 @@ export default function POSPage() {
         </div>
 
         {/* Right Side - Cart (Desktop) */}
-        <div className="hidden lg:flex w-80 xl:w-96 bg-white dark:bg-[#14110d] border-l border-gray-200 dark:border-[#332a1b] flex-col shadow-lg shrink-0">
+        <div className="hidden lg:flex w-80 xl:w-96 bg-white dark:bg-[#060504] border-l border-gray-200 dark:border-[#332a1b] flex-col shadow-lg shrink-0">
           <CartSection onCheckout={handleCheckout} />
         </div>
 
@@ -355,7 +355,7 @@ export default function POSPage() {
 
       {/* Mobile Cart Dialog */}
       <Dialog open={isMobileCartOpen} onOpenChange={setIsMobileCartOpen}>
-        <DialogContent className="sm:max-w-md max-h-[85vh] h-[80vh] p-0 overflow-hidden flex flex-col bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+        <DialogContent className="sm:max-w-md max-h-[85vh] h-[80vh] p-0 overflow-hidden flex flex-col bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
           <div className="flex-1 overflow-hidden">
             <CartSection
               onCheckout={() => {

@@ -48,7 +48,7 @@ export default function RefundPaymentModal({
 
   return (
     <Dialog open={!!order} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="sm:max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-gray-900 dark:text-white">
             <RotateCcw className="w-5 h-5 text-rose-600 dark:text-rose-400" />

@@ -43,7 +43,7 @@ export function AddEmployeeModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border dark:border-[#332a1b]">
+      <div className="bg-white dark:bg-[#060504] rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border dark:border-[#332a1b]">
         <div className="sticky top-0 bg-white dark:bg-[#1c1812] border-b border-gray-200 dark:border-[#332a1b] px-6 py-4 flex items-center justify-between z-10">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Add New Employee</h2>
           <button
@@ -147,11 +147,11 @@ export function AddEmployeeModal({
                 onChange={(e) => setFormData({ ...formData, roleId: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               >
-                <option value="" className="dark:bg-[#14110d]">
+                <option value="" className="dark:bg-[#060504]">
                   Select Role
                 </option>
                 {roles.map((role) => (
-                  <option key={role.id} value={role.id} className="dark:bg-[#14110d]">
+                  <option key={role.id} value={role.id} className="dark:bg-[#060504]">
                     {role.name}
                   </option>
                 ))}
@@ -166,11 +166,11 @@ export function AddEmployeeModal({
                 onChange={(e) => setFormData({ ...formData, branchId: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               >
-                <option value="" className="dark:bg-[#14110d]">
+                <option value="" className="dark:bg-[#060504]">
                   Select Branch
                 </option>
                 {branches.map((branch) => (
-                  <option key={branch.id} value={branch.id} className="dark:bg-[#14110d]">
+                  <option key={branch.id} value={branch.id} className="dark:bg-[#060504]">
                     {branch.name}
                   </option>
                 ))}
@@ -204,11 +204,11 @@ export function AddEmployeeModal({
                 onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               >
-                <option value="" className="dark:bg-[#14110d]">
+                <option value="" className="dark:bg-[#060504]">
                   Select Department
                 </option>
                 {departments.map((dept) => (
-                  <option key={dept} value={dept} className="dark:bg-[#14110d]">
+                  <option key={dept} value={dept} className="dark:bg-[#060504]">
                     {dept}
                   </option>
                 ))}
@@ -239,7 +239,7 @@ export function AddEmployeeModal({
                 className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               >
                 {employmentTypes.map((type) => (
-                  <option key={type.value} value={type.value} className="dark:bg-[#14110d]">
+                  <option key={type.value} value={type.value} className="dark:bg-[#060504]">
                     {type.label}
                   </option>
                 ))}
@@ -348,7 +348,7 @@ export function EditEmployeeModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border dark:border-[#332a1b]">
+      <div className="bg-white dark:bg-[#060504] rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border dark:border-[#332a1b]">
         <div className="sticky top-0 bg-white dark:bg-[#1c1812] border-b border-gray-200 dark:border-[#332a1b] px-6 py-4 flex items-center justify-between z-10">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Edit Employee</h2>
           <button
@@ -414,7 +414,7 @@ export function EditEmployeeModal({
                 className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               >
                 {departments.map((dept) => (
-                  <option key={dept} value={dept} className="dark:bg-[#14110d]">
+                  <option key={dept} value={dept} className="dark:bg-[#060504]">
                     {dept}
                   </option>
                 ))}
@@ -454,7 +454,7 @@ export function EditEmployeeModal({
                 className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
               >
                 {statuses.map((status) => (
-                  <option key={status.value} value={status.value} className="dark:bg-[#14110d]">
+                  <option key={status.value} value={status.value} className="dark:bg-[#060504]">
                     {status.label}
                   </option>
                 ))}
@@ -502,7 +502,7 @@ export function ViewEmployeeModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border dark:border-[#332a1b]">
+      <div className="bg-white dark:bg-[#060504] rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border dark:border-[#332a1b]">
         <div className="sticky top-0 bg-white dark:bg-[#1c1812] border-b border-gray-200 dark:border-[#332a1b] px-6 py-4 flex items-center justify-between z-10">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Employee Details</h2>
           <button

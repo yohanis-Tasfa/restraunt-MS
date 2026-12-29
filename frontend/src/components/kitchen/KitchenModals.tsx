@@ -28,7 +28,7 @@ export function KitchenHistoryModal({
 }: KitchenHistoryModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
             <History className="w-5 h-5 text-gray-700 dark:text-gray-300" />
@@ -121,7 +121,7 @@ export function DeliveryHandoverModal({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-w-md bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-gray-900 dark:text-white">
             Hand Over Delivery #{order?.orderNumber?.slice(-8)}
@@ -218,7 +218,7 @@ interface KitchenPrintModalProps {
 export function KitchenPrintModal({ order, branchName, onClose }: KitchenPrintModalProps) {
   return (
     <Dialog open={!!order} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
         <DialogHeader className="no-print">
           <DialogTitle className="text-base font-bold text-gray-900 dark:text-white">
             Kitchen Order Ticket (KOT)

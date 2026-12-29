@@ -48,7 +48,7 @@ export default function MenuItemCard({
 
   return (
     <div
-      className={`bg-white dark:bg-[#14110d] rounded-lg overflow-hidden border-2 hover:shadow-lg transition-all group ${
+      className={`bg-white dark:bg-[#060504] rounded-lg overflow-hidden border-2 hover:shadow-lg transition-all group ${
         isSelected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-200 dark:border-[#332a1b]'
       }`}
     >
@@ -201,7 +201,7 @@ export default function MenuItemCard({
       </div>
 
       {/* Content */}
-      <div className="p-4 bg-white dark:bg-[#14110d]">
+      <div className="p-4 bg-white dark:bg-[#060504]">
         <h3 className="font-semibold text-gray-900 dark:text-white text-base mb-1 flex items-center gap-1.5">
           {item.name}
           {item.isVegetarian && (

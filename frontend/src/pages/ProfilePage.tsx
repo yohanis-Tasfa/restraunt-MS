@@ -214,7 +214,7 @@ export default function ProfilePage() {
       </div>
 
       {/* Profile Header Card */}
-      <div className="bg-white dark:bg-[#14110d] rounded-xl shadow-md border border-gray-100 dark:border-[#332a1b] p-6 mb-6">
+      <div className="bg-white dark:bg-[#060504] rounded-xl shadow-md border border-gray-100 dark:border-[#332a1b] p-6 mb-6">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
           {/* Profile Picture */}
           <div className="flex flex-col items-center">
@@ -303,14 +303,14 @@ export default function ProfilePage() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white dark:bg-[#14110d] rounded-xl shadow-md border border-gray-100 dark:border-[#332a1b] overflow-hidden">
+      <div className="bg-white dark:bg-[#060504] rounded-xl shadow-md border border-gray-100 dark:border-[#332a1b] overflow-hidden">
         <div className="border-b border-gray-200 dark:border-[#332a1b] bg-gray-50/50 dark:bg-[#1c1812]">
           <div className="flex">
             <button
               onClick={() => setActiveTab('personal')}
               className={`px-6 py-3.5 font-medium text-sm border-b-2 transition-colors cursor-pointer ${
                 activeTab === 'personal'
-                  ? 'border-amber-600 dark:border-[#eab308] text-amber-600 dark:text-[#eab308] bg-white dark:bg-[#14110d]'
+                  ? 'border-amber-600 dark:border-[#eab308] text-amber-600 dark:text-[#eab308] bg-white dark:bg-[#060504]'
                   : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
@@ -323,7 +323,7 @@ export default function ProfilePage() {
               onClick={() => setActiveTab('security')}
               className={`px-6 py-3.5 font-medium text-sm border-b-2 transition-colors cursor-pointer ${
                 activeTab === 'security'
-                  ? 'border-amber-600 dark:border-[#eab308] text-amber-600 dark:text-[#eab308] bg-white dark:bg-[#14110d]'
+                  ? 'border-amber-600 dark:border-[#eab308] text-amber-600 dark:text-[#eab308] bg-white dark:bg-[#060504]'
                   : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
@@ -336,7 +336,7 @@ export default function ProfilePage() {
               onClick={() => setActiveTab('activity')}
               className={`px-6 py-3.5 font-medium text-sm border-b-2 transition-colors cursor-pointer ${
                 activeTab === 'activity'
-                  ? 'border-amber-600 dark:border-[#eab308] text-amber-600 dark:text-[#eab308] bg-white dark:bg-[#14110d]'
+                  ? 'border-amber-600 dark:border-[#eab308] text-amber-600 dark:text-[#eab308] bg-white dark:bg-[#060504]'
                   : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >

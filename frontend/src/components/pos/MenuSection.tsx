@@ -119,7 +119,7 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
       {items.map((item) => (
         <Card
           key={item.id}
-          className="group hover:shadow-lg dark:hover:shadow-[0_8px_20px_rgba(234,179,8,0.15)] border-gray-200 dark:border-[#332a1b] dark:bg-[#14110d] transition-all overflow-hidden flex flex-col rounded-xl sm:rounded-2xl"
+          className="group hover:shadow-lg dark:hover:shadow-[0_8px_20px_rgba(234,179,8,0.15)] border-gray-200 dark:border-[#332a1b] dark:bg-[#060504] transition-all overflow-hidden flex flex-col rounded-xl sm:rounded-2xl"
         >
           {/* Item Image */}
           <div className="aspect-[4/3] bg-gradient-to-br from-gray-100 to-gray-200 dark:from-black/40 dark:to-black/80 relative overflow-hidden">
@@ -145,7 +145,7 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
           </div>
 
           {/* Item Details */}
-          <div className="p-2.5 sm:p-3.5 flex flex-col flex-1 bg-white dark:bg-[#14110d]">
+          <div className="p-2.5 sm:p-3.5 flex flex-col flex-1 bg-white dark:bg-[#060504]">
             <h3
               className="font-bold text-xs sm:text-sm md:text-base text-gray-900 dark:text-white mb-1 line-clamp-1"
               title={item.name}

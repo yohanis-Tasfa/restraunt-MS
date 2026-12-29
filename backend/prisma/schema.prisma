@@ -686,6 +686,9 @@ model Reservation {
   source           String           @default("STAFF")
   customerId       String
   customer        Customer         @relation(fields: [customerId], references: [id])
+  guestName       String?          // Per-booking name snapshot (allows shared phone numbers without overwriting Customer)
+  guestPhone      String?          // Per-booking phone snapshot
+  guestEmail      String?          // Per-booking email snapshot
   branchId        String
   branch          Branch           @relation(fields: [branchId], references: [id])
   tableId         String?

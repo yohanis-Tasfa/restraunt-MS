@@ -51,12 +51,12 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-[#0a0907] dark:via-[#0b0a08] dark:to-[#14110d] px-4 py-8 sm:px-6 lg:px-8">
+    <div className="min-h-screen relative flex items-center justify-center bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-[#0a0907] dark:via-[#060504] dark:to-[#060504] px-4 py-8 sm:px-6 lg:px-8">
       <div className="fixed top-4 right-4 z-20">
         <ThemeToggle variant="pill" size="sm" />
       </div>
       <div className="w-full max-w-md">
-        <div className="bg-white dark:bg-[#14110d] rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100 dark:border-[#332a1b]">
+        <div className="bg-white dark:bg-[#060504] rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100 dark:border-[#332a1b]">
           {/* Header */}
           <div className="text-center mb-6">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 text-white mb-3 shadow-md shadow-amber-600/20">

@@ -432,7 +432,7 @@ export default function UsersPage() {
       </div>
 
       {/* Main Table Container with Integrated Toolbar */}
-      <div className="bg-white dark:bg-[#14110d] rounded-2xl border border-gray-200 dark:border-[#332a1b] shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-[#060504] rounded-2xl border border-gray-200 dark:border-[#332a1b] shadow-sm overflow-hidden">
         {/* Integrated Header Toolbar */}
         <div className="p-4 sm:p-5 border-b border-gray-200 dark:border-[#332a1b] bg-gray-50/60 dark:bg-[#1c1812] flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
@@ -449,7 +449,7 @@ export default function UsersPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, email, role..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none placeholder-gray-400 dark:placeholder-gray-500"
+                className="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-white dark:bg-[#060504] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none placeholder-gray-400 dark:placeholder-gray-500"
               />
             </div>
 
@@ -457,7 +457,7 @@ export default function UsersPage() {
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="px-3 py-1.5 text-xs sm:text-sm bg-white dark:bg-[#14110d] border border-gray-300 dark:border-[#332a1b] rounded-lg text-gray-700 dark:text-gray-200 outline-none focus:ring-2 focus:ring-amber-500"
+              className="px-3 py-1.5 text-xs sm:text-sm bg-white dark:bg-[#060504] border border-gray-300 dark:border-[#332a1b] rounded-lg text-gray-700 dark:text-gray-200 outline-none focus:ring-2 focus:ring-amber-500"
             >
               <option value="">All Roles</option>
               {roles.map((r) => (
@@ -471,7 +471,7 @@ export default function UsersPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-1.5 text-xs sm:text-sm bg-white dark:bg-[#14110d] border border-gray-300 dark:border-[#332a1b] rounded-lg text-gray-700 dark:text-gray-200 outline-none focus:ring-2 focus:ring-amber-500"
+              className="px-3 py-1.5 text-xs sm:text-sm bg-white dark:bg-[#060504] border border-gray-300 dark:border-[#332a1b] rounded-lg text-gray-700 dark:text-gray-200 outline-none focus:ring-2 focus:ring-amber-500"
             >
               <option value="">All Statuses</option>
               <option value="ACTIVE">Active</option>
@@ -482,7 +482,7 @@ export default function UsersPage() {
             <button
               onClick={loadData}
               title="Refresh"
-              className="p-2 border border-gray-300 dark:border-[#332a1b] rounded-lg bg-white dark:bg-[#14110d] hover:bg-gray-50 dark:hover:bg-[#1c1812] text-gray-600 dark:text-gray-300 transition cursor-pointer"
+              className="p-2 border border-gray-300 dark:border-[#332a1b] rounded-lg bg-white dark:bg-[#060504] hover:bg-gray-50 dark:hover:bg-[#1c1812] text-gray-600 dark:text-gray-300 transition cursor-pointer"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>

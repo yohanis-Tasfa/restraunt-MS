@@ -32,9 +32,9 @@ export default function CartSection({
   const total = getTotal(orderType);
 
   return (
-    <div className="flex flex-col h-full bg-white dark:bg-[#14110d]">
+    <div className="flex flex-col h-full bg-white dark:bg-[#060504]">
       {/* Cart Header */}
-      <div className="p-4 border-b border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#14110d]">
+      <div className="p-4 border-b border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#060504]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShoppingCart className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
@@ -54,7 +54,7 @@ export default function CartSection({
       </div>
 
       {/* Cart Items */}
-      <div className="flex-1 overflow-y-auto p-4 bg-white dark:bg-[#14110d]">
+      <div className="flex-1 overflow-y-auto p-4 bg-white dark:bg-[#060504]">
         {items.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center mb-4 text-gray-400 dark:text-gray-500">

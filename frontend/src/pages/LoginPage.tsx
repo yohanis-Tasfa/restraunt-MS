@@ -196,7 +196,7 @@ export default function LoginPage() {
 
         {/* RIGHT COLUMN: STAFF LOGIN CARD */}
         <div className="lg:col-span-5 flex justify-center lg:justify-end">
-          <div className="relative w-full max-w-[430px] rounded-[32px] sm:rounded-[36px] bg-white/95 dark:bg-[#14110d]/90 text-gray-900 dark:text-white backdrop-blur-2xl border-2 border-amber-500/60 dark:border-[#eab308]/70 shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_0_40px_rgba(234,179,8,0.22),inset_0_0_20px_rgba(234,179,8,0.06)] p-7 sm:p-9 space-y-5 animate-in fade-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-[430px] rounded-[32px] sm:rounded-[36px] bg-white/95 dark:bg-[#060504]/90 text-gray-900 dark:text-white backdrop-blur-2xl border-2 border-amber-500/60 dark:border-[#eab308]/70 shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_0_40px_rgba(234,179,8,0.22),inset_0_0_20px_rgba(234,179,8,0.06)] p-7 sm:p-9 space-y-5 animate-in fade-in zoom-in-95 duration-200">
             {/* Ambient inner gold top corner highlights */}
             <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#eab308]/15 rounded-full blur-2xl pointer-events-none" />
 
@@ -367,7 +367,7 @@ export default function LoginPage() {
       {/* ================= MODAL: STANDARD FORGOT PASSWORD ================= */}
       {showForgotModal && (
         <div className="fixed inset-0 z-50 bg-black/75 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="relative bg-white dark:bg-[#14110d] rounded-3xl max-w-md w-full shadow-2xl border-2 border-amber-500/50 dark:border-[#eab308]/60 p-6 sm:p-7 space-y-4 text-gray-900 dark:text-white animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+          <div className="relative bg-white dark:bg-[#060504] rounded-3xl max-w-md w-full shadow-2xl border-2 border-amber-500/50 dark:border-[#eab308]/60 p-6 sm:p-7 space-y-4 text-gray-900 dark:text-white animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
             <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#eab308] to-transparent shadow-[0_0_10px_#eab308]" />
 
             <div className="flex items-center justify-between border-b border-gray-200 dark:border-[#3d301c] pb-3.5">

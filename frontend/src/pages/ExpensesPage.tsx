@@ -347,25 +347,25 @@ export default function ExpensesPage() {
 
       {/* Stats Cards - 2x2 Grid on Mobile */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6">
-        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1 truncate">
             {dateFilter === 'month' ? 'Total this month' : 'Total all time'}
           </p>
           <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-[#eab308] truncate">{formatCurrency(stats.totalAmount)}</p>
         </div>
 
-        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1 truncate">Unpaid</p>
           <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-red-400 truncate">{formatCurrency(stats.unpaidAmount)}</p>
           <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">{stats.unpaidCount} entries</p>
         </div>
 
-        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1 truncate">Largest category</p>
           <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white truncate">{stats.largestCategory || '-'}</p>
         </div>
 
-        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1 truncate">Expense ratio</p>
           <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white truncate">38%</p>
           <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">of revenue</p>
@@ -374,7 +374,7 @@ export default function ExpensesPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Chart Section */}
-        <div className="bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-6">
+        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-6">
           <div className="flex items-center gap-2 mb-4">
             <PieChartIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">By category</h2>
@@ -423,7 +423,7 @@ export default function ExpensesPage() {
         </div>
 
         {/* Expenses List */}
-        <div className="lg:col-span-2 bg-white dark:bg-[#14110d] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b]">
+        <div className="lg:col-span-2 bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b]">
           {/* Search and Filters */}
           <div className="p-4 border-b border-gray-200 dark:border-[#332a1b]">
             <div className="flex flex-col gap-3">
@@ -516,7 +516,7 @@ export default function ExpensesPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white dark:bg-[#14110d] divide-y divide-gray-200 dark:divide-[#332a1b] text-xs sm:text-sm">
+              <tbody className="bg-white dark:bg-[#060504] divide-y divide-gray-200 dark:divide-[#332a1b] text-xs sm:text-sm">
                 {isLoading && expenses.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
@@ -663,7 +663,7 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-2xl shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-md w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-[#060504] rounded-2xl shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-md w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-gray-200 dark:border-[#332a1b] flex items-center justify-between">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Record Expense</h2>
           <button
@@ -687,7 +687,7 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
               required
             >
               {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat} className="text-gray-900 dark:text-white bg-white dark:bg-[#14110d]">
+                <option key={cat} value={cat} className="text-gray-900 dark:text-white bg-white dark:bg-[#060504]">
                   {cat}
                 </option>
               ))}
@@ -763,9 +763,9 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
               onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
               className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
             >
-              <option value="PENDING" className="text-gray-900 dark:text-white bg-white dark:bg-[#14110d]">Pending</option>
-              <option value="APPROVED" className="text-gray-900 dark:text-white bg-white dark:bg-[#14110d]">Paid</option>
-              <option value="REJECTED" className="text-gray-900 dark:text-white bg-white dark:bg-[#14110d]">Rejected</option>
+              <option value="PENDING" className="text-gray-900 dark:text-white bg-white dark:bg-[#060504]">Pending</option>
+              <option value="APPROVED" className="text-gray-900 dark:text-white bg-white dark:bg-[#060504]">Paid</option>
+              <option value="REJECTED" className="text-gray-900 dark:text-white bg-white dark:bg-[#060504]">Rejected</option>
             </select>
           </div>
 

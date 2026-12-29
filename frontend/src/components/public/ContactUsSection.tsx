@@ -276,7 +276,7 @@ export default function ContactUsSection() {
             </div>
 
             {/* Map footer strip with quick direction link */}
-            <div className="p-4 bg-base-200 dark:bg-[#14110d] border-t border-base-300 dark:border-[#3d301c] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div className="p-4 bg-base-200 dark:bg-[#060504] border-t border-base-300 dark:border-[#3d301c] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2">
                 <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="font-semibold text-base-content">

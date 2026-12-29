@@ -20,8 +20,8 @@ export function OrderReceiptQuickModal({ order, onClose }: OrderReceiptQuickModa
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="print-slip bg-white dark:bg-[#14110d] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        <div className="p-4 bg-gray-900 dark:bg-[#0b0a08] text-white flex items-center justify-between">
+      <div className="print-slip bg-white dark:bg-[#060504] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="p-4 bg-gray-900 dark:bg-[#060504] text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FileText className="w-5 h-5 text-[#eab308]" />
             <div>
@@ -153,7 +153,7 @@ export function QuickPurchaseRequisitionModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white dark:bg-[#060504] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div className="p-4 bg-amber-600 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Package className="w-5 h-5 text-amber-200" />

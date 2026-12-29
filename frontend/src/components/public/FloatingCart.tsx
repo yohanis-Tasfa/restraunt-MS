@@ -83,7 +83,7 @@ export default function FloatingCart({
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
 
-          <div className="relative w-full md:w-96 h-full md:h-auto md:max-h-[90vh] bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border-l border-gray-200 dark:border-[#3d301c] md:rounded-tl-2xl md:rounded-bl-2xl shadow-2xl flex flex-col">
+          <div className="relative w-full md:w-96 h-full md:h-auto md:max-h-[90vh] bg-white dark:bg-[#060504] text-gray-900 dark:text-white border-l border-gray-200 dark:border-[#3d301c] md:rounded-tl-2xl md:rounded-bl-2xl shadow-2xl flex flex-col">
             <div className="p-4 border-b border-gray-200 dark:border-[#3d301c] flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white">
@@ -121,7 +121,7 @@ export default function FloatingCart({
                         className="w-16 h-16 rounded-lg object-cover"
                       />
                     ) : (
-                      <div className="w-16 h-16 rounded-lg bg-gray-100 dark:bg-[#14110d] flex items-center justify-center">
+                      <div className="w-16 h-16 rounded-lg bg-gray-100 dark:bg-[#060504] flex items-center justify-center">
                         <Utensils className="w-6 h-6 text-amber-600/60 dark:text-[#eab308]/60" />
                       </div>
                     )}
@@ -147,7 +147,7 @@ export default function FloatingCart({
                       )}
 
                       <div className="flex items-center justify-between mt-2">
-                        <div className="flex items-center gap-1 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#3d301c] rounded-lg p-1">
+                        <div className="flex items-center gap-1 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#3d301c] rounded-lg p-1">
                           <button
                             onClick={() =>
                               onUpdateQuantity(item.id, item.quantity - 1)

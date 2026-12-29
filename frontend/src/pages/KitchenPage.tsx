@@ -328,9 +328,9 @@ export default function KitchenPage() {
   };
 
   return (
-    <div className="min-h-screen md:h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-gray-100/90 dark:bg-[#0b0a08] text-gray-900 dark:text-gray-100 font-sans select-none">
+    <div className="min-h-screen md:h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-gray-100/90 dark:bg-[#060504] text-gray-900 dark:text-gray-100 font-sans select-none">
       {/* Top Header / Kitchen Control Bar */}
-      <header className="bg-white dark:bg-[#14110d] border-b border-gray-200 dark:border-[#332a1b] px-2.5 sm:px-6 py-2 sm:py-3 shadow-xs shrink-0 w-full max-w-full overflow-x-hidden">
+      <header className="bg-white dark:bg-[#060504] border-b border-gray-200 dark:border-[#332a1b] px-2.5 sm:px-6 py-2 sm:py-3 shadow-xs shrink-0 w-full max-w-full overflow-x-hidden">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 sm:gap-3.5 w-full">
           {/* Row 1: Identity & Live Orders Badge */}
           <div className="flex items-center justify-between md:justify-start gap-2 w-full md:w-auto">
@@ -462,7 +462,7 @@ export default function KitchenPage() {
           </div>
         ) : activeOrders.length === 0 ? (
           <div className="flex items-center justify-center h-full">
-            <div className="text-center bg-white dark:bg-[#14110d] p-12 rounded-2xl border border-gray-200 dark:border-[#332a1b] shadow-sm max-w-md">
+            <div className="text-center bg-white dark:bg-[#060504] p-12 rounded-2xl border border-gray-200 dark:border-[#332a1b] shadow-sm max-w-md">
               <div className="w-20 h-20 rounded-full bg-emerald-50 dark:bg-[#1c1812] border border-emerald-200 dark:border-[#332a1b] flex items-center justify-center mx-auto mb-4">
                 <Sparkles className="w-10 h-10 text-amber-600 dark:text-[#eab308]" />
               </div>
@@ -480,7 +480,7 @@ export default function KitchenPage() {
               return (
                 <div
                   key={status}
-                  className="flex flex-col h-[480px] sm:h-[520px] md:h-full min-h-0 bg-white dark:bg-[#14110d] rounded-xl shadow-xs border border-gray-200 dark:border-[#332a1b] overflow-hidden shrink-0 md:shrink"
+                  className="flex flex-col h-[480px] sm:h-[520px] md:h-full min-h-0 bg-white dark:bg-[#060504] rounded-xl shadow-xs border border-gray-200 dark:border-[#332a1b] overflow-hidden shrink-0 md:shrink"
                 >
                   {/* Column Header */}
                   <div className={`${STATUS_HEADER_COLORS[status as keyof typeof STATUS_HEADER_COLORS]} px-4 py-3 shrink-0`}>
@@ -495,7 +495,7 @@ export default function KitchenPage() {
                   </div>
 
                   {/* Cards Scrollable Column */}
-                  <div className="flex-1 overflow-y-auto p-3 space-y-3 min-h-0 bg-gray-50/60 dark:bg-[#0b0a08]/60 divide-y divide-gray-100 dark:divide-[#332a1b]">
+                  <div className="flex-1 overflow-y-auto p-3 space-y-3 min-h-0 bg-gray-50/60 dark:bg-[#060504]/60 divide-y divide-gray-100 dark:divide-[#332a1b]">
                     {columnOrders.length === 0 ? (
                       <div className="flex flex-col items-center justify-center h-full min-h-[140px] text-gray-400 dark:text-gray-500 text-xs font-semibold gap-1">
                         <CheckCircle2 className="w-8 h-8 text-gray-300 dark:text-gray-600" />
@@ -521,7 +521,7 @@ export default function KitchenPage() {
                         return (
                           <Card
                             key={order.id}
-                            className={`bg-white dark:bg-[#14110d] border-2 rounded-xl p-3.5 shadow-sm transition-all hover:shadow-md ${
+                            className={`bg-white dark:bg-[#060504] border-2 rounded-xl p-3.5 shadow-sm transition-all hover:shadow-md ${
                               urgency.borderClass
                             }`}
                           >

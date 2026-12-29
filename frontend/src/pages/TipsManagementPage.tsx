@@ -469,7 +469,7 @@ export default function TipsManagementPage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             selectedStatus === 'ALL'
               ? 'bg-emerald-50/80 dark:bg-[#1c1812] border-emerald-300 dark:border-emerald-700 ring-2 ring-emerald-500/30'
-              : 'bg-white dark:bg-[#14110d] border-gray-200/80 dark:border-[#332a1b] hover:border-emerald-300/80 hover:bg-emerald-50/20'
+              : 'bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] hover:border-emerald-300/80 hover:bg-emerald-50/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -490,7 +490,7 @@ export default function TipsManagementPage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             selectedStatus === 'PENDING'
               ? 'bg-amber-50/80 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 ring-2 ring-amber-500/30'
-              : 'bg-white dark:bg-[#14110d] border-gray-200/80 dark:border-[#332a1b] hover:border-amber-300/80 hover:bg-amber-50/20'
+              : 'bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] hover:border-amber-300/80 hover:bg-amber-50/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -511,7 +511,7 @@ export default function TipsManagementPage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             selectedStatus === 'PAID'
               ? 'bg-emerald-50/80 dark:bg-[#1c1812] border-emerald-300 dark:border-emerald-700 ring-2 ring-emerald-500/30'
-              : 'bg-white dark:bg-[#14110d] border-gray-200/80 dark:border-[#332a1b] hover:border-emerald-300/80 hover:bg-emerald-50/20'
+              : 'bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] hover:border-emerald-300/80 hover:bg-emerald-50/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -527,7 +527,7 @@ export default function TipsManagementPage() {
         </div>
 
         {/* Waitstaff Pool */}
-        <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border bg-white dark:bg-[#14110d] border-gray-200/80 dark:border-[#332a1b] shadow-xs text-left">
+        <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] shadow-xs text-left">
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 truncate block">Active Waiters</span>
           </div>
@@ -541,9 +541,9 @@ export default function TipsManagementPage() {
       </div>
 
       {/* Tips Master Table */}
-      <div className="bg-white dark:bg-[#14110d] rounded-xl border border-gray-200 dark:border-[#332a1b] shadow-2xs overflow-hidden">
+      <div className="bg-white dark:bg-[#060504] rounded-xl border border-gray-200 dark:border-[#332a1b] shadow-2xs overflow-hidden">
         {/* Compact Table Header Toolbar with Search & Side-by-Side Filters */}
-        <div className="p-3 sm:p-4 border-b border-gray-200 dark:border-[#332a1b] flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#14110d]">
+        <div className="p-3 sm:p-4 border-b border-gray-200 dark:border-[#332a1b] flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#060504]">
           {/* Left: Search input and compact dropdown filters side-by-side */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 flex-1 min-w-[280px]">
             {/* Search Input */}
@@ -656,7 +656,7 @@ export default function TipsManagementPage() {
                 <th className="py-3 px-4 hidden md:table-cell text-right">Date & Time</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-[#332a1b] text-xs sm:text-sm bg-white dark:bg-[#14110d]">
+            <tbody className="divide-y divide-gray-100 dark:divide-[#332a1b] text-xs sm:text-sm bg-white dark:bg-[#060504]">
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">

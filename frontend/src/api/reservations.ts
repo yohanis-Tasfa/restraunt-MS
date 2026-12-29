@@ -22,6 +22,9 @@ export interface Reservation {
   confirmationCode?: string;
   source?: 'STAFF' | 'ONLINE' | string;
   customerId: string;
+  guestName?: string | null;
+  guestPhone?: string | null;
+  guestEmail?: string | null;
   customer: {
     id: string;
     firstName: string;
@@ -63,6 +66,9 @@ export interface Reservation {
 
 export interface CreateReservationData {
   customerId: string;
+  guestName?: string;
+  guestPhone?: string;
+  guestEmail?: string;
   branchId: string;
   tableId?: string; // Deprecated: for backward compatibility
   tableIds?: string[]; // New: support multiple tables
@@ -73,6 +79,25 @@ export interface CreateReservationData {
   depositStatus?: ReservationDepositStatus;
   depositMethod?: string;
   depositTxRef?: string;
+}
+
+export function getReservationGuestName(
+  reservation: Pick<Reservation, 'guestName' | 'customer'>
+): string {
+  if (reservation.guestName?.trim()) return reservation.guestName.trim();
+  return `${reservation.customer?.firstName || ''} ${reservation.customer?.lastName || ''}`.trim();
+}
+
+export function getReservationGuestPhone(
+  reservation: Pick<Reservation, 'guestPhone' | 'customer'>
+): string {
+  return reservation.guestPhone?.trim() || reservation.customer?.phone || '';
+}
+
+export function getReservationGuestEmail(
+  reservation: Pick<Reservation, 'guestEmail' | 'customer'>
+): string {
+  return reservation.guestEmail?.trim() || reservation.customer?.email || '';
 }
 
 export const reservationsApi = {

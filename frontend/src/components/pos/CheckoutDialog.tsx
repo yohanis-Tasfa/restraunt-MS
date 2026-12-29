@@ -354,7 +354,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
           open={open && !showKotPrintModal && !showReceiptPrintModal}
           onOpenChange={handleClose}
         >
-          <DialogContent className="sm:max-w-md bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+          <DialogContent className="sm:max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
             <div className="text-center py-6">
               <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-[#1c1812] flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
@@ -492,7 +492,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                 <SelectTrigger className="dark:bg-[#1c1812] dark:border-[#332a1b] dark:text-gray-100">
                   <SelectValue placeholder="Select a table" />
                 </SelectTrigger>
-                <SelectContent className="dark:bg-[#14110d] dark:border-[#332a1b]">
+                <SelectContent className="dark:bg-[#060504] dark:border-[#332a1b]">
                   {visibleTables.map((table: any) => {
                     const isMine = table.assignedWaiterId === user?.id;
                     return (
@@ -522,7 +522,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Full name"
-                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#14110d] text-gray-900 dark:text-white"
+                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white"
                   />
                 </div>
                 <div>
@@ -534,7 +534,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="09..."
-                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#14110d] text-gray-900 dark:text-white"
+                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white"
                   />
                 </div>
               </div>
@@ -549,7 +549,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                       value={deliveryAddress}
                       onChange={(e) => setDeliveryAddress(e.target.value)}
                       placeholder="Sub-city, street, house/building..."
-                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#14110d] text-gray-900 dark:text-white"
+                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white"
                     />
                   </div>
                   <div>
@@ -562,7 +562,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                       step="1"
                       value={deliveryFeeInput}
                       onChange={(e) => setDeliveryFeeInput(e.target.value)}
-                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#14110d] text-gray-900 dark:text-white"
+                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white"
                     />
                   </div>
                 </div>
@@ -577,7 +577,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     value={pickupTime}
                     onChange={(e) => setPickupTime(e.target.value)}
                     placeholder="e.g., 20 mins or 6:30 PM"
-                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#14110d] text-gray-900 dark:text-white"
+                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white"
                   />
                 </div>
               )}
@@ -701,7 +701,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     value={cashReceivedInput}
                     onChange={(e) => setCashReceivedInput(e.target.value)}
                     placeholder={`Enter cash received (min ${total.toFixed(2)})`}
-                    className="w-full px-3 py-2 text-sm font-bold rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#14110d] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full px-3 py-2 text-sm font-bold rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
 
                   <div className="flex flex-wrap gap-1.5">
@@ -720,7 +720,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                           key={preset}
                           type="button"
                           onClick={() => setCashReceivedInput(String(preset))}
-                          className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] hover:border-amber-500 dark:hover:border-[#eab308] text-gray-700 dark:text-gray-300 cursor-pointer"
+                          className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] hover:border-amber-500 dark:hover:border-[#eab308] text-gray-700 dark:text-gray-300 cursor-pointer"
                         >
                           {preset} ብር
                         </button>
@@ -773,7 +773,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                         </button>
                       </div>
                     ) : (
-                      <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 dark:border-[#473822] bg-white/70 dark:bg-[#14110d]/70 rounded-lg cursor-pointer hover:border-amber-500 dark:hover:border-[#eab308] transition-colors">
+                      <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 dark:border-[#473822] bg-white/70 dark:bg-[#060504]/70 rounded-lg cursor-pointer hover:border-amber-500 dark:hover:border-[#eab308] transition-colors">
                         <Camera className="w-6 h-6 text-amber-600 dark:text-[#eab308] mb-1" />
                         <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
                           Click to upload transfer / payment screenshot
@@ -799,7 +799,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                       value={transactionRef}
                       onChange={(e) => setTransactionRef(e.target.value)}
                       placeholder={isDigitalTransfer ? 'e.g., Telebirr / CBE ref number...' : 'e.g., POS terminal auth code...'}
-                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#14110d] text-gray-900 dark:text-white"
+                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white"
                     />
                   </div>
                 </div>

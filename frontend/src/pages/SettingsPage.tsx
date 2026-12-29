@@ -186,7 +186,7 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#0b0a08] text-gray-900 dark:text-gray-100 min-h-screen space-y-6">
+    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#060504] text-gray-900 dark:text-gray-100 min-h-screen space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -234,7 +234,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 bg-white dark:bg-[#14110d] p-1.5 rounded-xl border border-gray-200 dark:border-[#332a1b]">
+      <div className="flex flex-wrap gap-2 bg-white dark:bg-[#060504] p-1.5 rounded-xl border border-gray-200 dark:border-[#332a1b]">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -256,11 +256,11 @@ export default function SettingsPage() {
       </div>
 
       {isLoading ? (
-        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center text-gray-500">
+        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center text-gray-500">
           Loading configuration...
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-6 space-y-6">
+        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-6 space-y-6">
           {activeTab === 'restaurant' && (
             <div className="space-y-6">
               <div>

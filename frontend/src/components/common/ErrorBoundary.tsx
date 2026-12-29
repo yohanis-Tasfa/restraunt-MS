@@ -43,7 +43,7 @@ export default class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div className="min-h-screen bg-[#0a0907] text-white flex items-center justify-center p-4 selection:bg-[#eab308] selection:text-black">
-          <div className="max-w-md w-full bg-[#14110d] border border-[#3d301c] rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-4">
+          <div className="max-w-md w-full bg-[#060504] border border-[#3d301c] rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-4">
             <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(245,158,11,0.2)]">
               <AlertTriangle className="w-8 h-8" />
             </div>

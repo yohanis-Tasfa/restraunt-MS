@@ -13,10 +13,7 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-base-200 text-base-content border-t border-base-300 dark:bg-[#14110d] dark:text-white dark:border-[#332a1b] relative overflow-hidden">
-      {/* Subtle Ambient Gold Glow */}
-      <div className="hidden dark:block absolute top-0 left-1/2 -translate-x-1/2 w-full h-24 bg-[#eab308]/10 blur-[100px] pointer-events-none" />
-
+    <footer className="bg-base-200 text-base-content border-t border-base-300 dark:bg-[#060504] dark:text-white dark:border-[#332a1b] relative overflow-hidden">
       <div className="w-full px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 pt-7 sm:pt-9 pb-6 sm:pb-7 relative z-10">
         {/* Main 4-Column Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8 pb-6 border-b border-base-300 dark:border-[#332a1b]">

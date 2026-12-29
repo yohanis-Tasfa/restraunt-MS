@@ -75,7 +75,7 @@ export default function BillGenerator({ billRequest, open, onOpenChange }: BillG
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">Generate Bill</DialogTitle>
           <DialogDescription className="text-gray-500 dark:text-gray-400">

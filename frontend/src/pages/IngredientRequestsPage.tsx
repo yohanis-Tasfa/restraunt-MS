@@ -318,7 +318,7 @@ export default function IngredientRequestsPage() {
       </div>
 
       {/* Main Table */}
-      <div className="bg-white dark:bg-[#14110d] rounded-xl border border-gray-200 dark:border-[#332a1b] shadow-xs overflow-hidden">
+      <div className="bg-white dark:bg-[#060504] rounded-xl border border-gray-200 dark:border-[#332a1b] shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="text-center py-16 text-gray-400 dark:text-gray-500 font-medium">Loading requests...</div>
         ) : filteredRequests.length === 0 ? (
@@ -357,7 +357,7 @@ export default function IngredientRequestsPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-[#332a1b] bg-white dark:bg-[#14110d]">
+              <tbody className="divide-y divide-gray-100 dark:divide-[#332a1b] bg-white dark:bg-[#060504]">
                 {filteredRequests.map((req) => {
                   const itemInStore = inventoryItems.find((i: any) => i.id === req.inventoryId);
                   const availableStock = itemInStore ? itemInStore.quantity : null;
@@ -520,7 +520,7 @@ export default function IngredientRequestsPage() {
 
       {/* "+ Request Ingredients" Modal */}
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <DialogContent className="max-w-lg bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white">
+        <DialogContent className="max-w-lg bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
               <PackagePlus className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -660,7 +660,7 @@ export default function IngredientRequestsPage() {
 
       {/* Reject Reason Modal */}
       <Dialog open={!!rejectingRequest} onOpenChange={(open) => !open && setRejectingRequest(null)}>
-        <DialogContent className="max-w-md bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white">
+        <DialogContent className="max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-gray-900 dark:text-white">
               Reject Ingredient Request

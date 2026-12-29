@@ -16,6 +16,9 @@ const ALLOWED_DEPOSIT_METHODS = ['TELEBIRR', 'CBE_BIRR', 'BANK_TRANSFER', 'CARD'
 
 interface CreateReservationData {
   customerId: string;
+  guestName?: string;
+  guestPhone?: string;
+  guestEmail?: string;
   branchId: string;
   tableId?: string; // Deprecated: for backward compatibility
   tableIds?: string[]; // New: support multiple tables
@@ -439,6 +442,11 @@ export class ReservationService {
         confirmationCode,
         source: 'STAFF',
         customerId: data.customerId,
+        guestName:
+          data.guestName?.trim() ||
+          `${customer.firstName} ${customer.lastName}`.trim(),
+        guestPhone: data.guestPhone?.trim() || customer.phone || null,
+        guestEmail: data.guestEmail?.trim() || customer.email || null,
         branchId: data.branchId,
         tableId: tableIds[0] || null, // Keep first table for backward compatibility
         reservationDate: resDate,
@@ -1014,6 +1022,9 @@ export class ReservationService {
           confirmationCode,
           source: 'ONLINE',
           customerId: customer.id,
+          guestName: data.customerName.trim(),
+          guestPhone: cleanPhone,
+          guestEmail: cleanEmail || null,
           branchId: branch.id,
           reservationDate: resDate,
           graceExpiresAt,
@@ -1091,24 +1102,26 @@ export class ReservationService {
       throw new ApiError(400, 'Reservation deposit has already been verified');
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
-      const existingTableIds = reservation.reservationTables.map((rt) => rt.tableId);
-      if (existingTableIds.length === 0 && reservation.tableId) {
-        existingTableIds.push(reservation.tableId);
-      }
+    const existingTableIds = reservation.reservationTables.map((rt) => rt.tableId);
+    if (existingTableIds.length === 0 && reservation.tableId) {
+      existingTableIds.push(reservation.tableId);
+    }
 
+    const cleanTableIds = Array.isArray(tableIds) ? tableIds.filter(Boolean) : [];
+    if (approved && cleanTableIds.length > 0) {
+      const validTables = await prisma.table.findMany({
+        where: { id: { in: cleanTableIds }, branchId: reservation.branchId },
+      });
+      if (validTables.length !== cleanTableIds.length) {
+        throw new ApiError(400, 'One or more selected tables are invalid for this branch');
+      }
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
       if (approved) {
-        const cleanTableIds = Array.isArray(tableIds) ? tableIds.filter(Boolean) : [];
         let targetTableIds = existingTableIds;
 
         if (cleanTableIds.length > 0) {
-          const validTables = await tx.table.findMany({
-            where: { id: { in: cleanTableIds }, branchId: reservation.branchId },
-          });
-          if (validTables.length !== cleanTableIds.length) {
-            throw new ApiError(400, 'One or more selected tables are invalid for this branch');
-          }
-
           await tx.reservationTable.deleteMany({ where: { reservationId: id } });
           await tx.reservationTable.createMany({
             data: cleanTableIds.map((tableId) => ({ reservationId: id, tableId })),
@@ -1227,7 +1240,7 @@ export class ReservationService {
       where: { confirmationCode: cleanCode },
       include: {
         customer: {
-          select: { firstName: true, lastName: true, phone: true },
+          select: { firstName: true, lastName: true, phone: true, email: true },
         },
         branch: {
           select: { name: true, address: true, phone: true },
@@ -1256,7 +1269,14 @@ export class ReservationService {
       depositTxRef: reservation.depositTxRef,
       depositVerifiedAt: reservation.depositVerifiedAt,
       appliedOrderId: reservation.appliedOrderId,
-      customerName: `${reservation.customer.firstName} ${reservation.customer.lastName}`.trim(),
+      guestName: reservation.guestName || null,
+      guestPhone: reservation.guestPhone || null,
+      guestEmail: reservation.guestEmail || null,
+      customerName:
+        reservation.guestName?.trim() ||
+        `${reservation.customer.firstName} ${reservation.customer.lastName}`.trim(),
+      customerPhone: reservation.guestPhone || reservation.customer.phone || null,
+      customerEmail: reservation.guestEmail || reservation.customer.email || null,
       branch: reservation.branch,
       tableNumber: reservation.table?.number || null,
     };

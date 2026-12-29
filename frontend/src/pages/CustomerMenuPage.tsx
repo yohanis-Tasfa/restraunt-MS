@@ -395,7 +395,7 @@ export default function CustomerMenuPage() {
   if (sessionError && !showGuestModal && !session) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-base-100 text-base-content dark:bg-[#0a0907] dark:text-white p-4">
-        <div className="p-8 max-w-md w-full text-center bg-white dark:bg-[#14110d] border border-red-200 dark:border-red-500/40 rounded-3xl shadow-2xl space-y-4">
+        <div className="p-8 max-w-md w-full text-center bg-white dark:bg-[#060504] border border-red-200 dark:border-red-500/40 rounded-3xl shadow-2xl space-y-4">
           <AlertCircle className="w-16 h-16 text-red-500 dark:text-red-400 mx-auto" />
           <h2 className="text-2xl font-bold font-serif text-gray-900 dark:text-white">
             Unable to Load Table
@@ -427,7 +427,7 @@ export default function CustomerMenuPage() {
   if (showGuestModal && !session && !isLoadingSession) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-base-100 text-base-content dark:bg-[#0a0907] dark:text-white p-4">
-        <div className="p-8 max-w-md w-full text-center bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#3d301c] rounded-3xl shadow-2xl space-y-6">
+        <div className="p-8 max-w-md w-full text-center bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#3d301c] rounded-3xl shadow-2xl space-y-6">
           <div className="w-16 h-16 bg-amber-50 dark:bg-[#eab308]/15 border border-amber-200 dark:border-[#eab308]/40 rounded-2xl flex items-center justify-center mx-auto text-amber-700 dark:text-[#eab308] dark:shadow-[0_0_20px_rgba(234,179,8,0.3)]">
             <Users className="w-8 h-8" />
           </div>
@@ -488,7 +488,7 @@ export default function CustomerMenuPage() {
   return (
     <div className="min-h-screen bg-base-100 text-base-content dark:bg-[#0a0907] dark:text-white pb-24 selection:bg-[#eab308] selection:text-black">
       {/* Sticky Table Header */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#14110d]/95 backdrop-blur-xl border-b border-gray-200 dark:border-[#332a1b] shadow-sm dark:shadow-lg">
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#060504]/95 backdrop-blur-xl border-b border-gray-200 dark:border-[#332a1b] shadow-sm dark:shadow-lg">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
@@ -618,7 +618,7 @@ export default function CustomerMenuPage() {
             <p className="text-sm">Loading delicious food...</p>
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="text-center py-16 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#3d301c] rounded-3xl p-8 max-w-md mx-auto">
+          <div className="text-center py-16 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#3d301c] rounded-3xl p-8 max-w-md mx-auto">
             <Utensils className="w-10 h-10 mb-2 mx-auto text-amber-700/60 dark:text-[#eab308]/60" />
             <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
               No dishes found
@@ -633,7 +633,7 @@ export default function CustomerMenuPage() {
               <div
                 key={item.id}
                 onClick={() => handleOpenItemModal(item)}
-                className="group bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#3d301c] hover:border-amber-500/70 dark:hover:border-[#eab308]/70 rounded-xl sm:rounded-2xl overflow-hidden shadow-sm sm:shadow-md dark:shadow-lg transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col active:scale-[0.98]"
+                className="group bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#3d301c] hover:border-amber-500/70 dark:hover:border-[#eab308]/70 rounded-xl sm:rounded-2xl overflow-hidden shadow-sm sm:shadow-md dark:shadow-lg transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col active:scale-[0.98]"
               >
                 <div className="relative aspect-[4/3] sm:h-36 md:h-40 overflow-hidden bg-gray-100 dark:bg-black/40">
                   {item.image ? (
@@ -716,7 +716,7 @@ export default function CustomerMenuPage() {
         )}
 
         {/* Restaurant Heritage & Story Section link */}
-        <div className="mt-14 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-50 via-white to-amber-100/60 dark:from-[#14110d] dark:via-[#1c1812] dark:to-[#100d09] border border-amber-200 dark:border-[#3d301c] text-center space-y-3 shadow-lg dark:shadow-2xl">
+        <div className="mt-14 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-50 via-white to-amber-100/60 dark:from-[#060504] dark:via-[#1c1812] dark:to-[#100d09] border border-amber-200 dark:border-[#3d301c] text-center space-y-3 shadow-lg dark:shadow-2xl">
           <p className="text-[11px] uppercase tracking-widest font-extrabold text-amber-700 dark:text-[#eab308]">
             Authentic Ethiopian Fine Dining
           </p>
@@ -757,7 +757,7 @@ export default function CustomerMenuPage() {
 
       {/* Cart Drawer */}
       <Dialog open={isCartOpen} onOpenChange={setIsCartOpen}>
-        <DialogContent className="sm:max-w-md max-h-[85vh] p-0 bg-white text-gray-900 border border-gray-200 dark:bg-[#14110d] dark:text-white dark:border-[#3d301c] overflow-hidden flex flex-col">
+        <DialogContent className="sm:max-w-md max-h-[85vh] p-0 bg-white text-gray-900 border border-gray-200 dark:bg-[#060504] dark:text-white dark:border-[#3d301c] overflow-hidden flex flex-col">
           <DialogHeader className="p-4 border-b border-gray-200 dark:border-[#332a1b]">
             <DialogTitle className="flex items-center justify-between text-lg font-bold text-gray-900 dark:text-white">
               <span className="flex items-center gap-2">
@@ -816,7 +816,7 @@ export default function CustomerMenuPage() {
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button
                         onClick={() => updateQuantity(ci.id, -1)}
-                        className="w-7 h-7 rounded-lg bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#3d301c] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
+                        className="w-7 h-7 rounded-lg bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#3d301c] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
@@ -825,7 +825,7 @@ export default function CustomerMenuPage() {
                       </span>
                       <button
                         onClick={() => updateQuantity(ci.id, 1)}
-                        className="w-7 h-7 rounded-lg bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#3d301c] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
+                        className="w-7 h-7 rounded-lg bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#3d301c] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -870,7 +870,7 @@ export default function CustomerMenuPage() {
 
       {/* Call Waiter Modal */}
       <Dialog open={isCallWaiterOpen} onOpenChange={setIsCallWaiterOpen}>
-        <DialogContent className="sm:max-w-md bg-white text-gray-900 border border-gray-200 dark:bg-[#14110d] dark:text-white dark:border-[#3d301c]">
+        <DialogContent className="sm:max-w-md bg-white text-gray-900 border border-gray-200 dark:bg-[#060504] dark:text-white dark:border-[#3d301c]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
               <Bell className="w-5 h-5 text-amber-700 dark:text-[#eab308]" />

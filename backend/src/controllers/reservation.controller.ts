@@ -38,6 +38,9 @@ export const getById = asyncHandler(async (req: Request, res: Response) => {
 export const create = asyncHandler(async (req: Request, res: Response) => {
   const {
     customerId,
+    guestName,
+    guestPhone,
+    guestEmail,
     branchId,
     tableId,
     tableIds,
@@ -56,6 +59,9 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
 
   const reservation = await reservationService.create({
     customerId,
+    guestName: guestName ? String(guestName).trim() : undefined,
+    guestPhone: guestPhone ? String(guestPhone).trim() : undefined,
+    guestEmail: guestEmail ? String(guestEmail).trim() : undefined,
     branchId,
     tableId, // Keep for backward compatibility
     tableIds, // New: array of table IDs

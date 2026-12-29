@@ -558,35 +558,35 @@ export default function OrdersPage() {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 mb-6">
-        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#14110d]">
+        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#060504]">
           <div>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Total Orders</p>
             <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mt-1">{stats.total}</p>
           </div>
         </Card>
 
-        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#14110d]">
+        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#060504]">
           <div>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Pending</p>
             <p className="text-xl sm:text-2xl font-bold text-yellow-600 dark:text-yellow-400 mt-1">{stats.pending}</p>
           </div>
         </Card>
 
-        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#14110d]">
+        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#060504]">
           <div>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Unpaid</p>
             <p className="text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400 mt-1">{stats.unpaid}</p>
           </div>
         </Card>
 
-        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#14110d]">
+        <Card className="p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#060504]">
           <div>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Completed</p>
             <p className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{stats.completed}</p>
           </div>
         </Card>
 
-        <Card className="col-span-2 sm:col-span-1 p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#14110d]">
+        <Card className="col-span-2 sm:col-span-1 p-3 sm:p-4 border-gray-200 dark:border-[#332a1b] dark:bg-[#060504]">
           <div>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Revenue</p>
             <p className="text-xl sm:text-2xl font-bold text-amber-600 dark:text-[#eab308] mt-1">
@@ -608,7 +608,7 @@ export default function OrdersPage() {
               <SelectTrigger className="w-full h-10 text-xs font-semibold bg-white dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-gray-100 shadow-xs">
                 <SelectValue placeholder="Filter orders..." />
               </SelectTrigger>
-              <SelectContent className="bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b]">
+              <SelectContent className="bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
                 <SelectItem value="all" className="text-xs font-medium">
                   All Orders ({stats.total})
                 </SelectItem>
@@ -820,7 +820,7 @@ export default function OrdersPage() {
             placeholder="Search order id, customer, table..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 h-11 bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b] dark:text-white dark:placeholder-gray-500"
+            className="pl-10 h-11 bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b] dark:text-white dark:placeholder-gray-500"
           />
         </div>
       </div>

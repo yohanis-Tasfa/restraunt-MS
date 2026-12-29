@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   Star,
@@ -11,6 +12,7 @@ import {
   ChevronDown,
   Utensils,
   ExternalLink,
+  RefreshCw,
 } from "lucide-react";
 import { menuApi } from "../../api/menu";
 import { Link } from "react-router-dom";
@@ -56,10 +58,6 @@ interface MenuItem {
 const ITEMS_PER_PAGE = 8;
 
 export default function MenuPreviewSection() {
-  const [allItems, setAllItems] = useState<MenuItem[]>([]);
-  const [filteredItems, setFilteredItems] = useState<MenuItem[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
@@ -79,23 +77,46 @@ export default function MenuPreviewSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
 
-  useEffect(() => {
-    fetchMenuItems();
-    fetchCategories();
-  }, []);
+  const {
+    data: rawItems,
+    isLoading,
+    isError: isMenuError,
+    refetch: refetchMenuItems,
+  } = useQuery({
+    queryKey: ["public-menu-items"],
+    queryFn: () => menuApi.getMenuItems({ isAvailable: true }),
+    retry: 4,
+    retryDelay: (attemptIndex) => Math.min(1500 * 2 ** attemptIndex, 8000),
+    staleTime: 60_000,
+  });
 
-  // Filter items based on search and category
-  useEffect(() => {
+  const { data: rawCategories } = useQuery({
+    queryKey: ["public-menu-categories"],
+    queryFn: () => menuApi.getCategories(),
+    retry: 4,
+    retryDelay: (attemptIndex) => Math.min(1500 * 2 ** attemptIndex, 8000),
+    staleTime: 60_000,
+  });
+
+  const allItems: MenuItem[] = useMemo(
+    () => (Array.isArray(rawItems) ? rawItems : []),
+    [rawItems],
+  );
+  const categories = useMemo(
+    () => (Array.isArray(rawCategories) ? rawCategories : []),
+    [rawCategories],
+  );
+
+  // Filter items synchronously during render to avoid transient empty-list flashes
+  const filteredItems = useMemo(() => {
     let filtered = allItems;
 
-    // Filter by category
     if (selectedCategory !== "all") {
       filtered = filtered.filter(
         (item) => item.category?.id === selectedCategory,
       );
     }
 
-    // Filter by search query
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(
@@ -106,30 +127,8 @@ export default function MenuPreviewSection() {
       );
     }
 
-    setFilteredItems(filtered);
+    return filtered;
   }, [allItems, selectedCategory, searchQuery]);
-
-  const fetchCategories = async () => {
-    try {
-      const cats = await menuApi.getCategories();
-      setCategories(Array.isArray(cats) ? cats : []);
-    } catch (error) {
-      console.error("Failed to fetch categories:", error);
-    }
-  };
-
-  const fetchMenuItems = async () => {
-    try {
-      setIsLoading(true);
-      const items = await menuApi.getMenuItems({ isAvailable: true });
-      setAllItems(Array.isArray(items) ? items : []);
-    } catch (error) {
-      console.error("Failed to fetch menu items:", error);
-      setAllItems([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   // Split filteredItems into slides of 8 items (2 rows x 4 columns = 2x4 per slide)
   const slides: MenuItem[][] = [];
@@ -427,6 +426,24 @@ export default function MenuPreviewSection() {
               </div>
             ))}
           </div>
+        ) : isMenuError && allItems.length === 0 ? (
+          <div className="text-center py-10 space-y-3">
+            <Utensils className="w-12 h-12 mx-auto text-amber-600/60 dark:text-[#eab308]/60" />
+            <p className="text-base font-medium text-base-content/80">
+              Unable to load menu items right now.
+            </p>
+            <p className="text-xs text-base-content/55 max-w-md mx-auto">
+              The server or database connection may still be waking up. Please try again.
+            </p>
+            <button
+              type="button"
+              onClick={() => refetchMenuItems()}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold text-xs shadow-sm transition-all cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Retry Loading Menu</span>
+            </button>
+          </div>
         ) : filteredItems.length === 0 ? (
           <div className="text-center py-10">
             <Utensils className="w-12 h-12 mb-3 mx-auto text-base-content/40" />
@@ -446,7 +463,7 @@ export default function MenuPreviewSection() {
                 onClick={() => scroll("left")}
                 disabled={!canScrollLeft}
                 aria-label="Previous slide"
-                className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#14110d]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
+                className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#060504]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -459,7 +476,7 @@ export default function MenuPreviewSection() {
                 onClick={() => scroll("right")}
                 disabled={!canScrollRight}
                 aria-label="Next slide"
-                className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#14110d]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
+                className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#060504]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -499,7 +516,7 @@ export default function MenuPreviewSection() {
                             <Utensils className="w-8 h-8 sm:w-10 sm:h-10" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 dark:from-[#14110d] via-transparent to-transparent opacity-60 pointer-events-none" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 dark:from-[#060504] via-transparent to-transparent opacity-60 pointer-events-none" />
 
                         {/* Category Badge */}
                         {item.category && (

@@ -156,7 +156,7 @@ export default function BillRequestDialog({
   if (isSuccess) {
     return (
       <Dialog open={open} onOpenChange={handleClose}>
-        <DialogContent className="sm:max-w-md bg-white text-gray-900 border border-gray-200 dark:bg-[#14110d] dark:text-white dark:border-[#3d301c]">
+        <DialogContent className="sm:max-w-md bg-white text-gray-900 border border-gray-200 dark:bg-[#060504] dark:text-white dark:border-[#3d301c]">
           <div className="text-center py-6 space-y-4">
             <div className="w-16 h-16 rounded-full bg-amber-50 border border-amber-200 text-amber-700 dark:bg-[#eab308]/20 dark:border-[#eab308]/50 flex items-center justify-center mx-auto dark:text-[#eab308] dark:shadow-[0_0_20px_rgba(234,179,8,0.4)]">
               <CheckCircle className="w-9 h-9" />
@@ -205,7 +205,7 @@ export default function BillRequestDialog({
   // Bill View
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-lg bg-white text-gray-900 border border-gray-200 dark:bg-[#14110d] dark:text-white dark:border-[#3d301c]">
+      <DialogContent className="sm:max-w-lg bg-white text-gray-900 border border-gray-200 dark:bg-[#060504] dark:text-white dark:border-[#3d301c]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
             <Receipt className="w-5 h-5 text-amber-700 dark:text-[#eab308]" />

@@ -41,7 +41,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-2xl shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-[#060504] rounded-2xl shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-gray-200 dark:border-[#332a1b]">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">
             {item ? 'Edit Item' : 'Add New Item'}
@@ -103,14 +103,14 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                 onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
                 className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500"
               >
-                <option value="kg" className="bg-white dark:bg-[#14110d]">Kilogram (kg)</option>
-                <option value="g" className="bg-white dark:bg-[#14110d]">Gram (g)</option>
-                <option value="L" className="bg-white dark:bg-[#14110d]">Liter (L)</option>
-                <option value="ml" className="bg-white dark:bg-[#14110d]">Milliliter (ml)</option>
-                <option value="pcs" className="bg-white dark:bg-[#14110d]">Pieces (pcs)</option>
-                <option value="box" className="bg-white dark:bg-[#14110d]">Box</option>
-                <option value="bag" className="bg-white dark:bg-[#14110d]">Bag</option>
-                <option value="pack" className="bg-white dark:bg-[#14110d]">Pack</option>
+                <option value="kg" className="bg-white dark:bg-[#060504]">Kilogram (kg)</option>
+                <option value="g" className="bg-white dark:bg-[#060504]">Gram (g)</option>
+                <option value="L" className="bg-white dark:bg-[#060504]">Liter (L)</option>
+                <option value="ml" className="bg-white dark:bg-[#060504]">Milliliter (ml)</option>
+                <option value="pcs" className="bg-white dark:bg-[#060504]">Pieces (pcs)</option>
+                <option value="box" className="bg-white dark:bg-[#060504]">Box</option>
+                <option value="bag" className="bg-white dark:bg-[#060504]">Bag</option>
+                <option value="pack" className="bg-white dark:bg-[#060504]">Pack</option>
               </select>
             </div>
 
@@ -302,8 +302,8 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-        <div className="p-6 border-b border-gray-200 dark:border-[#332a1b] sticky top-0 bg-white dark:bg-[#14110d] z-10">
+      <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div className="p-6 border-b border-gray-200 dark:border-[#332a1b] sticky top-0 bg-white dark:bg-[#060504] z-10">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Record Stock Movement</h2>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Item: <span className="font-semibold text-gray-900 dark:text-[#eab308]">{item.name}</span> (Current:{' '}
@@ -473,7 +473,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
             </p>
           </div>
 
-          <div className="flex gap-3 pt-4 sticky bottom-0 bg-white dark:bg-[#14110d] border-t border-gray-200 dark:border-[#332a1b] -mx-6 px-6 pb-6">
+          <div className="flex gap-3 pt-4 sticky bottom-0 bg-white dark:bg-[#060504] border-t border-gray-200 dark:border-[#332a1b] -mx-6 px-6 pb-6">
             <button
               type="button"
               onClick={onClose}

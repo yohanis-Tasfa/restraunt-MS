@@ -366,12 +366,15 @@ export const getReceipt = asyncHandler(async (req: Request, res: Response) => {
       date: order.createdAt,
       table: order.table?.number,
     },
-    customer: order.customer
-      ? {
-          name: `${order.customer.firstName} ${order.customer.lastName}`,
-          phone: order.customer.phone,
-        }
-      : null,
+    customer:
+      order.customerName || order.customer
+        ? {
+            name:
+              order.customerName?.trim() ||
+              `${order.customer?.firstName || ''} ${order.customer?.lastName || ''}`.trim(),
+            phone: order.customerPhone || order.customer?.phone || null,
+          }
+        : null,
     items: order.items.map((item) => ({
       name: item.menuItem.name,
       quantity: item.quantity,

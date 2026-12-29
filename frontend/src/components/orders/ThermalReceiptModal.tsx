@@ -25,7 +25,7 @@ export default function ThermalReceiptModal({
 }: ThermalReceiptModalProps) {
   return (
     <Dialog open={!!orderToPrint} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b] rounded-2xl shadow-2xl">
+      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b] rounded-2xl shadow-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
             <Printer className="w-5 h-5 text-blue-600 dark:text-blue-400" />

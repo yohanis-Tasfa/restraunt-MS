@@ -35,7 +35,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   useGlobalNotifications();
 
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-[#0b0a08] text-gray-900 dark:text-gray-100">
+    <div className="flex h-screen bg-gray-50 dark:bg-[#060504] text-gray-900 dark:text-gray-100">
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -44,7 +44,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top Bar */}
-        <header className="bg-white dark:bg-[#14110d] border-b border-gray-200 dark:border-[#332a1b] h-14 shrink-0">
+        <header className="bg-white dark:bg-[#060504] border-b border-gray-200 dark:border-[#332a1b] h-14 shrink-0">
           <div className="flex items-center justify-between h-full px-4 gap-4">
             {/* Left Section: Toggle & Branch */}
             <div className="flex items-center gap-3">
@@ -148,12 +148,12 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         )}
 
         {/* Main Content */}
-        <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-[#0b0a08] text-gray-900 dark:text-gray-100">
+        <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-[#060504] text-gray-900 dark:text-gray-100">
           {children}
         </main>
 
         {/* Compact Staff Portal Footer */}
-        <footer className="shrink-0 bg-white dark:bg-[#14110d] border-t border-gray-200 dark:border-[#332a1b] px-4 py-1.5 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
+        <footer className="shrink-0 bg-white dark:bg-[#060504] border-t border-gray-200 dark:border-[#332a1b] px-4 py-1.5 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
           <div className="flex items-center gap-2 truncate">
             <span className="font-semibold text-gray-700 dark:text-gray-300">
               Yoni Restaurant POS

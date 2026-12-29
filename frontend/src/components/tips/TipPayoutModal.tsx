@@ -31,7 +31,7 @@ export function TipPayoutModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white dark:bg-[#060504] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div className="p-4 bg-amber-700 dark:bg-[#1c1812] text-white flex items-center justify-between border-b dark:border-[#332a1b]">
           <div className="flex items-center gap-2">
             <Banknote className="w-5 h-5 text-amber-200 dark:text-[#eab308]" />

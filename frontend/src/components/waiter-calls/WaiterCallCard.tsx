@@ -85,8 +85,8 @@ export default function WaiterCallCard({
     <Card
       className={`border transition-all duration-200 shadow-xs hover:shadow-md cursor-pointer rounded-2xl overflow-hidden ${
         isPending
-          ? 'border-rose-200/90 dark:border-rose-900/60 bg-gradient-to-b from-rose-50/20 to-white dark:from-rose-950/20 dark:to-[#14110d]'
-          : 'border-blue-200/80 dark:border-[#332a1b] bg-gradient-to-b from-blue-50/15 to-white dark:from-[#1c1812]/30 dark:to-[#14110d]'
+          ? 'border-rose-200/90 dark:border-rose-900/60 bg-gradient-to-b from-rose-50/20 to-white dark:from-rose-950/20 dark:to-[#060504]'
+          : 'border-blue-200/80 dark:border-[#332a1b] bg-gradient-to-b from-blue-50/15 to-white dark:from-[#1c1812]/30 dark:to-[#060504]'
       }`}
       onClick={() => onViewDetails(call)}
     >
@@ -148,7 +148,7 @@ export default function WaiterCallCard({
                   <span className="font-bold text-rose-900 dark:text-rose-200">
                     Order #{orderNum}
                   </span>
-                  <Badge className="text-[10px] font-bold bg-white dark:bg-[#14110d] text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                  <Badge className="text-[10px] font-bold bg-white dark:bg-[#060504] text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
                     Kitchen: {liveStatus}
                   </Badge>
                 </div>
@@ -201,7 +201,7 @@ export default function WaiterCallCard({
                   {rawPreviewItems.slice(0, 2).map((item: any, idx: number) => (
                     <span
                       key={idx}
-                      className="bg-white dark:bg-[#14110d] text-amber-800 dark:text-amber-300 text-[10px] font-medium px-2 py-0.5 rounded border border-amber-200 dark:border-[#332a1b]"
+                      className="bg-white dark:bg-[#060504] text-amber-800 dark:text-amber-300 text-[10px] font-medium px-2 py-0.5 rounded border border-amber-200 dark:border-[#332a1b]"
                     >
                       {item.quantity}x {item.menuItem?.name || item.name}
                     </span>

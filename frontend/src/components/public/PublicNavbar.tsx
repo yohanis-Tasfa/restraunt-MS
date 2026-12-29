@@ -63,7 +63,7 @@ export default function PublicNavbar({
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-[padding] duration-200 border-b",
         "bg-white/95 border-gray-200 text-slate-900 shadow-sm",
-        "dark:bg-[#14110d]/95 dark:border-[#332a1b] dark:text-white dark:shadow-lg dark:shadow-black/30",
+        "dark:bg-[#060504] dark:border-[#332a1b] dark:text-white dark:shadow-lg dark:shadow-black/30",
         isScrolled ? "py-1.5 backdrop-blur-xl" : "py-2 sm:py-2.5 backdrop-blur-md",
       )}
     >
@@ -151,7 +151,7 @@ export default function PublicNavbar({
 
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#14110d] backdrop-blur-2xl shadow-2xl animate-in slide-in-from-top-2 duration-150">
+        <div className="md:hidden border-t border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#060504] backdrop-blur-2xl shadow-2xl animate-in slide-in-from-top-2 duration-150">
           <div className="px-5 py-5 space-y-2.5">
             {navItems.map((item) => (
               <a

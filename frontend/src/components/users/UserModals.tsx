@@ -74,7 +74,7 @@ export function AddUserModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-[#332a1b]">
+      <div className="bg-white dark:bg-[#060504] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-[#332a1b]">
         <div className="p-5 border-b border-gray-200 dark:border-[#332a1b] flex items-center justify-between">
           <div>
             <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -272,7 +272,7 @@ export function AddUserModal({
                 <select
                   value={formData.bankProvider}
                   onChange={(e) => setFormData({ ...formData, bankProvider: e.target.value })}
-                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#060504] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none focus:ring-2 focus:ring-amber-500"
                 >
                   <option value="Telebirr">Telebirr Mobile Money</option>
                   <option value="Commercial Bank of Ethiopia (CBE)">
@@ -294,7 +294,7 @@ export function AddUserModal({
                   type="text"
                   value={formData.bankAccountNumber}
                   onChange={(e) => setFormData({ ...formData, bankAccountNumber: e.target.value })}
-                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none focus:ring-2 focus:ring-amber-500 font-mono"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#060504] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none focus:ring-2 focus:ring-amber-500 font-mono"
                   placeholder="e.g. 0912345678 or 100012345678"
                 />
               </div>
@@ -327,7 +327,7 @@ export function AddUserModal({
                     type="text"
                     value={formData.employeeCode}
                     onChange={(e) => setFormData({ ...formData, employeeCode: e.target.value })}
-                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-amber-200 dark:border-[#332a1b] rounded-lg outline-none font-mono"
+                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#060504] text-gray-900 dark:text-white border border-amber-200 dark:border-[#332a1b] rounded-lg outline-none font-mono"
                     placeholder="W1"
                   />
                 </div>
@@ -339,7 +339,7 @@ export function AddUserModal({
                     type="number"
                     value={formData.salary}
                     onChange={(e) => setFormData({ ...formData, salary: Number(e.target.value) })}
-                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-amber-200 dark:border-[#332a1b] rounded-lg outline-none"
+                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#060504] text-gray-900 dark:text-white border border-amber-200 dark:border-[#332a1b] rounded-lg outline-none"
                     placeholder="10000"
                   />
                 </div>
@@ -429,7 +429,7 @@ export function ResetPasswordModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-2xl max-w-md w-full shadow-2xl border border-gray-100 dark:border-[#332a1b] p-6 space-y-5">
+      <div className="bg-white dark:bg-[#060504] rounded-2xl max-w-md w-full shadow-2xl border border-gray-100 dark:border-[#332a1b] p-6 space-y-5">
         <div className="flex items-center justify-between border-b border-gray-100 dark:border-[#332a1b] pb-3">
           <div className="flex items-center gap-2.5 text-amber-600 dark:text-amber-400">
             <Key className="w-5 h-5" />
@@ -581,7 +581,7 @@ export function EditUserModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#14110d] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-[#332a1b] p-6 space-y-4">
+      <div className="bg-white dark:bg-[#060504] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-[#332a1b] p-6 space-y-4">
         <div className="flex items-center justify-between border-b border-gray-200 dark:border-[#332a1b] pb-3">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
             <Edit2 className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
@@ -729,7 +729,7 @@ export function EditUserModal({
                 <select
                   value={editFormData.bankProvider}
                   onChange={(e) => setEditFormData({ ...editFormData, bankProvider: e.target.value })}
-                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#060504] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none focus:ring-2 focus:ring-amber-500"
                 >
                   <option value="Telebirr">Telebirr Mobile Money</option>
                   <option value="Commercial Bank of Ethiopia (CBE)">
@@ -753,7 +753,7 @@ export function EditUserModal({
                   onChange={(e) =>
                     setEditFormData({ ...editFormData, bankAccountNumber: e.target.value })
                   }
-                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none focus:ring-2 focus:ring-amber-500 font-mono"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#060504] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none focus:ring-2 focus:ring-amber-500 font-mono"
                   placeholder="e.g. 0912345678 or 100012345678"
                 />
               </div>
@@ -770,7 +770,7 @@ export function EditUserModal({
                   onChange={(e) =>
                     setEditFormData({ ...editFormData, employeeCode: e.target.value })
                   }
-                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none font-mono"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#060504] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none font-mono"
                   placeholder="EMP-101"
                 />
               </div>
@@ -784,7 +784,7 @@ export function EditUserModal({
                   onChange={(e) =>
                     setEditFormData({ ...editFormData, salary: Number(e.target.value) })
                   }
-                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#14110d] text-gray-900 dark:text-[#eab308] border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none font-semibold"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#060504] text-gray-900 dark:text-[#eab308] border border-gray-300 dark:border-[#332a1b] rounded-lg outline-none font-semibold"
                   placeholder="10000"
                 />
               </div>

@@ -395,15 +395,15 @@ export default function TablesPage() {
   const getStatusColor = (status: TableStatus) => {
     switch (status) {
       case TableStatus.AVAILABLE:
-        return 'bg-green-50/60 dark:bg-[#14110d] border-green-200 dark:border-[#332a1b] text-emerald-700 dark:text-emerald-400';
+        return 'bg-green-50/60 dark:bg-[#060504] border-green-200 dark:border-[#332a1b] text-emerald-700 dark:text-emerald-400';
       case TableStatus.OCCUPIED:
-        return 'bg-red-50/60 dark:bg-[#14110d] border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-400';
+        return 'bg-red-50/60 dark:bg-[#060504] border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-400';
       case TableStatus.RESERVED:
-        return 'bg-blue-50/60 dark:bg-[#14110d] border-blue-200 dark:border-blue-900/50 text-blue-700 dark:text-blue-400';
+        return 'bg-blue-50/60 dark:bg-[#060504] border-blue-200 dark:border-blue-900/50 text-blue-700 dark:text-blue-400';
       case TableStatus.CLEANING:
-        return 'bg-amber-50/60 dark:bg-[#14110d] border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-400';
+        return 'bg-amber-50/60 dark:bg-[#060504] border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-400';
       default:
-        return 'bg-gray-50 dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b] text-gray-700 dark:text-gray-300';
+        return 'bg-gray-50 dark:bg-[#060504] border-gray-200 dark:border-[#332a1b] text-gray-700 dark:text-gray-300';
     }
   };
 
@@ -451,7 +451,7 @@ export default function TablesPage() {
       {/* ========================================================================= */}
       {/* HEADER SECTION WITH ROLE AWARENESS                                       */}
       {/* ========================================================================= */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-[#14110d] p-5 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-[#060504] p-5 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -519,21 +519,21 @@ export default function TablesPage() {
       {/* STATISTICS CARDS                                                          */}
       {/* ========================================================================= */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        <Card className="p-3 sm:p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] shadow-xs">
+        <Card className="p-3 sm:p-4 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] shadow-xs">
           <div>
             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Total Tables</p>
             <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mt-0.5 sm:mt-1">{stats.total}</p>
           </div>
         </Card>
 
-        <Card className="p-3 sm:p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] shadow-xs">
+        <Card className="p-3 sm:p-4 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] shadow-xs">
           <div>
             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Available</p>
             <p className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 sm:mt-1">{stats.available}</p>
           </div>
         </Card>
 
-        <Card className="p-3 sm:p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] shadow-xs">
+        <Card className="p-3 sm:p-4 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] shadow-xs">
           <div>
             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Occupied</p>
             <p className="text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400 mt-0.5 sm:mt-1">{stats.occupied}</p>
@@ -548,7 +548,7 @@ export default function TablesPage() {
             </div>
           </Card>
         ) : (
-          <Card className="p-3 sm:p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] shadow-xs">
+          <Card className="p-3 sm:p-4 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] shadow-xs">
             <div>
               <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Unassigned</p>
               <p className="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400 mt-0.5 sm:mt-1">{stats.unassigned}</p>
@@ -560,7 +560,7 @@ export default function TablesPage() {
       {/* ========================================================================= */}
       {/* FILTER TABS                                                               */}
       {/* ========================================================================= */}
-      <div className="flex items-center justify-between flex-wrap gap-3 bg-white dark:bg-[#14110d] px-4 py-3 rounded-xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs">
+      <div className="flex items-center justify-between flex-wrap gap-3 bg-white dark:bg-[#060504] px-4 py-3 rounded-xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs">
         <div className="flex items-center gap-1.5 flex-wrap">
           <button
             onClick={() => setActiveFilter('all')}
@@ -633,7 +633,7 @@ export default function TablesPage() {
       {/* TABLES GRID                                                               */}
       {/* ========================================================================= */}
       {filteredTables.length === 0 ? (
-        <Card className="p-12 text-center bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-2xl">
+        <Card className="p-12 text-center bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-2xl">
           <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center mx-auto mb-4">
             <Users className="w-8 h-8 text-gray-400 dark:text-gray-500" />
           </div>

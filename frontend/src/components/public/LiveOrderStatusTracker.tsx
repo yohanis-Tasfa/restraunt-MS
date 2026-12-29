@@ -264,7 +264,7 @@ export default function LiveOrderStatusTracker({
         <button
           type="button"
           onClick={() => setIsDismissed(false)}
-          className="px-4 py-2.5 rounded-full bg-white/95 hover:bg-gray-50 dark:bg-[#14110d]/95 dark:hover:bg-[#1c1812] border border-amber-500/60 dark:border-[#eab308]/60 shadow-2xl text-gray-900 dark:text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
+          className="px-4 py-2.5 rounded-full bg-white/95 hover:bg-gray-50 dark:bg-[#060504]/95 dark:hover:bg-[#1c1812] border border-amber-500/60 dark:border-[#eab308]/60 shadow-2xl text-gray-900 dark:text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
         >
           <span className="w-2.5 h-2.5 rounded-full bg-amber-500 dark:bg-[#eab308] animate-pulse" />
           <span>
@@ -279,7 +279,7 @@ export default function LiveOrderStatusTracker({
 
   return (
     <div className="fixed bottom-4 inset-x-3 sm:inset-x-auto sm:right-6 sm:w-[480px] z-40 transition-all duration-300">
-      <div className="bg-white/95 dark:bg-[#14110d]/95 backdrop-blur-xl border border-amber-500/45 dark:border-[#eab308]/45 rounded-2xl shadow-2xl shadow-black/20 dark:shadow-black/80 overflow-hidden text-gray-900 dark:text-white transition-all">
+      <div className="bg-white/95 dark:bg-[#060504]/95 backdrop-blur-xl border border-amber-500/45 dark:border-[#eab308]/45 rounded-2xl shadow-2xl shadow-black/20 dark:shadow-black/80 overflow-hidden text-gray-900 dark:text-white transition-all">
         {/* Header Bar */}
         <div
           onClick={() => setIsExpanded(!isExpanded)}
@@ -300,7 +300,7 @@ export default function LiveOrderStatusTracker({
                   <Receipt className="w-5 h-5 text-amber-700 dark:text-[#eab308]" />
                 )}
               </div>
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-amber-500 dark:bg-[#eab308] rounded-full ring-2 ring-white dark:ring-[#14110d] animate-ping" />
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-amber-500 dark:bg-[#eab308] rounded-full ring-2 ring-white dark:ring-[#060504] animate-ping" />
             </div>
 
             <div className="min-w-0">
@@ -560,7 +560,7 @@ export default function LiveOrderStatusTracker({
               </div>
 
               {showCancelForm && !activeCancelRequest && (
-                <div className="p-3 rounded-xl bg-white dark:bg-[#14110d] border border-red-200 dark:border-red-500/35 space-y-2.5">
+                <div className="p-3 rounded-xl bg-white dark:bg-[#060504] border border-red-200 dark:border-red-500/35 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-bold text-gray-900 dark:text-white">
                       Call Waiter to Cancel Order #{order.orderNumber}

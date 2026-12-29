@@ -197,7 +197,7 @@ export default function PublicTrackOrderPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#3d301c] rounded-2xl p-5 sm:p-6 space-y-4 shadow-lg dark:shadow-2xl">
+        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#3d301c] rounded-2xl p-5 sm:p-6 space-y-4 shadow-lg dark:shadow-2xl">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Track Online Order</h1>
             <p className="text-xs text-gray-500 dark:text-white/70 mt-1">
@@ -369,7 +369,7 @@ export default function PublicTrackOrderPage() {
                     {showIssueForm && !order.customerConfirmedAt && (
                       <form
                         onSubmit={handleReportIssue}
-                        className="p-3 rounded-xl bg-white dark:bg-[#14110d] border border-rose-200 dark:border-rose-500/40 space-y-2.5"
+                        className="p-3 rounded-xl bg-white dark:bg-[#060504] border border-rose-200 dark:border-rose-500/40 space-y-2.5"
                       >
                         <p className="font-bold text-gray-900 dark:text-white">Report Non-Delivery or Issue</p>
                         <div className="flex flex-wrap gap-1.5">

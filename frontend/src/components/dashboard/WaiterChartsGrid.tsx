@@ -39,7 +39,7 @@ export function WaiterChartsGrid({
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        <Card className="lg:col-span-2 border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#14110d] shadow-xs">
+        <Card className="lg:col-span-2 border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#060504] shadow-xs">
           <CardHeader className="pb-2">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
@@ -104,7 +104,7 @@ export function WaiterChartsGrid({
                       name,
                     ]}
                     contentStyle={{
-                      backgroundColor: '#14110d',
+                      backgroundColor: '#060504',
                       borderRadius: '10px',
                       border: '1px solid #332a1b',
                       color: '#ffffff',
@@ -136,7 +136,7 @@ export function WaiterChartsGrid({
           </CardContent>
         </Card>
 
-        <Card className="border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#14110d] shadow-xs flex flex-col justify-between">
+        <Card className="border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#060504] shadow-xs flex flex-col justify-between">
           <CardHeader className="pb-1">
             <CardTitle className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
               <PieIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -167,7 +167,7 @@ export function WaiterChartsGrid({
                   <Tooltip
                     formatter={(value: any) => [`Br ${Number(value).toLocaleString()}`, 'Total Paid']}
                     contentStyle={{
-                      backgroundColor: '#14110d',
+                      backgroundColor: '#060504',
                       borderRadius: '8px',
                       border: '1px solid #332a1b',
                       color: '#ffffff',
@@ -210,7 +210,7 @@ export function WaiterChartsGrid({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        <Card className="lg:col-span-2 border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#14110d] shadow-xs">
+        <Card className="lg:col-span-2 border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#060504] shadow-xs">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <div>
@@ -265,7 +265,7 @@ export function WaiterChartsGrid({
                       'Revenue',
                     ]}
                     contentStyle={{
-                      backgroundColor: '#14110d',
+                      backgroundColor: '#060504',
                       borderRadius: '8px',
                       border: '1px solid #332a1b',
                       color: '#ffffff',
@@ -286,7 +286,7 @@ export function WaiterChartsGrid({
           </CardContent>
         </Card>
 
-        <Card className="border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#14110d] shadow-xs flex flex-col justify-between">
+        <Card className="border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#060504] shadow-xs flex flex-col justify-between">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <div>

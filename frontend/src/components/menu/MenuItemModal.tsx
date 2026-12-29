@@ -171,7 +171,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
         <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">
           {item ? 'Edit Menu Item' : 'Add New Menu Item'}
         </h2>
@@ -225,14 +225,14 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                         className="fixed inset-0 z-10"
                         onClick={() => setShowCategoryDropdown(false)}
                       />
-                      <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-[#14110d] border border-gray-300 dark:border-[#332a1b] rounded-lg shadow-xl z-20 max-h-64 overflow-y-auto">
+                      <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-[#060504] border border-gray-300 dark:border-[#332a1b] rounded-lg shadow-xl z-20 max-h-64 overflow-y-auto">
                         <button
                           type="button"
                           onClick={() => {
                             setFormData({ ...formData, categoryId: '' });
                             setShowCategoryDropdown(false);
                           }}
-                          className="w-full px-3 py-2 text-left text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#1c1812] text-sm border-b border-gray-100 dark:border-[#332a1b] bg-white dark:bg-[#14110d] cursor-pointer"
+                          className="w-full px-3 py-2 text-left text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#1c1812] text-sm border-b border-gray-100 dark:border-[#332a1b] bg-white dark:bg-[#060504] cursor-pointer"
                         >
                           Select category
                         </button>
@@ -240,7 +240,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                         {categories.map((cat) => (
                           <div
                             key={cat.id}
-                            className={`flex items-center justify-between px-3 py-2 hover:bg-gray-50 dark:hover:bg-[#262016] border-b border-gray-100 dark:border-[#332a1b] last:border-b-0 group bg-white dark:bg-[#14110d] ${
+                            className={`flex items-center justify-between px-3 py-2 hover:bg-gray-50 dark:hover:bg-[#262016] border-b border-gray-100 dark:border-[#332a1b] last:border-b-0 group bg-white dark:bg-[#060504] ${
                               formData.categoryId === cat.id ? 'bg-amber-50 dark:bg-[#262016]' : ''
                             }`}
                           >
@@ -530,7 +530,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
 
         {showCategoryForm && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-            <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-md w-full p-6 shadow-2xl">
+            <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-md w-full p-6 shadow-2xl">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">Add New Category</h3>
                 <button

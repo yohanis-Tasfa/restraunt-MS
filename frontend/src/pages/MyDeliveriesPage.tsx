@@ -94,7 +94,7 @@ export default function MyDeliveriesPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#0b0a08] text-gray-900 dark:text-gray-100 min-h-screen space-y-5">
+    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#060504] text-gray-900 dark:text-gray-100 min-h-screen space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -111,7 +111,7 @@ export default function MyDeliveriesPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-xl border border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#14110d] p-1">
+          <div className="inline-flex rounded-xl border border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#060504] p-1">
             <button
               type="button"
               onClick={() => setTab('ACTIVE')}
@@ -148,11 +148,11 @@ export default function MyDeliveriesPage() {
       </div>
 
       {isLoading ? (
-        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center text-gray-500">
+        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center text-gray-500">
           Loading assigned deliveries...
         </div>
       ) : visible.length === 0 ? (
-        <div className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center space-y-2">
+        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center space-y-2">
           <Truck className="w-10 h-10 text-gray-300 dark:text-gray-600 mx-auto" />
           <h3 className="text-base font-bold text-gray-900 dark:text-white">
             {tab === 'ACTIVE' ? 'No Active Deliveries Right Now' : 'No Completed Deliveries Yet'}
@@ -170,7 +170,7 @@ export default function MyDeliveriesPage() {
             return (
               <div
                 key={order.id}
-                className="bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-xs"
+                className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-xs"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
@@ -269,7 +269,7 @@ export default function MyDeliveriesPage() {
                         placeholder="e.g. 4829"
                         value={pinValue}
                         onChange={(e) => setPinValue(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                        className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#14110d] text-center font-mono text-base font-extrabold tracking-widest text-gray-900 dark:text-white focus:outline-none focus:border-amber-500"
+                        className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-center font-mono text-base font-extrabold tracking-widest text-gray-900 dark:text-white focus:outline-none focus:border-amber-500"
                       />
                       <div className="flex gap-2">
                         <Button

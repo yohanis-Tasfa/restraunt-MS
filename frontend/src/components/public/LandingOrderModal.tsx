@@ -263,7 +263,7 @@ export default function LandingOrderModal({
 
   return (
     <Dialog open={open} onOpenChange={resetAndClose}>
-      <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto bg-[#14110d] text-white border border-[#3d301c]">
+      <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto bg-[#060504] text-white border border-[#3d301c]">
         {mode === 'CHOOSE' && (
           <>
             <DialogHeader>
@@ -594,7 +594,7 @@ export default function LandingOrderModal({
                         className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer ${
                           paymentMethod === m
                             ? 'bg-[#eab308] text-[#1a1203]'
-                            : 'bg-[#14110d] text-white/70 border border-[#3d301c]'
+                            : 'bg-[#060504] text-white/70 border border-[#3d301c]'
                         }`}
                       >
                         {m.replace('_', ' ')}

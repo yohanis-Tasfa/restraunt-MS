@@ -47,7 +47,7 @@ export default function AboutUsSection() {
             </div>
 
             {/* Floating Stats Card */}
-            <div className="absolute -bottom-6 -right-6 backdrop-blur-xl bg-base-100/95 dark:bg-[#14110d]/95 border-2 border-amber-500/40 dark:border-[#eab308]/50 rounded-2xl p-6 shadow-xl dark:shadow-2xl dark:shadow-black/80">
+            <div className="absolute -bottom-6 -right-6 backdrop-blur-xl bg-base-100/95 dark:bg-[#060504]/95 border-2 border-amber-500/40 dark:border-[#eab308]/50 rounded-2xl p-6 shadow-xl dark:shadow-2xl dark:shadow-black/80">
               <div className="flex items-center gap-6">
                 <div className="text-center">
                   <div className="text-3xl font-extrabold text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_10px_rgba(234,179,8,0.35)]">

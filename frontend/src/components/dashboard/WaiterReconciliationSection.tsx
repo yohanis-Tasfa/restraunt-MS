@@ -69,7 +69,7 @@ export function WaiterReconciliationSection({
 }: WaiterReconciliationSectionProps) {
   return (
     <>
-      <div className="bg-gradient-to-r from-amber-50/90 dark:from-[#14110d] via-amber-50/40 dark:via-[#1c1812] to-stone-50 dark:to-[#14110d] border border-amber-200/90 dark:border-[#332a1b] rounded-2xl p-4 sm:p-5 shadow-xs">
+      <div className="bg-gradient-to-r from-amber-50/90 dark:from-[#060504] via-amber-50/40 dark:via-[#1c1812] to-stone-50 dark:to-[#060504] border border-amber-200/90 dark:border-[#332a1b] rounded-2xl p-4 sm:p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center shadow-xs shrink-0">
@@ -100,7 +100,7 @@ export function WaiterReconciliationSection({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
-          <div className="bg-white/95 dark:bg-[#14110d] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-emerald-200 dark:border-[#332a1b] shadow-2xs">
+          <div className="bg-white/95 dark:bg-[#060504] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-emerald-200 dark:border-[#332a1b] shadow-2xs">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
                 <Banknote className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -122,7 +122,7 @@ export function WaiterReconciliationSection({
             </p>
           </div>
 
-          <div className="bg-white/95 dark:bg-[#14110d] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-blue-200 dark:border-[#332a1b] shadow-2xs">
+          <div className="bg-white/95 dark:bg-[#060504] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-blue-200 dark:border-[#332a1b] shadow-2xs">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-blue-800 dark:text-blue-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
                 <Smartphone className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
@@ -150,7 +150,7 @@ export function WaiterReconciliationSection({
             </div>
           </div>
 
-          <div className="col-span-2 sm:col-span-1 bg-white/95 dark:bg-[#14110d] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-gray-200 dark:border-[#332a1b] shadow-2xs">
+          <div className="col-span-2 sm:col-span-1 bg-white/95 dark:bg-[#060504] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-gray-200 dark:border-[#332a1b] shadow-2xs">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider flex items-center gap-1.5 truncate">
                 <Receipt className="w-4 h-4 text-gray-600 dark:text-gray-400 shrink-0" />
@@ -177,7 +177,7 @@ export function WaiterReconciliationSection({
         </div>
       </div>
 
-      <Card className="border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#14110d] shadow-xs overflow-hidden">
+      <Card className="border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#060504] shadow-xs overflow-hidden">
         <CardHeader className="bg-gray-50/60 dark:bg-[#1c1812] border-b border-gray-100 dark:border-[#332a1b] py-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
@@ -313,7 +313,7 @@ export function WaiterReconciliationSection({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200 dark:divide-[#332a1b] bg-white dark:bg-[#14110d]">
+                  <tbody className="divide-y divide-gray-200 dark:divide-[#332a1b] bg-white dark:bg-[#060504]">
                     {paginatedPaidOrders.map((order: any) => (
                       <tr
                         key={order.id}
@@ -328,9 +328,10 @@ export function WaiterReconciliationSection({
                                   : `Table ${order.table.number}`
                                 : 'Walk-in'}
                             </span>
-                            {order.customer?.firstName && (
+                            {(order.customerName?.trim() || order.customer?.firstName) && (
                               <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium mt-1 truncate max-w-[120px]">
-                                {order.customer.firstName} {order.customer.lastName || ''}
+                                {order.customerName?.trim() ||
+                                  `${order.customer?.firstName || ''} ${order.customer?.lastName || ''}`.trim()}
                               </span>
                             )}
                           </div>

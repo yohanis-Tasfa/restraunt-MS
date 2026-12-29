@@ -109,7 +109,7 @@ export function CashierQueuesSection({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-[#332a1b] bg-white dark:bg-[#14110d]">
+                  <tbody className="divide-y divide-gray-100 dark:divide-[#332a1b] bg-white dark:bg-[#060504]">
                     {billRequests.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="px-4 py-8 text-center text-xs text-gray-500 dark:text-gray-400">
@@ -206,7 +206,7 @@ export function CashierQueuesSection({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-[#332a1b] bg-white dark:bg-[#14110d]">
+                  <tbody className="divide-y divide-gray-100 dark:divide-[#332a1b] bg-white dark:bg-[#060504]">
                     {waiterHandovers.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="px-4 py-8 text-center text-xs text-gray-500 dark:text-gray-400">

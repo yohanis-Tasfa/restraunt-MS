@@ -231,7 +231,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Date Range Selector - Clean without redundant "Date Range:" text */}
-      <div className="mb-4 sm:mb-6 bg-white dark:bg-[#14110d] rounded-2xl border border-gray-200/80 dark:border-[#332a1b] p-2.5 sm:p-4 shadow-xs">
+      <div className="mb-4 sm:mb-6 bg-white dark:bg-[#060504] rounded-2xl border border-gray-200/80 dark:border-[#332a1b] p-2.5 sm:p-4 shadow-xs">
         <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
           <div className="w-7 h-7 rounded-lg bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center text-gray-500 dark:text-gray-400 shrink-0">
             <Calendar className="w-4 h-4" />

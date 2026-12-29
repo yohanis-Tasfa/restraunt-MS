@@ -235,7 +235,7 @@ export default function NotificationBellDropdown() {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-96 max-w-[calc(100vw-2rem)] bg-white dark:bg-[#14110d] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-gray-100 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute right-0 mt-2 w-96 max-w-[calc(100vw-2rem)] bg-white dark:bg-[#060504] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-gray-100 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
           {/* Header */}
           <div className="p-4 border-b border-gray-100 dark:border-[#332a1b] bg-gray-50/50 dark:bg-[#100d09]">
             <div className="flex items-center justify-between">
@@ -408,7 +408,7 @@ export default function NotificationBellDropdown() {
                     className={`group relative p-3.5 hover:bg-gray-50/80 dark:hover:bg-[#1c1812] cursor-pointer transition-colors flex gap-3 items-start ${
                       !item.isRead
                         ? "bg-amber-50/40 dark:bg-amber-950/20"
-                        : "bg-white dark:bg-[#14110d]"
+                        : "bg-white dark:bg-[#060504]"
                     }`}
                   >
                     {/* Unread Accent Indicator */}

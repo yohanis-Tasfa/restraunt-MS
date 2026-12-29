@@ -67,7 +67,7 @@ export function PayPayrollModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in">
-      <div className="bg-white dark:bg-[#14110d] rounded-xl max-w-xl w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden">
+      <div className="bg-white dark:bg-[#060504] rounded-xl max-w-xl w-full shadow-2xl border border-gray-200 dark:border-[#332a1b] overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-[#332a1b] flex items-center justify-between bg-amber-50/50 dark:bg-[#1c1812]">
           <div className="flex items-center gap-2 text-gray-900 dark:text-white font-semibold text-lg">
             <Banknote className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
@@ -342,7 +342,7 @@ export function TransferProofViewerModal({
 
   return (
     <div className="fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4 animate-in fade-in">
-      <div className="bg-white dark:bg-[#14110d] rounded-xl max-w-lg w-full shadow-2xl overflow-hidden border dark:border-[#332a1b]">
+      <div className="bg-white dark:bg-[#060504] rounded-xl max-w-lg w-full shadow-2xl overflow-hidden border dark:border-[#332a1b]">
         <div className="p-4 border-b border-gray-200 dark:border-[#332a1b] flex justify-between items-center bg-gray-50 dark:bg-[#1c1812]">
           <div>
             <span className="text-xs uppercase font-mono font-bold tracking-wider text-amber-700 dark:text-[#eab308]">
@@ -437,7 +437,7 @@ export function ProcessPayrollModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 animate-in fade-in">
-      <div className="bg-white dark:bg-[#14110d] rounded-xl max-w-xl w-full shadow-2xl overflow-hidden border dark:border-[#332a1b]">
+      <div className="bg-white dark:bg-[#060504] rounded-xl max-w-xl w-full shadow-2xl overflow-hidden border dark:border-[#332a1b]">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-[#332a1b] flex items-center justify-between bg-gray-50 dark:bg-[#1c1812]">
           <div className="flex items-center gap-2 text-gray-900 dark:text-white font-semibold text-lg">
             <Banknote className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
@@ -472,23 +472,23 @@ export function ProcessPayrollModal({
             >
               {employees.length > 0 ? (
                 employees.map((emp) => (
-                  <option key={emp.id} value={emp.id} className="dark:bg-[#14110d]">
+                  <option key={emp.id} value={emp.id} className="dark:bg-[#060504]">
                     {emp.user.firstName} {emp.user.lastName} ({emp.employeeCode} - {emp.position}) -
                     Base: {formatCurrency(emp.salary)}
                   </option>
                 ))
               ) : (
                 <>
-                  <option value="emp-1" className="dark:bg-[#14110d]">
+                  <option value="emp-1" className="dark:bg-[#060504]">
                     Malkitu Tasfa (W1 - Waiter) - Base: Br 10,000.00
                   </option>
-                  <option value="emp-2" className="dark:bg-[#14110d]">
+                  <option value="emp-2" className="dark:bg-[#060504]">
                     Sara Wolde (W2 - Head Waiter) - Base: Br 12,000.00
                   </option>
-                  <option value="emp-3" className="dark:bg-[#14110d]">
+                  <option value="emp-3" className="dark:bg-[#060504]">
                     Yonas Kebede (K1 - Lead Cook) - Base: Br 13,500.00
                   </option>
-                  <option value="emp-4" className="dark:bg-[#14110d]">
+                  <option value="emp-4" className="dark:bg-[#060504]">
                     Betelhem Desta (K2 - Prep Cook) - Base: Br 9,000.00
                   </option>
                 </>
@@ -680,7 +680,7 @@ export function PayslipModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 animate-in fade-in">
-      <div className="print-slip print-slip-wide bg-white dark:bg-[#14110d] rounded-xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto border dark:border-[#332a1b]">
+      <div className="print-slip print-slip-wide bg-white dark:bg-[#060504] rounded-xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto border dark:border-[#332a1b]">
         <div className="p-6 border-b border-gray-200 dark:border-[#332a1b] flex justify-between items-center bg-gray-50 dark:bg-[#1c1812] sticky top-0">
           <div>
             <span className="text-xs uppercase font-mono font-bold tracking-wider text-amber-700 dark:text-[#eab308]">
@@ -812,7 +812,7 @@ export function PayslipModal({
                   <ExternalLink className="w-3 h-3" /> Full View
                 </button>
               </div>
-              <div className="max-h-48 overflow-hidden rounded-lg border border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#14110d] flex justify-center">
+              <div className="max-h-48 overflow-hidden rounded-lg border border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#060504] flex justify-center">
                 <img
                   src={payroll.receiptImage}
                   alt="Transfer Receipt"

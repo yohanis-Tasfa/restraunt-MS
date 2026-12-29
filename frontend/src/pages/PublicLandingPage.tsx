@@ -137,7 +137,7 @@ export default function PublicLandingPage() {
         <div className="fixed bottom-4 left-4 z-40 max-w-sm">
           <Link
             to={`/menu/table/${activeTableSession.qrCode}`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#14110d]/95 hover:bg-[#1c1812] border border-[#eab308]/60 text-white text-xs font-bold shadow-2xl backdrop-blur-md transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#060504]/95 hover:bg-[#1c1812] border border-[#eab308]/60 text-white text-xs font-bold shadow-2xl backdrop-blur-md transition-all"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span>Seated at Table {activeTableSession.tableNumber}</span>
@@ -172,7 +172,7 @@ export default function PublicLandingPage() {
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         aria-label="Scroll to top"
         title="Back to Top"
-        className={`fixed bottom-6 right-6 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#14110d]/95 hover:bg-[#eab308] text-[#eab308] hover:text-[#1a1203] border border-[#eab308]/50 shadow-2xl backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer ${
+        className={`fixed bottom-6 right-6 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#060504]/95 hover:bg-[#eab308] text-[#eab308] hover:text-[#1a1203] border border-[#eab308]/50 shadow-2xl backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer ${
           showScrollTop
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 translate-y-4 pointer-events-none"

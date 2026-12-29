@@ -19,6 +19,13 @@ const server = httpServer.listen(PORT, () => {
   console.log(`🔗 API: http://localhost:${PORT}/api`);
   console.log(`🔌 WebSocket: ws://localhost:${PORT}`);
   console.log(`❤️  Health check: http://localhost:${PORT}/api/health`);
+
+  // Pre-warm Prisma connection pool so the first public menu request avoids initial handshake delay
+  prisma
+    .$connect()
+    .catch((err) =>
+      console.warn('Initial Prisma warm-up connection failed (will retry on request):', err?.message || err)
+    );
 });
 
 // Graceful shutdown

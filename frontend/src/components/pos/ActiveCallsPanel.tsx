@@ -134,7 +134,7 @@ export default function ActiveCallsPanel({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl max-h-[85vh] bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-gray-100">
+        <DialogContent className="max-w-2xl max-h-[85vh] bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-gray-100">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-gray-900 dark:text-white">
               <Bell className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />

@@ -188,7 +188,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
 
   return (
     <Dialog open={open} onOpenChange={resetAndClose}>
-      <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto bg-[#14110d] text-white border border-[#3d301c]">
+      <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto bg-[#060504] text-white border border-[#3d301c]">
         {tab !== 'CONFIRMED' && (
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
@@ -368,7 +368,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                       className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer ${
                         paymentMethod === m
                           ? 'bg-[#eab308] text-[#1a1203]'
-                          : 'bg-[#14110d] text-white/70 border border-[#3d301c]'
+                          : 'bg-[#060504] text-white/70 border border-[#3d301c]'
                       }`}
                     >
                       {m.replace('_', ' ')}
@@ -562,6 +562,11 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
               <p className="text-2xl font-mono font-extrabold text-[#eab308]">
                 {confirmedReservation.confirmationCode}
               </p>
+              {(confirmedReservation.guestName || confirmedReservation.customerName) && (
+                <p className="text-xs font-semibold text-white">
+                  Guest: {confirmedReservation.guestName || confirmedReservation.customerName}
+                </p>
+              )}
               <p className="text-xs text-white/80">
                 {format(new Date(confirmedReservation.reservationDate), 'EEE, MMM dd • h:mm a')} &bull;{' '}
                 {confirmedReservation.guests} Guests

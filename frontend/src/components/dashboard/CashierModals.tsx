@@ -23,7 +23,7 @@ export function CashierReceiptModal({
 }: CashierReceiptModalProps) {
   return (
     <Dialog open={!!receipt} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white rounded-2xl shadow-2xl">
+      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white rounded-2xl shadow-2xl">
         <DialogHeader>
           <DialogTitle className="text-center text-lg font-bold text-gray-900 dark:text-white">
             Customer Payment Receipt
@@ -142,7 +142,7 @@ interface CashierPreBillModalProps {
 export function CashierPreBillModal({ bill, onClose, onPrintBill }: CashierPreBillModalProps) {
   return (
     <Dialog open={!!bill} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white rounded-2xl shadow-2xl">
+      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white rounded-2xl shadow-2xl">
         <DialogHeader>
           <DialogTitle className="text-center text-lg font-bold text-gray-900 dark:text-white">
             Customer Table Pre-Bill
@@ -236,7 +236,7 @@ export function CashHandoverModal({
 }: CashHandoverModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white rounded-2xl shadow-2xl">
+      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white rounded-2xl shadow-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
             <ArrowDownToLine className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />

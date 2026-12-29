@@ -3,6 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   reservationsApi,
   ReservationStatus,
+  getReservationGuestName,
+  getReservationGuestPhone,
   type Reservation,
   type CreateReservationData,
 } from '../api/reservations';
@@ -169,14 +171,15 @@ export default function ReservationsPage() {
   }, [formData.tableIds, availableTables]);
 
   // Filter reservations
-  const filteredReservations = reservations.filter(
-    (res: Reservation) =>
-      res.customer.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      res.customer.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      res.customer.phone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      res.confirmationCode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      res.table?.number?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredReservations = reservations.filter((res: Reservation) => {
+    const query = searchTerm.toLowerCase();
+    return (
+      getReservationGuestName(res).toLowerCase().includes(query) ||
+      getReservationGuestPhone(res).toLowerCase().includes(query) ||
+      res.confirmationCode?.toLowerCase().includes(query) ||
+      res.table?.number?.toLowerCase().includes(query)
+    );
+  });
 
   // Create reservation mutation
   const createReservationMutation = useMutation({
@@ -303,12 +306,19 @@ export default function ReservationsPage() {
     }
 
     try {
-      // Step 1: Check if customer already exists by phone
+      const normalizedPhone = formData.customerPhone.trim();
+      const normalizedEmail = formData.customerEmail.trim().toLowerCase();
+      const enteredGuestName = `${formData.customerFirstName.trim()} ${formData.customerLastName.trim()}`.trim();
+
+      // Step 1: Check if customer already exists by phone or email (without overwriting their profile)
       let customer;
       try {
         const existingCustomers = await customersApi.getCustomers(user?.restaurant?.id);
         customer = existingCustomers.data.find(
-          (c) => c.phone === formData.customerPhone && c.restaurantId === user?.restaurant?.id
+          (c) =>
+            c.restaurantId === user?.restaurant?.id &&
+            (c.phone === normalizedPhone ||
+              (normalizedEmail && c.email?.toLowerCase() === normalizedEmail))
         );
       } catch (error) {
         console.log('Error searching for customer:', error);
@@ -317,9 +327,9 @@ export default function ReservationsPage() {
       // Step 2: Create customer if not found
       if (!customer) {
         const customerData: CreateCustomerData = {
-          firstName: formData.customerFirstName,
-          lastName: formData.customerLastName,
-          phone: formData.customerPhone,
+          firstName: formData.customerFirstName.trim(),
+          lastName: formData.customerLastName.trim(),
+          phone: normalizedPhone,
           email: formData.customerEmail.trim() || undefined,
           restaurantId: user?.restaurant?.id || '',
         };
@@ -327,10 +337,13 @@ export default function ReservationsPage() {
         customer = await customersApi.createCustomer(customerData);
       }
 
-      // Step 3: Create reservation with customer ID
+      // Step 3: Create reservation with customer ID + exact booking contact snapshot
       const numericDeposit = parseFloat(formData.depositAmount || '0');
       const reservationData: CreateReservationData = {
         customerId: customer.id,
+        guestName: enteredGuestName,
+        guestPhone: normalizedPhone,
+        guestEmail: formData.customerEmail.trim() || undefined,
         branchId: user?.branch?.id || '',
         tableIds: formData.tableIds.length > 0 ? formData.tableIds : undefined,
         reservationDate: formData.reservationDateTime,
@@ -494,28 +507,28 @@ export default function ReservationsPage() {
 
       {/* Statistics Cards - 2x2 grid on mobile, 4 columns on desktop */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <Card className="p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b]">
+        <Card className="p-4 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b]">
           <div>
             <p className="text-sm text-gray-600 dark:text-gray-400">Total</p>
             <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{stats.total}</p>
           </div>
         </Card>
 
-        <Card className="p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b]">
+        <Card className="p-4 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b]">
           <div>
             <p className="text-sm text-gray-600 dark:text-gray-400">Today</p>
             <p className="text-2xl font-bold text-purple-600 dark:text-purple-400 mt-1">{stats.today}</p>
           </div>
         </Card>
 
-        <Card className="p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b]">
+        <Card className="p-4 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b]">
           <div>
             <p className="text-sm text-gray-600 dark:text-gray-400">Upcoming</p>
             <p className="text-2xl font-bold text-orange-600 dark:text-orange-400 mt-1">{stats.upcoming}</p>
           </div>
         </Card>
 
-        <Card className="p-4 bg-white dark:bg-[#14110d] border border-gray-200 dark:border-[#332a1b]">
+        <Card className="p-4 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b]">
           <div>
             <p className="text-sm text-gray-600 dark:text-gray-400">Completed</p>
             <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{stats.completed}</p>
@@ -531,13 +544,13 @@ export default function ReservationsPage() {
             placeholder="Search by customer name, phone, or table..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 h-11 bg-white dark:bg-[#14110d] border-gray-200 dark:border-[#332a1b] dark:text-white dark:placeholder-gray-500"
+            className="pl-10 h-11 bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b] dark:text-white dark:placeholder-gray-500"
           />
         </div>
       </div>
 
       {/* Reservations Table - Wrapped in horizontal scroll container */}
-      <div className="bg-white dark:bg-[#14110d] rounded-lg border border-gray-200 dark:border-[#332a1b] overflow-hidden">
+      <div className="bg-white dark:bg-[#060504] rounded-lg border border-gray-200 dark:border-[#332a1b] overflow-hidden">
         <div className="overflow-x-auto">
           <div className="inline-block min-w-full align-middle">
             {/* Table Header */}
@@ -593,20 +606,20 @@ export default function ReservationsPage() {
 
                       {/* Customer */}
                       <div className="text-gray-900 dark:text-white font-medium truncate">
-                        {reservation.customer.firstName} {reservation.customer.lastName}
+                        {getReservationGuestName(reservation)}
                       </div>
 
                       {/* Phone */}
                       <div>
-                        {reservation.customer.phone ? (
+                        {getReservationGuestPhone(reservation) ? (
                           <a
-                            href={`tel:${reservation.customer.phone}`}
+                            href={`tel:${getReservationGuestPhone(reservation)}`}
                             onClick={(e) => e.stopPropagation()}
                             title="Call customer"
                             className="inline-flex items-center gap-1 text-amber-700 dark:text-[#eab308] hover:underline font-medium"
                           >
                             <Phone className="w-3.5 h-3.5 shrink-0" />
-                            <span>{reservation.customer.phone}</span>
+                            <span>{getReservationGuestPhone(reservation)}</span>
                           </a>
                         ) : (
                           <span className="text-gray-400">-</span>
