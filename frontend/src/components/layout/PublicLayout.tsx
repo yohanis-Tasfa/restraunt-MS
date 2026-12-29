@@ -18,7 +18,7 @@ export default function PublicLayout({
   onNavigate
 }: PublicLayoutProps) {
   return (
-    <div className="min-h-screen flex flex-col bg-base-100 text-base-content dark:bg-[#0a0907] dark:text-white">
+    <div className="min-h-screen flex flex-col bg-base-100 text-base-content dark:bg-[#0d111a] dark:text-white">
       {/* Navigation */}
       {showNavbar && (
         <PublicNavbar activeSection={activeSection} onNavigate={onNavigate} />

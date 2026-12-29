@@ -5,7 +5,7 @@ export default function AboutUsSection() {
   return (
     <section
       id="about"
-      className="py-20 scroll-mt-20 relative overflow-hidden bg-base-100 text-base-content border-t border-base-300 dark:border-[#332a1b]"
+      className="py-20 scroll-mt-20 relative overflow-hidden bg-base-100 text-base-content border-t border-base-300 dark:border-[#283044]"
     >
       {/* Decorative Background Elements */}
       <div className="absolute inset-0 pointer-events-none opacity-20">
@@ -37,7 +37,7 @@ export default function AboutUsSection() {
         <div className="grid lg:grid-cols-2 gap-12 items-center mb-12">
           {/* Left: Image/Visual */}
           <div className="relative">
-            <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-base-300 dark:border-[#3d301c]">
+            <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-base-300 dark:border-[#283044]">
               <img
                 src={restaurantImage}
                 alt="Restaurant Interior"
@@ -47,7 +47,7 @@ export default function AboutUsSection() {
             </div>
 
             {/* Floating Stats Card */}
-            <div className="absolute -bottom-6 -right-6 backdrop-blur-xl bg-base-100/95 dark:bg-[#060504]/95 border-2 border-amber-500/40 dark:border-[#eab308]/50 rounded-2xl p-6 shadow-xl dark:shadow-2xl dark:shadow-black/80">
+            <div className="absolute -bottom-6 -right-6 backdrop-blur-xl bg-base-100/95 dark:bg-[#0d111a]/95 border-2 border-amber-500/40 dark:border-[#eab308]/50 rounded-2xl p-6 shadow-xl dark:shadow-2xl dark:shadow-black/80">
               <div className="flex items-center gap-6">
                 <div className="text-center">
                   <div className="text-3xl font-extrabold text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_10px_rgba(234,179,8,0.35)]">
@@ -57,7 +57,7 @@ export default function AboutUsSection() {
                     Years of Taste
                   </div>
                 </div>
-                <div className="h-10 w-px bg-base-300 dark:bg-[#3d301c]" />
+                <div className="h-10 w-px bg-base-300 dark:bg-[#283044]" />
                 <div className="text-center">
                   <div className="text-3xl font-extrabold text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_10px_rgba(234,179,8,0.35)]">
                     50K+
@@ -93,7 +93,7 @@ export default function AboutUsSection() {
 
             {/* Core Values - 2x2 Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#3d301c] rounded-2xl p-4 shadow-sm">
+              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#283044] rounded-2xl p-4 shadow-sm">
                 <div className="flex-shrink-0 w-10 h-10 bg-amber-500/15 border border-amber-500/30 rounded-xl flex items-center justify-center text-amber-700 dark:text-[#eab308]">
                   <Award className="w-5 h-5" />
                 </div>
@@ -107,7 +107,7 @@ export default function AboutUsSection() {
                 </div>
               </div>
 
-              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#3d301c] rounded-2xl p-4 shadow-sm">
+              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#283044] rounded-2xl p-4 shadow-sm">
                 <div className="flex-shrink-0 w-10 h-10 bg-amber-500/15 border border-amber-500/30 rounded-xl flex items-center justify-center text-amber-700 dark:text-[#eab308]">
                   <Heart className="w-5 h-5" />
                 </div>
@@ -121,7 +121,7 @@ export default function AboutUsSection() {
                 </div>
               </div>
 
-              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#3d301c] rounded-2xl p-4 shadow-sm">
+              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#283044] rounded-2xl p-4 shadow-sm">
                 <div className="flex-shrink-0 w-10 h-10 bg-amber-500/15 border border-amber-500/30 rounded-xl flex items-center justify-center text-amber-700 dark:text-[#eab308]">
                   <Users className="w-5 h-5" />
                 </div>
@@ -135,7 +135,7 @@ export default function AboutUsSection() {
                 </div>
               </div>
 
-              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#3d301c] rounded-2xl p-4 shadow-sm">
+              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#283044] rounded-2xl p-4 shadow-sm">
                 <div className="flex-shrink-0 w-10 h-10 bg-yellow-500/15 border border-yellow-500/30 rounded-xl flex items-center justify-center text-yellow-700 dark:text-yellow-400">
                   <Clock className="w-5 h-5" />
                 </div>

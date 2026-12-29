@@ -294,7 +294,7 @@ export default function MenuPreviewSection() {
   return (
     <section
       id="menu"
-      className="py-12 sm:py-16 scroll-mt-20 relative overflow-hidden bg-base-200 text-base-content border-t border-base-300 dark:border-[#332a1b]"
+      className="py-12 sm:py-16 scroll-mt-20 relative overflow-hidden bg-base-200 text-base-content border-t border-base-300 dark:border-[#283044]"
     >
       {/* Decorative Background Elements */}
       <div className="absolute inset-0 opacity-5 pointer-events-none">
@@ -362,7 +362,7 @@ export default function MenuPreviewSection() {
                 placeholder="Search by dish name, ingredients..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 bg-base-100 border border-base-300 dark:border-[#3d301c] focus:border-[#eab308] text-base-content placeholder-gray-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm"
+                className="w-full pl-10 pr-10 py-2.5 bg-base-100 border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content placeholder-gray-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm"
               />
               {searchQuery && (
                 <button
@@ -382,7 +382,7 @@ export default function MenuPreviewSection() {
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 aria-label="Filter dishes by category"
-                className="w-full appearance-none pl-10 pr-9 py-2.5 bg-base-100 border border-base-300 dark:border-[#3d301c] focus:border-[#eab308] text-base-content font-medium rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm cursor-pointer"
+                className="w-full appearance-none pl-10 pr-9 py-2.5 bg-base-100 border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content font-medium rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm cursor-pointer"
               >
                 <option value="all">All Categories</option>
                 {(Array.isArray(categories) ? categories : []).map(
@@ -417,7 +417,7 @@ export default function MenuPreviewSection() {
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div
                 key={i}
-                className="rounded-2xl p-3.5 bg-base-100 border border-base-300 dark:border-[#3d301c] animate-pulse space-y-2.5"
+                className="rounded-2xl p-3.5 bg-base-100 border border-base-300 dark:border-[#283044] animate-pulse space-y-2.5"
               >
                 <div className="w-full h-36 sm:h-40 rounded-xl bg-base-200" />
                 <div className="h-5 rounded w-3/4 bg-base-200" />
@@ -463,7 +463,7 @@ export default function MenuPreviewSection() {
                 onClick={() => scroll("left")}
                 disabled={!canScrollLeft}
                 aria-label="Previous slide"
-                className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#060504]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
+                className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#0d111a]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -476,7 +476,7 @@ export default function MenuPreviewSection() {
                 onClick={() => scroll("right")}
                 disabled={!canScrollRight}
                 aria-label="Next slide"
-                className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#060504]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
+                className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#0d111a]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -500,7 +500,7 @@ export default function MenuPreviewSection() {
                   {slideItems.map((item) => (
                     <div
                       key={item.id}
-                      className="group relative rounded-xl sm:rounded-2xl overflow-hidden bg-base-100 border border-base-300 dark:border-[#3d301c] hover:border-[#eab308]/70 transition-all duration-200 hover:-translate-y-1 shadow-sm hover:shadow-lg dark:shadow-none hover:dark:shadow-[0_12px_24px_-4px_rgba(234,179,8,0.25)] flex flex-col h-auto"
+                      className="group relative rounded-xl sm:rounded-2xl overflow-hidden bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/70 transition-all duration-200 hover:-translate-y-1 shadow-sm hover:shadow-lg dark:shadow-none hover:dark:shadow-[0_12px_24px_-4px_rgba(234,179,8,0.25)] flex flex-col h-auto"
                     >
                       {/* Image */}
                       <div className="relative h-28 xs:h-32 sm:h-40 md:h-44 overflow-hidden">
@@ -516,7 +516,7 @@ export default function MenuPreviewSection() {
                             <Utensils className="w-8 h-8 sm:w-10 sm:h-10" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 dark:from-[#060504] via-transparent to-transparent opacity-60 pointer-events-none" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 dark:from-[#0d111a] via-transparent to-transparent opacity-60 pointer-events-none" />
 
                         {/* Category Badge */}
                         {item.category && (

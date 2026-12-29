@@ -69,7 +69,7 @@ export function WaiterReconciliationSection({
 }: WaiterReconciliationSectionProps) {
   return (
     <>
-      <div className="bg-gradient-to-r from-amber-50/90 dark:from-[#060504] via-amber-50/40 dark:via-[#1c1812] to-stone-50 dark:to-[#060504] border border-amber-200/90 dark:border-[#332a1b] rounded-2xl p-4 sm:p-5 shadow-xs">
+      <div className="bg-gradient-to-r from-amber-50/90 dark:from-[#0d111a] via-amber-50/40 dark:via-[#141b2b] to-stone-50 dark:to-[#0d111a] border border-amber-200/90 dark:border-[#283044] rounded-2xl p-4 sm:p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center shadow-xs shrink-0">
@@ -78,7 +78,7 @@ export function WaiterReconciliationSection({
             <div>
               <h3 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
                 Cashier Handover & Reconciliation ({periodLabel})
-                <Badge className="bg-amber-100 dark:bg-[#262016] text-amber-800 dark:text-[#eab308] border-amber-300 dark:border-[#3d301c] text-[10px] font-semibold">
+                <Badge className="bg-amber-100 dark:bg-[#1e273b] text-amber-800 dark:text-[#eab308] border-amber-300 dark:border-[#283044] text-[10px] font-semibold">
                   Shift Settle
                 </Badge>
               </h3>
@@ -100,7 +100,7 @@ export function WaiterReconciliationSection({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
-          <div className="bg-white/95 dark:bg-[#060504] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-emerald-200 dark:border-[#332a1b] shadow-2xs">
+          <div className="bg-white/95 dark:bg-[#0d111a] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-emerald-200 dark:border-[#283044] shadow-2xs">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
                 <Banknote className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -122,7 +122,7 @@ export function WaiterReconciliationSection({
             </p>
           </div>
 
-          <div className="bg-white/95 dark:bg-[#060504] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-blue-200 dark:border-[#332a1b] shadow-2xs">
+          <div className="bg-white/95 dark:bg-[#0d111a] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-blue-200 dark:border-[#283044] shadow-2xs">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-blue-800 dark:text-blue-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
                 <Smartphone className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
@@ -150,7 +150,7 @@ export function WaiterReconciliationSection({
             </div>
           </div>
 
-          <div className="col-span-2 sm:col-span-1 bg-white/95 dark:bg-[#060504] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-gray-200 dark:border-[#332a1b] shadow-2xs">
+          <div className="col-span-2 sm:col-span-1 bg-white/95 dark:bg-[#0d111a] backdrop-blur-xs p-3.5 sm:p-4 rounded-xl border border-gray-200 dark:border-[#283044] shadow-2xs">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider flex items-center gap-1.5 truncate">
                 <Receipt className="w-4 h-4 text-gray-600 dark:text-gray-400 shrink-0" />
@@ -158,7 +158,7 @@ export function WaiterReconciliationSection({
               </span>
               <Badge
                 variant="outline"
-                className="text-[10px] font-semibold dark:border-[#332a1b] dark:text-gray-300"
+                className="text-[10px] font-semibold dark:border-[#283044] dark:text-gray-300"
               >
                 {effectivePaidOrders.length} orders
               </Badge>
@@ -177,8 +177,8 @@ export function WaiterReconciliationSection({
         </div>
       </div>
 
-      <Card className="border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#060504] shadow-xs overflow-hidden">
-        <CardHeader className="bg-gray-50/60 dark:bg-[#1c1812] border-b border-gray-100 dark:border-[#332a1b] py-4">
+      <Card className="border-gray-200/80 dark:border-[#283044] bg-white dark:bg-[#0d111a] shadow-xs overflow-hidden">
+        <CardHeader className="bg-gray-50/60 dark:bg-[#141b2b] border-b border-gray-100 dark:border-[#283044] py-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <CardTitle className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -193,13 +193,13 @@ export function WaiterReconciliationSection({
               variant="outline"
               size="sm"
               onClick={onViewAllOrders}
-              className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 dark:border-[#332a1b] h-8 self-start sm:self-auto cursor-pointer"
+              className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 dark:border-[#283044] h-8 self-start sm:self-auto cursor-pointer"
             >
               All Orders Page &rarr;
             </Button>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 mt-3.5 pt-3 border-t border-gray-100 dark:border-[#332a1b]">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 mt-3.5 pt-3 border-t border-gray-100 dark:border-[#283044]">
             <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 flex items-center gap-1 shrink-0">
               <Filter className="w-3.5 h-3.5" />
               Filter by:
@@ -210,7 +210,7 @@ export function WaiterReconciliationSection({
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all shrink-0 cursor-pointer ${
                 paymentTypeFilter === 'all'
                   ? 'bg-gray-900 dark:bg-[#eab308] text-white dark:text-[#1a1203] shadow-xs font-bold'
-                  : 'bg-gray-100 dark:bg-[#1c1812] text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#262016]'
+                  : 'bg-gray-100 dark:bg-[#141b2b] text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#1e273b]'
               }`}
             >
               All Paid ({effectivePaidOrders.length})
@@ -290,8 +290,8 @@ export function WaiterReconciliationSection({
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200 dark:divide-[#332a1b] text-left">
-                  <thead className="bg-gray-50 dark:bg-[#1c1812] border-b border-gray-200 dark:border-[#332a1b]">
+                <table className="min-w-full divide-y divide-gray-200 dark:divide-[#283044] text-left">
+                  <thead className="bg-gray-50 dark:bg-[#141b2b] border-b border-gray-200 dark:border-[#283044]">
                     <tr>
                       <th className="px-5 py-3.5 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
                         Table
@@ -313,15 +313,15 @@ export function WaiterReconciliationSection({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200 dark:divide-[#332a1b] bg-white dark:bg-[#060504]">
+                  <tbody className="divide-y divide-gray-200 dark:divide-[#283044] bg-white dark:bg-[#0d111a]">
                     {paginatedPaidOrders.map((order: any) => (
                       <tr
                         key={order.id}
-                        className="hover:bg-gray-50/80 dark:hover:bg-[#262016] transition-colors"
+                        className="hover:bg-gray-50/80 dark:hover:bg-[#1e273b] transition-colors"
                       >
                         <td className="px-5 py-3.5 whitespace-nowrap">
                           <div className="flex flex-col items-start">
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-gray-100 dark:bg-[#1c1812] text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-[#332a1b]">
+                            <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-gray-100 dark:bg-[#141b2b] text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-[#283044]">
                               {order.table?.number
                                 ? String(order.table.number).toLowerCase().startsWith('t')
                                   ? order.table.number
@@ -356,7 +356,7 @@ export function WaiterReconciliationSection({
                             {(order.items || []).map((item: any, idx: number) => (
                               <span
                                 key={idx}
-                                className="bg-gray-100/90 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-200/60 dark:border-[#332a1b] whitespace-nowrap"
+                                className="bg-gray-100/90 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-200/60 dark:border-[#283044] whitespace-nowrap"
                               >
                                 <span className="font-bold text-gray-900 dark:text-white mr-1">
                                   {item.quantity}x
@@ -388,7 +388,7 @@ export function WaiterReconciliationSection({
                             variant="outline"
                             size="sm"
                             onClick={() => onViewOrderDetails(order)}
-                            className="text-xs font-semibold h-8 px-3 border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#262016] shadow-2xs cursor-pointer"
+                            className="text-xs font-semibold h-8 px-3 border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1e273b] shadow-2xs cursor-pointer"
                           >
                             View
                           </Button>
@@ -399,7 +399,7 @@ export function WaiterReconciliationSection({
                 </table>
               </div>
 
-              <div className="px-5 py-3.5 bg-gray-50/70 dark:bg-[#1c1812] border-t border-gray-200/80 dark:border-[#332a1b] flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="px-5 py-3.5 bg-gray-50/70 dark:bg-[#141b2b] border-t border-gray-200/80 dark:border-[#283044] flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div className="text-xs text-gray-600 dark:text-gray-400 font-medium">
                   Showing{' '}
                   <span className="font-bold text-gray-900 dark:text-white">
@@ -422,7 +422,7 @@ export function WaiterReconciliationSection({
                       size="sm"
                       onClick={() => setPaidOrdersPage((p) => Math.max(1, p - 1))}
                       disabled={currentPaidPage === 1}
-                      className="h-8 px-2.5 text-xs font-semibold gap-1 border-gray-300 dark:border-[#332a1b] dark:text-gray-200 dark:hover:bg-[#262016] disabled:opacity-40 cursor-pointer"
+                      className="h-8 px-2.5 text-xs font-semibold gap-1 border-gray-300 dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b] disabled:opacity-40 cursor-pointer"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                       <span>Prev</span>
@@ -462,7 +462,7 @@ export function WaiterReconciliationSection({
                             className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition-all flex items-center justify-center cursor-pointer ${
                               isActive
                                 ? 'bg-amber-600 text-white shadow-xs'
-                                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-200/70 dark:hover:bg-[#262016]'
+                                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-200/70 dark:hover:bg-[#1e273b]'
                             }`}
                           >
                             {pageNum}
@@ -476,7 +476,7 @@ export function WaiterReconciliationSection({
                       size="sm"
                       onClick={() => setPaidOrdersPage((p) => Math.min(totalPaidPages, p + 1))}
                       disabled={currentPaidPage === totalPaidPages}
-                      className="h-8 px-2.5 text-xs font-semibold gap-1 border-gray-300 dark:border-[#332a1b] dark:text-gray-200 dark:hover:bg-[#262016] disabled:opacity-40 cursor-pointer"
+                      className="h-8 px-2.5 text-xs font-semibold gap-1 border-gray-300 dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b] disabled:opacity-40 cursor-pointer"
                     >
                       <span>Next</span>
                       <ChevronRight className="w-3.5 h-3.5" />

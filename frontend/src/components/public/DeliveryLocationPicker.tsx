@@ -33,7 +33,7 @@ const createDeliveryPinIcon = () =>
 const createRestaurantIcon = () =>
   L.divIcon({
     className: 'rms-restaurant-pin',
-    html: `<div style="transform:translate(-50%,-50%);padding:2px 6px;border-radius:9999px;background:#060504;color:#eab308;border:1.5px solid #eab308;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.4);">
+    html: `<div style="transform:translate(-50%,-50%);padding:2px 6px;border-radius:9999px;background:#0d111a;color:#eab308;border:1.5px solid #eab308;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.4);">
       Yoni Restaurant
     </div>`,
     iconSize: [0, 0],

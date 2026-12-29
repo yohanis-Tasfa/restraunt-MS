@@ -237,7 +237,7 @@ export default function SuppliersPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#060504] text-gray-900 dark:text-gray-100 min-h-screen space-y-6">
+    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#0d111a] text-gray-900 dark:text-gray-100 min-h-screen space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -260,29 +260,29 @@ export default function SuppliersPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4">
+        <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl p-4">
           <div className="text-xs font-medium text-gray-500 dark:text-gray-400">Total Suppliers</div>
           <div className="text-2xl font-extrabold text-gray-900 dark:text-white mt-1">{stats.total}</div>
         </div>
-        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4">
+        <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl p-4">
           <div className="text-xs font-medium text-gray-500 dark:text-gray-400">Active Vendors</div>
           <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">{stats.active}</div>
         </div>
-        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4">
+        <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl p-4">
           <div className="text-xs font-medium text-gray-500 dark:text-gray-400">Purchase Orders Issued</div>
           <div className="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">{stats.totalPOs}</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by supplier, contact, city, phone..."
-            className="pl-9 dark:bg-[#1c1812] dark:border-[#332a1b]"
+            className="pl-9 dark:bg-[#141b2b] dark:border-[#283044]"
           />
         </div>
         <div className="flex gap-2">
@@ -293,7 +293,7 @@ export default function SuppliersPage() {
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer ${
                 statusFilter === status
                   ? 'bg-amber-600 text-white'
-                  : 'bg-gray-100 dark:bg-[#1c1812] text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#262016]'
+                  : 'bg-gray-100 dark:bg-[#141b2b] text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#1e273b]'
               }`}
             >
               {status}
@@ -304,11 +304,11 @@ export default function SuppliersPage() {
 
       {/* Suppliers List */}
       {isLoading && !isDemoMode ? (
-        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center text-gray-500 dark:text-gray-400">
+        <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl p-12 text-center text-gray-500 dark:text-gray-400">
           Loading suppliers...
         </div>
       ) : filteredSuppliers.length === 0 ? (
-        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center">
+        <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl p-12 text-center">
           <Building2 className="w-10 h-10 text-gray-400 mx-auto mb-3" />
           <p className="text-gray-600 dark:text-gray-400 font-medium">No suppliers found</p>
           <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
@@ -320,7 +320,7 @@ export default function SuppliersPage() {
           {filteredSuppliers.map((supplier) => (
             <div
               key={supplier.id}
-              className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow"
+              className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
@@ -336,7 +336,7 @@ export default function SuppliersPage() {
                   <Badge
                     className={
                       supplier.isActive
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-[#262016] dark:text-emerald-400'
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-[#1e273b] dark:text-emerald-400'
                         : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
                     }
                   >
@@ -366,14 +366,14 @@ export default function SuppliersPage() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-gray-100 dark:border-[#332a1b] flex items-center justify-between">
+              <div className="pt-3 border-t border-gray-100 dark:border-[#283044] flex items-center justify-between">
                 <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
                   {supplier._count?.purchaseOrders ?? 0} purchase orders
                 </span>
                 <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => openEditModal(supplier)}
-                    className="p-1.5 rounded-lg border border-gray-200 dark:border-[#332a1b] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#262016] cursor-pointer"
+                    className="p-1.5 rounded-lg border border-gray-200 dark:border-[#283044] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1e273b] cursor-pointer"
                     title="Edit"
                   >
                     <Edit className="w-3.5 h-3.5" />

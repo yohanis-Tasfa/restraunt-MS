@@ -330,7 +330,7 @@ export default function ExpensesPage() {
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <Button
             variant="outline"
-            className="gap-2 dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer text-xs sm:text-sm h-8 sm:h-9"
+            className="gap-2 dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer text-xs sm:text-sm h-8 sm:h-9"
           >
             <Download className="w-4 h-4" />
             <span className="hidden sm:inline">Export</span>
@@ -347,25 +347,25 @@ export default function ExpensesPage() {
 
       {/* Stats Cards - 2x2 Grid on Mobile */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6">
-        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-3.5 sm:p-5">
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1 truncate">
             {dateFilter === 'month' ? 'Total this month' : 'Total all time'}
           </p>
           <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-[#eab308] truncate">{formatCurrency(stats.totalAmount)}</p>
         </div>
 
-        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-3.5 sm:p-5">
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1 truncate">Unpaid</p>
           <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-red-400 truncate">{formatCurrency(stats.unpaidAmount)}</p>
           <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">{stats.unpaidCount} entries</p>
         </div>
 
-        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-3.5 sm:p-5">
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1 truncate">Largest category</p>
           <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white truncate">{stats.largestCategory || '-'}</p>
         </div>
 
-        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3.5 sm:p-5">
+        <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-3.5 sm:p-5">
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1 truncate">Expense ratio</p>
           <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white truncate">38%</p>
           <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">of revenue</p>
@@ -374,7 +374,7 @@ export default function ExpensesPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Chart Section */}
-        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-6">
+        <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-6">
           <div className="flex items-center gap-2 mb-4">
             <PieChartIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">By category</h2>
@@ -423,9 +423,9 @@ export default function ExpensesPage() {
         </div>
 
         {/* Expenses List */}
-        <div className="lg:col-span-2 bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b]">
+        <div className="lg:col-span-2 bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044]">
           {/* Search and Filters */}
-          <div className="p-4 border-b border-gray-200 dark:border-[#332a1b]">
+          <div className="p-4 border-b border-gray-200 dark:border-[#283044]">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="flex-1 relative">
@@ -435,7 +435,7 @@ export default function ExpensesPage() {
                     placeholder="Search expenses..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
+                    className="w-full pl-10 pr-4 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
                   />
                 </div>
                 <div className="flex gap-2">
@@ -444,7 +444,7 @@ export default function ExpensesPage() {
                     className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap cursor-pointer transition-colors ${
                       dateFilter === 'all'
                         ? 'bg-amber-600 text-white font-bold'
-                        : 'bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#262016]'
+                        : 'bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#1e273b]'
                     }`}
                   >
                     All time
@@ -454,7 +454,7 @@ export default function ExpensesPage() {
                     className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap cursor-pointer transition-colors ${
                       dateFilter === 'month'
                         ? 'bg-amber-600 text-white font-bold'
-                        : 'bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#262016]'
+                        : 'bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#1e273b]'
                     }`}
                   >
                     This month
@@ -467,7 +467,7 @@ export default function ExpensesPage() {
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                     categoryFilter === 'All'
                       ? 'bg-amber-600 text-white dark:bg-[#eab308] dark:text-[#1a1203] font-bold shadow-2xs'
-                      : 'bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#262016]'
+                      : 'bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#1e273b]'
                   }`}
                 >
                   All
@@ -479,7 +479,7 @@ export default function ExpensesPage() {
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                       categoryFilter === category
                         ? 'bg-amber-600 text-white dark:bg-[#eab308] dark:text-[#1a1203] font-bold shadow-2xs'
-                        : 'bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#262016]'
+                        : 'bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#1e273b]'
                     }`}
                   >
                     {category}
@@ -492,7 +492,7 @@ export default function ExpensesPage() {
           {/* Expenses Table - Amount on Far Left */}
           <div className="w-full">
             <table className="w-full text-left">
-              <thead className="bg-gray-50 dark:bg-[#100d09] border-b border-gray-200 dark:border-[#332a1b]">
+              <thead className="bg-gray-50 dark:bg-[#121622] border-b border-gray-200 dark:border-[#283044]">
                 <tr>
                   {/* Column 1: Amount (FAR LEFT for mobile view) */}
                   <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider w-[110px] sm:w-[140px]">
@@ -516,7 +516,7 @@ export default function ExpensesPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white dark:bg-[#060504] divide-y divide-gray-200 dark:divide-[#332a1b] text-xs sm:text-sm">
+              <tbody className="bg-white dark:bg-[#0d111a] divide-y divide-gray-200 dark:divide-[#283044] text-xs sm:text-sm">
                 {isLoading && expenses.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
@@ -531,7 +531,7 @@ export default function ExpensesPage() {
                   </tr>
                 ) : (
                   filteredExpenses.map((expense: Expense) => (
-                    <tr key={expense.id} className="hover:bg-gray-50 dark:hover:bg-[#262016]/30 transition-colors">
+                    <tr key={expense.id} className="hover:bg-gray-50 dark:hover:bg-[#1e273b]/30 transition-colors">
                       {/* 1. Amount (FAR LEFT) */}
                       <td className="px-3 sm:px-4 py-3.5 whitespace-nowrap">
                         <div className="font-extrabold text-gray-900 dark:text-[#eab308] text-xs sm:text-sm">
@@ -568,7 +568,7 @@ export default function ExpensesPage() {
 
                       {/* 3. Category */}
                       <td className="px-2 sm:px-4 py-3.5 whitespace-nowrap">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-[#332a1b]">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-[#283044]">
                           {expense.category}
                         </span>
                       </td>

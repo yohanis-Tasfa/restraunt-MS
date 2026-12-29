@@ -95,7 +95,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden antialiased bg-[#0a0907] text-white selection:bg-[#eab308] selection:text-black">
+    <div className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden antialiased bg-[#0d111a] text-white selection:bg-[#eab308] selection:text-black">
       {/* ================= BACKGROUND RESTAURANT IMAGE & COMPOSITE OVERLAYS ================= */}
       <img
         src={restaurantBanner}
@@ -104,7 +104,7 @@ export default function LoginPage() {
       />
 
       {/* Gradient & atmospheric tint */}
-      <div className="fixed inset-0 bg-gradient-to-r from-black/70 via-black/65 to-amber-950/60 dark:from-black/65 dark:via-black/80 dark:to-[#0a0907]/95 pointer-events-none" />
+      <div className="fixed inset-0 bg-gradient-to-r from-black/70 via-black/65 to-amber-950/60 dark:from-black/65 dark:via-black/80 dark:to-[#0d111a]/95 pointer-events-none" />
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(234,179,8,0.14),transparent_60%)] pointer-events-none" />
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(234,179,8,0.16),transparent_50%)] pointer-events-none" />
 
@@ -151,7 +151,7 @@ export default function LoginPage() {
         <ThemeToggle
           variant="pill"
           size="sm"
-          className="bg-white/90 hover:bg-white text-gray-900 border border-gray-200 shadow-lg dark:bg-[#1c1812]/90 dark:hover:bg-[#262016] dark:text-white dark:border-white/20"
+          className="bg-white/90 hover:bg-white text-gray-900 border border-gray-200 shadow-lg dark:bg-[#141b2b]/90 dark:hover:bg-[#1e273b] dark:text-white dark:border-white/20"
         />
         {/* Back to Website Pill Button */}
         <Link
@@ -196,13 +196,13 @@ export default function LoginPage() {
 
         {/* RIGHT COLUMN: STAFF LOGIN CARD */}
         <div className="lg:col-span-5 flex justify-center lg:justify-end">
-          <div className="relative w-full max-w-[430px] rounded-[32px] sm:rounded-[36px] bg-white/95 dark:bg-[#060504]/90 text-gray-900 dark:text-white backdrop-blur-2xl border-2 border-amber-500/60 dark:border-[#eab308]/70 shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_0_40px_rgba(234,179,8,0.22),inset_0_0_20px_rgba(234,179,8,0.06)] p-7 sm:p-9 space-y-5 animate-in fade-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-[430px] rounded-[32px] sm:rounded-[36px] bg-white/95 dark:bg-[#0d111a]/90 text-gray-900 dark:text-white backdrop-blur-2xl border-2 border-amber-500/60 dark:border-[#eab308]/70 shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_0_40px_rgba(234,179,8,0.22),inset_0_0_20px_rgba(234,179,8,0.06)] p-7 sm:p-9 space-y-5 animate-in fade-in zoom-in-95 duration-200">
             {/* Ambient inner gold top corner highlights */}
             <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#eab308]/15 rounded-full blur-2xl pointer-events-none" />
 
             {/* Chef Avatar Badge with glowing gold ring */}
             <div className="text-center">
-              <div className="relative w-20 h-20 rounded-full mx-auto bg-amber-50 dark:bg-[#100d09] border-2 border-amber-600 dark:border-[#eab308] shadow-[0_0_20px_rgba(234,179,8,0.3)] dark:shadow-[0_0_25px_#eab308,inset_0_0_15px_rgba(234,179,8,0.35)] flex items-center justify-center">
+              <div className="relative w-20 h-20 rounded-full mx-auto bg-amber-50 dark:bg-[#121622] border-2 border-amber-600 dark:border-[#eab308] shadow-[0_0_20px_rgba(234,179,8,0.3)] dark:shadow-[0_0_25px_#eab308,inset_0_0_15px_rgba(234,179,8,0.35)] flex items-center justify-center">
                 {/* Custom Chef Line-Art SVG matching the reference design */}
                 <svg
                   viewBox="0 0 64 64"
@@ -281,7 +281,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Username or Staff Email"
-                  className="w-full pl-12 pr-4 py-3.5 text-sm sm:text-base bg-gray-50 dark:bg-[#1c1812]/85 border border-gray-200 dark:border-[#3d301c] focus:border-amber-500 dark:focus:border-[#eab308] rounded-2xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:focus:ring-[#eab308]/30 transition shadow-inner"
+                  className="w-full pl-12 pr-4 py-3.5 text-sm sm:text-base bg-gray-50 dark:bg-[#141b2b]/85 border border-gray-200 dark:border-[#283044] focus:border-amber-500 dark:focus:border-[#eab308] rounded-2xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:focus:ring-[#eab308]/30 transition shadow-inner"
                 />
               </div>
 
@@ -297,7 +297,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full pl-12 pr-12 py-3.5 text-sm sm:text-base bg-gray-50 dark:bg-[#1c1812]/85 border border-gray-200 dark:border-[#3d301c] focus:border-amber-500 dark:focus:border-[#eab308] rounded-2xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:focus:ring-[#eab308]/30 transition shadow-inner font-mono"
+                  className="w-full pl-12 pr-12 py-3.5 text-sm sm:text-base bg-gray-50 dark:bg-[#141b2b]/85 border border-gray-200 dark:border-[#283044] focus:border-amber-500 dark:focus:border-[#eab308] rounded-2xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:focus:ring-[#eab308]/30 transition shadow-inner font-mono"
                 />
                 <button
                   type="button"
@@ -319,7 +319,7 @@ export default function LoginPage() {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded border-gray-300 dark:border-stone-700 bg-white dark:bg-[#1c1812] text-[#eab308] focus:ring-[#eab308]/40 cursor-pointer"
+                    className="w-4 h-4 rounded border-gray-300 dark:border-stone-700 bg-white dark:bg-[#141b2b] text-[#eab308] focus:ring-[#eab308]/40 cursor-pointer"
                   />
                   <span>Remember me</span>
                 </label>

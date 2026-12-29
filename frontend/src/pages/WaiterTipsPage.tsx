@@ -118,7 +118,7 @@ export default function WaiterTipsPage() {
   return (
     <div className="p-3 sm:p-5 md:p-6 text-gray-900 dark:text-gray-100">
       {/* Header */}
-      <div className="bg-white dark:bg-[#060504] p-3.5 sm:p-5 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs mb-4 sm:mb-6">
+      <div className="bg-white dark:bg-[#0d111a] p-3.5 sm:p-5 rounded-2xl border border-gray-200/80 dark:border-[#283044] shadow-xs mb-4 sm:mb-6">
         <div>
           <h1 className="text-base sm:text-xl font-bold text-gray-900 dark:text-white">
             My Tips
@@ -136,8 +136,8 @@ export default function WaiterTipsPage() {
           onClick={() => setStatusFilter('all')}
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             statusFilter === 'all'
-              ? 'bg-amber-50/80 dark:bg-[#1c1812] border-amber-300 dark:border-amber-700 ring-2 ring-amber-500/30'
-              : 'bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] hover:border-amber-300/80 hover:bg-amber-50/20 dark:hover:bg-[#1c1812]'
+              ? 'bg-amber-50/80 dark:bg-[#141b2b] border-amber-300 dark:border-amber-700 ring-2 ring-amber-500/30'
+              : 'bg-white dark:bg-[#0d111a] border-gray-200/80 dark:border-[#283044] hover:border-amber-300/80 hover:bg-amber-50/20 dark:hover:bg-[#141b2b]'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -165,7 +165,7 @@ export default function WaiterTipsPage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             statusFilter === 'PENDING'
               ? 'bg-amber-50/80 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 ring-2 ring-amber-500/30'
-              : 'bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] hover:border-amber-300/80 hover:bg-amber-50/20 dark:hover:bg-amber-950/20'
+              : 'bg-white dark:bg-[#0d111a] border-gray-200/80 dark:border-[#283044] hover:border-amber-300/80 hover:bg-amber-50/20 dark:hover:bg-amber-950/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -193,7 +193,7 @@ export default function WaiterTipsPage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             statusFilter === 'PAID'
               ? 'bg-blue-50/80 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800 ring-2 ring-blue-500/30'
-              : 'bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] hover:border-blue-300/80 hover:bg-blue-50/20 dark:hover:bg-blue-950/20'
+              : 'bg-white dark:bg-[#0d111a] border-gray-200/80 dark:border-[#283044] hover:border-blue-300/80 hover:bg-blue-50/20 dark:hover:bg-blue-950/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -217,7 +217,7 @@ export default function WaiterTipsPage() {
       </div>
 
       {/* Restructured Filters: Status Pills + Date Period Tabs */}
-      <div className="bg-white dark:bg-[#060504] p-3 sm:p-4 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs space-y-2.5 mb-4 sm:mb-6">
+      <div className="bg-white dark:bg-[#0d111a] p-3 sm:p-4 rounded-2xl border border-gray-200/80 dark:border-[#283044] shadow-xs space-y-2.5 mb-4 sm:mb-6">
         {/* Tier 1: Status Filter Segmented Controls */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 no-scrollbar">
@@ -227,7 +227,7 @@ export default function WaiterTipsPage() {
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                 statusFilter === 'all'
                   ? 'bg-gray-900 text-white dark:bg-[#eab308] dark:text-[#1a1203] shadow-xs'
-                  : 'bg-gray-100/90 dark:bg-[#1c1812] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#1c1812]'
+                  : 'bg-gray-100/90 dark:bg-[#141b2b] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#141b2b]'
               }`}
             >
               All Tips ({summary?.total.count || 0})
@@ -250,7 +250,7 @@ export default function WaiterTipsPage() {
               className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                 statusFilter === 'PAID'
                   ? 'bg-emerald-600 text-white dark:bg-emerald-600 dark:text-white shadow-xs'
-                  : 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-[#1c1812]'
+                  : 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-[#141b2b]'
               }`}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
@@ -260,7 +260,7 @@ export default function WaiterTipsPage() {
         </div>
 
         {/* Tier 2: Date Period Quick Buttons */}
-        <div className="flex items-center gap-1.5 pt-2 border-t border-gray-100 dark:border-[#332a1b]/60 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 pt-2 border-t border-gray-100 dark:border-[#283044]/60 overflow-x-auto no-scrollbar">
           {(['all', 'today', 'week', 'month'] as const).map((period) => (
             <button
               key={period}
@@ -269,7 +269,7 @@ export default function WaiterTipsPage() {
               className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
                 dateRange === period
                   ? 'bg-amber-600 text-white dark:bg-[#eab308] dark:text-[#1a1203] font-bold shadow-2xs'
-                  : 'bg-gray-100/80 dark:bg-[#1c1812] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#1c1812]'
+                  : 'bg-gray-100/80 dark:bg-[#141b2b] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#141b2b]'
               }`}
             >
               {period === 'all' && (
@@ -287,7 +287,7 @@ export default function WaiterTipsPage() {
       </div>
 
       {/* Tips Table */}
-      <div className="bg-white dark:bg-[#060504] rounded-2xl border border-gray-200/80 dark:border-[#332a1b] overflow-hidden shadow-xs w-full">
+      <div className="bg-white dark:bg-[#0d111a] rounded-2xl border border-gray-200/80 dark:border-[#283044] overflow-hidden shadow-xs w-full">
         {tips.length === 0 ? (
           <div className="text-center py-12">
             <DollarSign className="w-12 h-12 text-gray-400 dark:text-gray-600 mx-auto mb-3" />
@@ -299,7 +299,7 @@ export default function WaiterTipsPage() {
         ) : (
           <div className="w-full">
             {/* Table Header: Tip on far left so it is NEVER cut off */}
-            <div className="grid grid-cols-[115px_50px_85px_1fr] md:grid-cols-[140px_75px_120px_130px_120px_1fr] gap-2 md:gap-4 px-3 sm:px-5 py-3 bg-gray-50/90 dark:bg-[#100d09] border-b border-gray-200 dark:border-[#332a1b] text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider items-center">
+            <div className="grid grid-cols-[115px_50px_85px_1fr] md:grid-cols-[140px_75px_120px_130px_120px_1fr] gap-2 md:gap-4 px-3 sm:px-5 py-3 bg-gray-50/90 dark:bg-[#121622] border-b border-gray-200 dark:border-[#283044] text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider items-center">
               <div>Tip Amount</div>
               <div>Table</div>
               <div>Status</div>
@@ -309,11 +309,11 @@ export default function WaiterTipsPage() {
             </div>
 
             {/* Table Body */}
-            <div className="divide-y divide-gray-200 dark:divide-[#332a1b]">
+            <div className="divide-y divide-gray-200 dark:divide-[#283044]">
               {tips.map((tip: Tip) => (
                 <div
                   key={tip.id}
-                  className="grid grid-cols-[115px_50px_85px_1fr] md:grid-cols-[140px_75px_120px_130px_120px_1fr] gap-2 md:gap-4 px-3 sm:px-5 py-3.5 hover:bg-gray-50/80 dark:hover:bg-[#262016]/30 transition-colors items-center text-sm"
+                  className="grid grid-cols-[115px_50px_85px_1fr] md:grid-cols-[140px_75px_120px_130px_120px_1fr] gap-2 md:gap-4 px-3 sm:px-5 py-3.5 hover:bg-gray-50/80 dark:hover:bg-[#1e273b]/30 transition-colors items-center text-sm"
                 >
                   {/* 1. Tip Amount (Far Left!) */}
                   <div>
@@ -327,7 +327,7 @@ export default function WaiterTipsPage() {
 
                   {/* 2. Table */}
                   <div>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-gray-100 dark:bg-[#1c1812] text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-[#332a1b]">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-gray-100 dark:bg-[#141b2b] text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-[#283044]">
                       {tip.order?.table?.number
                         ? (tip.order.table.number.toLowerCase().startsWith('t')
                             ? tip.order.table.number

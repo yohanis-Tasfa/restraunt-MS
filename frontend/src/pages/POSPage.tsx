@@ -231,9 +231,9 @@ export default function POSPage() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50 dark:bg-[#060504] text-gray-900 dark:text-gray-100">
+    <div className="h-screen flex flex-col bg-gray-50 dark:bg-[#0d111a] text-gray-900 dark:text-gray-100">
       {/* Header */}
-      <header className="bg-white dark:bg-[#060504] border-b border-gray-200 dark:border-[#332a1b] px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm shrink-0">
+      <header className="bg-white dark:bg-[#0d111a] border-b border-gray-200 dark:border-[#283044] px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <div>
@@ -252,7 +252,7 @@ export default function POSPage() {
               onClick={() => setIsMobileCartOpen(true)}
               variant="outline"
               size="sm"
-              className="lg:hidden relative border-gray-200 dark:border-[#332a1b] dark:bg-[#1c1812] text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#262016] h-8 sm:h-9 px-2.5"
+              className="lg:hidden relative border-gray-200 dark:border-[#283044] dark:bg-[#141b2b] text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1e273b] h-8 sm:h-9 px-2.5"
             >
               <ShoppingCart className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
               <span className="ml-1 text-xs font-semibold">Cart</span>
@@ -268,7 +268,7 @@ export default function POSPage() {
 
             <ThemeToggle size="sm" />
 
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-gray-50 dark:bg-[#1c1812] border border-transparent dark:border-[#332a1b] rounded-lg">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-gray-50 dark:bg-[#141b2b] border border-transparent dark:border-[#283044] rounded-lg">
               <User className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
               <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-200 max-w-[120px] truncate">
                 {user?.firstName} {user?.lastName}
@@ -278,7 +278,7 @@ export default function POSPage() {
               variant="outline"
               size="sm"
               onClick={handleLogout}
-              className="dark:border-[#332a1b] dark:text-gray-200 dark:hover:bg-[#262016] cursor-pointer h-8 sm:h-9 px-2.5 sm:px-3 text-xs sm:text-sm"
+              className="dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b] cursor-pointer h-8 sm:h-9 px-2.5 sm:px-3 text-xs sm:text-sm"
             >
               <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
               <span className="hidden xs:inline">Logout</span>
@@ -290,14 +290,14 @@ export default function POSPage() {
       {/* Main Content - Two Column Layout */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* Left Side - Menu */}
-        <div className="flex-1 flex flex-col overflow-hidden bg-gray-50 dark:bg-[#060504]">
+        <div className="flex-1 flex flex-col overflow-hidden bg-gray-50 dark:bg-[#0d111a]">
           {/* Category Tabs */}
-          <div className="bg-white dark:bg-[#060504] border-b border-gray-200 dark:border-[#332a1b] px-2.5 sm:px-4 py-2 sm:py-3 shrink-0">
+          <div className="bg-white dark:bg-[#0d111a] border-b border-gray-200 dark:border-[#283044] px-2.5 sm:px-4 py-2 sm:py-3 shrink-0">
             <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-              <TabsList className="w-full justify-start overflow-x-auto no-scrollbar bg-gray-100 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] p-1 flex-nowrap">
+              <TabsList className="w-full justify-start overflow-x-auto no-scrollbar bg-gray-100 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] p-1 flex-nowrap">
                 <TabsTrigger
                   value="all"
-                  className="whitespace-nowrap text-xs sm:text-sm px-2.5 sm:px-3 py-1 dark:data-[state=active]:bg-[#262016] dark:data-[state=active]:text-[#eab308] dark:text-gray-300"
+                  className="whitespace-nowrap text-xs sm:text-sm px-2.5 sm:px-3 py-1 dark:data-[state=active]:bg-[#1e273b] dark:data-[state=active]:text-[#eab308] dark:text-gray-300"
                 >
                   All Items
                 </TabsTrigger>
@@ -305,7 +305,7 @@ export default function POSPage() {
                   <TabsTrigger
                     key={category.id}
                     value={category.id}
-                    className="whitespace-nowrap text-xs sm:text-sm px-2.5 sm:px-3 py-1 dark:data-[state=active]:bg-[#262016] dark:data-[state=active]:text-[#eab308] dark:text-gray-300"
+                    className="whitespace-nowrap text-xs sm:text-sm px-2.5 sm:px-3 py-1 dark:data-[state=active]:bg-[#1e273b] dark:data-[state=active]:text-[#eab308] dark:text-gray-300"
                   >
                     {category.name}
                   </TabsTrigger>
@@ -315,7 +315,7 @@ export default function POSPage() {
           </div>
 
           {/* Menu Items Grid */}
-          <div className="flex-1 overflow-y-auto p-2.5 sm:p-4 bg-gray-50 dark:bg-[#060504] pb-24 lg:pb-4">
+          <div className="flex-1 overflow-y-auto p-2.5 sm:p-4 bg-gray-50 dark:bg-[#0d111a] pb-24 lg:pb-4">
             <MenuSection
               items={menuItems}
               isLoading={itemsLoading || categoriesLoading}
@@ -324,7 +324,7 @@ export default function POSPage() {
         </div>
 
         {/* Right Side - Cart (Desktop) */}
-        <div className="hidden lg:flex w-80 xl:w-96 bg-white dark:bg-[#060504] border-l border-gray-200 dark:border-[#332a1b] flex-col shadow-lg shrink-0">
+        <div className="hidden lg:flex w-80 xl:w-96 bg-white dark:bg-[#0d111a] border-l border-gray-200 dark:border-[#283044] flex-col shadow-lg shrink-0">
           <CartSection onCheckout={handleCheckout} />
         </div>
 

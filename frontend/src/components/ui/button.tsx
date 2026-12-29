@@ -12,11 +12,11 @@ const buttonVariants = cva(
         default: "bg-amber-600 text-white shadow hover:bg-amber-700",
         destructive: "bg-red-600 text-white shadow-sm hover:bg-red-700",
         outline:
-          "border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-700 dark:text-gray-200 shadow-sm hover:bg-gray-50 dark:hover:bg-[#1c1812] hover:text-gray-900 dark:hover:text-white",
+          "border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-700 dark:text-gray-200 shadow-sm hover:bg-gray-50 dark:hover:bg-[#141b2b] hover:text-gray-900 dark:hover:text-white",
         secondary:
-          "bg-gray-100 dark:bg-[#1c1812] text-gray-900 dark:text-gray-100 shadow-sm hover:bg-gray-200 dark:hover:bg-[#2a2216]",
+          "bg-gray-100 dark:bg-[#141b2b] text-gray-900 dark:text-gray-100 shadow-sm hover:bg-gray-200 dark:hover:bg-[#2a2216]",
         ghost:
-          "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1c1812] hover:text-gray-900 dark:hover:text-white",
+          "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#141b2b] hover:text-gray-900 dark:hover:text-white",
         link: "text-amber-600 dark:text-[#eab308] underline-offset-4 hover:underline",
       },
       size: {

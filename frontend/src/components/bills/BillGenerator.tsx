@@ -75,7 +75,7 @@ export default function BillGenerator({ billRequest, open, onOpenChange }: BillG
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">Generate Bill</DialogTitle>
           <DialogDescription className="text-gray-500 dark:text-gray-400">
@@ -85,7 +85,7 @@ export default function BillGenerator({ billRequest, open, onOpenChange }: BillG
 
         <div className="space-y-4">
           {/* Bill Preview */}
-          <div className="border border-gray-200 dark:border-[#332a1b] rounded-xl p-4 bg-gray-50 dark:bg-[#1c1812]">
+          <div className="border border-gray-200 dark:border-[#283044] rounded-xl p-4 bg-gray-50 dark:bg-[#141b2b]">
             <div ref={billRef} className="bg-white p-8 max-w-2xl mx-auto rounded-lg shadow-sm text-gray-900">
               {/* Restaurant Header */}
               <div className="text-center border-b-2 border-gray-800 pb-4 mb-4">
@@ -215,7 +215,7 @@ export default function BillGenerator({ billRequest, open, onOpenChange }: BillG
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-[#332a1b]">
+          <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-[#283044]">
             <Button
               onClick={handlePrint}
               disabled={isPrinting || completeMutation.isPending}
@@ -238,7 +238,7 @@ export default function BillGenerator({ billRequest, open, onOpenChange }: BillG
               onClick={handleDownloadPDF}
               disabled={isPrinting || completeMutation.isPending}
               variant="outline"
-              className="text-gray-700 dark:text-gray-300 border-gray-300 dark:border-[#332a1b] hover:bg-gray-50 dark:hover:bg-[#1c1812] cursor-pointer"
+              className="text-gray-700 dark:text-gray-300 border-gray-300 dark:border-[#283044] hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer"
             >
               <Download className="w-4 h-4 mr-2" />
               Save as PDF
@@ -248,7 +248,7 @@ export default function BillGenerator({ billRequest, open, onOpenChange }: BillG
               onClick={handleCompleteWithoutPrint}
               disabled={completeMutation.isPending}
               variant="outline"
-              className="text-gray-700 dark:text-gray-300 border-gray-300 dark:border-[#332a1b] hover:bg-gray-50 dark:hover:bg-[#1c1812] cursor-pointer"
+              className="text-gray-700 dark:text-gray-300 border-gray-300 dark:border-[#283044] hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer"
             >
               <CheckCircle className="w-4 h-4 mr-2" />
               Complete

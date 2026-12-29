@@ -41,7 +41,7 @@ export function ManagerBottomRow({
 }: ManagerBottomRowProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <Card className="lg:col-span-2 border-gray-200 dark:border-[#332a1b] shadow-2xs">
+      <Card className="lg:col-span-2 border-gray-200 dark:border-[#283044] shadow-2xs">
         <CardHeader className="pb-2">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
@@ -53,14 +53,14 @@ export function ManagerBottomRow({
               </p>
             </div>
 
-            <div className="flex items-center bg-gray-100 dark:bg-[#1c1812] p-0.5 rounded-lg border border-gray-200 dark:border-[#332a1b] text-xs">
+            <div className="flex items-center bg-gray-100 dark:bg-[#141b2b] p-0.5 rounded-lg border border-gray-200 dark:border-[#283044] text-xs">
               {(['ALL', 'DINE_IN', 'TAKEAWAY', 'DELIVERY'] as const).map((ch) => (
                 <button
                   key={ch}
                   onClick={() => setOrderChannelFilter(ch)}
                   className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
                     orderChannelFilter === ch
-                      ? 'bg-white dark:bg-[#262016] text-gray-900 dark:text-[#eab308] shadow-2xs'
+                      ? 'bg-white dark:bg-[#1e273b] text-gray-900 dark:text-[#eab308] shadow-2xs'
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
@@ -80,7 +80,7 @@ export function ManagerBottomRow({
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="border-b border-gray-200 dark:border-[#332a1b] text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <tr className="border-b border-gray-200 dark:border-[#283044] text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   <th className="py-3 px-3">Order #</th>
                   <th className="py-3 px-3">Customer / Channel</th>
                   <th className="py-3 px-3">Table / Server</th>
@@ -89,7 +89,7 @@ export function ManagerBottomRow({
                   <th className="py-3 px-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-[#332a1b] text-xs sm:text-sm">
+              <tbody className="divide-y divide-gray-100 dark:divide-[#283044] text-xs sm:text-sm">
                 {filteredOrders.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-gray-500 dark:text-gray-400">
@@ -104,7 +104,7 @@ export function ManagerBottomRow({
                         variant="outline"
                         size="sm"
                         onClick={onResetToAllTime}
-                        className="mt-3 text-xs dark:border-[#332a1b] dark:text-[#eab308] cursor-pointer"
+                        className="mt-3 text-xs dark:border-[#283044] dark:text-[#eab308] cursor-pointer"
                       >
                         View All Orders
                       </Button>
@@ -114,7 +114,7 @@ export function ManagerBottomRow({
                   filteredOrders.map((order) => (
                     <tr
                       key={order.id}
-                      className="hover:bg-gray-50/80 dark:hover:bg-[#262016]/40 transition-colors"
+                      className="hover:bg-gray-50/80 dark:hover:bg-[#1e273b]/40 transition-colors"
                     >
                       <td className="py-3.5 px-3">
                         <span className="font-mono font-bold text-gray-900 dark:text-white">
@@ -129,7 +129,7 @@ export function ManagerBottomRow({
                         <div className="font-semibold text-gray-800 dark:text-gray-200">
                           {order.customer}
                         </div>
-                        <span className="inline-block text-[10px] font-medium px-2 py-0.5 rounded bg-gray-100 dark:bg-[#1c1812] text-gray-600 dark:text-gray-300 border border-transparent dark:border-[#332a1b] mt-0.5">
+                        <span className="inline-block text-[10px] font-medium px-2 py-0.5 rounded bg-gray-100 dark:bg-[#141b2b] text-gray-600 dark:text-gray-300 border border-transparent dark:border-[#283044] mt-0.5">
                           {order.type}
                         </span>
                       </td>
@@ -162,7 +162,7 @@ export function ManagerBottomRow({
                           variant="ghost"
                           size="sm"
                           onClick={() => onSelectOrder(order)}
-                          className="h-8 text-xs font-bold text-amber-700 dark:text-[#eab308] hover:text-amber-800 dark:hover:text-[#fde047] hover:bg-amber-50 dark:hover:bg-[#262016] px-3 cursor-pointer"
+                          className="h-8 text-xs font-bold text-amber-700 dark:text-[#eab308] hover:text-amber-800 dark:hover:text-[#fde047] hover:bg-amber-50 dark:hover:bg-[#1e273b] px-3 cursor-pointer"
                         >
                           Invoice
                         </Button>
@@ -174,7 +174,7 @@ export function ManagerBottomRow({
             </table>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-gray-100 dark:border-[#332a1b] flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+          <div className="mt-3 pt-3 border-t border-gray-100 dark:border-[#283044] flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
             <span>
               Showing {filteredOrders.length} recent orders ({periodLabel})
             </span>
@@ -190,7 +190,7 @@ export function ManagerBottomRow({
         </CardContent>
       </Card>
 
-      <Card className="border-gray-200 dark:border-[#332a1b] shadow-2xs">
+      <Card className="border-gray-200 dark:border-[#283044] shadow-2xs">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <div>
@@ -221,7 +221,7 @@ export function ManagerBottomRow({
               return (
                 <div
                   key={i}
-                  className="p-2.5 rounded-lg border border-gray-100 dark:border-[#332a1b] bg-gray-50/50 dark:bg-[#100d09]"
+                  className="p-2.5 rounded-lg border border-gray-100 dark:border-[#283044] bg-gray-50/50 dark:bg-[#121622]"
                 >
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-xs font-bold text-gray-900 dark:text-white">
@@ -237,7 +237,7 @@ export function ManagerBottomRow({
                       {item.current} / {item.threshold} {item.unit}
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-gray-200 dark:bg-[#332a1b] rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-gray-200 dark:bg-[#283044] rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full ${isUrgent ? 'bg-rose-500' : 'bg-amber-500'}`}
                       style={{ width: `${pct}%` }}

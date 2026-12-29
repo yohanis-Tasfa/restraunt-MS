@@ -181,7 +181,7 @@ export default function PublicTrackOrderPage() {
   const stepInfo = order ? getStepInfo(order.status) : null;
 
   return (
-    <div className="min-h-screen bg-base-100 text-base-content dark:bg-[#0a0907] dark:text-white p-4 sm:p-6">
+    <div className="min-h-screen bg-base-100 text-base-content dark:bg-[#0d111a] dark:text-white p-4 sm:p-6">
       <div className="max-w-2xl mx-auto space-y-6 pt-4">
         <div className="flex items-center justify-between gap-2">
           <Link
@@ -197,7 +197,7 @@ export default function PublicTrackOrderPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#3d301c] rounded-2xl p-5 sm:p-6 space-y-4 shadow-lg dark:shadow-2xl">
+        <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-2xl p-5 sm:p-6 space-y-4 shadow-lg dark:shadow-2xl">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Track Online Order</h1>
             <p className="text-xs text-gray-500 dark:text-white/70 mt-1">
@@ -213,7 +213,7 @@ export default function PublicTrackOrderPage() {
                 value={inputCode}
                 onChange={(e) => setInputCode(e.target.value)}
                 placeholder="e.g. A4F9B2C1 or MAIN-2026..."
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-gray-50 dark:bg-[#100d09] border border-gray-200 dark:border-[#3d301c] text-gray-900 dark:text-white text-sm font-mono focus:border-amber-500 dark:focus:border-[#eab308] focus:outline-none"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-gray-50 dark:bg-[#121622] border border-gray-200 dark:border-[#283044] text-gray-900 dark:text-white text-sm font-mono focus:border-amber-500 dark:focus:border-[#eab308] focus:outline-none"
               />
             </div>
             <Button
@@ -232,18 +232,18 @@ export default function PublicTrackOrderPage() {
           )}
 
           {order && stepInfo && (
-            <div className="space-y-4 pt-2 border-t border-gray-200 dark:border-[#3d301c]">
+            <div className="space-y-4 pt-2 border-t border-gray-200 dark:border-[#283044]">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <span className="text-xs text-gray-500 dark:text-white/60">Order #{order.orderNumber}</span>
                   <h2 className="text-lg font-bold text-amber-700 dark:text-[#eab308]">{stepInfo.label}</h2>
                 </div>
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] text-gray-800 dark:text-white">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] text-gray-800 dark:text-white">
                   {order.type} &bull; {order.paymentStatus}
                 </span>
               </div>
 
-              <p className="text-xs text-gray-700 dark:text-white/80 bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] rounded-xl p-3">
+              <p className="text-xs text-gray-700 dark:text-white/80 bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-3">
                 {stepInfo.desc}
               </p>
 
@@ -255,7 +255,7 @@ export default function PublicTrackOrderPage() {
                       Share this code with your rider ONLY after you receive your food.
                     </p>
                   </div>
-                  <span className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#100d09] border border-amber-300 dark:border-amber-400/50 font-mono text-lg font-extrabold text-amber-700 dark:text-amber-300 tracking-widest shrink-0">
+                  <span className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#121622] border border-amber-300 dark:border-amber-400/50 font-mono text-lg font-extrabold text-amber-700 dark:text-amber-300 tracking-widest shrink-0">
                     {order.deliveryPin}
                   </span>
                 </div>
@@ -265,7 +265,7 @@ export default function PublicTrackOrderPage() {
                 (order.deliveryAddress ||
                   order.deliveryMapUrl ||
                   (order.deliveryLatitude != null && order.deliveryLongitude != null)) && (
-                  <div className="bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] rounded-xl p-3 flex items-center justify-between gap-2 flex-wrap text-xs">
+                  <div className="bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-3 flex items-center justify-between gap-2 flex-wrap text-xs">
                     <div className="space-y-0.5 min-w-0">
                       <p className="font-bold text-amber-700 dark:text-[#eab308] flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 shrink-0" />
@@ -302,7 +302,7 @@ export default function PublicTrackOrderPage() {
               {/* Driver Assigned + Customer Confirmation / Report Issue */}
               {(order.type === 'DELIVERY' || order.type === 'TAKEAWAY') &&
                 ['READY', 'HANDED_OVER', 'SERVED', 'COMPLETED'].includes(order.status) && (
-                  <div className="bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] rounded-xl p-3.5 space-y-3 text-xs">
+                  <div className="bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-3.5 space-y-3 text-xs">
                     {order.deliveryDriverName && (
                       <div className="flex items-center gap-2 text-gray-700 dark:text-white/90">
                         <Truck className="w-4 h-4 text-amber-700 dark:text-[#eab308] shrink-0" />
@@ -369,7 +369,7 @@ export default function PublicTrackOrderPage() {
                     {showIssueForm && !order.customerConfirmedAt && (
                       <form
                         onSubmit={handleReportIssue}
-                        className="p-3 rounded-xl bg-white dark:bg-[#060504] border border-rose-200 dark:border-rose-500/40 space-y-2.5"
+                        className="p-3 rounded-xl bg-white dark:bg-[#0d111a] border border-rose-200 dark:border-rose-500/40 space-y-2.5"
                       >
                         <p className="font-bold text-gray-900 dark:text-white">Report Non-Delivery or Issue</p>
                         <div className="flex flex-wrap gap-1.5">
@@ -384,7 +384,7 @@ export default function PublicTrackOrderPage() {
                               className={`px-2.5 py-1 rounded-lg text-[11px] border cursor-pointer ${
                                 issueReason === r && !customIssue.trim()
                                   ? 'bg-rose-50 border-rose-400 text-rose-700 dark:bg-rose-500/25 dark:border-rose-400 dark:text-white'
-                                  : 'bg-gray-50 border-gray-200 text-gray-700 dark:bg-[#1c1812] dark:border-[#3d301c] dark:text-white/75'
+                                  : 'bg-gray-50 border-gray-200 text-gray-700 dark:bg-[#141b2b] dark:border-[#283044] dark:text-white/75'
                               }`}
                             >
                               {r}
@@ -396,7 +396,7 @@ export default function PublicTrackOrderPage() {
                           value={customIssue}
                           onChange={(e) => setCustomIssue(e.target.value)}
                           placeholder="Or describe what happened..."
-                          className="w-full px-3 py-2 rounded-lg bg-gray-50 dark:bg-[#100d09] border border-gray-200 dark:border-[#3d301c] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/40 focus:border-rose-400 focus:outline-none"
+                          className="w-full px-3 py-2 rounded-lg bg-gray-50 dark:bg-[#121622] border border-gray-200 dark:border-[#283044] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/40 focus:border-rose-400 focus:outline-none"
                         />
                         <Button
                           type="submit"
@@ -421,7 +421,7 @@ export default function PublicTrackOrderPage() {
                     <div key={lbl} className="space-y-1">
                       <div
                         className={`h-2 rounded-full ${
-                          idx <= stepInfo.idx ? 'bg-amber-500 dark:bg-[#eab308]' : 'bg-gray-200 dark:bg-[#1c1812]'
+                          idx <= stepInfo.idx ? 'bg-amber-500 dark:bg-[#eab308]' : 'bg-gray-200 dark:bg-[#141b2b]'
                         }`}
                       />
                       <span className={idx <= stepInfo.idx ? 'text-amber-700 dark:text-[#eab308] font-bold' : 'text-gray-400 dark:text-white/40'}>
@@ -432,7 +432,7 @@ export default function PublicTrackOrderPage() {
                 </div>
               )}
 
-              <div className="bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] rounded-xl p-3.5 space-y-2 text-xs">
+              <div className="bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-3.5 space-y-2 text-xs">
                 <p className="font-bold uppercase tracking-wider text-gray-500 dark:text-white/60">Items Summary</p>
                 {(order.items || []).map((item: any, idx: number) => (
                   <div key={idx} className="flex justify-between">
@@ -451,7 +451,7 @@ export default function PublicTrackOrderPage() {
                     <span>-{Number(order.discount).toFixed(2)} ETB</span>
                   </div>
                 )}
-                <div className="border-t border-gray-200 dark:border-[#3d301c] pt-2 flex justify-between font-bold text-sm">
+                <div className="border-t border-gray-200 dark:border-[#283044] pt-2 flex justify-between font-bold text-sm">
                   <span>Total ({order.paymentMethod || 'Pre-Paid'})</span>
                   <span className="text-amber-700 dark:text-[#eab308]">{Number(order.total).toFixed(2)} ETB</span>
                 </div>

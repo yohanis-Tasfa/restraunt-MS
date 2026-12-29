@@ -227,14 +227,14 @@ export default function InventoryPage() {
 
       {/* Alert Cards - 2x2/3-grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4">
-        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3 sm:p-4">
+        <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-3 sm:p-4">
           <div className="min-w-0 pr-1">
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">Total Items</p>
             <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mt-1">{baseItems.length}</p>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3 sm:p-4">
+        <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-3 sm:p-4">
           <div className="min-w-0 pr-1">
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">Low Stock</p>
             <p className="text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400 mt-1 truncate">
@@ -243,7 +243,7 @@ export default function InventoryPage() {
           </div>
         </div>
 
-        <div className="col-span-2 md:col-span-1 bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-3 sm:p-4">
+        <div className="col-span-2 md:col-span-1 bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-3 sm:p-4">
           <div className="min-w-0 pr-1">
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">Expiring Soon</p>
             <p className="text-xl sm:text-2xl font-bold text-yellow-600 dark:text-yellow-400 mt-1 truncate">
@@ -254,7 +254,7 @@ export default function InventoryPage() {
       </div>
 
       {/* Filters and Search */}
-      <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-4">
+      <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-4">
         <div className="flex flex-col md:flex-row gap-4">
           {/* Search */}
           <div className="flex-1 relative">
@@ -264,7 +264,7 @@ export default function InventoryPage() {
               placeholder="Search by name, SKU, or category..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
+              className="w-full pl-10 pr-4 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
             />
           </div>
 
@@ -275,7 +275,7 @@ export default function InventoryPage() {
               className={`px-4 py-2 rounded-lg font-medium transition-colors cursor-pointer ${
                 view === 'all'
                   ? 'bg-amber-600 text-white font-bold'
-                  : 'bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#262016]'
+                  : 'bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#1e273b]'
               }`}
             >
               All Items
@@ -285,7 +285,7 @@ export default function InventoryPage() {
               className={`px-4 py-2 rounded-lg font-medium transition-colors cursor-pointer ${
                 view === 'low-stock'
                   ? 'bg-amber-600 text-white font-bold'
-                  : 'bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#262016]'
+                  : 'bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#1e273b]'
               }`}
             >
               Low Stock
@@ -296,14 +296,14 @@ export default function InventoryPage() {
               className={`px-4 py-2 rounded-lg font-medium transition-colors cursor-pointer ${
                 view === 'expiring'
                   ? 'bg-amber-600 text-white font-bold'
-                  : 'bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#262016]'
+                  : 'bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#1e273b]'
               }`}
             >
               Expiring
             </button>
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="px-4 py-2 bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-[#262016] cursor-pointer"
+              className="px-4 py-2 bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-[#1e273b] cursor-pointer"
             >
               <Filter className="w-5 h-5" />
             </button>
@@ -312,16 +312,16 @@ export default function InventoryPage() {
 
         {/* Category Filter */}
         {showFilters && (
-          <div className="mt-4 pt-4 border-t border-gray-200 dark:border-[#332a1b]">
+          <div className="mt-4 pt-4 border-t border-gray-200 dark:border-[#283044]">
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Category</label>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full md:w-64 px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full md:w-64 px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
             >
-              <option value="" className="text-gray-900 dark:text-white bg-white dark:bg-[#060504]">All Categories</option>
+              <option value="" className="text-gray-900 dark:text-white bg-white dark:bg-[#0d111a]">All Categories</option>
               {categories?.map((category) => (
-                <option key={category} value={category} className="text-gray-900 dark:text-white bg-white dark:bg-[#060504]">
+                <option key={category} value={category} className="text-gray-900 dark:text-white bg-white dark:bg-[#0d111a]">
                   {category}
                 </option>
               ))}
@@ -332,9 +332,9 @@ export default function InventoryPage() {
 
       {/* Inventory List */}
       {items.length === 0 ? (
-        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] p-12">
+        <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-12">
           <div className="text-center">
-            <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center mx-auto mb-4">
+            <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-[#141b2b] flex items-center justify-center mx-auto mb-4">
               <Package className="w-10 h-10 text-gray-400 dark:text-gray-500" />
             </div>
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">No inventory items</h3>
@@ -349,10 +349,10 @@ export default function InventoryPage() {
           </div>
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#060504] rounded-lg shadow-sm border border-gray-200 dark:border-[#332a1b] overflow-hidden">
+        <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50 dark:bg-[#100d09] border-b border-gray-200 dark:border-[#332a1b]">
+              <thead className="bg-gray-50 dark:bg-[#121622] border-b border-gray-200 dark:border-[#283044]">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Item
@@ -383,13 +383,13 @@ export default function InventoryPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white dark:bg-[#060504] divide-y divide-gray-200 dark:divide-[#332a1b]">
+              <tbody className="bg-white dark:bg-[#0d111a] divide-y divide-gray-200 dark:divide-[#283044]">
                 {items.map((item) => {
                   const status = getStockStatus(item);
                   const StatusIcon = status.icon;
                   
                   return (
-                    <tr key={item.id} className="hover:bg-gray-50 dark:hover:bg-[#262016]/30 transition-colors">
+                    <tr key={item.id} className="hover:bg-gray-50 dark:hover:bg-[#1e273b]/30 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div>
                           <div className="font-medium text-gray-900 dark:text-white">{item.name}</div>

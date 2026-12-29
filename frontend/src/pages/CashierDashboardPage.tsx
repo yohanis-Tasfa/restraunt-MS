@@ -482,7 +482,7 @@ export default function CashierDashboardPage() {
       {/* ========================================================================= */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {/* Card 1: Today's Revenue */}
-        <Card className="border-gray-200 dark:border-[#332a1b] shadow-xs">
+        <Card className="border-gray-200 dark:border-[#283044] shadow-xs">
           <CardContent className="p-3 sm:p-5">
             <div className="flex items-center justify-between mb-2 sm:mb-3">
               <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/60 dark:border-amber-800/60 flex items-center justify-center shrink-0">
@@ -505,7 +505,7 @@ export default function CashierDashboardPage() {
         </Card>
 
         {/* Card 2: Cash Collected */}
-        <Card className="border-gray-200 dark:border-[#332a1b] shadow-xs">
+        <Card className="border-gray-200 dark:border-[#283044] shadow-xs">
           <CardContent className="p-3 sm:p-5">
             <div className="flex items-center justify-between mb-2 sm:mb-3">
               <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-green-50 dark:bg-green-950/60 border border-green-200/60 dark:border-green-800/60 flex items-center justify-center shrink-0">
@@ -527,7 +527,7 @@ export default function CashierDashboardPage() {
         </Card>
 
         {/* Card 3: Digital Non-Cash Transfers */}
-        <Card className="border-gray-200 dark:border-[#332a1b] shadow-xs">
+        <Card className="border-gray-200 dark:border-[#283044] shadow-xs">
           <CardContent className="p-3 sm:p-5">
             <div className="flex items-center justify-between mb-2 sm:mb-3">
               <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/60 dark:border-blue-800/60 flex items-center justify-center shrink-0">
@@ -549,7 +549,7 @@ export default function CashierDashboardPage() {
         </Card>
 
         {/* Card 4: Action Queue (Pending Bills) */}
-        <Card className="border-gray-200 dark:border-[#332a1b] shadow-xs">
+        <Card className="border-gray-200 dark:border-[#283044] shadow-xs">
           <CardContent className="p-3 sm:p-5">
             <div className="flex items-center justify-between mb-2 sm:mb-3">
               <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/60 dark:border-amber-800/60 flex items-center justify-center shrink-0">
@@ -560,7 +560,7 @@ export default function CashierDashboardPage() {
                   Print Needed
                 </span>
               ) : (
-                <span className="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-gray-100 dark:bg-[#262016] text-gray-600 dark:text-gray-300">
+                <span className="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-gray-100 dark:bg-[#1e273b] text-gray-600 dark:text-gray-300">
                   All Clear
                 </span>
               )}

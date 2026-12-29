@@ -122,7 +122,7 @@ export default function PublicLandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-base-100 text-base-content dark:bg-[#0a0907] dark:text-white selection:bg-[#eab308] selection:text-black overflow-x-hidden">
+    <div className="min-h-screen bg-base-100 text-base-content dark:bg-[#0d111a] dark:text-white selection:bg-[#eab308] selection:text-black overflow-x-hidden">
       {/* Dynamic Scroll Progress Bar */}
       <div
         className="fixed top-0 left-0 z-50 h-[3px] bg-gradient-to-r from-[#eab308] via-[#fde68a] to-[#ca8a04] shadow-[0_0_12px_rgba(234,179,8,0.8)] pointer-events-none transition-all duration-75 ease-out"
@@ -137,7 +137,7 @@ export default function PublicLandingPage() {
         <div className="fixed bottom-4 left-4 z-40 max-w-sm">
           <Link
             to={`/menu/table/${activeTableSession.qrCode}`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#060504]/95 hover:bg-[#1c1812] border border-[#eab308]/60 text-white text-xs font-bold shadow-2xl backdrop-blur-md transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0d111a]/95 hover:bg-[#141b2b] border border-[#eab308]/60 text-white text-xs font-bold shadow-2xl backdrop-blur-md transition-all"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span>Seated at Table {activeTableSession.tableNumber}</span>
@@ -172,7 +172,7 @@ export default function PublicLandingPage() {
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         aria-label="Scroll to top"
         title="Back to Top"
-        className={`fixed bottom-6 right-6 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#060504]/95 hover:bg-[#eab308] text-[#eab308] hover:text-[#1a1203] border border-[#eab308]/50 shadow-2xl backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer ${
+        className={`fixed bottom-6 right-6 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#0d111a]/95 hover:bg-[#eab308] text-[#eab308] hover:text-[#1a1203] border border-[#eab308]/50 shadow-2xl backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer ${
           showScrollTop
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 translate-y-4 pointer-events-none"

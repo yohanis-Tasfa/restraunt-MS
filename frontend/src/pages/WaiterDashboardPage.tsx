@@ -334,7 +334,7 @@ export default function WaiterDashboardPage() {
       {/* ========================================================================= */}
       {/* HEADER SECTION WITH DEMO/LIVE TOGGLE & QUICK ACTIONS                      */}
       {/* ========================================================================= */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-[#060504] p-4 sm:p-5 rounded-2xl border border-gray-200/80 dark:border-[#332a1b] shadow-xs">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-[#0d111a] p-4 sm:p-5 rounded-2xl border border-gray-200/80 dark:border-[#283044] shadow-xs">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
             <Utensils className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -356,7 +356,7 @@ export default function WaiterDashboardPage() {
             variant="outline"
             size="sm"
             onClick={toggleDemoMode}
-            className="text-xs font-medium border-gray-300 dark:border-[#332a1b] dark:text-gray-200 dark:hover:bg-[#262016] gap-1.5"
+            className="text-xs font-medium border-gray-300 dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b] gap-1.5"
           >
             <Sparkles className={`w-3.5 h-3.5 ${showcaseMode ? 'text-amber-500' : 'text-gray-400'}`} />
             {showcaseMode ? 'Switch to Live Data' : 'Switch to Showcase Data'}
@@ -370,7 +370,7 @@ export default function WaiterDashboardPage() {
               refetchPaidOrders();
             }}
             disabled={isStatsFetching}
-            className="text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white border-gray-300 dark:border-[#332a1b] dark:hover:bg-[#262016]"
+            className="text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white border-gray-300 dark:border-[#283044] dark:hover:bg-[#1e273b]"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isStatsFetching ? 'animate-spin' : ''}`} />
             Refresh
@@ -391,13 +391,13 @@ export default function WaiterDashboardPage() {
       {/* TIME PERIOD SELECTOR (RIGHT-ALIGNED)                                      */}
       {/* ========================================================================= */}
       <div className="flex justify-start sm:justify-end overflow-x-auto pb-1">
-        <div className="inline-flex rounded-lg bg-gray-100/90 dark:bg-[#1c1812] p-1 border border-gray-200 dark:border-[#332a1b] shadow-xs">
+        <div className="inline-flex rounded-lg bg-gray-100/90 dark:bg-[#141b2b] p-1 border border-gray-200 dark:border-[#283044] shadow-xs">
           <button
             type="button"
             onClick={() => setSelectedPeriod('today')}
             className={`px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-md transition-all ${
               selectedPeriod === 'today'
-                ? 'bg-white dark:bg-[#262016] text-amber-700 dark:text-[#eab308] shadow-xs'
+                ? 'bg-white dark:bg-[#1e273b] text-amber-700 dark:text-[#eab308] shadow-xs'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
@@ -408,7 +408,7 @@ export default function WaiterDashboardPage() {
             onClick={() => setSelectedPeriod('week')}
             className={`px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-md transition-all ${
               selectedPeriod === 'week'
-                ? 'bg-white dark:bg-[#262016] text-amber-700 dark:text-[#eab308] shadow-xs'
+                ? 'bg-white dark:bg-[#1e273b] text-amber-700 dark:text-[#eab308] shadow-xs'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
@@ -419,7 +419,7 @@ export default function WaiterDashboardPage() {
             onClick={() => setSelectedPeriod('month')}
             className={`px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-md transition-all ${
               selectedPeriod === 'month'
-                ? 'bg-white dark:bg-[#262016] text-amber-700 dark:text-[#eab308] shadow-xs'
+                ? 'bg-white dark:bg-[#1e273b] text-amber-700 dark:text-[#eab308] shadow-xs'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
@@ -433,7 +433,7 @@ export default function WaiterDashboardPage() {
       {/* ========================================================================= */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {/* 1. Total Sales Made */}
-        <Card className="border-amber-100 dark:border-[#332a1b] bg-gradient-to-br from-white dark:from-[#060504] via-white dark:via-[#060504] to-amber-50/40 dark:to-amber-950/20 shadow-xs hover:shadow-sm transition-shadow">
+        <Card className="border-amber-100 dark:border-[#283044] bg-gradient-to-br from-white dark:from-[#0d111a] via-white dark:via-[#0d111a] to-amber-50/40 dark:to-amber-950/20 shadow-xs hover:shadow-sm transition-shadow">
           <CardContent className="p-3 sm:p-5">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">
@@ -458,7 +458,7 @@ export default function WaiterDashboardPage() {
         </Card>
 
         {/* 2. Paid Orders Finalized */}
-        <Card className="border-blue-100 dark:border-[#332a1b] bg-gradient-to-br from-white dark:from-[#060504] via-white dark:via-[#060504] to-blue-50/40 dark:to-blue-950/20 shadow-xs hover:shadow-sm transition-shadow">
+        <Card className="border-blue-100 dark:border-[#283044] bg-gradient-to-br from-white dark:from-[#0d111a] via-white dark:via-[#0d111a] to-blue-50/40 dark:to-blue-950/20 shadow-xs hover:shadow-sm transition-shadow">
           <CardContent className="p-3 sm:p-5">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">
@@ -483,7 +483,7 @@ export default function WaiterDashboardPage() {
         </Card>
 
         {/* 3. Tips Earned */}
-        <Card className="border-amber-100 dark:border-[#332a1b] bg-gradient-to-br from-white dark:from-[#060504] via-white dark:via-[#060504] to-amber-50/40 dark:to-amber-950/20 shadow-xs hover:shadow-sm transition-shadow">
+        <Card className="border-amber-100 dark:border-[#283044] bg-gradient-to-br from-white dark:from-[#0d111a] via-white dark:via-[#0d111a] to-amber-50/40 dark:to-amber-950/20 shadow-xs hover:shadow-sm transition-shadow">
           <CardContent className="p-3 sm:p-5">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">
@@ -513,7 +513,7 @@ export default function WaiterDashboardPage() {
         </Card>
 
         {/* 4. Service Efficiency & Satisfaction */}
-        <Card className="border-purple-100 dark:border-[#332a1b] bg-gradient-to-br from-white dark:from-[#060504] via-white dark:via-[#060504] to-purple-50/40 dark:to-purple-950/20 shadow-xs hover:shadow-sm transition-shadow">
+        <Card className="border-purple-100 dark:border-[#283044] bg-gradient-to-br from-white dark:from-[#0d111a] via-white dark:via-[#0d111a] to-purple-50/40 dark:to-purple-950/20 shadow-xs hover:shadow-sm transition-shadow">
           <CardContent className="p-3 sm:p-5">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider truncate">
@@ -578,15 +578,15 @@ export default function WaiterDashboardPage() {
       {/* ========================================================================= */}
       {/* QUICK ACTIONS BAR                                                         */}
       {/* ========================================================================= */}
-      <Card className="border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#060504] shadow-xs">
-        <CardHeader className="py-3 px-5 border-b border-gray-100 dark:border-[#332a1b]">
+      <Card className="border-gray-200/80 dark:border-[#283044] bg-white dark:bg-[#0d111a] shadow-xs">
+        <CardHeader className="py-3 px-5 border-b border-gray-100 dark:border-[#283044]">
           <CardTitle className="text-sm font-bold text-gray-800 dark:text-white">Quick Actions</CardTitle>
         </CardHeader>
         <CardContent className="p-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <Button
               variant="outline"
-              className="h-16 flex flex-col items-center justify-center gap-1.5 hover:bg-blue-50/80 dark:hover:bg-[#0d2a45] hover:border-blue-200 dark:border-[#332a1b] dark:text-gray-200 cursor-pointer"
+              className="h-16 flex flex-col items-center justify-center gap-1.5 hover:bg-blue-50/80 dark:hover:bg-[#0d2a45] hover:border-blue-200 dark:border-[#283044] dark:text-gray-200 cursor-pointer"
               onClick={() => navigate('/admin/pos')}
             >
               <ShoppingBag className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -594,7 +594,7 @@ export default function WaiterDashboardPage() {
             </Button>
             <Button
               variant="outline"
-              className="h-16 flex flex-col items-center justify-center gap-1.5 hover:bg-amber-50/80 dark:hover:bg-[#1c1812] hover:border-amber-200 dark:border-[#332a1b] dark:text-gray-200 cursor-pointer"
+              className="h-16 flex flex-col items-center justify-center gap-1.5 hover:bg-amber-50/80 dark:hover:bg-[#141b2b] hover:border-amber-200 dark:border-[#283044] dark:text-gray-200 cursor-pointer"
               onClick={() => navigate('/admin/tables')}
             >
               <Users className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
@@ -602,7 +602,7 @@ export default function WaiterDashboardPage() {
             </Button>
             <Button
               variant="outline"
-              className="h-16 flex flex-col items-center justify-center gap-1.5 hover:bg-red-50/80 dark:hover:bg-[#2b1010] hover:border-red-200 dark:border-[#332a1b] dark:text-gray-200 cursor-pointer"
+              className="h-16 flex flex-col items-center justify-center gap-1.5 hover:bg-red-50/80 dark:hover:bg-[#2b1010] hover:border-red-200 dark:border-[#283044] dark:text-gray-200 cursor-pointer"
               onClick={() => navigate('/admin/waiter-calls')}
             >
               <Bell className="w-5 h-5 text-red-600 dark:text-red-400" />
@@ -610,7 +610,7 @@ export default function WaiterDashboardPage() {
             </Button>
             <Button
               variant="outline"
-              className="h-16 flex flex-col items-center justify-center gap-1.5 hover:bg-amber-50/80 dark:hover:bg-[#2b2105] hover:border-amber-200 dark:border-[#332a1b] dark:text-gray-200 cursor-pointer"
+              className="h-16 flex flex-col items-center justify-center gap-1.5 hover:bg-amber-50/80 dark:hover:bg-[#2b2105] hover:border-amber-200 dark:border-[#283044] dark:text-gray-200 cursor-pointer"
               onClick={() => navigate('/admin/my-tips')}
             >
               <DollarSign className="w-5 h-5 text-amber-600 dark:text-amber-400" />

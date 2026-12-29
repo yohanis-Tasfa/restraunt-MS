@@ -60,15 +60,15 @@ export function OrdersTable({
   isPaperKotMode = false,
 }: OrdersTableProps) {
   return (
-    <div className="bg-white dark:bg-[#060504] rounded-xl border border-gray-200 dark:border-[#332a1b] overflow-hidden shadow-xs w-full">
-      <div className="grid grid-cols-[135px_50px_65px_1fr] sm:grid-cols-[170px_70px_90px_1fr] gap-2 sm:gap-4 px-3 sm:px-4 py-3 bg-gray-50/90 dark:bg-[#100d09] border-b border-gray-200 dark:border-[#332a1b] text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider items-center">
+    <div className="bg-white dark:bg-[#0d111a] rounded-xl border border-gray-200 dark:border-[#283044] overflow-hidden shadow-xs w-full">
+      <div className="grid grid-cols-[135px_50px_65px_1fr] sm:grid-cols-[170px_70px_90px_1fr] gap-2 sm:gap-4 px-3 sm:px-4 py-3 bg-gray-50/90 dark:bg-[#121622] border-b border-gray-200 dark:border-[#283044] text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider items-center">
         <div>Action</div>
         <div>Order</div>
         <div>Table</div>
         <div className="text-right">Total</div>
       </div>
 
-      <div className="divide-y divide-gray-200 dark:divide-[#332a1b]">
+      <div className="divide-y divide-gray-200 dark:divide-[#283044]">
         {sortedOrders.length === 0 ? (
           <div className="text-center py-12">
             <div className="text-gray-400 dark:text-gray-500 mb-2">No orders found</div>
@@ -83,7 +83,7 @@ export function OrdersTable({
             <div
               key={order.id}
               onClick={() => onViewDetails(order)}
-              className="grid grid-cols-[135px_50px_65px_1fr] sm:grid-cols-[170px_70px_90px_1fr] gap-2 sm:gap-4 px-3 sm:px-4 py-3 hover:bg-gray-50/80 dark:hover:bg-[#262016]/30 transition-colors items-center text-sm cursor-pointer"
+              className="grid grid-cols-[135px_50px_65px_1fr] sm:grid-cols-[170px_70px_90px_1fr] gap-2 sm:gap-4 px-3 sm:px-4 py-3 hover:bg-gray-50/80 dark:hover:bg-[#1e273b]/30 transition-colors items-center text-sm cursor-pointer"
               title="Tap to view full order details"
             >
               <div
@@ -149,7 +149,7 @@ export function OrdersTable({
                                   e.stopPropagation();
                                   onOpenPrintSlip(order, 'RECEIPT');
                                 }}
-                                className="border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1c1812] text-xs h-7 px-2.5 gap-1 font-semibold"
+                                className="border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#141b2b] text-xs h-7 px-2.5 gap-1 font-semibold"
                               >
                                 <Receipt className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
                                 Receipt

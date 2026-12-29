@@ -186,7 +186,7 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#060504] text-gray-900 dark:text-gray-100 min-h-screen space-y-6">
+    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-[#0d111a] text-gray-900 dark:text-gray-100 min-h-screen space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -204,7 +204,7 @@ export default function SettingsPage() {
             variant="outline"
             onClick={() => initializeMutation.mutate()}
             disabled={initializeMutation.isPending}
-            className="dark:border-[#332a1b] gap-1.5"
+            className="dark:border-[#283044] gap-1.5"
           >
             <Sparkles className="w-4 h-4" />
             Initialize Defaults
@@ -217,7 +217,7 @@ export default function SettingsPage() {
               }
             }}
             disabled={resetAllMutation.isPending}
-            className="dark:border-[#332a1b] text-amber-700 dark:text-amber-400 gap-1.5"
+            className="dark:border-[#283044] text-amber-700 dark:text-amber-400 gap-1.5"
           >
             <RotateCcw className="w-4 h-4" />
             Reset
@@ -234,7 +234,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 bg-white dark:bg-[#060504] p-1.5 rounded-xl border border-gray-200 dark:border-[#332a1b]">
+      <div className="flex flex-wrap gap-2 bg-white dark:bg-[#0d111a] p-1.5 rounded-xl border border-gray-200 dark:border-[#283044]">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -245,7 +245,7 @@ export default function SettingsPage() {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                 active
                   ? 'bg-amber-600 text-white shadow-xs'
-                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1c1812]'
+                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#141b2b]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -256,11 +256,11 @@ export default function SettingsPage() {
       </div>
 
       {isLoading ? (
-        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-12 text-center text-gray-500">
+        <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl p-12 text-center text-gray-500">
           Loading configuration...
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl p-6 space-y-6">
+        <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl p-6 space-y-6">
           {activeTab === 'restaurant' && (
             <div className="space-y-6">
               <div>
@@ -278,7 +278,7 @@ export default function SettingsPage() {
                     <Input
                       value={restForm.name}
                       onChange={(e) => setRestForm({ ...restForm, name: e.target.value })}
-                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                      className="dark:bg-[#141b2b] dark:border-[#283044]"
                     />
                   </div>
                   <div>
@@ -289,7 +289,7 @@ export default function SettingsPage() {
                       value={restForm.currency}
                       onChange={(e) => setRestForm({ ...restForm, currency: e.target.value })}
                       placeholder="ETB"
-                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                      className="dark:bg-[#141b2b] dark:border-[#283044]"
                     />
                   </div>
                   <div>
@@ -300,7 +300,7 @@ export default function SettingsPage() {
                       type="email"
                       value={restForm.email}
                       onChange={(e) => setRestForm({ ...restForm, email: e.target.value })}
-                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                      className="dark:bg-[#141b2b] dark:border-[#283044]"
                     />
                   </div>
                   <div>
@@ -310,7 +310,7 @@ export default function SettingsPage() {
                     <Input
                       value={restForm.phone}
                       onChange={(e) => setRestForm({ ...restForm, phone: e.target.value })}
-                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                      className="dark:bg-[#141b2b] dark:border-[#283044]"
                     />
                   </div>
                   <div>
@@ -320,7 +320,7 @@ export default function SettingsPage() {
                     <Input
                       value={restForm.city}
                       onChange={(e) => setRestForm({ ...restForm, city: e.target.value })}
-                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                      className="dark:bg-[#141b2b] dark:border-[#283044]"
                     />
                   </div>
                   <div>
@@ -330,13 +330,13 @@ export default function SettingsPage() {
                     <Input
                       value={restForm.address}
                       onChange={(e) => setRestForm({ ...restForm, address: e.target.value })}
-                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                      className="dark:bg-[#141b2b] dark:border-[#283044]"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="border-t border-gray-200 dark:border-[#332a1b] pt-6">
+              <div className="border-t border-gray-200 dark:border-[#283044] pt-6">
                 <h2 className="text-base font-bold text-gray-900 dark:text-white mb-1">
                   Tax, VAT & Service Charge Rates
                 </h2>
@@ -354,7 +354,7 @@ export default function SettingsPage() {
                       min="0"
                       value={restForm.taxRate}
                       onChange={(e) => setRestForm({ ...restForm, taxRate: e.target.value })}
-                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                      className="dark:bg-[#141b2b] dark:border-[#283044]"
                     />
                   </div>
                   <div>
@@ -367,7 +367,7 @@ export default function SettingsPage() {
                       min="0"
                       value={restForm.vatRate}
                       onChange={(e) => setRestForm({ ...restForm, vatRate: e.target.value })}
-                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                      className="dark:bg-[#141b2b] dark:border-[#283044]"
                     />
                   </div>
                   <div>
@@ -380,7 +380,7 @@ export default function SettingsPage() {
                       min="0"
                       value={restForm.serviceCharge}
                       onChange={(e) => setRestForm({ ...restForm, serviceCharge: e.target.value })}
-                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                      className="dark:bg-[#141b2b] dark:border-[#283044]"
                     />
                   </div>
                 </div>
@@ -407,7 +407,7 @@ export default function SettingsPage() {
                   <Input
                     value={kvForm['order.prefix'] ?? 'ORD'}
                     onChange={(e) => setKey('order.prefix', e.target.value)}
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
                 <div>
@@ -418,7 +418,7 @@ export default function SettingsPage() {
                     type="number"
                     value={kvForm['order.startNumber'] ?? 1000}
                     onChange={(e) => setKey('order.startNumber', parseInt(e.target.value, 10) || 1000)}
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
                 <div>
@@ -429,7 +429,7 @@ export default function SettingsPage() {
                     type="number"
                     value={kvForm['order.timeout'] ?? 30}
                     onChange={(e) => setKey('order.timeout', parseInt(e.target.value, 10) || 30)}
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
               </div>
@@ -442,7 +442,7 @@ export default function SettingsPage() {
                   <Input
                     value={kvForm['receipt.header'] ?? ''}
                     onChange={(e) => setKey('receipt.header', e.target.value)}
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
                 <div>
@@ -452,7 +452,7 @@ export default function SettingsPage() {
                   <Input
                     value={kvForm['receipt.footer'] ?? ''}
                     onChange={(e) => setKey('receipt.footer', e.target.value)}
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
               </div>
@@ -487,7 +487,7 @@ export default function SettingsPage() {
                 </label>
               </div>
 
-              <div className="border-t border-gray-200 dark:border-[#332a1b] pt-6 space-y-4">
+              <div className="border-t border-gray-200 dark:border-[#283044] pt-6 space-y-4">
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 dark:text-white">
                     Kitchen Mode &amp; Dine-In Payment Workflow
@@ -504,7 +504,7 @@ export default function SettingsPage() {
                     <select
                       value={kvForm['kitchen.mode'] || 'TABLET_KDS'}
                       onChange={(e) => setKey('kitchen.mode', e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                     >
                       <option value="TABLET_KDS">Tablet / Screen KDS (Digital Kitchen Display)</option>
                       <option value="PAPER_KOT">Paper KOT Mode (Printed Slip + Waiter Mark Served)</option>
@@ -520,7 +520,7 @@ export default function SettingsPage() {
                     <select
                       value={kvForm['order.defaultDineInPayment'] || 'POST_PAID'}
                       onChange={(e) => setKey('order.defaultDineInPayment', e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                     >
                       <option value="POST_PAID">Pay Later (Open Table Tab After Dining)</option>
                       <option value="PRE_PAID">Pay Now (Counter Pre-Paid Ordering)</option>
@@ -532,7 +532,7 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <div className="border-t border-gray-200 dark:border-[#332a1b] pt-5 space-y-4">
+              <div className="border-t border-gray-200 dark:border-[#283044] pt-5 space-y-4">
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 dark:text-white">
                     Table Reservation Pre-Payment &amp; Grace Policy
@@ -553,7 +553,7 @@ export default function SettingsPage() {
                       onChange={(e) =>
                         setKey('reservation.depositAmount', Math.max(1, parseFloat(e.target.value) || 200))
                       }
-                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                      className="dark:bg-[#141b2b] dark:border-[#283044]"
                     />
                   </div>
                   <div>
@@ -567,7 +567,7 @@ export default function SettingsPage() {
                       onChange={(e) =>
                         setKey('reservation.graceMinutes', Math.max(5, parseInt(e.target.value, 10) || 15))
                       }
-                      className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                      className="dark:bg-[#141b2b] dark:border-[#283044]"
                     />
                   </div>
                 </div>
@@ -619,7 +619,7 @@ export default function SettingsPage() {
                     onChange={(e) =>
                       setKey('inventory.lowStockThreshold', parseInt(e.target.value, 10) || 10)
                     }
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
                 <div>
@@ -632,7 +632,7 @@ export default function SettingsPage() {
                     onChange={(e) =>
                       setKey('inventory.expiryAlertDays', parseInt(e.target.value, 10) || 7)
                     }
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
               </div>

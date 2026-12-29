@@ -39,7 +39,7 @@ export function WaiterChartsGrid({
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        <Card className="lg:col-span-2 border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#060504] shadow-xs">
+        <Card className="lg:col-span-2 border-gray-200/80 dark:border-[#283044] bg-white dark:bg-[#0d111a] shadow-xs">
           <CardHeader className="pb-2">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
@@ -83,7 +83,7 @@ export function WaiterChartsGrid({
                   <CartesianGrid
                     strokeDasharray="3 3"
                     vertical={false}
-                    stroke="#332a1b"
+                    stroke="#283044"
                     opacity={0.3}
                   />
                   <XAxis
@@ -104,9 +104,9 @@ export function WaiterChartsGrid({
                       name,
                     ]}
                     contentStyle={{
-                      backgroundColor: '#060504',
+                      backgroundColor: '#0d111a',
                       borderRadius: '10px',
-                      border: '1px solid #332a1b',
+                      border: '1px solid #283044',
                       color: '#ffffff',
                       boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.4)',
                       fontSize: '12px',
@@ -136,7 +136,7 @@ export function WaiterChartsGrid({
           </CardContent>
         </Card>
 
-        <Card className="border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#060504] shadow-xs flex flex-col justify-between">
+        <Card className="border-gray-200/80 dark:border-[#283044] bg-white dark:bg-[#0d111a] shadow-xs flex flex-col justify-between">
           <CardHeader className="pb-1">
             <CardTitle className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
               <PieIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -167,9 +167,9 @@ export function WaiterChartsGrid({
                   <Tooltip
                     formatter={(value: any) => [`Br ${Number(value).toLocaleString()}`, 'Total Paid']}
                     contentStyle={{
-                      backgroundColor: '#060504',
+                      backgroundColor: '#0d111a',
                       borderRadius: '8px',
-                      border: '1px solid #332a1b',
+                      border: '1px solid #283044',
                       color: '#ffffff',
                       fontSize: '12px',
                     }}
@@ -184,11 +184,11 @@ export function WaiterChartsGrid({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 mt-3 pt-2 border-t border-gray-100 dark:border-[#332a1b]">
+            <div className="grid grid-cols-2 gap-2 mt-3 pt-2 border-t border-gray-100 dark:border-[#283044]">
               {effectiveStats.payments.map((item, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between p-1.5 rounded-lg bg-gray-50/80 dark:bg-[#1c1812] text-xs border border-transparent dark:border-[#332a1b]"
+                  className="flex items-center justify-between p-1.5 rounded-lg bg-gray-50/80 dark:bg-[#141b2b] text-xs border border-transparent dark:border-[#283044]"
                 >
                   <div className="flex items-center gap-1.5">
                     <span
@@ -210,7 +210,7 @@ export function WaiterChartsGrid({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        <Card className="lg:col-span-2 border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#060504] shadow-xs">
+        <Card className="lg:col-span-2 border-gray-200/80 dark:border-[#283044] bg-white dark:bg-[#0d111a] shadow-xs">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <div>
@@ -241,7 +241,7 @@ export function WaiterChartsGrid({
                   <CartesianGrid
                     strokeDasharray="3 3"
                     horizontal={false}
-                    stroke="#332a1b"
+                    stroke="#283044"
                     opacity={0.3}
                   />
                   <XAxis
@@ -265,9 +265,9 @@ export function WaiterChartsGrid({
                       'Revenue',
                     ]}
                     contentStyle={{
-                      backgroundColor: '#060504',
+                      backgroundColor: '#0d111a',
                       borderRadius: '8px',
-                      border: '1px solid #332a1b',
+                      border: '1px solid #283044',
                       color: '#ffffff',
                       fontSize: '12px',
                     }}
@@ -286,7 +286,7 @@ export function WaiterChartsGrid({
           </CardContent>
         </Card>
 
-        <Card className="border-gray-200/80 dark:border-[#332a1b] bg-white dark:bg-[#060504] shadow-xs flex flex-col justify-between">
+        <Card className="border-gray-200/80 dark:border-[#283044] bg-white dark:bg-[#0d111a] shadow-xs flex flex-col justify-between">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <div>
@@ -300,7 +300,7 @@ export function WaiterChartsGrid({
                 size="sm"
                 variant="outline"
                 onClick={onNavigateTables}
-                className="text-xs h-7 px-2 dark:border-[#332a1b] dark:text-gray-200 dark:hover:bg-[#262016]"
+                className="text-xs h-7 px-2 dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b]"
               >
                 View Map
               </Button>
@@ -312,7 +312,7 @@ export function WaiterChartsGrid({
                 <div
                   key={table.id}
                   onClick={onNavigateTables}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-gray-50 dark:bg-[#1c1812] hover:bg-gray-100 dark:hover:bg-[#262016] transition-colors cursor-pointer border border-gray-100 dark:border-[#332a1b]"
+                  className="flex items-center justify-between p-2.5 rounded-lg bg-gray-50 dark:bg-[#141b2b] hover:bg-gray-100 dark:hover:bg-[#1e273b] transition-colors cursor-pointer border border-gray-100 dark:border-[#283044]"
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-950/60 flex items-center justify-center font-bold text-blue-800 dark:text-blue-300 text-xs">

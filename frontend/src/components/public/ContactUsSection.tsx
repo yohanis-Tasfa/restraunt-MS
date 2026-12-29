@@ -50,7 +50,7 @@ export default function ContactUsSection() {
   return (
     <section
       id="contact"
-      className="py-20 scroll-mt-20 relative overflow-hidden bg-base-200 text-base-content border-t border-base-300 dark:border-[#332a1b]"
+      className="py-20 scroll-mt-20 relative overflow-hidden bg-base-200 text-base-content border-t border-base-300 dark:border-[#283044]"
     >
       {/* Decorative Background */}
       <div className="absolute inset-0 pointer-events-none opacity-20">
@@ -81,7 +81,7 @@ export default function ContactUsSection() {
         {/* 4 Sleek Info Cards in a standard grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {/* Phone */}
-          <div className="rounded-2xl p-4 bg-base-100 border border-base-300 dark:border-[#3d301c] hover:border-[#eab308]/50 transition flex items-center gap-3.5 shadow-sm hover:shadow-md">
+          <div className="rounded-2xl p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-3.5 shadow-sm hover:shadow-md">
             <div className="p-2.5 bg-amber-500/15 rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
               <Phone className="w-5 h-5" />
             </div>
@@ -99,7 +99,7 @@ export default function ContactUsSection() {
           </div>
 
           {/* Email */}
-          <div className="rounded-2xl p-4 bg-base-100 border border-base-300 dark:border-[#3d301c] hover:border-[#eab308]/50 transition flex items-center gap-3.5 shadow-sm hover:shadow-md">
+          <div className="rounded-2xl p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-3.5 shadow-sm hover:shadow-md">
             <div className="p-2.5 bg-amber-500/15 rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
               <Mail className="w-5 h-5" />
             </div>
@@ -117,7 +117,7 @@ export default function ContactUsSection() {
           </div>
 
           {/* Location */}
-          <div className="rounded-2xl p-4 bg-base-100 border border-base-300 dark:border-[#3d301c] hover:border-[#eab308]/50 transition flex items-center gap-3.5 shadow-sm hover:shadow-md">
+          <div className="rounded-2xl p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-3.5 shadow-sm hover:shadow-md">
             <div className="p-2.5 bg-amber-500/15 rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
               <MapPin className="w-5 h-5" />
             </div>
@@ -132,7 +132,7 @@ export default function ContactUsSection() {
           </div>
 
           {/* Opening Hours */}
-          <div className="rounded-2xl p-4 bg-base-100 border border-base-300 dark:border-[#3d301c] hover:border-[#eab308]/50 transition flex items-center gap-3.5 shadow-sm hover:shadow-md">
+          <div className="rounded-2xl p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-3.5 shadow-sm hover:shadow-md">
             <div className="p-2.5 bg-amber-500/15 rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
               <Clock className="w-5 h-5" />
             </div>
@@ -150,7 +150,7 @@ export default function ContactUsSection() {
         {/* 2-Column Side-by-Side: Form on Left, Integrated Map on Right */}
         <div className="grid lg:grid-cols-12 gap-8 items-stretch">
           {/* Contact Form - 6 cols */}
-          <div className="lg:col-span-6 rounded-3xl p-6 sm:p-8 bg-base-100 border border-base-300 dark:border-[#3d301c] shadow-lg dark:shadow-2xl flex flex-col justify-between">
+          <div className="lg:col-span-6 rounded-3xl p-6 sm:p-8 bg-base-100 border border-base-300 dark:border-[#283044] shadow-lg dark:shadow-2xl flex flex-col justify-between">
             <div>
               <h3 className="text-xl sm:text-2xl font-bold mb-1.5 text-base-content">
                 Send us a Message
@@ -176,7 +176,7 @@ export default function ContactUsSection() {
                       value={formData.name}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#0a0907] border border-base-300 dark:border-[#3d301c] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#eab308]/30 focus:border-[#eab308] transition text-sm"
+                      className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#0d111a] border border-base-300 dark:border-[#283044] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#eab308]/30 focus:border-[#eab308] transition text-sm"
                       placeholder="Your name"
                     />
                   </div>
@@ -195,7 +195,7 @@ export default function ContactUsSection() {
                       value={formData.email}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#0a0907] border border-base-300 dark:border-[#3d301c] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#eab308]/30 focus:border-[#eab308] transition text-sm"
+                      className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#0d111a] border border-base-300 dark:border-[#283044] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#eab308]/30 focus:border-[#eab308] transition text-sm"
                       placeholder="your.email@example.com"
                     />
                   </div>
@@ -214,7 +214,7 @@ export default function ContactUsSection() {
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#0a0907] border border-base-300 dark:border-[#3d301c] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#eab308]/30 focus:border-[#eab308] transition text-sm"
+                    className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#0d111a] border border-base-300 dark:border-[#283044] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#eab308]/30 focus:border-[#eab308] transition text-sm"
                     placeholder="0965324292 / +251 965 324 292"
                   />
                 </div>
@@ -233,7 +233,7 @@ export default function ContactUsSection() {
                     onChange={handleChange}
                     required
                     rows={4}
-                    className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#0a0907] border border-base-300 dark:border-[#3d301c] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#eab308]/30 focus:border-[#eab308] transition resize-none text-sm"
+                    className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#0d111a] border border-base-300 dark:border-[#283044] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#eab308]/30 focus:border-[#eab308] transition resize-none text-sm"
                     placeholder="Tell us how we can assist you..."
                   />
                 </div>
@@ -260,7 +260,7 @@ export default function ContactUsSection() {
           </div>
 
           {/* Integrated Interactive Map - 6 cols, matching height */}
-          <div className="lg:col-span-6 rounded-3xl overflow-hidden bg-base-100 border border-base-300 dark:border-[#3d301c] shadow-lg dark:shadow-2xl flex flex-col relative min-h-[420px]">
+          <div className="lg:col-span-6 rounded-3xl overflow-hidden bg-base-100 border border-base-300 dark:border-[#283044] shadow-lg dark:shadow-2xl flex flex-col relative min-h-[420px]">
             <div className="relative flex-1 w-full h-full min-h-[340px]">
               <iframe
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3940.7283682323223!2d38.78410537478007!3d8.997123291062934!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b8502fe44f345%3A0x209cbe597069517f!2sEdna%20Mall!5e0!3m2!1sen!2set!4v1791090507035!5m2!1sen!2set"
@@ -276,7 +276,7 @@ export default function ContactUsSection() {
             </div>
 
             {/* Map footer strip with quick direction link */}
-            <div className="p-4 bg-base-200 dark:bg-[#060504] border-t border-base-300 dark:border-[#3d301c] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div className="p-4 bg-base-200 dark:bg-[#0d111a] border-t border-base-300 dark:border-[#283044] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2">
                 <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="font-semibold text-base-content">

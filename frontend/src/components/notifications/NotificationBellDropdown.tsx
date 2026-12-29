@@ -215,8 +215,8 @@ export default function NotificationBellDropdown() {
         onClick={() => setIsOpen(!isOpen)}
         className={`relative p-2 rounded-xl transition-all duration-200 cursor-pointer ${
           isOpen
-            ? "bg-amber-50 dark:bg-[#262016] text-amber-700 dark:text-[#eab308] ring-2 ring-amber-500/20 dark:ring-[#eab308]/30"
-            : "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1c1812]"
+            ? "bg-amber-50 dark:bg-[#1e273b] text-amber-700 dark:text-[#eab308] ring-2 ring-amber-500/20 dark:ring-[#eab308]/30"
+            : "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]"
         }`}
         title="Notifications"
         aria-label="Open notifications"
@@ -235,9 +235,9 @@ export default function NotificationBellDropdown() {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-96 max-w-[calc(100vw-2rem)] bg-white dark:bg-[#060504] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-gray-100 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute right-0 mt-2 w-96 max-w-[calc(100vw-2rem)] bg-white dark:bg-[#0d111a] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#283044] text-gray-900 dark:text-gray-100 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
           {/* Header */}
-          <div className="p-4 border-b border-gray-100 dark:border-[#332a1b] bg-gray-50/50 dark:bg-[#100d09]">
+          <div className="p-4 border-b border-gray-100 dark:border-[#283044] bg-gray-50/50 dark:bg-[#121622]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-gray-900 dark:text-white text-sm">
@@ -261,7 +261,7 @@ export default function NotificationBellDropdown() {
                   }
                   className={`p-1.5 rounded-lg text-xs transition-colors ${
                     soundEnabled
-                      ? "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1c1812]"
+                      ? "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#141b2b]"
                       : "text-red-500 bg-red-50 dark:bg-red-950/40 hover:bg-red-100"
                   }`}
                 >
@@ -280,7 +280,7 @@ export default function NotificationBellDropdown() {
                   }
                   className={`p-1.5 rounded-lg text-xs transition-colors ${
                     voiceEnabled
-                      ? "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1c1812]"
+                      ? "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#141b2b]"
                       : "text-red-500 bg-red-50 dark:bg-red-950/40 hover:bg-red-100"
                   }`}
                 >
@@ -293,7 +293,7 @@ export default function NotificationBellDropdown() {
                 {unreadCount > 0 && (
                   <button
                     onClick={markAllAsRead}
-                    className="flex items-center gap-1 text-xs text-amber-700 dark:text-[#eab308] hover:text-amber-800 hover:bg-amber-50 dark:hover:bg-[#1c1812] px-2 py-1 rounded-md font-medium transition-colors ml-1 cursor-pointer"
+                    className="flex items-center gap-1 text-xs text-amber-700 dark:text-[#eab308] hover:text-amber-800 hover:bg-amber-50 dark:hover:bg-[#141b2b] px-2 py-1 rounded-md font-medium transition-colors ml-1 cursor-pointer"
                     title="Mark all as read"
                   >
                     <CheckCheck className="w-3.5 h-3.5" />
@@ -304,12 +304,12 @@ export default function NotificationBellDropdown() {
             </div>
 
             {/* Role-Specific Quick Filter Tabs */}
-            <div className="flex gap-1.5 mt-3 bg-gray-100/80 dark:bg-[#1c1812] p-1 rounded-xl text-xs font-medium text-gray-600 dark:text-gray-400 overflow-x-auto">
+            <div className="flex gap-1.5 mt-3 bg-gray-100/80 dark:bg-[#141b2b] p-1 rounded-xl text-xs font-medium text-gray-600 dark:text-gray-400 overflow-x-auto">
               <button
                 onClick={() => setActiveTab("all")}
                 className={`flex-1 py-1 px-2 rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                   activeTab === "all"
-                    ? "bg-white dark:bg-[#262016] text-gray-900 dark:text-white shadow-sm font-semibold"
+                    ? "bg-white dark:bg-[#1e273b] text-gray-900 dark:text-white shadow-sm font-semibold"
                     : "hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
@@ -322,7 +322,7 @@ export default function NotificationBellDropdown() {
                   onClick={() => setActiveTab("requests")}
                   className={`flex-1 py-1 px-2 rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === "requests"
-                      ? "bg-white dark:bg-[#262016] text-amber-800 dark:text-amber-400 shadow-sm font-semibold"
+                      ? "bg-white dark:bg-[#1e273b] text-amber-800 dark:text-amber-400 shadow-sm font-semibold"
                       : "hover:text-gray-900 dark:hover:text-white"
                   }`}
                 >
@@ -336,7 +336,7 @@ export default function NotificationBellDropdown() {
                   onClick={() => setActiveTab("calls")}
                   className={`flex-1 py-1 px-2 rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === "calls"
-                      ? "bg-white dark:bg-[#262016] text-amber-700 dark:text-amber-300 shadow-sm font-semibold"
+                      ? "bg-white dark:bg-[#1e273b] text-amber-700 dark:text-amber-300 shadow-sm font-semibold"
                       : "hover:text-gray-900 dark:hover:text-white"
                   }`}
                 >
@@ -350,7 +350,7 @@ export default function NotificationBellDropdown() {
                   onClick={() => setActiveTab("bills")}
                   className={`flex-1 py-1 px-2 rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === "bills"
-                      ? "bg-white dark:bg-[#262016] text-amber-700 dark:text-[#eab308] shadow-sm font-semibold"
+                      ? "bg-white dark:bg-[#1e273b] text-amber-700 dark:text-[#eab308] shadow-sm font-semibold"
                       : "hover:text-gray-900 dark:hover:text-white"
                   }`}
                 >
@@ -363,7 +363,7 @@ export default function NotificationBellDropdown() {
                 onClick={() => setActiveTab("orders")}
                 className={`flex-1 py-1 px-2 rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                   activeTab === "orders"
-                    ? "bg-white dark:bg-[#262016] text-amber-700 dark:text-[#eab308] shadow-sm font-semibold"
+                    ? "bg-white dark:bg-[#1e273b] text-amber-700 dark:text-[#eab308] shadow-sm font-semibold"
                     : "hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
@@ -373,10 +373,10 @@ export default function NotificationBellDropdown() {
           </div>
 
           {/* Notification List */}
-          <div className="max-h-[380px] overflow-y-auto divide-y divide-gray-100 dark:divide-[#332a1b]">
+          <div className="max-h-[380px] overflow-y-auto divide-y divide-gray-100 dark:divide-[#283044]">
             {filteredNotifications.length === 0 ? (
               <div className="py-12 px-4 text-center">
-                <div className="w-12 h-12 bg-gray-100 dark:bg-[#1c1812] rounded-full flex items-center justify-center mx-auto mb-3 text-gray-400 dark:text-gray-500">
+                <div className="w-12 h-12 bg-gray-100 dark:bg-[#141b2b] rounded-full flex items-center justify-center mx-auto mb-3 text-gray-400 dark:text-gray-500">
                   <Bell className="w-6 h-6" />
                 </div>
                 <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
@@ -405,10 +405,10 @@ export default function NotificationBellDropdown() {
                   <div
                     key={item.id}
                     onClick={() => handleItemClick(item)}
-                    className={`group relative p-3.5 hover:bg-gray-50/80 dark:hover:bg-[#1c1812] cursor-pointer transition-colors flex gap-3 items-start ${
+                    className={`group relative p-3.5 hover:bg-gray-50/80 dark:hover:bg-[#141b2b] cursor-pointer transition-colors flex gap-3 items-start ${
                       !item.isRead
                         ? "bg-amber-50/40 dark:bg-amber-950/20"
-                        : "bg-white dark:bg-[#060504]"
+                        : "bg-white dark:bg-[#0d111a]"
                     }`}
                   >
                     {/* Unread Accent Indicator */}
@@ -550,7 +550,7 @@ export default function NotificationBellDropdown() {
                         </span>
 
                         {item.tableNumber && (
-                          <span className="text-[10px] font-semibold bg-gray-100 dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 px-1.5 py-0.5 rounded">
+                          <span className="text-[10px] font-semibold bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 px-1.5 py-0.5 rounded">
                             T{item.tableNumber.replace(/^T/i, "")}
                           </span>
                         )}
@@ -563,7 +563,7 @@ export default function NotificationBellDropdown() {
                         e.stopPropagation();
                         removeNotification(item.id);
                       }}
-                      className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 dark:text-gray-400 hover:text-gray-600 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#262016] rounded-lg transition-all absolute right-2 top-2"
+                      className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 dark:text-gray-400 hover:text-gray-600 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1e273b] rounded-lg transition-all absolute right-2 top-2"
                       title="Dismiss"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -576,7 +576,7 @@ export default function NotificationBellDropdown() {
 
           {/* Footer */}
           {visibleNotifications.length > 0 && (
-            <div className="p-3 border-t border-gray-100 dark:border-[#332a1b] bg-gray-50/50 dark:bg-[#100d09] flex items-center justify-between text-xs">
+            <div className="p-3 border-t border-gray-100 dark:border-[#283044] bg-gray-50/50 dark:bg-[#121622] flex items-center justify-between text-xs">
               <span className="text-gray-500 dark:text-gray-400 font-medium">
                 {visibleNotifications.length} total alerts
               </span>

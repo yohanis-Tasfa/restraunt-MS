@@ -63,7 +63,7 @@ export default function PublicNavbar({
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-[padding] duration-200 border-b",
         "bg-white/95 border-gray-200 text-slate-900 shadow-sm",
-        "dark:bg-[#060504] dark:border-[#332a1b] dark:text-white dark:shadow-lg dark:shadow-black/30",
+        "dark:bg-[#0d111a] dark:border-[#283044] dark:text-white dark:shadow-lg dark:shadow-black/30",
         isScrolled ? "py-1.5 backdrop-blur-xl" : "py-2 sm:py-2.5 backdrop-blur-md",
       )}
     >
@@ -137,7 +137,7 @@ export default function PublicNavbar({
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle mobile menu"
-              className="p-1.5 rounded-lg bg-gray-100 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] text-slate-700 dark:text-white hover:bg-gray-200 dark:hover:bg-[#262016] cursor-pointer"
+              className="p-1.5 rounded-lg bg-gray-100 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] text-slate-700 dark:text-white hover:bg-gray-200 dark:hover:bg-[#1e273b] cursor-pointer"
             >
               {isMobileMenuOpen ? (
                 <X className="w-4 h-4" />
@@ -151,7 +151,7 @@ export default function PublicNavbar({
 
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#060504] backdrop-blur-2xl shadow-2xl animate-in slide-in-from-top-2 duration-150">
+        <div className="md:hidden border-t border-gray-200 dark:border-[#283044] bg-white dark:bg-[#0d111a] backdrop-blur-2xl shadow-2xl animate-in slide-in-from-top-2 duration-150">
           <div className="px-5 py-5 space-y-2.5">
             {navItems.map((item) => (
               <a
@@ -162,7 +162,7 @@ export default function PublicNavbar({
                   "block px-4 py-2.5 rounded-xl text-sm font-medium",
                   activeSection === item.section
                     ? "bg-[#eab308] text-[#1a1203] font-bold shadow-md"
-                    : "text-slate-700 dark:text-white/90 hover:bg-gray-100 dark:hover:bg-[#1c1812] hover:text-amber-700 dark:hover:text-[#eab308]",
+                    : "text-slate-700 dark:text-white/90 hover:bg-gray-100 dark:hover:bg-[#141b2b] hover:text-amber-700 dark:hover:text-[#eab308]",
                 )}
               >
                 {item.label}
@@ -171,12 +171,12 @@ export default function PublicNavbar({
             <Link
               to="/track"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-white/90 hover:bg-gray-100 dark:hover:bg-[#1c1812] hover:text-amber-700 dark:hover:text-[#eab308]"
+              className="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-white/90 hover:bg-gray-100 dark:hover:bg-[#141b2b] hover:text-amber-700 dark:hover:text-[#eab308]"
             >
               Track Order
             </Link>
 
-            <div className="pt-3 border-t border-gray-200 dark:border-[#332a1b] flex items-center justify-center text-xs text-slate-500 dark:text-white/70">
+            <div className="pt-3 border-t border-gray-200 dark:border-[#283044] flex items-center justify-center text-xs text-slate-500 dark:text-white/70">
               <span className="text-amber-700 dark:text-[#eab308] font-semibold">
                 Bole, Addis Ababa
               </span>

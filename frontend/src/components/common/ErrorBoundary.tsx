@@ -42,8 +42,8 @@ export default class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen bg-[#0a0907] text-white flex items-center justify-center p-4 selection:bg-[#eab308] selection:text-black">
-          <div className="max-w-md w-full bg-[#060504] border border-[#3d301c] rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-4">
+        <div className="min-h-screen bg-[#0d111a] text-white flex items-center justify-center p-4 selection:bg-[#eab308] selection:text-black">
+          <div className="max-w-md w-full bg-[#141b2b] border border-[#283044] rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-4">
             <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(245,158,11,0.2)]">
               <AlertTriangle className="w-8 h-8" />
             </div>
@@ -56,7 +56,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             </div>
 
             {this.state.error && (
-              <details className="text-left text-xs bg-black/40 border border-[#3d301c] rounded-xl p-3 text-red-300 overflow-x-auto max-h-32">
+              <details className="text-left text-xs bg-[#121622] border border-[#283044] rounded-xl p-3 text-red-300 overflow-x-auto max-h-32">
                 <summary className="cursor-pointer text-white/60 font-medium hover:text-white select-none">
                   Technical Details
                 </summary>
@@ -79,7 +79,7 @@ export default class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleGoHome}
-                className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-[#1c1812] hover:bg-[#262016] border border-[#3d301c] text-white font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-[#121622] hover:bg-[#1e273b] border border-[#283044] text-white font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Home className="w-4 h-4 text-[#eab308]" />
                 <span>Return Home</span>

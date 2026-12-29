@@ -201,7 +201,7 @@ export default function ReportsPage() {
               variant="outline"
               onClick={handleExportCsv}
               disabled={isExporting}
-              className="gap-2 dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
+              className="gap-2 dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
             >
               <Download className="w-4 h-4" />
               {isExporting ? 'Exporting...' : 'Export'}
@@ -210,7 +210,7 @@ export default function ReportsPage() {
         </div>
 
         {/* Tabs - Scrollable on mobile without scrollbars */}
-        <div className="flex items-center gap-1.5 sm:gap-2 border-b border-gray-200 dark:border-[#332a1b] overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 sm:gap-2 border-b border-gray-200 dark:border-[#283044] overflow-x-auto no-scrollbar">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             return (
@@ -231,9 +231,9 @@ export default function ReportsPage() {
       </div>
 
       {/* Date Range Selector - Clean without redundant "Date Range:" text */}
-      <div className="mb-4 sm:mb-6 bg-white dark:bg-[#060504] rounded-2xl border border-gray-200/80 dark:border-[#332a1b] p-2.5 sm:p-4 shadow-xs">
+      <div className="mb-4 sm:mb-6 bg-white dark:bg-[#0d111a] rounded-2xl border border-gray-200/80 dark:border-[#283044] p-2.5 sm:p-4 shadow-xs">
         <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
-          <div className="w-7 h-7 rounded-lg bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center text-gray-500 dark:text-gray-400 shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-gray-100 dark:bg-[#141b2b] flex items-center justify-center text-gray-500 dark:text-gray-400 shrink-0">
             <Calendar className="w-4 h-4" />
           </div>
 
@@ -243,7 +243,7 @@ export default function ReportsPage() {
               onClick={() => setDateRange(range.id as DateRangeType)}
               className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap ${dateRange === range.id
                   ? 'bg-amber-600 dark:bg-[#eab308] text-white dark:text-[#1a1203] font-bold shadow-2xs'
-                  : 'bg-gray-100 dark:bg-[#1c1812] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#1c1812]'
+                  : 'bg-gray-100 dark:bg-[#141b2b] text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#141b2b]'
                 }`}
             >
               {range.label}
@@ -256,14 +256,14 @@ export default function ReportsPage() {
                 type="date"
                 value={customStartDate}
                 onChange={(e) => setCustomStartDate(e.target.value)}
-                className="px-2 py-1 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg text-xs"
+                className="px-2 py-1 border border-gray-300 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white rounded-lg text-xs"
               />
               <span className="text-gray-400 text-xs">to</span>
               <input
                 type="date"
                 value={customEndDate}
                 onChange={(e) => setCustomEndDate(e.target.value)}
-                className="px-2 py-1 border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg text-xs"
+                className="px-2 py-1 border border-gray-300 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white rounded-lg text-xs"
               />
             </div>
           )}

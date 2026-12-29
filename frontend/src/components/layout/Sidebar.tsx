@@ -402,7 +402,7 @@ export default function Sidebar({
       {/* Sidebar */}
       <div
         className={cn(
-          "fixed lg:static inset-y-0 left-0 z-50 bg-white dark:bg-[#060504] border-r border-gray-200 dark:border-[#332a1b] flex flex-col h-screen transition-[width,transform] duration-300 ease-in-out",
+          "fixed lg:static inset-y-0 left-0 z-50 bg-white dark:bg-[#0d111a] border-r border-gray-200 dark:border-[#283044] flex flex-col h-screen transition-[width,transform] duration-300 ease-in-out",
           // Mobile: slide in/out
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
           // Desktop/Tablet: collapse to icon-only
@@ -412,7 +412,7 @@ export default function Sidebar({
         {/* Logo - Horizontal layout with text on right */}
         <div
           className={cn(
-            "p-3 border-b border-gray-200 dark:border-[#332a1b] flex items-center",
+            "p-3 border-b border-gray-200 dark:border-[#283044] flex items-center",
             isCollapsed ? "lg:justify-center" : "justify-between",
           )}
         >
@@ -442,9 +442,9 @@ export default function Sidebar({
           {!isCollapsed && (
             <button
               onClick={onClose}
-              className="lg:hidden p-1 hover:bg-gray-100 dark:hover:bg-[#1c1812] rounded-lg transition-colors"
+              className="lg:hidden p-1 hover:bg-gray-100 dark:hover:bg-[#202430] rounded-lg transition-colors"
             >
-              <X className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+              <X className="w-4 h-4 text-gray-600 dark:text-[#a3a5b1]" />
             </button>
           )}
         </div>
@@ -501,7 +501,7 @@ export default function Sidebar({
           <div className="px-2 space-y-1">
             {/* Overview Section */}
             {!isCollapsed && (
-              <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-[#7c8498] uppercase tracking-wider">
                 Overview
               </div>
             )}
@@ -512,12 +512,18 @@ export default function Sidebar({
                 className={cn(
                   "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors relative",
                   isActive(item.path)
-                    ? "bg-amber-50 dark:bg-[#211b12] text-amber-800 dark:text-[#eab308] font-semibold"
-                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1c1812] hover:text-gray-900 dark:hover:text-white",
+                    ? "bg-amber-50 dark:bg-[#28261a] text-amber-800 dark:text-[#f4b62d] font-semibold"
+                    : "text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-[#202430] hover:text-gray-900 dark:hover:text-white",
                   isCollapsed && "lg:justify-center lg:px-2",
                 )}
                 title={isCollapsed ? item.label : undefined}
               >
+                {isActive(item.path) && (
+                  <span
+                    aria-hidden="true"
+                    className="hidden dark:block absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#f4b62d]"
+                  />
+                )}
                 <item.icon className="w-5 h-5 flex-shrink-0" />
                 {!isCollapsed && (
                   <>
@@ -530,14 +536,14 @@ export default function Sidebar({
                   </>
                 )}
                 {isCollapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#060504]" />
+                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#0d111a]" />
                 )}
               </button>
             ))}
 
             {/* Operations Section */}
             {!isCollapsed && (
-              <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-4">
+              <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-[#7c8498] uppercase tracking-wider mt-4">
                 Operations
               </div>
             )}
@@ -548,12 +554,18 @@ export default function Sidebar({
                 className={cn(
                   "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors relative",
                   isActive(item.path)
-                    ? "bg-amber-50 dark:bg-[#211b12] text-amber-800 dark:text-[#eab308] font-semibold"
-                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1c1812] hover:text-gray-900 dark:hover:text-white",
+                    ? "bg-amber-50 dark:bg-[#28261a] text-amber-800 dark:text-[#f4b62d] font-semibold"
+                    : "text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-[#202430] hover:text-gray-900 dark:hover:text-white",
                   isCollapsed && "lg:justify-center lg:px-2",
                 )}
                 title={isCollapsed ? item.label : undefined}
               >
+                {isActive(item.path) && (
+                  <span
+                    aria-hidden="true"
+                    className="hidden dark:block absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#f4b62d]"
+                  />
+                )}
                 <item.icon className="w-5 h-5 flex-shrink-0" />
                 {!isCollapsed && (
                   <>
@@ -566,14 +578,14 @@ export default function Sidebar({
                   </>
                 )}
                 {isCollapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#060504]" />
+                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#0d111a]" />
                 )}
               </button>
             ))}
 
             {/* Business Section */}
             {filteredBusinessItems.length > 0 && !isCollapsed && (
-              <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-4">
+              <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-[#7c8498] uppercase tracking-wider mt-4">
                 Business
               </div>
             )}
@@ -584,12 +596,18 @@ export default function Sidebar({
                 className={cn(
                   "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors relative",
                   isActive(item.path)
-                    ? "bg-amber-50 dark:bg-[#211b12] text-amber-800 dark:text-[#eab308] font-semibold"
-                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1c1812] hover:text-gray-900 dark:hover:text-white",
+                    ? "bg-amber-50 dark:bg-[#28261a] text-amber-800 dark:text-[#f4b62d] font-semibold"
+                    : "text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-[#202430] hover:text-gray-900 dark:hover:text-white",
                   isCollapsed && "lg:justify-center lg:px-2",
                 )}
                 title={isCollapsed ? item.label : undefined}
               >
+                {isActive(item.path) && (
+                  <span
+                    aria-hidden="true"
+                    className="hidden dark:block absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#f4b62d]"
+                  />
+                )}
                 <item.icon className="w-5 h-5 flex-shrink-0" />
                 {!isCollapsed && (
                   <>
@@ -602,7 +620,7 @@ export default function Sidebar({
                   </>
                 )}
                 {isCollapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#060504]" />
+                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#0d111a]" />
                 )}
               </button>
             ))}
@@ -610,13 +628,13 @@ export default function Sidebar({
         </div>
 
         {/* User Section */}
-        <div className="p-4 border-t border-gray-200 dark:border-[#332a1b]">
+        <div className="p-4 border-t border-gray-200 dark:border-[#283044]">
           <button
             onClick={() => handleNavigate("/admin/profile")}
             className={cn(
-              "w-full flex items-center gap-3 mb-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1c1812] transition-colors",
+              "w-full flex items-center gap-3 mb-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-[#202430] transition-colors relative",
               isActive("/admin/profile") &&
-                "bg-amber-50 dark:bg-[#211b12] text-amber-800 dark:text-[#eab308]",
+                "bg-amber-50 dark:bg-[#28261a] text-amber-800 dark:text-[#f4b62d]",
               isCollapsed && "lg:justify-center lg:gap-0",
             )}
             title={

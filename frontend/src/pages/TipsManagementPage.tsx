@@ -468,8 +468,8 @@ export default function TipsManagementPage() {
           onClick={() => setSelectedStatus('ALL')}
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             selectedStatus === 'ALL'
-              ? 'bg-emerald-50/80 dark:bg-[#1c1812] border-emerald-300 dark:border-emerald-700 ring-2 ring-emerald-500/30'
-              : 'bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] hover:border-emerald-300/80 hover:bg-emerald-50/20'
+              ? 'bg-emerald-50/80 dark:bg-[#141b2b] border-emerald-300 dark:border-emerald-700 ring-2 ring-emerald-500/30'
+              : 'bg-white dark:bg-[#0d111a] border-gray-200/80 dark:border-[#283044] hover:border-emerald-300/80 hover:bg-emerald-50/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -490,7 +490,7 @@ export default function TipsManagementPage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             selectedStatus === 'PENDING'
               ? 'bg-amber-50/80 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 ring-2 ring-amber-500/30'
-              : 'bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] hover:border-amber-300/80 hover:bg-amber-50/20'
+              : 'bg-white dark:bg-[#0d111a] border-gray-200/80 dark:border-[#283044] hover:border-amber-300/80 hover:bg-amber-50/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -510,8 +510,8 @@ export default function TipsManagementPage() {
           onClick={() => setSelectedStatus('PAID')}
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             selectedStatus === 'PAID'
-              ? 'bg-emerald-50/80 dark:bg-[#1c1812] border-emerald-300 dark:border-emerald-700 ring-2 ring-emerald-500/30'
-              : 'bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] hover:border-emerald-300/80 hover:bg-emerald-50/20'
+              ? 'bg-emerald-50/80 dark:bg-[#141b2b] border-emerald-300 dark:border-emerald-700 ring-2 ring-emerald-500/30'
+              : 'bg-white dark:bg-[#0d111a] border-gray-200/80 dark:border-[#283044] hover:border-emerald-300/80 hover:bg-emerald-50/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -527,7 +527,7 @@ export default function TipsManagementPage() {
         </div>
 
         {/* Waitstaff Pool */}
-        <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border bg-white dark:bg-[#060504] border-gray-200/80 dark:border-[#332a1b] shadow-xs text-left">
+        <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border bg-white dark:bg-[#0d111a] border-gray-200/80 dark:border-[#283044] shadow-xs text-left">
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 truncate block">Active Waiters</span>
           </div>
@@ -541,9 +541,9 @@ export default function TipsManagementPage() {
       </div>
 
       {/* Tips Master Table */}
-      <div className="bg-white dark:bg-[#060504] rounded-xl border border-gray-200 dark:border-[#332a1b] shadow-2xs overflow-hidden">
+      <div className="bg-white dark:bg-[#0d111a] rounded-xl border border-gray-200 dark:border-[#283044] shadow-2xs overflow-hidden">
         {/* Compact Table Header Toolbar with Search & Side-by-Side Filters */}
-        <div className="p-3 sm:p-4 border-b border-gray-200 dark:border-[#332a1b] flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#060504]">
+        <div className="p-3 sm:p-4 border-b border-gray-200 dark:border-[#283044] flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#0d111a]">
           {/* Left: Search input and compact dropdown filters side-by-side */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 flex-1 min-w-[280px]">
             {/* Search Input */}
@@ -554,7 +554,7 @@ export default function TipsManagementPage() {
                 placeholder="Search waiter, order #, table..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] dark:bg-[#1c1812] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-gray-50/50 hover:bg-white dark:hover:bg-[#1c1812] transition-colors"
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-300 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-gray-50/50 hover:bg-white dark:hover:bg-[#141b2b] transition-colors"
               />
             </div>
 
@@ -562,7 +562,7 @@ export default function TipsManagementPage() {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value as TipStatus | 'ALL')}
-              className="px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-white dark:bg-[#1c1812] font-medium text-gray-700 dark:text-white"
+              className="px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-white dark:bg-[#141b2b] font-medium text-gray-700 dark:text-white"
             >
               <option value="ALL">All Statuses</option>
               <option value="PENDING">Pending</option>
@@ -573,7 +573,7 @@ export default function TipsManagementPage() {
             <select
               value={selectedMethod}
               onChange={(e) => setSelectedMethod(e.target.value)}
-              className="px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-white dark:bg-[#1c1812] font-medium text-gray-700 dark:text-white"
+              className="px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-white dark:bg-[#141b2b] font-medium text-gray-700 dark:text-white"
             >
               <option value="ALL">All Methods</option>
               <option value="CASH">Cash</option>
@@ -586,7 +586,7 @@ export default function TipsManagementPage() {
             <select
               value={selectedWaiter}
               onChange={(e) => setSelectedWaiter(e.target.value)}
-              className="px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-white dark:bg-[#1c1812] font-medium text-gray-700 dark:text-white max-w-[150px]"
+              className="px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-white dark:bg-[#141b2b] font-medium text-gray-700 dark:text-white max-w-[150px]"
             >
               <option value="ALL">All Waiters</option>
               {uniqueWaiters.map(
@@ -609,7 +609,7 @@ export default function TipsManagementPage() {
                   setSearchQuery('');
                   setDateRange({ from: '', to: '' });
                 }}
-                className="text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#1c1812] rounded-md transition-colors cursor-pointer"
+                className="text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-[#141b2b] rounded-md transition-colors cursor-pointer"
               >
                 Clear
               </button>
@@ -641,7 +641,7 @@ export default function TipsManagementPage() {
 
         <div className="w-full">
           <table className="w-full text-left">
-            <thead className="bg-gray-50/80 dark:bg-[#1c1812] border-b border-gray-200 dark:border-[#332a1b] text-xs font-bold text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+            <thead className="bg-gray-50/80 dark:bg-[#141b2b] border-b border-gray-200 dark:border-[#283044] text-xs font-bold text-gray-500 dark:text-gray-300 uppercase tracking-wider">
               <tr>
                 {/* Column 1: Tip & Action (FAR LEFT for immediate mobile visibility) */}
                 <th className="py-3 px-3 sm:px-4 w-[130px] sm:w-[160px]">Tip & Action</th>
@@ -656,7 +656,7 @@ export default function TipsManagementPage() {
                 <th className="py-3 px-4 hidden md:table-cell text-right">Date & Time</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-[#332a1b] text-xs sm:text-sm bg-white dark:bg-[#060504]">
+            <tbody className="divide-y divide-gray-100 dark:divide-[#283044] text-xs sm:text-sm bg-white dark:bg-[#0d111a]">
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
@@ -672,7 +672,7 @@ export default function TipsManagementPage() {
                 </tr>
               ) : (
                 tips.map((tip) => (
-                  <tr key={tip.id} className="hover:bg-gray-50/80 dark:hover:bg-[#262016]/30 transition-colors">
+                  <tr key={tip.id} className="hover:bg-gray-50/80 dark:hover:bg-[#1e273b]/30 transition-colors">
                     {/* 1. Tip Amount & Action (FAR LEFT) */}
                     <td className="py-3 px-3 sm:px-4 whitespace-nowrap">
                       <div className="font-black text-amber-600 dark:text-[#eab308] text-sm sm:text-base">
@@ -691,7 +691,7 @@ export default function TipsManagementPage() {
                             <span>Disburse</span>
                           </button>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 dark:bg-[#1c1812] text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-[#332a1b]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 dark:bg-[#141b2b] text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-[#283044]">
                             <CheckCircle className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                             <span>Paid</span>
                           </span>
@@ -702,7 +702,7 @@ export default function TipsManagementPage() {
                     {/* 2. Waiter */}
                     <td className="py-3 px-2 sm:px-4">
                       <div className="flex items-center gap-1.5 sm:gap-2">
-                        <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-emerald-100 dark:bg-[#1c1812] text-amber-800 dark:text-[#eab308] flex items-center justify-center font-bold text-xs shrink-0">
+                        <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-emerald-100 dark:bg-[#141b2b] text-amber-800 dark:text-[#eab308] flex items-center justify-center font-bold text-xs shrink-0">
                           {tip.waiter?.firstName ? tip.waiter.firstName.charAt(0) : 'W'}
                         </div>
                         <div className="min-w-0">
@@ -718,7 +718,7 @@ export default function TipsManagementPage() {
 
                     {/* 3. Table / Order */}
                     <td className="py-3 px-2 sm:px-4 whitespace-nowrap">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-bold bg-amber-50 dark:bg-[#1c1812] text-amber-900 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-bold bg-amber-50 dark:bg-[#141b2b] text-amber-900 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60">
                         {tip.order?.table?.number ? (tip.order.table.number.toLowerCase().startsWith('t') ? tip.order.table.number : `T-${tip.order.table.number}`) : 'Counter'}
                       </span>
                       <div className="text-[10px] text-gray-400 dark:text-gray-500 md:hidden mt-0.5 font-mono truncate max-w-[70px]">

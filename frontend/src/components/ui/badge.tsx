@@ -11,11 +11,11 @@ const badgeVariants = cva(
         default:
           "border-transparent bg-amber-600 text-white shadow hover:bg-amber-700",
         secondary:
-          "border-transparent bg-gray-100 dark:bg-[#1c1812] text-gray-900 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-[#2a2216]",
+          "border-transparent bg-gray-100 dark:bg-[#141b2b] text-gray-900 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-[#2a2216]",
         destructive:
           "border-transparent bg-red-600 text-white shadow hover:bg-red-700",
         outline:
-          "text-gray-900 dark:text-gray-100 border-gray-200 dark:border-[#332a1b]",
+          "text-gray-900 dark:text-gray-100 border-gray-200 dark:border-[#283044]",
       },
     },
     defaultVariants: {

@@ -35,7 +35,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   useGlobalNotifications();
 
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-[#060504] text-gray-900 dark:text-gray-100">
+    <div className="flex h-screen bg-gray-50 dark:bg-[#0d111a] text-gray-900 dark:text-gray-100">
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -44,7 +44,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top Bar */}
-        <header className="bg-white dark:bg-[#060504] border-b border-gray-200 dark:border-[#332a1b] h-14 shrink-0">
+        <header className="bg-white dark:bg-[#0d111a] border-b border-gray-200 dark:border-[#283044] h-14 shrink-0">
           <div className="flex items-center justify-between h-full px-4 gap-4">
             {/* Left Section: Toggle & Branch */}
             <div className="flex items-center gap-3">
@@ -52,7 +52,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               <button
                 type="button"
                 onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                className="hidden lg:flex p-2 hover:bg-gray-100 dark:hover:bg-[#1c1812] rounded-lg transition-colors text-gray-600 dark:text-gray-300"
+                className="hidden lg:flex p-2 hover:bg-gray-100 dark:hover:bg-[#141b2b] rounded-lg transition-colors text-gray-600 dark:text-gray-300"
                 title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
               >
                 {sidebarCollapsed ? (
@@ -66,13 +66,13 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="lg:hidden p-2 hover:bg-gray-100 dark:hover:bg-[#1c1812] rounded-lg transition-colors text-gray-600 dark:text-gray-300"
+                className="lg:hidden p-2 hover:bg-gray-100 dark:hover:bg-[#141b2b] rounded-lg transition-colors text-gray-600 dark:text-gray-300"
               >
                 <Menu className="w-5 h-5" />
               </button>
 
               {/* Active Branch Badge */}
-              <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 border border-gray-200 dark:border-[#332a1b] bg-gray-50/80 dark:bg-[#1c1812] rounded-lg text-gray-900 dark:text-gray-100">
+              <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 border border-gray-200 dark:border-[#283044] bg-gray-50/80 dark:bg-[#141b2b] rounded-lg text-gray-900 dark:text-gray-100">
                 <Building2 className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308]" />
                 <span className="text-sm font-semibold">
                   {user?.branch?.name || "Main Branch"}
@@ -94,7 +94,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                   isDemoMode
                     ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700/60 hover:bg-amber-100 dark:hover:bg-amber-950/80"
-                    : "bg-stone-100 dark:bg-[#1c1812] text-amber-800 dark:text-[#eab308] border-amber-200 dark:border-[#332a1b] hover:bg-amber-50 dark:hover:bg-[#262016]"
+                    : "bg-stone-100 dark:bg-[#141b2b] text-amber-800 dark:text-[#eab308] border-amber-200 dark:border-[#283044] hover:bg-amber-50 dark:hover:bg-[#1e273b]"
                 }`}
               >
                 {isDemoMode ? (
@@ -112,7 +112,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
               <Link
                 to="/"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] rounded-lg"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-lg"
                 title="View Public Menu & Website"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -148,12 +148,12 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         )}
 
         {/* Main Content */}
-        <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-[#060504] text-gray-900 dark:text-gray-100">
+        <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-[#0d111a] text-gray-900 dark:text-gray-100">
           {children}
         </main>
 
         {/* Compact Staff Portal Footer */}
-        <footer className="shrink-0 bg-white dark:bg-[#060504] border-t border-gray-200 dark:border-[#332a1b] px-4 py-1.5 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
+        <footer className="shrink-0 bg-white dark:bg-[#0d111a] border-t border-gray-200 dark:border-[#283044] px-4 py-1.5 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
           <div className="flex items-center gap-2 truncate">
             <span className="font-semibold text-gray-700 dark:text-gray-300">
               Yoni Restaurant POS
