@@ -395,8 +395,8 @@ export default function SuppliersPage() {
       {/* Create / Edit Supplier Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-lg w-full shadow-2xl">
-            <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#332a1b]">
+          <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl max-w-lg w-full shadow-2xl">
+            <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#283044]">
               <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                 {editingSupplier ? 'Edit Supplier' : 'Add Supplier'}
               </h2>
@@ -414,7 +414,7 @@ export default function SuppliersPage() {
                   onChange={(e) => setFormState({ ...formState, name: e.target.value })}
                   placeholder="e.g., Addis Agri-Wholesale PLC"
                   required
-                  className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                  className="dark:bg-[#141b2b] dark:border-[#283044]"
                 />
               </div>
 
@@ -427,7 +427,7 @@ export default function SuppliersPage() {
                     value={formState.contactPerson}
                     onChange={(e) => setFormState({ ...formState, contactPerson: e.target.value })}
                     placeholder="Full name"
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
                 <div>
@@ -438,7 +438,7 @@ export default function SuppliersPage() {
                     value={formState.phone}
                     onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
                     placeholder="+251 9..."
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
               </div>
@@ -453,7 +453,7 @@ export default function SuppliersPage() {
                     value={formState.email}
                     onChange={(e) => setFormState({ ...formState, email: e.target.value })}
                     placeholder="supplier@example.com"
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
                 <div>
@@ -464,7 +464,7 @@ export default function SuppliersPage() {
                     value={formState.city}
                     onChange={(e) => setFormState({ ...formState, city: e.target.value })}
                     placeholder="Addis Ababa"
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
               </div>
@@ -477,7 +477,7 @@ export default function SuppliersPage() {
                   value={formState.address}
                   onChange={(e) => setFormState({ ...formState, address: e.target.value })}
                   placeholder="Street, warehouse, sub-city..."
-                  className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                  className="dark:bg-[#141b2b] dark:border-[#283044]"
                 />
               </div>
 

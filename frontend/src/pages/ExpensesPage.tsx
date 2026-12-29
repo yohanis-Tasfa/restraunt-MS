@@ -663,8 +663,8 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#060504] rounded-2xl shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-md w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-200 dark:border-[#332a1b] flex items-center justify-between">
+      <div className="bg-white dark:bg-[#0d111a] rounded-2xl shadow-xl border border-gray-200 dark:border-[#283044] max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b border-gray-200 dark:border-[#283044] flex items-center justify-between">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Record Expense</h2>
           <button
             onClick={onClose}
@@ -683,11 +683,11 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
             <select
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
               required
             >
               {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat} className="text-gray-900 dark:text-white bg-white dark:bg-[#060504]">
+                <option key={cat} value={cat} className="text-gray-900 dark:text-white bg-white dark:bg-[#0d111a]">
                   {cat}
                 </option>
               ))}
@@ -705,7 +705,7 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
               min="0"
               value={formData.amount || ''}
               onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
               placeholder="0.00"
               required
             />
@@ -719,7 +719,7 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
               rows={3}
               placeholder="What was this expense for?"
             />
@@ -734,7 +734,7 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
               type="text"
               value={formData.reference}
               onChange={(e) => setFormData({ ...formData, reference: e.target.value })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
               placeholder="e.g., Invoice #123, Bank transfer, Cash"
             />
           </div>
@@ -748,7 +748,7 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
               type="date"
               value={formData.date}
               onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
               required
             />
           </div>
@@ -761,11 +761,11 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
             <select
               value={formData.status}
               onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
             >
-              <option value="PENDING" className="text-gray-900 dark:text-white bg-white dark:bg-[#060504]">Pending</option>
-              <option value="APPROVED" className="text-gray-900 dark:text-white bg-white dark:bg-[#060504]">Paid</option>
-              <option value="REJECTED" className="text-gray-900 dark:text-white bg-white dark:bg-[#060504]">Rejected</option>
+              <option value="PENDING" className="text-gray-900 dark:text-white bg-white dark:bg-[#0d111a]">Pending</option>
+              <option value="APPROVED" className="text-gray-900 dark:text-white bg-white dark:bg-[#0d111a]">Paid</option>
+              <option value="REJECTED" className="text-gray-900 dark:text-white bg-white dark:bg-[#0d111a]">Rejected</option>
             </select>
           </div>
 
@@ -775,7 +775,7 @@ function CreateExpenseModal({ isDemoMode, onClose, onSuccess }: { isDemoMode: bo
               type="button"
               variant="outline"
               onClick={onClose}
-              className="flex-1 dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
+              className="flex-1 dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
               disabled={createMutation.isPending}
             >
               Cancel

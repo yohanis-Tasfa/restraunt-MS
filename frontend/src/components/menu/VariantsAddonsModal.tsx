@@ -134,8 +134,8 @@ export default function VariantsAddonsModal({ item, onClose }: VariantsAddonsMod
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-        <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#332a1b]">
+      <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#283044]">
           <div>
             <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
               <Layers className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
@@ -154,13 +154,13 @@ export default function VariantsAddonsModal({ item, onClose }: VariantsAddonsMod
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="flex gap-2 bg-gray-100 dark:bg-[#1c1812] p-1 rounded-lg border border-gray-200 dark:border-[#332a1b]">
+          <div className="flex gap-2 bg-gray-100 dark:bg-[#141b2b] p-1 rounded-lg border border-gray-200 dark:border-[#283044]">
             <button
               type="button"
               onClick={() => setActiveTab('variants')}
               className={`flex-1 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                 activeTab === 'variants'
-                  ? 'bg-white dark:bg-[#262016] text-amber-700 dark:text-[#eab308] shadow-xs'
+                  ? 'bg-white dark:bg-[#1e273b] text-amber-700 dark:text-[#eab308] shadow-xs'
                   : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
@@ -171,7 +171,7 @@ export default function VariantsAddonsModal({ item, onClose }: VariantsAddonsMod
               onClick={() => setActiveTab('addons')}
               className={`flex-1 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                 activeTab === 'addons'
-                  ? 'bg-white dark:bg-[#262016] text-amber-700 dark:text-[#eab308] shadow-xs'
+                  ? 'bg-white dark:bg-[#1e273b] text-amber-700 dark:text-[#eab308] shadow-xs'
                   : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
@@ -185,7 +185,7 @@ export default function VariantsAddonsModal({ item, onClose }: VariantsAddonsMod
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder={activeTab === 'variants' ? 'e.g., Large, Regular' : 'e.g., Extra Cheese'}
-              className="col-span-6 px-3 py-2 text-sm border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
+              className="col-span-6 px-3 py-2 text-sm border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
             />
             <input
               type="number"
@@ -194,7 +194,7 @@ export default function VariantsAddonsModal({ item, onClose }: VariantsAddonsMod
               value={newPrice}
               onChange={(e) => setNewPrice(e.target.value)}
               placeholder={activeTab === 'variants' ? 'Full price' : 'Add price'}
-              className="col-span-3 px-3 py-2 text-sm border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
+              className="col-span-3 px-3 py-2 text-sm border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
             />
             <button
               type="submit"
@@ -212,7 +212,7 @@ export default function VariantsAddonsModal({ item, onClose }: VariantsAddonsMod
                 Loading {activeTab}...
               </div>
             ) : list.length === 0 ? (
-              <div className="text-center py-8 text-xs text-gray-500 dark:text-gray-400 border border-dashed border-gray-200 dark:border-[#332a1b] rounded-lg">
+              <div className="text-center py-8 text-xs text-gray-500 dark:text-gray-400 border border-dashed border-gray-200 dark:border-[#283044] rounded-lg">
                 No {activeTab} configured yet. Add one above.
               </div>
             ) : (
@@ -221,7 +221,7 @@ export default function VariantsAddonsModal({ item, onClose }: VariantsAddonsMod
                 return (
                   <div
                     key={option.id}
-                    className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b]"
+                    className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044]"
                   >
                     <div>
                       <div className="flex items-center gap-2">
@@ -254,7 +254,7 @@ export default function VariantsAddonsModal({ item, onClose }: VariantsAddonsMod
                             toggleAddonMutation.mutate({ id: option.id, isActive: !isActive });
                           }
                         }}
-                        className="p-1.5 rounded-md border border-gray-200 dark:border-[#332a1b] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#262016] cursor-pointer"
+                        className="p-1.5 rounded-md border border-gray-200 dark:border-[#283044] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1e273b] cursor-pointer"
                         title={isActive ? 'Disable' : 'Enable'}
                       >
                         {isActive ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}

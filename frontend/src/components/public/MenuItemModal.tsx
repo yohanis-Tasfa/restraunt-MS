@@ -103,7 +103,7 @@ export default function MenuItemModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 dark:bg-black/80 backdrop-blur-sm">
-      <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700">
+      <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white dark:bg-[#0d111a] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#283044]">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -168,7 +168,7 @@ export default function MenuItemModal({
                       className={`p-2.5 sm:p-3 rounded-lg border-2 transition-all cursor-pointer ${
                         selectedVariant?.id === variant.id
                           ? "bg-[#eab308] border-[#eab308] text-[#1a1203]"
-                          : "bg-gray-50 border-gray-200 text-gray-700 hover:border-amber-500 dark:bg-[#1c1812] dark:border-[#3d301c] dark:text-gray-300 dark:hover:border-[#eab308]"
+                          : "bg-gray-50 border-gray-200 text-gray-700 hover:border-amber-500 dark:bg-[#141b2b] dark:border-[#283044] dark:text-gray-300 dark:hover:border-[#eab308]"
                       } ${!available ? "opacity-50 cursor-not-allowed" : ""}`}
                     >
                       <div className="font-semibold text-xs sm:text-sm">
@@ -204,7 +204,7 @@ export default function MenuItemModal({
                       className={`w-full p-2.5 sm:p-3 rounded-lg border-2 transition-all flex items-center justify-between cursor-pointer ${
                         selectedAddons.find((a) => a.id === addon.id)
                           ? "bg-amber-50 border-amber-500 text-gray-900 dark:bg-[#eab308]/15 dark:border-[#eab308] dark:text-white"
-                          : "bg-gray-50 border-gray-200 text-gray-700 hover:border-amber-500 dark:bg-[#1c1812] dark:border-[#3d301c] dark:text-gray-300 dark:hover:border-[#eab308]"
+                          : "bg-gray-50 border-gray-200 text-gray-700 hover:border-amber-500 dark:bg-[#141b2b] dark:border-[#283044] dark:text-gray-300 dark:hover:border-[#eab308]"
                       } ${!available ? "opacity-50 cursor-not-allowed" : ""}`}
                     >
                       <div className="flex items-center gap-2">
@@ -242,7 +242,7 @@ export default function MenuItemModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Any special requests? (e.g., no onions, extra spicy)"
-              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 text-xs sm:text-sm placeholder-gray-400 focus:outline-none focus:border-amber-500 dark:bg-[#1c1812] dark:border-[#3d301c] dark:text-white dark:placeholder-gray-500 dark:focus:border-[#eab308] resize-none"
+              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 text-xs sm:text-sm placeholder-gray-400 focus:outline-none focus:border-amber-500 dark:bg-[#141b2b] dark:border-[#283044] dark:text-white dark:placeholder-gray-500 dark:focus:border-[#eab308] resize-none"
               rows={2}
             />
           </div>
@@ -250,10 +250,10 @@ export default function MenuItemModal({
           {/* Quantity and Add to Cart */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4 pt-1">
             {/* Quantity Selector */}
-            <div className="flex items-center justify-between sm:justify-center gap-2 bg-gray-100 dark:bg-[#1c1812] rounded-xl border border-gray-200 dark:border-[#3d301c] p-1 sm:p-1.5">
+            <div className="flex items-center justify-between sm:justify-center gap-2 bg-gray-100 dark:bg-[#141b2b] rounded-xl border border-gray-200 dark:border-[#283044] p-1 sm:p-1.5">
               <button
                 onClick={decrementQuantity}
-                className="p-2 hover:bg-gray-200 dark:hover:bg-[#262016] rounded-lg transition-colors cursor-pointer"
+                className="p-2 hover:bg-gray-200 dark:hover:bg-[#1e273b] rounded-lg transition-colors cursor-pointer"
               >
                 <Minus className="w-4 h-4 text-gray-700 dark:text-white" />
               </button>
@@ -262,7 +262,7 @@ export default function MenuItemModal({
               </span>
               <button
                 onClick={incrementQuantity}
-                className="p-2 hover:bg-gray-200 dark:hover:bg-[#262016] rounded-lg transition-colors cursor-pointer"
+                className="p-2 hover:bg-gray-200 dark:hover:bg-[#1e273b] rounded-lg transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4 text-gray-700 dark:text-white" />
               </button>

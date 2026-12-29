@@ -156,7 +156,7 @@ export default function BillRequestDialog({
   if (isSuccess) {
     return (
       <Dialog open={open} onOpenChange={handleClose}>
-        <DialogContent className="sm:max-w-md bg-white text-gray-900 border border-gray-200 dark:bg-[#060504] dark:text-white dark:border-[#3d301c]">
+        <DialogContent className="sm:max-w-md bg-white text-gray-900 border border-gray-200 dark:bg-[#0d111a] dark:text-white dark:border-[#283044]">
           <div className="text-center py-6 space-y-4">
             <div className="w-16 h-16 rounded-full bg-amber-50 border border-amber-200 text-amber-700 dark:bg-[#eab308]/20 dark:border-[#eab308]/50 flex items-center justify-center mx-auto dark:text-[#eab308] dark:shadow-[0_0_20px_rgba(234,179,8,0.4)]">
               <CheckCircle className="w-9 h-9" />
@@ -175,7 +175,7 @@ export default function BillRequestDialog({
               </p>
             </div>
 
-            <div className="bg-gray-50 border border-gray-200 dark:bg-[#1c1812] dark:border-[#3d301c] rounded-2xl p-4 max-w-xs mx-auto">
+            <div className="bg-gray-50 border border-gray-200 dark:bg-[#141b2b] dark:border-[#283044] rounded-2xl p-4 max-w-xs mx-auto">
               <p className="text-xs uppercase tracking-wider text-gray-500 dark:text-white/60 mb-0.5">
                 Total to Pay
               </p>
@@ -205,7 +205,7 @@ export default function BillRequestDialog({
   // Bill View
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-lg bg-white text-gray-900 border border-gray-200 dark:bg-[#060504] dark:text-white dark:border-[#3d301c]">
+      <DialogContent className="sm:max-w-lg bg-white text-gray-900 border border-gray-200 dark:bg-[#0d111a] dark:text-white dark:border-[#283044]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
             <Receipt className="w-5 h-5 text-amber-700 dark:text-[#eab308]" />
@@ -219,11 +219,11 @@ export default function BillRequestDialog({
         <div className="space-y-4 pt-1">
           {/* Order Items Summary */}
           {order.items && order.items.length > 0 && (
-            <div className="border border-gray-200 bg-gray-50 dark:border-[#3d301c] dark:bg-[#1c1812]/70 rounded-xl p-3.5 max-h-48 overflow-y-auto space-y-2">
+            <div className="border border-gray-200 bg-gray-50 dark:border-[#283044] dark:bg-[#141b2b]/70 rounded-xl p-3.5 max-h-48 overflow-y-auto space-y-2">
               <h3 className="text-xs uppercase font-bold text-gray-500 dark:text-white/70 tracking-wider">
                 Order Summary ({order.items.length} items)
               </h3>
-              <div className="divide-y divide-gray-200 dark:divide-[#3d301c]/50">
+              <div className="divide-y divide-gray-200 dark:divide-[#283044]/50">
                 {order.items.map((item, index) => {
                   const name = item.name || item.menuItem?.name || "Dish";
                   const qty = item.quantity || 1;
@@ -270,7 +270,7 @@ export default function BillRequestDialog({
                     className={`p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer flex items-center gap-2.5 ${
                       isSelected
                         ? "bg-amber-50 border-amber-500 text-gray-900 dark:bg-[#eab308]/15 dark:border-[#eab308] dark:text-white shadow-[0_0_12px_rgba(234,179,8,0.2)]"
-                        : "bg-gray-50 border-gray-200 text-gray-700 hover:border-gray-300 dark:bg-[#1c1812] dark:border-[#3d301c] dark:text-white/80 dark:hover:border-white/30"
+                        : "bg-gray-50 border-gray-200 text-gray-700 hover:border-gray-300 dark:bg-[#141b2b] dark:border-[#283044] dark:text-white/80 dark:hover:border-white/30"
                     }`}
                   >
                     <div
@@ -297,7 +297,7 @@ export default function BillRequestDialog({
           </div>
 
           {/* Bill Breakdown */}
-          <div className="bg-gray-50 border border-gray-200 dark:bg-[#1c1812] dark:border-[#3d301c] rounded-xl p-3.5 space-y-1.5">
+          <div className="bg-gray-50 border border-gray-200 dark:bg-[#141b2b] dark:border-[#283044] rounded-xl p-3.5 space-y-1.5">
             <div className="flex justify-between text-xs text-gray-600 dark:text-white/70">
               <span>Subtotal</span>
               <span className="font-medium text-gray-900 dark:text-white">
@@ -312,7 +312,7 @@ export default function BillRequestDialog({
                 </span>
               </div>
             )}
-            <div className="flex justify-between text-base font-extrabold border-t border-gray-200 dark:border-[#3d301c] pt-2 mt-1">
+            <div className="flex justify-between text-base font-extrabold border-t border-gray-200 dark:border-[#283044] pt-2 mt-1">
               <span className="text-gray-900 dark:text-white">
                 Total Amount
               </span>
@@ -326,7 +326,7 @@ export default function BillRequestDialog({
           <div className="flex gap-2.5 pt-1">
             <Button
               variant="outline"
-              className="flex-1 border-gray-300 bg-transparent hover:bg-gray-100 text-gray-700 dark:border-[#3d301c] dark:hover:bg-white/10 dark:text-white rounded-xl py-2.5 text-xs font-semibold cursor-pointer"
+              className="flex-1 border-gray-300 bg-transparent hover:bg-gray-100 text-gray-700 dark:border-[#283044] dark:hover:bg-white/10 dark:text-white rounded-xl py-2.5 text-xs font-semibold cursor-pointer"
               onClick={handleClose}
             >
               Cancel

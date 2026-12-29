@@ -83,8 +83,8 @@ export default function FloatingCart({
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
 
-          <div className="relative w-full md:w-96 h-full md:h-auto md:max-h-[90vh] bg-white dark:bg-[#060504] text-gray-900 dark:text-white border-l border-gray-200 dark:border-[#3d301c] md:rounded-tl-2xl md:rounded-bl-2xl shadow-2xl flex flex-col">
-            <div className="p-4 border-b border-gray-200 dark:border-[#3d301c] flex items-center justify-between">
+          <div className="relative w-full md:w-96 h-full md:h-auto md:max-h-[90vh] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white border-l border-gray-200 dark:border-[#283044] md:rounded-tl-2xl md:rounded-bl-2xl shadow-2xl flex flex-col">
+            <div className="p-4 border-b border-gray-200 dark:border-[#283044] flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white">
                   Your Order
@@ -111,7 +111,7 @@ export default function FloatingCart({
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-gray-50 dark:bg-[#1c1812] rounded-xl p-3 border border-gray-200 dark:border-[#3d301c]"
+                  className="bg-gray-50 dark:bg-[#141b2b] rounded-xl p-3 border border-gray-200 dark:border-[#283044]"
                 >
                   <div className="flex gap-3">
                     {item.image ? (
@@ -121,7 +121,7 @@ export default function FloatingCart({
                         className="w-16 h-16 rounded-lg object-cover"
                       />
                     ) : (
-                      <div className="w-16 h-16 rounded-lg bg-gray-100 dark:bg-[#060504] flex items-center justify-center">
+                      <div className="w-16 h-16 rounded-lg bg-gray-100 dark:bg-[#0d111a] flex items-center justify-center">
                         <Utensils className="w-6 h-6 text-amber-600/60 dark:text-[#eab308]/60" />
                       </div>
                     )}
@@ -147,7 +147,7 @@ export default function FloatingCart({
                       )}
 
                       <div className="flex items-center justify-between mt-2">
-                        <div className="flex items-center gap-1 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#3d301c] rounded-lg p-1">
+                        <div className="flex items-center gap-1 bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-lg p-1">
                           <button
                             onClick={() =>
                               onUpdateQuantity(item.id, item.quantity - 1)
@@ -185,7 +185,7 @@ export default function FloatingCart({
               ))}
             </div>
 
-            <div className="p-4 border-t border-gray-200 dark:border-[#3d301c] bg-gray-50 dark:bg-[#100d09] space-y-3">
+            <div className="p-4 border-t border-gray-200 dark:border-[#283044] bg-gray-50 dark:bg-[#121622] space-y-3">
               <div className="flex items-center justify-between text-base font-bold">
                 <span className="text-gray-600 dark:text-white/80">
                   Items Subtotal

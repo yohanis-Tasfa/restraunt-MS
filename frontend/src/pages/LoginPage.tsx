@@ -367,10 +367,10 @@ export default function LoginPage() {
       {/* ================= MODAL: STANDARD FORGOT PASSWORD ================= */}
       {showForgotModal && (
         <div className="fixed inset-0 z-50 bg-black/75 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="relative bg-white dark:bg-[#060504] rounded-3xl max-w-md w-full shadow-2xl border-2 border-amber-500/50 dark:border-[#eab308]/60 p-6 sm:p-7 space-y-4 text-gray-900 dark:text-white animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+          <div className="relative bg-white dark:bg-[#0d111a] rounded-3xl max-w-md w-full shadow-2xl border-2 border-amber-500/50 dark:border-[#eab308]/60 p-6 sm:p-7 space-y-4 text-gray-900 dark:text-white animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
             <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#eab308] to-transparent shadow-[0_0_10px_#eab308]" />
 
-            <div className="flex items-center justify-between border-b border-gray-200 dark:border-[#3d301c] pb-3.5">
+            <div className="flex items-center justify-between border-b border-gray-200 dark:border-[#283044] pb-3.5">
               <div className="flex items-center gap-2.5 text-amber-700 dark:text-[#eab308]">
                 <KeyRound className="w-5 h-5" />
                 <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
@@ -428,7 +428,7 @@ export default function LoginPage() {
                     value={forgotIdentifier}
                     onChange={(e) => setForgotIdentifier(e.target.value)}
                     placeholder="e.g. yohanistesfa457@gmail.com or jo"
-                    className="w-full px-4 py-3 text-sm text-gray-900 dark:text-white bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] focus:border-amber-500 dark:focus:border-[#eab308] rounded-2xl focus:ring-2 focus:ring-amber-500/20 dark:focus:ring-[#eab308]/30 outline-none placeholder-gray-400 transition"
+                    className="w-full px-4 py-3 text-sm text-gray-900 dark:text-white bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] focus:border-amber-500 dark:focus:border-[#eab308] rounded-2xl focus:ring-2 focus:ring-amber-500/20 dark:focus:ring-[#eab308]/30 outline-none placeholder-gray-400 transition"
                   />
                 </div>
 

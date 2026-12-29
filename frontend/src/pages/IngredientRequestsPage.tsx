@@ -520,7 +520,7 @@ export default function IngredientRequestsPage() {
 
       {/* "+ Request Ingredients" Modal */}
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <DialogContent className="max-w-lg bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white">
+        <DialogContent className="max-w-lg bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044] text-gray-900 dark:text-white">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
               <PackagePlus className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -540,7 +540,7 @@ export default function IngredientRequestsPage() {
               <select
                 value={selectedInventoryId}
                 onChange={(e) => setSelectedInventoryId(e.target.value)}
-                className="w-full h-10 px-3 bg-white dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                className="w-full h-10 px-3 bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
               >
                 <option value="">-- Choose an ingredient from store --</option>
                 {inventoryItems.map((item: any) => (
@@ -564,9 +564,9 @@ export default function IngredientRequestsPage() {
                   placeholder="e.g. 5"
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  className="flex-1 h-10 px-3 bg-white dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                  className="flex-1 h-10 px-3 bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
                 />
-                <span className="h-10 px-3 bg-gray-100 dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-lg flex items-center justify-center text-xs font-bold text-gray-700 dark:text-gray-300 min-w-16">
+                <span className="h-10 px-3 bg-gray-100 dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-lg flex items-center justify-center text-xs font-bold text-gray-700 dark:text-gray-300 min-w-16">
                   {selectedItemObject?.unit || 'Unit'}
                 </span>
               </div>
@@ -587,7 +587,7 @@ export default function IngredientRequestsPage() {
                   className={`p-2.5 rounded-lg border text-xs font-bold transition-all text-left flex items-center gap-2 cursor-pointer ${
                     priority === 'NORMAL'
                       ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-500 text-amber-900 dark:text-amber-200 ring-2 ring-amber-400/40'
-                      : 'bg-white dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1c1812]'
+                      : 'bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#141b2b]'
                   }`}
                 >
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
@@ -603,7 +603,7 @@ export default function IngredientRequestsPage() {
                   className={`p-2.5 rounded-lg border text-xs font-bold transition-all text-left flex items-center gap-2 cursor-pointer ${
                     priority === 'URGENT'
                       ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-200 ring-2 ring-rose-400/40'
-                      : 'bg-white dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1c1812]'
+                      : 'bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#141b2b]'
                   }`}
                 >
                   <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
@@ -623,16 +623,16 @@ export default function IngredientRequestsPage() {
                 placeholder="e.g. For dinner rush marination, ran out on the line"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full p-2.5 bg-white dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                className="w-full p-2.5 bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
               />
             </div>
 
             {/* Submit Button */}
-            <div className="pt-2 border-t border-gray-200 dark:border-[#332a1b] flex justify-end gap-2">
+            <div className="pt-2 border-t border-gray-200 dark:border-[#283044] flex justify-end gap-2">
               <Button
                 variant="outline"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="border-gray-300 dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
+                className="border-gray-300 dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
               >
                 Cancel
               </Button>
@@ -660,7 +660,7 @@ export default function IngredientRequestsPage() {
 
       {/* Reject Reason Modal */}
       <Dialog open={!!rejectingRequest} onOpenChange={(open) => !open && setRejectingRequest(null)}>
-        <DialogContent className="max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white">
+        <DialogContent className="max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044] text-gray-900 dark:text-white">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-gray-900 dark:text-white">
               Reject Ingredient Request
@@ -672,7 +672,7 @@ export default function IngredientRequestsPage() {
 
           {rejectingRequest && (
             <div className="space-y-3 mt-2">
-              <div className="p-2.5 rounded bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] text-xs text-gray-800 dark:text-gray-200">
+              <div className="p-2.5 rounded bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] text-xs text-gray-800 dark:text-gray-200">
                 Request: <strong>{rejectingRequest.quantity} {rejectingRequest.unit} of {rejectingRequest.inventoryName}</strong>
               </div>
               <div>
@@ -684,12 +684,12 @@ export default function IngredientRequestsPage() {
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder="e.g. Out of stock in main store, replacement arriving at 4 PM"
-                  className="w-full p-2 bg-white dark:bg-[#1c1812] border border-gray-300 dark:border-[#332a1b] rounded-lg text-xs text-gray-900 dark:text-white"
+                  className="w-full p-2 bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-lg text-xs text-gray-900 dark:text-white"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-gray-200 dark:border-[#332a1b]">
-                <Button variant="outline" size="sm" onClick={() => setRejectingRequest(null)} className="dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer">
+              <div className="flex justify-end gap-2 pt-2 border-t border-gray-200 dark:border-[#283044]">
+                <Button variant="outline" size="sm" onClick={() => setRejectingRequest(null)} className="dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer">
                   Cancel
                 </Button>
                 <Button

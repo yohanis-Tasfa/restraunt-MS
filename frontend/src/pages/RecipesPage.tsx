@@ -527,8 +527,8 @@ function AddIngredientModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#060504] rounded-lg shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-md w-full">
-        <div className="p-6 border-b border-gray-200 dark:border-[#332a1b]">
+      <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-xl border border-gray-200 dark:border-[#283044] max-w-md w-full">
+        <div className="p-6 border-b border-gray-200 dark:border-[#283044]">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white">Add Ingredient</h3>
         </div>
 
@@ -544,7 +544,7 @@ function AddIngredientModal({
                 const item = inventoryItems.find(i => i.id === e.target.value);
                 if (item) setUnit(item.unit);
               }}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500"
               required
             >
               <option value="">Select ingredient...</option>
@@ -566,7 +566,7 @@ function AddIngredientModal({
               min="0.01"
               value={quantity}
               onChange={(e) => setQuantity(parseFloat(e.target.value))}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500"
               required
             />
           </div>
@@ -579,7 +579,7 @@ function AddIngredientModal({
               type="text"
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500"
               placeholder="e.g., kg, g, pieces"
               required
             />
@@ -601,7 +601,7 @@ function AddIngredientModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="flex-1 dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
+              className="flex-1 dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
               disabled={createMutation.isPending}
             >
               Cancel
@@ -651,8 +651,8 @@ function EditIngredientModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#060504] rounded-lg shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-md w-full">
-        <div className="p-6 border-b border-gray-200 dark:border-[#332a1b]">
+      <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-xl border border-gray-200 dark:border-[#283044] max-w-md w-full">
+        <div className="p-6 border-b border-gray-200 dark:border-[#283044]">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white">Edit Ingredient</h3>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{recipeItem.inventory.name}</p>
         </div>
@@ -668,7 +668,7 @@ function EditIngredientModal({
               min="0.01"
               value={quantity}
               onChange={(e) => setQuantity(parseFloat(e.target.value))}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500"
               required
             />
           </div>
@@ -681,7 +681,7 @@ function EditIngredientModal({
               type="text"
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500"
               required
             />
           </div>
@@ -691,7 +691,7 @@ function EditIngredientModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="flex-1 dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
+              className="flex-1 dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
               disabled={updateMutation.isPending}
             >
               Cancel

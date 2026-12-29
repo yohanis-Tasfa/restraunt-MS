@@ -44,7 +44,7 @@ export function TableFormModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
             {isEdit ? 'Edit Table' : 'Add New Table'}
@@ -65,7 +65,7 @@ export function TableFormModal({
               placeholder="e.g., 1, A1, T-101"
               value={formData.number}
               onChange={(e) => setFormData({ ...formData, number: e.target.value })}
-              className="bg-white dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] dark:text-white"
+              className="bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
             />
           </div>
           <div>
@@ -79,7 +79,7 @@ export function TableFormModal({
               placeholder="Number of seats"
               value={formData.capacity}
               onChange={(e) => setFormData({ ...formData, capacity: e.target.value })}
-              className="bg-white dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] dark:text-white"
+              className="bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
             />
           </div>
         </div>
@@ -87,7 +87,7 @@ export function TableFormModal({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
+            className="dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
           >
             Cancel
           </Button>
@@ -139,7 +139,7 @@ export function TableQRModal({
 }: TableQRModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
             QR Code - Table {table?.number}
@@ -152,7 +152,7 @@ export function TableQRModal({
         </DialogHeader>
         <div className="space-y-4">
           {table && (
-            <div className="flex items-center justify-between p-3.5 rounded-xl bg-amber-50 dark:bg-[#1c1812] border border-amber-200 dark:border-[#332a1b]">
+            <div className="flex items-center justify-between p-3.5 rounded-xl bg-amber-50 dark:bg-[#141b2b] border border-amber-200 dark:border-[#283044]">
               <div>
                 <p className="text-[11px] uppercase tracking-wider font-semibold text-amber-800 dark:text-[#eab308]">
                   Seated Guest Join PIN
@@ -166,7 +166,7 @@ export function TableQRModal({
                 variant="outline"
                 onClick={() => onRotatePin(table.id)}
                 disabled={isRotatingPin}
-                className="text-xs dark:border-[#332a1b] dark:text-gray-200 dark:hover:bg-[#1c1812] cursor-pointer"
+                className="text-xs dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#141b2b] cursor-pointer"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 mr-1.5 ${isRotatingPin ? 'animate-spin' : ''}`}
@@ -178,7 +178,7 @@ export function TableQRModal({
 
           {table?.qrCodeUrl ? (
             <>
-              <div className="flex justify-center p-6 bg-gray-50 dark:bg-white rounded-xl border border-gray-200 dark:border-[#332a1b]">
+              <div className="flex justify-center p-6 bg-gray-50 dark:bg-white rounded-xl border border-gray-200 dark:border-[#283044]">
                 <img
                   src={table.qrCodeUrl}
                   alt={`QR Code for Table ${table.number}`}
@@ -189,7 +189,7 @@ export function TableQRModal({
                 {isManager && (
                   <Button
                     variant="outline"
-                    className="flex-1 text-xs dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
+                    className="flex-1 text-xs dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
                     onClick={() => onRegenerateQR(table.id)}
                     disabled={isRegeneratingQR}
                   >
@@ -199,7 +199,7 @@ export function TableQRModal({
                 )}
                 <Button
                   variant="outline"
-                  className="flex-1 text-xs dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
+                  className="flex-1 text-xs dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
                   onClick={() => onDownloadQR(table.id, table.number)}
                 >
                   <Download className="w-3.5 h-3.5 mr-1.5" />
@@ -209,7 +209,7 @@ export function TableQRModal({
             </>
           ) : (
             <div className="text-center py-8">
-              <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#1c1812] flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#141b2b] flex items-center justify-center mx-auto mb-4">
                 <QrCode className="w-8 h-8 text-gray-400 dark:text-gray-500" />
               </div>
               <p className="text-gray-600 dark:text-gray-400 mb-4 text-sm">
@@ -236,7 +236,7 @@ export function TableQRModal({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
+            className="dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
           >
             Close
           </Button>
@@ -273,7 +273,7 @@ export function WaiterAssignmentModal({
 }: WaiterAssignmentModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
             Assign Waiter - Table {table?.number}
@@ -284,7 +284,7 @@ export function WaiterAssignmentModal({
         </DialogHeader>
         <div className="space-y-4">
           {table?.assignedWaiter && (
-            <div className="p-4 bg-amber-50 dark:bg-[#1c1812] border border-amber-200 dark:border-[#332a1b] rounded-xl">
+            <div className="p-4 bg-amber-50 dark:bg-[#141b2b] border border-amber-200 dark:border-[#283044] rounded-xl">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-amber-800 dark:text-[#eab308] font-semibold uppercase tracking-wider">
@@ -316,11 +316,11 @@ export function WaiterAssignmentModal({
             <Select value={selectedWaiterId} onValueChange={setSelectedWaiterId}>
               <SelectTrigger
                 id="waiter-select"
-                className="mt-1 bg-white dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] dark:text-white"
+                className="mt-1 bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
               >
                 <SelectValue placeholder="Choose a waiter" />
               </SelectTrigger>
-              <SelectContent className="bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
+              <SelectContent className="bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
                 {waiters.length === 0 ? (
                   <div className="p-2 text-sm text-gray-500 dark:text-gray-400">
                     No active waiters found
@@ -330,7 +330,7 @@ export function WaiterAssignmentModal({
                     <SelectItem
                       key={waiter.userId}
                       value={waiter.userId}
-                      className="dark:text-gray-200 dark:focus:bg-[#262016]"
+                      className="dark:text-gray-200 dark:focus:bg-[#1e273b]"
                     >
                       {waiter.user.firstName} {waiter.user.lastName} ({waiter.position || 'Waiter'})
                     </SelectItem>
@@ -344,7 +344,7 @@ export function WaiterAssignmentModal({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
+            className="dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
           >
             Cancel
           </Button>

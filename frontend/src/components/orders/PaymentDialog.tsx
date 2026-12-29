@@ -247,15 +247,15 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
   if (isSuccess) {
     return (
       <Dialog open={open} onOpenChange={handleClose}>
-        <DialogContent className="sm:max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
+        <DialogContent className="sm:max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
           <div className="text-center py-6">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-[#1c1812] flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-[#141b2b] flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
             </div>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Payment Successful!</h2>
             <p className="text-gray-600 dark:text-gray-400 mb-4">Order #{order.orderNumber}</p>
             
-            <div className="bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4 mb-6">
+            <div className="bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-4 mb-6">
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Amount Paid</p>
               <p className="text-3xl font-extrabold text-amber-600 dark:text-[#eab308]">{parseFloat(amount).toFixed(2)} ETB</p>
               <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
@@ -284,7 +284,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
             <div className="flex gap-2">
               <Button
                 variant="outline"
-                className="flex-1 dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
+                className="flex-1 dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
                 onClick={handlePrintReceipt}
               >
                 <Printer className="w-4 h-4 mr-2" />
@@ -303,7 +303,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
   // Payment View
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">Process Payment</DialogTitle>
           <DialogDescription className="text-gray-500 dark:text-gray-400">
@@ -314,7 +314,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
 
         <div className="space-y-4 py-4">
           {/* Order Summary */}
-          <div className="bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4">
+          <div className="bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-4">
             <h3 className="font-semibold text-gray-900 dark:text-white mb-3">Order Summary</h3>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
@@ -351,7 +351,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
                   <span className="font-medium">-{order.discount.toFixed(2)} ETB</span>
                 </div>
               )}
-              <div className="flex justify-between text-lg font-bold border-t border-gray-200 dark:border-[#332a1b] pt-2 mt-2">
+              <div className="flex justify-between text-lg font-bold border-t border-gray-200 dark:border-[#283044] pt-2 mt-2">
                 <span className="text-gray-900 dark:text-white">Total Amount</span>
                 <span className="text-amber-600 dark:text-[#eab308]">{order.total.toFixed(2)} ETB</span>
               </div>
@@ -372,7 +372,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
 
           {/* Split Evenly / Partial Mixed-Tender Selector */}
           {remainingDue > 0 && (
-            <div className="bg-amber-50/60 dark:bg-[#1c1812] border border-amber-200 dark:border-[#332a1b] rounded-xl p-3 space-y-2">
+            <div className="bg-amber-50/60 dark:bg-[#141b2b] border border-amber-200 dark:border-[#283044] rounded-xl p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
                   <Split className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
@@ -396,7 +396,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
                       className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
                         splitEvenCount === ways
                           ? 'bg-amber-600 dark:bg-[#eab308] text-white dark:text-[#1a1203] border-amber-600 dark:border-[#eab308]'
-                          : 'bg-white dark:bg-[#060504] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-[#332a1b]'
+                          : 'bg-white dark:bg-[#0d111a] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-[#283044]'
                       }`}
                     >
                       {ways === 1 ? 'Full Due' : `1/${ways} (${share})`}
@@ -415,8 +415,8 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
                 onClick={() => setPaymentMethod(PaymentMethod.CASH)}
                 className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-colors cursor-pointer ${
                   paymentMethod === PaymentMethod.CASH
-                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#262016]'
-                    : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] hover:border-gray-300 dark:hover:border-[#473822]'
+                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b]'
+                    : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] hover:border-gray-300 dark:hover:border-[#283044]'
                 }`}
               >
                 <Banknote className={`w-8 h-8 ${paymentMethod === PaymentMethod.CASH ? 'text-amber-600 dark:text-[#eab308]' : 'text-gray-700 dark:text-gray-400'}`} />
@@ -427,8 +427,8 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
                 onClick={() => setPaymentMethod(PaymentMethod.TELEBIRR)}
                 className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-colors cursor-pointer ${
                   paymentMethod === PaymentMethod.TELEBIRR
-                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#262016]'
-                    : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] hover:border-gray-300 dark:hover:border-[#473822]'
+                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b]'
+                    : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] hover:border-gray-300 dark:hover:border-[#283044]'
                 }`}
               >
                 <Smartphone className={`w-8 h-8 ${paymentMethod === PaymentMethod.TELEBIRR ? 'text-amber-600 dark:text-[#eab308]' : 'text-gray-700 dark:text-gray-400'}`} />
@@ -439,8 +439,8 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
                 onClick={() => setPaymentMethod(PaymentMethod.CBE_BIRR)}
                 className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-colors cursor-pointer ${
                   paymentMethod === PaymentMethod.CBE_BIRR
-                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#262016]'
-                    : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] hover:border-gray-300 dark:hover:border-[#473822]'
+                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b]'
+                    : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] hover:border-gray-300 dark:hover:border-[#283044]'
                 }`}
               >
                 <Smartphone className={`w-8 h-8 ${paymentMethod === PaymentMethod.CBE_BIRR ? 'text-amber-600 dark:text-[#eab308]' : 'text-gray-700 dark:text-gray-400'}`} />
@@ -451,8 +451,8 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
                 onClick={() => setPaymentMethod(PaymentMethod.CARD)}
                 className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-colors cursor-pointer ${
                   paymentMethod === PaymentMethod.CARD
-                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#262016]'
-                    : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] hover:border-gray-300 dark:hover:border-[#473822]'
+                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b]'
+                    : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] hover:border-gray-300 dark:hover:border-[#283044]'
                 }`}
               >
                 <CreditCard className={`w-8 h-8 ${paymentMethod === PaymentMethod.CARD ? 'text-amber-600 dark:text-[#eab308]' : 'text-gray-700 dark:text-gray-400'}`} />
@@ -463,8 +463,8 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
                 onClick={() => setPaymentMethod(PaymentMethod.BANK_TRANSFER)}
                 className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-colors cursor-pointer ${
                   paymentMethod === PaymentMethod.BANK_TRANSFER
-                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#262016]'
-                    : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] hover:border-gray-300 dark:hover:border-[#473822]'
+                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b]'
+                    : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] hover:border-gray-300 dark:hover:border-[#283044]'
                 }`}
               >
                 <Building2 className={`w-8 h-8 ${paymentMethod === PaymentMethod.BANK_TRANSFER ? 'text-amber-600 dark:text-[#eab308]' : 'text-gray-700 dark:text-gray-400'}`} />
@@ -475,8 +475,8 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
                 onClick={() => setPaymentMethod(PaymentMethod.MOBILE)}
                 className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-colors cursor-pointer ${
                   paymentMethod === PaymentMethod.MOBILE
-                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#262016]'
-                    : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] hover:border-gray-300 dark:hover:border-[#473822]'
+                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b]'
+                    : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] hover:border-gray-300 dark:hover:border-[#283044]'
                 }`}
               >
                 <Smartphone className={`w-8 h-8 ${paymentMethod === PaymentMethod.MOBILE ? 'text-amber-600 dark:text-[#eab308]' : 'text-gray-700 dark:text-gray-400'}`} />
@@ -495,7 +495,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
               placeholder="Enter amount"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="mt-1 bg-white dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] dark:text-white"
+              className="mt-1 bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
               required
             />
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -529,7 +529,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
                     id="proof-upload"
                   />
                   <label htmlFor="proof-upload">
-                    <div className="cursor-pointer border-2 border-dashed border-gray-300 dark:border-[#332a1b] rounded-xl p-6 text-center hover:border-amber-500 dark:hover:border-[#eab308] bg-white/50 dark:bg-[#1c1812]/50 transition-colors">
+                    <div className="cursor-pointer border-2 border-dashed border-gray-300 dark:border-[#283044] rounded-xl p-6 text-center hover:border-amber-500 dark:hover:border-[#eab308] bg-white/50 dark:bg-[#141b2b]/50 transition-colors">
                       <Upload className="w-10 h-10 text-gray-400 dark:text-gray-500 mx-auto mb-2" />
                       <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">
                         Click to upload screenshot
@@ -570,7 +570,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
                 placeholder="Enter transaction ref from screenshot"
                 value={transactionRef}
                 onChange={(e) => setTransactionRef(e.target.value)}
-                className="mt-1 bg-white dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] dark:text-white"
+                className="mt-1 bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
               />
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 Optional: Copy the transaction ID from the payment screenshot
@@ -586,7 +586,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
               placeholder="Any additional notes..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="mt-1 bg-white dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] dark:text-white"
+              className="mt-1 bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
             />
           </div>
         </div>
@@ -596,7 +596,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
             variant="outline" 
             onClick={handleClose} 
             disabled={processPaymentMutation.isPending || isUploadingImage}
-            className="dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
+            className="dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
           >
             Cancel
           </Button>

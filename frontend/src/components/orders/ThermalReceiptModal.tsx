@@ -25,7 +25,7 @@ export default function ThermalReceiptModal({
 }: ThermalReceiptModalProps) {
   return (
     <Dialog open={!!orderToPrint} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b] rounded-2xl shadow-2xl">
+      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044] rounded-2xl shadow-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
             <Printer className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -39,8 +39,8 @@ export default function ThermalReceiptModal({
         </DialogHeader>
 
         {orderToPrint && (
-          <div className="print-slip bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4 font-mono text-xs space-y-2.5">
-            <div className="text-center pb-2 border-b border-gray-300 dark:border-[#332a1b]">
+          <div className="print-slip bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-4 font-mono text-xs space-y-2.5">
+            <div className="text-center pb-2 border-b border-gray-300 dark:border-[#283044]">
               <h4 className="font-extrabold text-sm uppercase text-gray-900 dark:text-white">
                 {branchName || 'Habesha Restaurant'}
               </h4>
@@ -90,7 +90,7 @@ export default function ThermalReceiptModal({
               )}
             </div>
 
-            <div className="border-t border-b border-dashed border-gray-300 dark:border-[#332a1b] py-2 space-y-1.5">
+            <div className="border-t border-b border-dashed border-gray-300 dark:border-[#283044] py-2 space-y-1.5">
               {(orderToPrint.order.items || []).map((item: any, idx: number) => (
                 <div key={idx} className="flex justify-between text-gray-900 dark:text-gray-200">
                   <span className="truncate pr-2">
@@ -140,7 +140,7 @@ export default function ThermalReceiptModal({
                   <span>-Br {orderToPrint.order.discount.toFixed(2)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-sm font-extrabold text-gray-900 dark:text-white pt-1 border-t border-gray-300 dark:border-[#332a1b]">
+              <div className="flex justify-between text-sm font-extrabold text-gray-900 dark:text-white pt-1 border-t border-gray-300 dark:border-[#283044]">
                 <span>TOTAL DUE:</span>
                 <span className="text-amber-700 dark:text-[#eab308]">
                   Br {orderToPrint.order.total.toFixed(2)}
@@ -160,7 +160,7 @@ export default function ThermalReceiptModal({
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="flex-1 text-xs dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812]"
+            className="flex-1 text-xs dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
           >
             Close
           </Button>

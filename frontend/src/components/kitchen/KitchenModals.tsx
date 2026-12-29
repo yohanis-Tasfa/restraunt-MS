@@ -28,7 +28,7 @@ export function KitchenHistoryModal({
 }: KitchenHistoryModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
             <History className="w-5 h-5 text-gray-700 dark:text-gray-300" />
@@ -49,11 +49,11 @@ export function KitchenHistoryModal({
             historyOrders.map((histOrder: Order) => (
               <div
                 key={histOrder.id}
-                className="p-3 rounded-lg border border-gray-200 dark:border-[#332a1b] bg-gray-50 dark:bg-[#1c1812] flex items-center justify-between"
+                className="p-3 rounded-lg border border-gray-200 dark:border-[#283044] bg-gray-50 dark:bg-[#141b2b] flex items-center justify-between"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs bg-gray-200 dark:bg-[#332a1b] text-gray-800 dark:text-gray-200 px-2 py-0.5 rounded">
+                    <span className="font-bold text-xs bg-gray-200 dark:bg-[#283044] text-gray-800 dark:text-gray-200 px-2 py-0.5 rounded">
                       {histOrder.table?.number ? `Table ${histOrder.table.number}` : histOrder.type}
                     </span>
                     <span className="text-xs font-semibold text-gray-900 dark:text-white">
@@ -121,7 +121,7 @@ export function DeliveryHandoverModal({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-gray-900 dark:text-white">
             Hand Over Delivery #{order?.orderNumber?.slice(-8)}
@@ -160,7 +160,7 @@ export function DeliveryHandoverModal({
                     );
                   }
                 }}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
               >
                 <option value="">-- Select Rider / Or Enter Custom Below --</option>
                 {drivers.map((d) => (
@@ -182,7 +182,7 @@ export function DeliveryHandoverModal({
               placeholder="e.g. Dawit T. (0911-234-567)"
               value={driverNameInput}
               onChange={(e) => setDriverNameInput(e.target.value)}
-              className="bg-white dark:bg-[#1c1812] border-gray-200 dark:border-[#332a1b] dark:text-white"
+              className="bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
             />
           </div>
 
@@ -191,7 +191,7 @@ export function DeliveryHandoverModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="dark:border-[#332a1b] dark:text-gray-300"
+              className="dark:border-[#283044] dark:text-gray-300"
             >
               Cancel
             </Button>
@@ -218,7 +218,7 @@ interface KitchenPrintModalProps {
 export function KitchenPrintModal({ order, branchName, onClose }: KitchenPrintModalProps) {
   return (
     <Dialog open={!!order} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
         <DialogHeader className="no-print">
           <DialogTitle className="text-base font-bold text-gray-900 dark:text-white">
             Kitchen Order Ticket (KOT)
@@ -239,7 +239,7 @@ export function KitchenPrintModal({ order, branchName, onClose }: KitchenPrintMo
             type="button"
             variant="outline"
             onClick={onClose}
-            className="cursor-pointer dark:border-[#332a1b]"
+            className="cursor-pointer dark:border-[#283044]"
           >
             Close
           </Button>

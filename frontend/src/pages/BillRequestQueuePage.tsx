@@ -614,7 +614,7 @@ export default function BillRequestQueuePage() {
 
       {/* Bill Request Details Modal */}
       <Dialog open={isDetailsModalOpen} onOpenChange={setIsDetailsModalOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#060504] border dark:border-[#332a1b]">
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0d111a] border dark:border-[#283044]">
           <DialogHeader>
             <DialogTitle className="text-gray-900 dark:text-white">Bill Request Details</DialogTitle>
             <DialogDescription className="text-gray-500 dark:text-gray-400">
@@ -670,7 +670,7 @@ export default function BillRequestQueuePage() {
               </div>
 
               {/* Order Details */}
-              <div className="border-t border-gray-200 dark:border-[#332a1b] pt-4">
+              <div className="border-t border-gray-200 dark:border-[#283044] pt-4">
                 <h3 className="font-semibold mb-3 text-gray-900 dark:text-white">Order Information</h3>
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   <div>
@@ -689,7 +689,7 @@ export default function BillRequestQueuePage() {
                   {(selectedRequest.order.items || []).map((item: any) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between p-3 bg-gray-50 dark:bg-[#1c1812] border dark:border-[#332a1b] rounded-lg"
+                      className="flex items-center justify-between p-3 bg-gray-50 dark:bg-[#141b2b] border dark:border-[#283044] rounded-lg"
                     >
                       <div className="flex-1">
                         <p className="font-medium text-gray-900 dark:text-white">{item.menuItem?.name || item.name || 'Unknown Item'}</p>
@@ -706,7 +706,7 @@ export default function BillRequestQueuePage() {
                 </div>
 
                 {/* Order Totals */}
-                <div className="border-t border-gray-200 dark:border-[#332a1b] pt-3 space-y-2">
+                <div className="border-t border-gray-200 dark:border-[#283044] pt-3 space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600 dark:text-gray-400">Subtotal</span>
                     <span className="font-medium text-gray-900 dark:text-white">Br {selectedRequest.order.subtotal?.toFixed(2)}</span>
@@ -731,7 +731,7 @@ export default function BillRequestQueuePage() {
                       </span>
                     </div>
                   )}
-                  <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-[#eab308]">
+                  <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-200 dark:border-[#283044] text-gray-900 dark:text-[#eab308]">
                     <span className="text-gray-900 dark:text-white">Total</span>
                     <span>Br {selectedRequest.order.total?.toFixed(2)}</span>
                   </div>
@@ -740,14 +740,14 @@ export default function BillRequestQueuePage() {
 
               {/* Notes */}
               {selectedRequest.notes && !/^[0-9a-f-]{36}$/i.test(selectedRequest.notes.trim()) && (
-                <div className="border-t border-gray-200 dark:border-[#332a1b] pt-4">
+                <div className="border-t border-gray-200 dark:border-[#283044] pt-4">
                   <h3 className="font-semibold mb-2 text-gray-900 dark:text-white">Notes</h3>
                   <p className="text-sm text-gray-600 dark:text-gray-400">{selectedRequest.notes}</p>
                 </div>
               )}
 
               {/* Actions */}
-              <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-[#332a1b]">
+              <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-[#283044]">
                 {selectedRequest.status === BillRequestStatus.PENDING && (
                   <>
                     <Button

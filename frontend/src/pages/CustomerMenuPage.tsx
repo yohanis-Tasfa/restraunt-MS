@@ -757,8 +757,8 @@ export default function CustomerMenuPage() {
 
       {/* Cart Drawer */}
       <Dialog open={isCartOpen} onOpenChange={setIsCartOpen}>
-        <DialogContent className="sm:max-w-md max-h-[85vh] p-0 bg-white text-gray-900 border border-gray-200 dark:bg-[#060504] dark:text-white dark:border-[#3d301c] overflow-hidden flex flex-col">
-          <DialogHeader className="p-4 border-b border-gray-200 dark:border-[#332a1b]">
+        <DialogContent className="sm:max-w-md max-h-[85vh] p-0 bg-white text-gray-900 border border-gray-200 dark:bg-[#0d111a] dark:text-white dark:border-[#283044] overflow-hidden flex flex-col">
+          <DialogHeader className="p-4 border-b border-gray-200 dark:border-[#283044]">
             <DialogTitle className="flex items-center justify-between text-lg font-bold text-gray-900 dark:text-white">
               <span className="flex items-center gap-2">
                 <ShoppingCart className="w-5 h-5 text-amber-700 dark:text-[#eab308]" />
@@ -787,7 +787,7 @@ export default function CustomerMenuPage() {
                 {cart.map((ci) => (
                   <div
                     key={ci.id}
-                    className="p-3 rounded-xl bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] flex items-center justify-between gap-3"
+                    className="p-3 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">
@@ -816,7 +816,7 @@ export default function CustomerMenuPage() {
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button
                         onClick={() => updateQuantity(ci.id, -1)}
-                        className="w-7 h-7 rounded-lg bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#3d301c] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
+                        className="w-7 h-7 rounded-lg bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
@@ -825,7 +825,7 @@ export default function CustomerMenuPage() {
                       </span>
                       <button
                         onClick={() => updateQuantity(ci.id, 1)}
-                        className="w-7 h-7 rounded-lg bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#3d301c] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
+                        className="w-7 h-7 rounded-lg bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -843,7 +843,7 @@ export default function CustomerMenuPage() {
           </div>
 
           {cart.length > 0 && (
-            <div className="p-4 border-t border-gray-200 dark:border-[#332a1b] bg-gray-50 dark:bg-[#100d09] space-y-3">
+            <div className="p-4 border-t border-gray-200 dark:border-[#283044] bg-gray-50 dark:bg-[#121622] space-y-3">
               <div className="flex justify-between items-center text-sm font-bold">
                 <span className="text-gray-600 dark:text-white/80">
                   Total Amount
@@ -870,7 +870,7 @@ export default function CustomerMenuPage() {
 
       {/* Call Waiter Modal */}
       <Dialog open={isCallWaiterOpen} onOpenChange={setIsCallWaiterOpen}>
-        <DialogContent className="sm:max-w-md bg-white text-gray-900 border border-gray-200 dark:bg-[#060504] dark:text-white dark:border-[#3d301c]">
+        <DialogContent className="sm:max-w-md bg-white text-gray-900 border border-gray-200 dark:bg-[#0d111a] dark:text-white dark:border-[#283044]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
               <Bell className="w-5 h-5 text-amber-700 dark:text-[#eab308]" />
@@ -903,7 +903,7 @@ export default function CustomerMenuPage() {
                   handleCallError(err, "ASSISTANCE");
                 }
               }}
-              className="w-full p-3.5 rounded-xl bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] hover:border-amber-500 dark:hover:border-[#eab308] text-left transition-all cursor-pointer flex items-center justify-between disabled:opacity-60"
+              className="w-full p-3.5 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] hover:border-amber-500 dark:hover:border-[#eab308] text-left transition-all cursor-pointer flex items-center justify-between disabled:opacity-60"
             >
               <div>
                 <p className="text-sm font-bold text-gray-900 dark:text-white">
@@ -923,7 +923,7 @@ export default function CustomerMenuPage() {
                 setIsCallWaiterOpen(false);
                 setIsBillDialogOpen(true);
               }}
-              className="w-full p-3.5 rounded-xl bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#3d301c] hover:border-amber-500 dark:hover:border-[#eab308] text-left transition-all cursor-pointer flex items-center justify-between"
+              className="w-full p-3.5 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] hover:border-amber-500 dark:hover:border-[#eab308] text-left transition-all cursor-pointer flex items-center justify-between"
             >
               <div>
                 <p className="text-sm font-bold text-gray-900 dark:text-white">

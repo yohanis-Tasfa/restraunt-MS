@@ -44,7 +44,7 @@ export function WaiterShiftHandoverModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-lg p-6 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white"
+        className="max-w-lg p-6 bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] text-gray-900 dark:text-white"
         hideCloseButton
       >
         <DialogHeader>
@@ -53,7 +53,7 @@ export function WaiterShiftHandoverModal({
               <FileCheck className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
               Cashier Shift Handover Slip
             </span>
-            <Badge className="bg-amber-100 dark:bg-[#262016] text-amber-800 dark:text-[#eab308] border-none font-semibold text-xs">
+            <Badge className="bg-amber-100 dark:bg-[#1e273b] text-amber-800 dark:text-[#eab308] border-none font-semibold text-xs">
               {periodLabel}
             </Badge>
           </DialogTitle>
@@ -64,7 +64,7 @@ export function WaiterShiftHandoverModal({
         </DialogHeader>
 
         <div className="print-slip print-slip-wide space-y-4 pt-2">
-          <div className="bg-gray-50 dark:bg-[#1c1812] p-3.5 rounded-xl border border-gray-200 dark:border-[#332a1b] text-xs space-y-1.5">
+          <div className="bg-gray-50 dark:bg-[#141b2b] p-3.5 rounded-xl border border-gray-200 dark:border-[#283044] text-xs space-y-1.5">
             <div className="flex justify-between">
               <span className="text-gray-500 dark:text-gray-400 font-medium">
                 Waiter / Server:
@@ -87,8 +87,8 @@ export function WaiterShiftHandoverModal({
             </div>
           </div>
 
-          <div className="border border-gray-200 dark:border-[#332a1b] rounded-xl overflow-hidden divide-y divide-gray-100 dark:divide-[#332a1b] text-xs">
-            <div className="p-3.5 bg-emerald-50/70 dark:bg-[#1c1812] flex items-center justify-between">
+          <div className="border border-gray-200 dark:border-[#283044] rounded-xl overflow-hidden divide-y divide-gray-100 dark:divide-[#283044] text-xs">
+            <div className="p-3.5 bg-emerald-50/70 dark:bg-[#141b2b] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-emerald-200/80 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-800 dark:text-emerald-400">
                   <Banknote className="w-4 h-4" />
@@ -144,7 +144,7 @@ export function WaiterShiftHandoverModal({
               </div>
             </div>
 
-            <div className="p-3 bg-gray-50/90 dark:bg-[#1c1812] pl-6 space-y-1.5 text-[11px] text-gray-600 dark:text-gray-400">
+            <div className="p-3 bg-gray-50/90 dark:bg-[#141b2b] pl-6 space-y-1.5 text-[11px] text-gray-600 dark:text-gray-400">
               <div className="flex justify-between items-center">
                 <span className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-[#00A3E0]" />
@@ -165,7 +165,7 @@ export function WaiterShiftHandoverModal({
               </div>
             </div>
 
-            <div className="p-3.5 bg-gray-100 dark:bg-[#1c1812] flex items-center justify-between font-bold text-sm text-gray-900 dark:text-white">
+            <div className="p-3.5 bg-gray-100 dark:bg-[#141b2b] flex items-center justify-between font-bold text-sm text-gray-900 dark:text-white">
               <span>Total Shift Revenue Reconciled</span>
               <span className="text-base text-amber-700 dark:text-[#eab308]">
                 Br{' '}
@@ -178,26 +178,26 @@ export function WaiterShiftHandoverModal({
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-2 text-xs">
-            <div className="border border-dashed border-gray-300 dark:border-[#332a1b] rounded-xl p-3 text-center bg-gray-50/50 dark:bg-[#1c1812]">
-              <div className="h-10 border-b border-gray-300 dark:border-[#332a1b] mb-1.5" />
+            <div className="border border-dashed border-gray-300 dark:border-[#283044] rounded-xl p-3 text-center bg-gray-50/50 dark:bg-[#141b2b]">
+              <div className="h-10 border-b border-gray-300 dark:border-[#283044] mb-1.5" />
               <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold">
                 Waiter Signature
               </span>
             </div>
-            <div className="border border-dashed border-gray-300 dark:border-[#332a1b] rounded-xl p-3 text-center bg-gray-50/50 dark:bg-[#1c1812]">
-              <div className="h-10 border-b border-gray-300 dark:border-[#332a1b] mb-1.5" />
+            <div className="border border-dashed border-gray-300 dark:border-[#283044] rounded-xl p-3 text-center bg-gray-50/50 dark:bg-[#141b2b]">
+              <div className="h-10 border-b border-gray-300 dark:border-[#283044] mb-1.5" />
               <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold">
                 Cashier Received By
               </span>
             </div>
           </div>
 
-          <div className="no-print flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-[#332a1b]">
+          <div className="no-print flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-[#283044]">
             <Button
               variant="outline"
               size="sm"
               onClick={() => onOpenChange(false)}
-              className="text-xs dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
+              className="text-xs dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
             >
               Close
             </Button>
@@ -234,7 +234,7 @@ export function WaiterOrderDetailsModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-md p-6 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white"
+        className="max-w-md p-6 bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] text-gray-900 dark:text-white"
         hideCloseButton
       >
         <DialogHeader>
@@ -255,11 +255,11 @@ export function WaiterOrderDetailsModal({
 
         {order && (
           <div className="space-y-4 pt-2">
-            <div className="border border-gray-200 dark:border-[#332a1b] rounded-xl divide-y divide-gray-100 dark:divide-[#332a1b] overflow-hidden text-xs">
+            <div className="border border-gray-200 dark:border-[#283044] rounded-xl divide-y divide-gray-100 dark:divide-[#283044] overflow-hidden text-xs">
               {(order.items || []).map((item: any, idx: number) => (
                 <div
                   key={idx}
-                  className="p-3 flex items-center justify-between bg-white dark:bg-[#1c1812]"
+                  className="p-3 flex items-center justify-between bg-white dark:bg-[#141b2b]"
                 >
                   <div>
                     <span className="font-semibold text-gray-900 dark:text-white">
@@ -280,7 +280,7 @@ export function WaiterOrderDetailsModal({
                   </span>
                 </div>
               ))}
-              <div className="p-3 bg-gray-50 dark:bg-[#1c1812] flex items-center justify-between font-bold text-sm text-gray-900 dark:text-white">
+              <div className="p-3 bg-gray-50 dark:bg-[#141b2b] flex items-center justify-between font-bold text-sm text-gray-900 dark:text-white">
                 <span>Total Settled</span>
                 <span className="text-base text-amber-700 dark:text-[#eab308]">
                   Br {Number(order.total).toFixed(2)}
@@ -293,7 +293,7 @@ export function WaiterOrderDetailsModal({
                 variant="outline"
                 size="sm"
                 onClick={() => onOpenChange(false)}
-                className="text-xs dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
+                className="text-xs dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
               >
                 Close
               </Button>

@@ -41,8 +41,8 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#060504] rounded-2xl shadow-xl border border-gray-200 dark:border-[#332a1b] max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-200 dark:border-[#332a1b]">
+      <div className="bg-white dark:bg-[#0d111a] rounded-2xl shadow-xl border border-gray-200 dark:border-[#283044] max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b border-gray-200 dark:border-[#283044]">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">
             {item ? 'Edit Item' : 'Add New Item'}
           </h2>
@@ -59,7 +59,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
               />
             </div>
 
@@ -71,7 +71,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                 type="text"
                 value={formData.sku}
                 onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
               />
             </div>
 
@@ -84,7 +84,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                 list="categories"
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
               />
               <datalist id="categories">
                 {categories.map((cat) => (
@@ -101,16 +101,16 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                 required
                 value={formData.unit}
                 onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
               >
-                <option value="kg" className="bg-white dark:bg-[#060504]">Kilogram (kg)</option>
-                <option value="g" className="bg-white dark:bg-[#060504]">Gram (g)</option>
-                <option value="L" className="bg-white dark:bg-[#060504]">Liter (L)</option>
-                <option value="ml" className="bg-white dark:bg-[#060504]">Milliliter (ml)</option>
-                <option value="pcs" className="bg-white dark:bg-[#060504]">Pieces (pcs)</option>
-                <option value="box" className="bg-white dark:bg-[#060504]">Box</option>
-                <option value="bag" className="bg-white dark:bg-[#060504]">Bag</option>
-                <option value="pack" className="bg-white dark:bg-[#060504]">Pack</option>
+                <option value="kg" className="bg-white dark:bg-[#0d111a]">Kilogram (kg)</option>
+                <option value="g" className="bg-white dark:bg-[#0d111a]">Gram (g)</option>
+                <option value="L" className="bg-white dark:bg-[#0d111a]">Liter (L)</option>
+                <option value="ml" className="bg-white dark:bg-[#0d111a]">Milliliter (ml)</option>
+                <option value="pcs" className="bg-white dark:bg-[#0d111a]">Pieces (pcs)</option>
+                <option value="box" className="bg-white dark:bg-[#0d111a]">Box</option>
+                <option value="bag" className="bg-white dark:bg-[#0d111a]">Bag</option>
+                <option value="pack" className="bg-white dark:bg-[#0d111a]">Pack</option>
               </select>
             </div>
 
@@ -125,7 +125,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                 step="0.01"
                 value={formData.quantity}
                 onChange={(e) => setFormData({ ...formData, quantity: parseFloat(e.target.value) })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
               />
             </div>
 
@@ -142,7 +142,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                 onChange={(e) =>
                   setFormData({ ...formData, minQuantity: parseFloat(e.target.value) })
                 }
-                className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
               />
             </div>
 
@@ -161,7 +161,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                     maxQuantity: e.target.value ? parseFloat(e.target.value) : undefined,
                   })
                 }
-                className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
               />
             </div>
 
@@ -176,7 +176,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                 step="0.01"
                 value={formData.cost}
                 onChange={(e) => setFormData({ ...formData, cost: parseFloat(e.target.value) })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
               />
             </div>
 
@@ -188,7 +188,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                 type="date"
                 value={formData.expiryDate}
                 onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
               />
             </div>
 
@@ -200,7 +200,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                 type="text"
                 value={formData.batchNumber}
                 onChange={(e) => setFormData({ ...formData, batchNumber: e.target.value })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
               />
             </div>
           </div>
@@ -213,7 +213,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
               rows={3}
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-orange-500"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
             />
           </div>
 
@@ -221,7 +221,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1c1812] cursor-pointer"
+              className="flex-1 px-4 py-2 border border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer"
             >
               Cancel
             </button>
@@ -302,8 +302,8 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-        <div className="p-6 border-b border-gray-200 dark:border-[#332a1b] sticky top-0 bg-white dark:bg-[#060504] z-10">
+      <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div className="p-6 border-b border-gray-200 dark:border-[#283044] sticky top-0 bg-white dark:bg-[#0d111a] z-10">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Record Stock Movement</h2>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Item: <span className="font-semibold text-gray-900 dark:text-[#eab308]">{item.name}</span> (Current:{' '}
@@ -320,7 +320,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
               required
               value={formData.type}
               onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
             >
               <option value="IN">Stock In (Add)</option>
               <option value="OUT">Stock Out (Deduct)</option>
@@ -341,12 +341,12 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
               step="0.01"
               value={formData.quantity}
               onChange={(e) => handleQuantityChange(parseFloat(e.target.value) || 0)}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
             />
           </div>
 
           {formData.type === 'IN' && (
-            <div className="border-t border-gray-200 dark:border-[#332a1b] pt-4 mt-2">
+            <div className="border-t border-gray-200 dark:border-[#283044] pt-4 mt-2">
               <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
                 Payment Details
               </h3>
@@ -362,7 +362,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                     step="0.01"
                     value={formData.costPerUnit}
                     onChange={(e) => handleCostPerUnitChange(parseFloat(e.target.value) || 0)}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
                     placeholder="0.00"
                   />
                 </div>
@@ -379,7 +379,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                     onChange={(e) =>
                       setFormData({ ...formData, totalCost: parseFloat(e.target.value) || 0 })
                     }
-                    className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
                     placeholder="0.00"
                   />
                 </div>
@@ -393,7 +393,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                   type="text"
                   value={formData.supplier}
                   onChange={(e) => setFormData({ ...formData, supplier: e.target.value })}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                  className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
                   placeholder="e.g., ABC Market"
                 />
               </div>
@@ -405,7 +405,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                 <select
                   value={formData.paymentMethod}
                   onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                  className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
                 >
                   <option value="Cash">Cash</option>
                   <option value="Bank transfer">Bank transfer</option>
@@ -417,7 +417,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
               </div>
 
               {formData.totalCost > 0 && (
-                <div className="mt-3 bg-amber-50 dark:bg-[#1c1812] border border-amber-200 dark:border-[#eab308]/30 rounded-lg p-3">
+                <div className="mt-3 bg-amber-50 dark:bg-[#141b2b] border border-amber-200 dark:border-[#eab308]/30 rounded-lg p-3">
                   <p className="text-sm text-amber-800 dark:text-amber-300">
                     <strong>Expense will be auto-created:</strong>{' '}
                     <span className="font-bold text-amber-900 dark:text-[#eab308]">
@@ -442,7 +442,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
               placeholder="e.g., Invoice #123, Transfer from Branch A"
               value={formData.reference}
               onChange={(e) => setFormData({ ...formData, reference: e.target.value })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
             />
           </div>
 
@@ -455,7 +455,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
               placeholder="Additional details..."
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              className="w-full px-3 py-2 bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+              className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
             />
           </div>
 
@@ -473,11 +473,11 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
             </p>
           </div>
 
-          <div className="flex gap-3 pt-4 sticky bottom-0 bg-white dark:bg-[#060504] border-t border-gray-200 dark:border-[#332a1b] -mx-6 px-6 pb-6">
+          <div className="flex gap-3 pt-4 sticky bottom-0 bg-white dark:bg-[#0d111a] border-t border-gray-200 dark:border-[#283044] -mx-6 px-6 pb-6">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1c1812] cursor-pointer"
+              className="flex-1 px-4 py-2 border border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer"
             >
               Cancel
             </button>

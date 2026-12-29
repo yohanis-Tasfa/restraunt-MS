@@ -15,7 +15,7 @@ export default function OrderTypeDialog({
 }: OrderTypeDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
+      <DialogContent className="sm:max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-center text-gray-900 dark:text-white">
             Select Order Type

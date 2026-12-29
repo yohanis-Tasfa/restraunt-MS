@@ -354,9 +354,9 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
           open={open && !showKotPrintModal && !showReceiptPrintModal}
           onOpenChange={handleClose}
         >
-          <DialogContent className="sm:max-w-md bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
+          <DialogContent className="sm:max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
             <div className="text-center py-6">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-[#1c1812] flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-[#141b2b] flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
               </div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
@@ -365,7 +365,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
               <p className="text-gray-600 dark:text-gray-400 mb-4">Order #{orderNumber}</p>
 
               {isPrePaidOrSettled ? (
-                <div className="bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] rounded-xl p-4 mb-6 space-y-2">
+                <div className="bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-4 mb-6 space-y-2">
                   <p className="text-sm text-gray-600 dark:text-gray-400">Total Amount</p>
                   <p className="text-3xl font-extrabold text-amber-600 dark:text-[#eab308]">
                     {displayOrderTotal.toFixed(2)} ብር
@@ -376,7 +376,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     </Badge>
                   </div>
                   {paymentMethod === 'CASH' && settledCashSummary && (
-                    <div className="pt-2 border-t border-gray-200 dark:border-[#332a1b] flex justify-center gap-4 text-xs text-gray-600 dark:text-gray-300">
+                    <div className="pt-2 border-t border-gray-200 dark:border-[#283044] flex justify-center gap-4 text-xs text-gray-600 dark:text-gray-300">
                       <span>Cash: <strong>{settledCashSummary.received.toFixed(2)} ብር</strong></span>
                       <span>Change: <strong className="text-emerald-600 dark:text-emerald-400">{settledCashSummary.change.toFixed(2)} ብር</strong></span>
                     </div>
@@ -408,7 +408,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
-                  className="flex-1 min-w-[130px] dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
+                  className="flex-1 min-w-[130px] dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
                   onClick={() => setShowKotPrintModal(true)}
                 >
                   <Printer className="w-4 h-4 mr-1.5" />
@@ -417,7 +417,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                 {isPrePaidOrSettled && (
                   <Button
                     variant="outline"
-                    className="flex-1 min-w-[130px] dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
+                    className="flex-1 min-w-[130px] dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
                     onClick={() => setShowReceiptPrintModal(true)}
                   >
                     <Receipt className="w-4 h-4 mr-1.5" />
@@ -474,8 +474,8 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                   onClick={() => setOrderType(type)}
                   className={`px-4 py-2 rounded-lg border-2 text-sm font-medium transition-colors cursor-pointer ${
                     orderType === type
-                      ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#262016] text-amber-700 dark:text-[#eab308]'
-                      : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-[#473822]'
+                      ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b] text-amber-700 dark:text-[#eab308]'
+                      : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-[#283044]'
                   }`}
                 >
                   {type.replace('_', ' ')}
@@ -489,14 +489,14 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
             <div>
               <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">Table</label>
               <Select value={selectedTable} onValueChange={setSelectedTable}>
-                <SelectTrigger className="dark:bg-[#1c1812] dark:border-[#332a1b] dark:text-gray-100">
+                <SelectTrigger className="dark:bg-[#141b2b] dark:border-[#283044] dark:text-gray-100">
                   <SelectValue placeholder="Select a table" />
                 </SelectTrigger>
-                <SelectContent className="dark:bg-[#060504] dark:border-[#332a1b]">
+                <SelectContent className="dark:bg-[#0d111a] dark:border-[#283044]">
                   {visibleTables.map((table: any) => {
                     const isMine = table.assignedWaiterId === user?.id;
                     return (
-                      <SelectItem key={table.id} value={table.id} className="dark:text-gray-200 dark:focus:bg-[#262016] dark:focus:text-[#eab308]">
+                      <SelectItem key={table.id} value={table.id} className="dark:text-gray-200 dark:focus:bg-[#1e273b] dark:focus:text-[#eab308]">
                         Table {table.number} ({table.capacity} seats) {isMine ? '• [My Table]' : '• [Unassigned]'}
                       </SelectItem>
                     );
@@ -508,7 +508,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
 
           {/* Takeaway / Delivery Details */}
           {orderType !== OrderType.DINE_IN && (
-            <div className="space-y-3 p-3 rounded-lg bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b]">
+            <div className="space-y-3 p-3 rounded-lg bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044]">
               <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                 {orderType === OrderType.DELIVERY ? 'Delivery Details' : 'Pickup Details (Optional)'}
               </p>
@@ -522,7 +522,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Full name"
-                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white"
+                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
                   />
                 </div>
                 <div>
@@ -534,7 +534,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="09..."
-                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white"
+                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
                   />
                 </div>
               </div>
@@ -549,7 +549,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                       value={deliveryAddress}
                       onChange={(e) => setDeliveryAddress(e.target.value)}
                       placeholder="Sub-city, street, house/building..."
-                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white"
+                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
                     />
                   </div>
                   <div>
@@ -562,7 +562,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                       step="1"
                       value={deliveryFeeInput}
                       onChange={(e) => setDeliveryFeeInput(e.target.value)}
-                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white"
+                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
                     />
                   </div>
                 </div>
@@ -577,7 +577,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     value={pickupTime}
                     onChange={(e) => setPickupTime(e.target.value)}
                     placeholder="e.g., 20 mins or 6:30 PM"
-                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white"
+                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
                   />
                 </div>
               )}
@@ -597,7 +597,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                 value={discountInput}
                 onChange={(e) => setDiscountInput(e.target.value)}
                 placeholder="0.00"
-                className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white"
+                className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
               />
             </div>
             <div>
@@ -609,7 +609,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                 value={orderNotes}
                 onChange={(e) => setOrderNotes(e.target.value)}
                 placeholder="Optional note..."
-                className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white"
+                className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
               />
             </div>
           </div>
@@ -626,8 +626,8 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                   onClick={() => setDineInPaymentTiming('POST_PAID')}
                   className={`px-3 py-2 rounded-lg border-2 text-xs font-semibold transition-colors cursor-pointer ${
                     dineInPaymentTiming === 'POST_PAID'
-                      ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#262016] text-amber-800 dark:text-[#eab308]'
-                      : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-700 dark:text-gray-300'
+                      ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b] text-amber-800 dark:text-[#eab308]'
+                      : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-700 dark:text-gray-300'
                   }`}
                 >
                   Pay Later (After Dining)
@@ -637,8 +637,8 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                   onClick={() => setDineInPaymentTiming('PRE_PAID')}
                   className={`px-3 py-2 rounded-lg border-2 text-xs font-semibold transition-colors cursor-pointer ${
                     dineInPaymentTiming === 'PRE_PAID'
-                      ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#262016] text-amber-800 dark:text-[#eab308]'
-                      : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-700 dark:text-gray-300'
+                      ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b] text-amber-800 dark:text-[#eab308]'
+                      : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-700 dark:text-gray-300'
                   }`}
                 >
                   Pay Now (Counter Pre-Paid)
@@ -663,8 +663,8 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                         onClick={() => setPaymentMethod(pm.id)}
                         className={`flex flex-col items-center justify-center gap-1.5 px-2 py-2.5 rounded-lg border-2 transition-colors cursor-pointer ${
                           active
-                            ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#262016]'
-                            : 'border-gray-200 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] hover:border-gray-300 dark:hover:border-[#473822]'
+                            ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b]'
+                            : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] hover:border-gray-300 dark:hover:border-[#283044]'
                         }`}
                       >
                         <Icon className={`w-5 h-5 ${active ? 'text-amber-600 dark:text-[#eab308]' : 'text-gray-700 dark:text-gray-400'}`} />
@@ -679,7 +679,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
 
               {/* Cash Received & Live Change Box */}
               {paymentMethod === 'CASH' && (
-                <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] space-y-2.5">
+                <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <label htmlFor="pos-cash-received" className="text-xs font-bold uppercase tracking-wide text-gray-700 dark:text-gray-300">
                       Cash Received (ብር) *
@@ -687,7 +687,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     <button
                       type="button"
                       onClick={() => setCashReceivedInput(total.toFixed(2))}
-                      className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 dark:bg-[#262016] dark:hover:bg-[#332a1b] text-amber-800 dark:text-[#eab308] border border-amber-300 dark:border-[#473822] cursor-pointer transition-colors"
+                      className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 dark:bg-[#1e273b] dark:hover:bg-[#283044] text-amber-800 dark:text-[#eab308] border border-amber-300 dark:border-[#283044] cursor-pointer transition-colors"
                     >
                       Exact ({total.toFixed(2)})
                     </button>
@@ -701,7 +701,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     value={cashReceivedInput}
                     onChange={(e) => setCashReceivedInput(e.target.value)}
                     placeholder={`Enter cash received (min ${total.toFixed(2)})`}
-                    className="w-full px-3 py-2 text-sm font-bold rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full px-3 py-2 text-sm font-bold rounded-lg border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
 
                   <div className="flex flex-wrap gap-1.5">
@@ -720,7 +720,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                           key={preset}
                           type="button"
                           onClick={() => setCashReceivedInput(String(preset))}
-                          className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] hover:border-amber-500 dark:hover:border-[#eab308] text-gray-700 dark:text-gray-300 cursor-pointer"
+                          className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] hover:border-amber-500 dark:hover:border-[#eab308] text-gray-700 dark:text-gray-300 cursor-pointer"
                         >
                           {preset} ብር
                         </button>
@@ -749,7 +749,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
 
               {/* Digital Transfer / Card Screenshot Proof & Reference */}
               {paymentMethod !== 'CASH' && (
-                <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] space-y-3">
+                <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] space-y-3">
                   <div>
                     <label className="text-xs font-bold uppercase tracking-wide text-gray-700 dark:text-gray-300 block mb-1.5">
                       {isDigitalTransfer
@@ -761,7 +761,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                         <img
                           src={proofImagePreview}
                           alt="Payment proof screenshot"
-                          className="w-full h-36 object-cover rounded-lg border border-gray-200 dark:border-[#332a1b]"
+                          className="w-full h-36 object-cover rounded-lg border border-gray-200 dark:border-[#283044]"
                         />
                         <button
                           type="button"
@@ -773,7 +773,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                         </button>
                       </div>
                     ) : (
-                      <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 dark:border-[#473822] bg-white/70 dark:bg-[#060504]/70 rounded-lg cursor-pointer hover:border-amber-500 dark:hover:border-[#eab308] transition-colors">
+                      <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 dark:border-[#283044] bg-white/70 dark:bg-[#0d111a]/70 rounded-lg cursor-pointer hover:border-amber-500 dark:hover:border-[#eab308] transition-colors">
                         <Camera className="w-6 h-6 text-amber-600 dark:text-[#eab308] mb-1" />
                         <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
                           Click to upload transfer / payment screenshot
@@ -799,7 +799,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                       value={transactionRef}
                       onChange={(e) => setTransactionRef(e.target.value)}
                       placeholder={isDigitalTransfer ? 'e.g., Telebirr / CBE ref number...' : 'e.g., POS terminal auth code...'}
-                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#060504] text-gray-900 dark:text-white"
+                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
                     />
                   </div>
                 </div>
@@ -825,8 +825,8 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
           )}
 
           {/* Order Summary with Meals List */}
-          <div className="bg-gray-50 dark:bg-[#1c1812] rounded-xl p-4 border border-gray-200/80 dark:border-[#332a1b] space-y-3">
-            <div className="flex items-center justify-between border-b border-gray-200/80 dark:border-[#332a1b] pb-2">
+          <div className="bg-gray-50 dark:bg-[#141b2b] rounded-xl p-4 border border-gray-200/80 dark:border-[#283044] space-y-3">
+            <div className="flex items-center justify-between border-b border-gray-200/80 dark:border-[#283044] pb-2">
               <h3 className="font-bold text-sm text-gray-900 dark:text-white flex items-center gap-1.5">
                 <Utensils className="w-4 h-4 text-amber-600 dark:text-[#eab308]" />
                 Ordered Meals ({items.reduce((sum, item) => sum + item.quantity, 0)})
@@ -835,7 +835,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
             </div>
 
             {/* List of meals being ordered */}
-            <div className="max-h-44 overflow-y-auto space-y-2 pr-1 divide-y divide-gray-100 dark:divide-[#332a1b]">
+            <div className="max-h-44 overflow-y-auto space-y-2 pr-1 divide-y divide-gray-100 dark:divide-[#283044]">
               {items.map((item) => (
                 <div key={item.id} className="pt-2 first:pt-0 flex items-start justify-between text-xs">
                   <div className="flex-1 pr-2">
@@ -867,7 +867,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
             </div>
 
             {/* Pricing breakdown */}
-            <div className="border-t border-gray-200/80 dark:border-[#332a1b] pt-2.5 space-y-1.5 text-xs">
+            <div className="border-t border-gray-200/80 dark:border-[#283044] pt-2.5 space-y-1.5 text-xs">
               <div className="flex justify-between">
                 <span className="text-gray-500 dark:text-gray-400">Subtotal</span>
                 <span className="font-medium text-gray-900 dark:text-white">{subtotal.toFixed(2)} ብር</span>
@@ -898,7 +898,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                   <span className="font-medium">-{parsedDiscount.toFixed(2)} ብር</span>
                 </div>
               )}
-              <div className="flex justify-between text-base font-extrabold border-t border-gray-200/90 dark:border-[#332a1b] pt-2 text-gray-900 dark:text-white">
+              <div className="flex justify-between text-base font-extrabold border-t border-gray-200/90 dark:border-[#283044] pt-2 text-gray-900 dark:text-white">
                 <span>Total Payable</span>
                 <span className="text-amber-700 dark:text-[#eab308]">{total.toFixed(2)} ብር</span>
               </div>
@@ -907,7 +907,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
 
           {/* Actions */}
           <div className="flex gap-2 pt-2">
-            <Button variant="outline" className="flex-1 dark:border-[#332a1b] dark:text-gray-200 dark:hover:bg-[#262016] cursor-pointer" onClick={handleClose}>
+            <Button variant="outline" className="flex-1 dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b] cursor-pointer" onClick={handleClose}>
               Cancel
             </Button>
             <Button

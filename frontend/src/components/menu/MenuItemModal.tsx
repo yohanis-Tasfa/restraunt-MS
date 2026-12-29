@@ -171,7 +171,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
         <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">
           {item ? 'Edit Menu Item' : 'Add New Menu Item'}
         </h2>
@@ -186,7 +186,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g., Doro Wat"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                 required
               />
             </div>
@@ -201,7 +201,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                   <button
                     type="button"
                     onClick={() => setShowCategoryDropdown(!showCategoryDropdown)}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent text-left flex items-center justify-between bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white cursor-pointer"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent text-left flex items-center justify-between bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white cursor-pointer"
                   >
                     <span
                       className={
@@ -225,14 +225,14 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                         className="fixed inset-0 z-10"
                         onClick={() => setShowCategoryDropdown(false)}
                       />
-                      <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-[#060504] border border-gray-300 dark:border-[#332a1b] rounded-lg shadow-xl z-20 max-h-64 overflow-y-auto">
+                      <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-[#0d111a] border border-gray-300 dark:border-[#283044] rounded-lg shadow-xl z-20 max-h-64 overflow-y-auto">
                         <button
                           type="button"
                           onClick={() => {
                             setFormData({ ...formData, categoryId: '' });
                             setShowCategoryDropdown(false);
                           }}
-                          className="w-full px-3 py-2 text-left text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#1c1812] text-sm border-b border-gray-100 dark:border-[#332a1b] bg-white dark:bg-[#060504] cursor-pointer"
+                          className="w-full px-3 py-2 text-left text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#141b2b] text-sm border-b border-gray-100 dark:border-[#283044] bg-white dark:bg-[#0d111a] cursor-pointer"
                         >
                           Select category
                         </button>
@@ -240,8 +240,8 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                         {categories.map((cat) => (
                           <div
                             key={cat.id}
-                            className={`flex items-center justify-between px-3 py-2 hover:bg-gray-50 dark:hover:bg-[#262016] border-b border-gray-100 dark:border-[#332a1b] last:border-b-0 group bg-white dark:bg-[#060504] ${
-                              formData.categoryId === cat.id ? 'bg-amber-50 dark:bg-[#262016]' : ''
+                            className={`flex items-center justify-between px-3 py-2 hover:bg-gray-50 dark:hover:bg-[#1e273b] border-b border-gray-100 dark:border-[#283044] last:border-b-0 group bg-white dark:bg-[#0d111a] ${
+                              formData.categoryId === cat.id ? 'bg-amber-50 dark:bg-[#1e273b]' : ''
                             }`}
                           >
                             <button
@@ -298,7 +298,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Describe the dish..."
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
             />
           </div>
 
@@ -315,7 +315,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                 onChange={(e) =>
                   setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })
                 }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                 required
               />
             </div>
@@ -334,7 +334,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                     preparationTime: parseInt(e.target.value, 10) || 0,
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
               />
             </div>
           </div>
@@ -350,8 +350,8 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                 onClick={() => setUploadMethod('url')}
                 className={`flex-1 px-3 py-2 text-sm rounded-lg border transition-colors cursor-pointer ${
                   uploadMethod === 'url'
-                    ? 'bg-amber-50 dark:bg-[#262016] border-amber-500 dark:border-[#eab308] text-amber-700 dark:text-[#eab308]'
-                    : 'bg-gray-50 dark:bg-[#1c1812] border-gray-300 dark:border-[#332a1b] text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1c1812]'
+                    ? 'bg-amber-50 dark:bg-[#1e273b] border-amber-500 dark:border-[#eab308] text-amber-700 dark:text-[#eab308]'
+                    : 'bg-gray-50 dark:bg-[#141b2b] border-gray-300 dark:border-[#283044] text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#141b2b]'
                 }`}
               >
                 URL
@@ -361,8 +361,8 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                 onClick={() => setUploadMethod('file')}
                 className={`flex-1 px-3 py-2 text-sm rounded-lg border transition-colors cursor-pointer ${
                   uploadMethod === 'file'
-                    ? 'bg-amber-50 dark:bg-[#262016] border-amber-500 dark:border-[#eab308] text-amber-700 dark:text-[#eab308]'
-                    : 'bg-gray-50 dark:bg-[#1c1812] border-gray-300 dark:border-[#332a1b] text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1c1812]'
+                    ? 'bg-amber-50 dark:bg-[#1e273b] border-amber-500 dark:border-[#eab308] text-amber-700 dark:text-[#eab308]'
+                    : 'bg-gray-50 dark:bg-[#141b2b] border-gray-300 dark:border-[#283044] text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#141b2b]'
                 }`}
               >
                 Upload File
@@ -379,7 +379,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                     setImagePreview(e.target.value);
                   }}
                   placeholder="https://example.com/image.jpg"
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                 />
                 <div className="flex gap-2 mt-2 overflow-x-auto pb-2">
                   {SAMPLE_IMAGES.map((img, idx) => (
@@ -390,7 +390,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                         setFormData({ ...formData, image: img });
                         setImagePreview(img);
                       }}
-                      className="w-16 h-16 rounded-lg overflow-hidden border-2 border-gray-200 dark:border-[#332a1b] hover:border-amber-500 dark:hover:border-[#eab308] flex-shrink-0 transition-colors cursor-pointer"
+                      className="w-16 h-16 rounded-lg overflow-hidden border-2 border-gray-200 dark:border-[#283044] hover:border-amber-500 dark:hover:border-[#eab308] flex-shrink-0 transition-colors cursor-pointer"
                     >
                       <img src={img} alt="" className="w-full h-full object-cover" />
                     </button>
@@ -403,7 +403,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
               <div className="space-y-3">
                 <div className="flex items-center justify-center w-full">
                   <label
-                    className={`flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 dark:border-[#332a1b] border-dashed rounded-lg cursor-pointer bg-gray-50 dark:bg-[#1c1812] hover:bg-gray-100 dark:hover:bg-[#1c1812] transition-colors ${
+                    className={`flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 dark:border-[#283044] border-dashed rounded-lg cursor-pointer bg-gray-50 dark:bg-[#141b2b] hover:bg-gray-100 dark:hover:bg-[#141b2b] transition-colors ${
                       isUploading ? 'opacity-50 cursor-not-allowed' : ''
                     }`}
                   >
@@ -452,7 +452,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
             {imagePreview && (
               <div className="mt-3">
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Preview:</p>
-                <div className="relative w-full h-48 rounded-lg overflow-hidden border border-gray-200 dark:border-[#332a1b]">
+                <div className="relative w-full h-48 rounded-lg overflow-hidden border border-gray-200 dark:border-[#283044]">
                   <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
                   <button
                     type="button"
@@ -515,7 +515,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 dark:border-[#332a1b] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1c1812] cursor-pointer"
+              className="flex-1 px-4 py-2 border border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer"
             >
               Cancel
             </button>
@@ -530,7 +530,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
 
         {showCategoryForm && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-            <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-md w-full p-6 shadow-2xl">
+            <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl max-w-md w-full p-6 shadow-2xl">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">Add New Category</h3>
                 <button
@@ -553,7 +553,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                     value={newCategoryName}
                     onChange={(e) => setNewCategoryName(e.target.value)}
                     placeholder="hot drinks"
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                     autoFocus
                   />
                 </div>
@@ -563,7 +563,7 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                     onChange={(e) => setNewCategoryDescription(e.target.value)}
                     placeholder="Description (optional)"
                     rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                   />
                 </div>
                 <button

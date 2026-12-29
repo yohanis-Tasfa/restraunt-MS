@@ -23,7 +23,7 @@ export function CashierReceiptModal({
 }: CashierReceiptModalProps) {
   return (
     <Dialog open={!!receipt} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white rounded-2xl shadow-2xl">
+      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] text-gray-900 dark:text-white rounded-2xl shadow-2xl">
         <DialogHeader>
           <DialogTitle className="text-center text-lg font-bold text-gray-900 dark:text-white">
             Customer Payment Receipt
@@ -34,8 +34,8 @@ export function CashierReceiptModal({
         </DialogHeader>
 
         {receipt && (
-          <div className="print-slip mt-2 space-y-4 border border-dashed border-gray-300 dark:border-[#332a1b] p-4 rounded-xl bg-gray-50/50 dark:bg-[#1c1812] font-mono text-xs text-gray-800 dark:text-gray-200">
-            <div className="text-center space-y-0.5 border-b border-gray-200 dark:border-[#332a1b] pb-3">
+          <div className="print-slip mt-2 space-y-4 border border-dashed border-gray-300 dark:border-[#283044] p-4 rounded-xl bg-gray-50/50 dark:bg-[#141b2b] font-mono text-xs text-gray-800 dark:text-gray-200">
+            <div className="text-center space-y-0.5 border-b border-gray-200 dark:border-[#283044] pb-3">
               <h4 className="font-bold text-sm text-gray-900 dark:text-white tracking-wider">
                 YONI RESTAURANT
               </h4>
@@ -47,7 +47,7 @@ export function CashierReceiptModal({
               </p>
             </div>
 
-            <div className="flex justify-between text-[11px] text-gray-600 dark:text-gray-400 border-b border-gray-200 dark:border-[#332a1b] pb-2">
+            <div className="flex justify-between text-[11px] text-gray-600 dark:text-gray-400 border-b border-gray-200 dark:border-[#283044] pb-2">
               <div>
                 <p>
                   Receipt: <strong className="text-gray-900 dark:text-white">{receipt.id}</strong>
@@ -65,7 +65,7 @@ export function CashierReceiptModal({
               </div>
             </div>
 
-            <div className="space-y-1.5 border-b border-gray-200 dark:border-[#332a1b] pb-3">
+            <div className="space-y-1.5 border-b border-gray-200 dark:border-[#283044] pb-3">
               {receipt.items.map((item: any, idx: number) => (
                 <div key={idx} className="flex justify-between">
                   <span>
@@ -87,7 +87,7 @@ export function CashierReceiptModal({
                 <span>VAT (15%):</span>
                 <span>Br {(receipt.amount - receipt.amount / 1.15).toFixed(2)}</span>
               </div>
-              <div className="flex justify-between font-bold text-sm text-gray-900 dark:text-white pt-1 border-t border-gray-300 dark:border-[#332a1b]">
+              <div className="flex justify-between font-bold text-sm text-gray-900 dark:text-white pt-1 border-t border-gray-300 dark:border-[#283044]">
                 <span>TOTAL PAID:</span>
                 <span className="text-amber-700 dark:text-[#eab308]">
                   Br {receipt.amount.toFixed(2)}
@@ -112,7 +112,7 @@ export function CashierReceiptModal({
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="flex-1 text-xs dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
+            className="flex-1 text-xs dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
           >
             Close
           </Button>
@@ -142,7 +142,7 @@ interface CashierPreBillModalProps {
 export function CashierPreBillModal({ bill, onClose, onPrintBill }: CashierPreBillModalProps) {
   return (
     <Dialog open={!!bill} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white rounded-2xl shadow-2xl">
+      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] text-gray-900 dark:text-white rounded-2xl shadow-2xl">
         <DialogHeader>
           <DialogTitle className="text-center text-lg font-bold text-gray-900 dark:text-white">
             Customer Table Pre-Bill
@@ -153,8 +153,8 @@ export function CashierPreBillModal({ bill, onClose, onPrintBill }: CashierPreBi
         </DialogHeader>
 
         {bill && (
-          <div className="print-slip mt-2 space-y-4 border border-dashed border-gray-300 dark:border-[#332a1b] p-4 rounded-xl bg-gray-50 dark:bg-[#1c1812] font-mono text-xs text-gray-800 dark:text-gray-200">
-            <div className="text-center border-b border-gray-200 dark:border-[#332a1b] pb-2">
+          <div className="print-slip mt-2 space-y-4 border border-dashed border-gray-300 dark:border-[#283044] p-4 rounded-xl bg-gray-50 dark:bg-[#141b2b] font-mono text-xs text-gray-800 dark:text-gray-200">
+            <div className="text-center border-b border-gray-200 dark:border-[#283044] pb-2">
               <h4 className="font-bold text-sm text-gray-900 dark:text-white">YONI RESTAURANT</h4>
               <p className="text-[11px] text-gray-600 dark:text-gray-400">TABLE PRE-BILL</p>
               <p className="text-sm font-extrabold text-amber-700 dark:text-[#eab308] mt-1">
@@ -165,7 +165,7 @@ export function CashierPreBillModal({ bill, onClose, onPrintBill }: CashierPreBi
               </p>
             </div>
 
-            <div className="space-y-1.5 border-b border-gray-200 dark:border-[#332a1b] pb-2">
+            <div className="space-y-1.5 border-b border-gray-200 dark:border-[#283044] pb-2">
               {bill.items.map((it: any, i: number) => (
                 <div key={i} className="flex justify-between">
                   <span>
@@ -195,7 +195,7 @@ export function CashierPreBillModal({ bill, onClose, onPrintBill }: CashierPreBi
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="flex-1 text-xs dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
+            className="flex-1 text-xs dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
           >
             Cancel
           </Button>
@@ -236,7 +236,7 @@ export function CashHandoverModal({
 }: CashHandoverModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] text-gray-900 dark:text-white rounded-2xl shadow-2xl">
+      <DialogContent className="max-w-md p-6 bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] text-gray-900 dark:text-white rounded-2xl shadow-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
             <ArrowDownToLine className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
@@ -257,7 +257,7 @@ export function CashHandoverModal({
               type="number"
               value={cashDropAmount}
               onChange={(e) => setCashDropAmount(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-sm font-bold text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-sm font-bold text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
               placeholder="500.00"
             />
           </div>
@@ -270,12 +270,12 @@ export function CashHandoverModal({
               type="text"
               value={cashDropNote}
               onChange={(e) => setCashDropNote(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-xs text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-xs text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
               placeholder="e.g. Cashier handover to manager before leaving"
             />
           </div>
 
-          <div className="bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] rounded-xl p-3 flex justify-between items-center text-xs">
+          <div className="bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-3 flex justify-between items-center text-xs">
             <span className="text-gray-600 dark:text-gray-400">Current Cash in Till:</span>
             <span className="font-bold text-gray-900 dark:text-white">
               Br {expectedInTill.toFixed(2)}
@@ -288,7 +288,7 @@ export function CashHandoverModal({
             variant="outline"
             size="sm"
             onClick={() => onOpenChange(false)}
-            className="flex-1 text-xs dark:border-[#332a1b] dark:text-gray-300 dark:hover:bg-[#1c1812] cursor-pointer"
+            className="flex-1 text-xs dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
           >
             Cancel
           </Button>

@@ -355,7 +355,7 @@ export default function POSPage() {
 
       {/* Mobile Cart Dialog */}
       <Dialog open={isMobileCartOpen} onOpenChange={setIsMobileCartOpen}>
-        <DialogContent className="sm:max-w-md max-h-[85vh] h-[80vh] p-0 overflow-hidden flex flex-col bg-white dark:bg-[#060504] border-gray-200 dark:border-[#332a1b]">
+        <DialogContent className="sm:max-w-md max-h-[85vh] h-[80vh] p-0 overflow-hidden flex flex-col bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
           <div className="flex-1 overflow-hidden">
             <CartSection
               onCheckout={() => {

@@ -528,8 +528,8 @@ export default function CustomersPage() {
       {/* Add / Edit Customer Modal */}
       {isFormOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-            <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#332a1b]">
+          <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#283044]">
               <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                 {editingCustomer ? 'Edit Customer' : 'Add Customer'}
               </h2>
@@ -547,7 +547,7 @@ export default function CustomersPage() {
                     value={formState.firstName}
                     onChange={(e) => setFormState({ ...formState, firstName: e.target.value })}
                     required
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
                 <div>
@@ -558,7 +558,7 @@ export default function CustomersPage() {
                     value={formState.lastName}
                     onChange={(e) => setFormState({ ...formState, lastName: e.target.value })}
                     required
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
               </div>
@@ -570,7 +570,7 @@ export default function CustomersPage() {
                   <Input
                     value={formState.phone}
                     onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
                 <div>
@@ -581,7 +581,7 @@ export default function CustomersPage() {
                     type="email"
                     value={formState.email}
                     onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
               </div>
@@ -593,7 +593,7 @@ export default function CustomersPage() {
                   <Input
                     value={formState.city}
                     onChange={(e) => setFormState({ ...formState, city: e.target.value })}
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
                 <div>
@@ -604,7 +604,7 @@ export default function CustomersPage() {
                     type="date"
                     value={formState.birthday}
                     onChange={(e) => setFormState({ ...formState, birthday: e.target.value })}
-                    className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                    className="dark:bg-[#141b2b] dark:border-[#283044]"
                   />
                 </div>
               </div>
@@ -615,7 +615,7 @@ export default function CustomersPage() {
                 <Input
                   value={formState.address}
                   onChange={(e) => setFormState({ ...formState, address: e.target.value })}
-                  className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                  className="dark:bg-[#141b2b] dark:border-[#283044]"
                 />
               </div>
               <div>
@@ -626,7 +626,7 @@ export default function CustomersPage() {
                   rows={2}
                   value={formState.notes}
                   onChange={(e) => setFormState({ ...formState, notes: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#332a1b] bg-white dark:bg-[#1c1812] text-gray-900 dark:text-white rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white rounded-lg"
                 />
               </div>
               <div className="flex gap-2 pt-2">
@@ -649,8 +649,8 @@ export default function CustomersPage() {
       {/* Loyalty Points Adjustment Modal */}
       {loyaltyCustomer && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-md w-full shadow-2xl">
-            <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#332a1b]">
+          <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl max-w-md w-full shadow-2xl">
+            <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#283044]">
               <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
                 <Award className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
                 Adjust Loyalty Points
@@ -678,7 +678,7 @@ export default function CustomersPage() {
                   type="number"
                   value={pointsDelta}
                   onChange={(e) => setPointsDelta(e.target.value)}
-                  className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                  className="dark:bg-[#141b2b] dark:border-[#283044]"
                 />
               </div>
               <div>
@@ -690,7 +690,7 @@ export default function CustomersPage() {
                   onChange={(e) => setPointsReason(e.target.value)}
                   placeholder="e.g., VIP bonus, birthday gift, redeemed meal discount"
                   required
-                  className="dark:bg-[#1c1812] dark:border-[#332a1b]"
+                  className="dark:bg-[#141b2b] dark:border-[#283044]"
                 />
               </div>
               <div className="flex gap-2">
@@ -718,8 +718,8 @@ export default function CustomersPage() {
       {/* Customer History Modal */}
       {historyCustomer && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-[#060504] border border-gray-200 dark:border-[#332a1b] rounded-xl max-w-xl w-full max-h-[85vh] overflow-y-auto shadow-2xl">
-            <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#332a1b]">
+          <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl max-w-xl w-full max-h-[85vh] overflow-y-auto shadow-2xl">
+            <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-[#283044]">
               <div>
                 <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                   {historyCustomer.firstName} {historyCustomer.lastName}
@@ -754,7 +754,7 @@ export default function CustomersPage() {
                     {customerOrdersResp?.data?.map((o: any) => (
                       <div
                         key={o.id}
-                        className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] text-xs"
+                        className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] text-xs"
                       >
                         <div>
                           <span className="font-bold text-gray-900 dark:text-white">
@@ -790,7 +790,7 @@ export default function CustomersPage() {
                       {customerReservationsResp?.data?.map((r: any) => (
                         <div
                           key={r.id}
-                          className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-[#1c1812] border border-gray-200 dark:border-[#332a1b] text-xs"
+                          className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] text-xs"
                         >
                           <div>
                             <span className="font-semibold text-gray-900 dark:text-white">
@@ -816,7 +816,7 @@ export default function CustomersPage() {
                   <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">
                     Notes & Audit Log
                   </h3>
-                  <pre className="whitespace-pre-wrap text-xs text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-[#1c1812] p-3 rounded-lg border border-gray-200 dark:border-[#332a1b] font-sans">
+                  <pre className="whitespace-pre-wrap text-xs text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-[#141b2b] p-3 rounded-lg border border-gray-200 dark:border-[#283044] font-sans">
                     {historyCustomer.notes}
                   </pre>
                 </div>
