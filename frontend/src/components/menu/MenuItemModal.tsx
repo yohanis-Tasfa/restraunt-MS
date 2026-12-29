@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Upload, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -8,7 +8,7 @@ import {
   type MenuCategory,
   type MenuItem,
 } from '../../api/menu';
-import { apiUpload } from '../../api/client';
+import { uploadApi } from '../../api/upload';
 import { useAuthStore } from '../../store/authStore';
 
 interface MenuItemModalProps {
@@ -41,6 +41,8 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
   const [imagePreview, setImagePreview] = useState<string>(item?.image || '');
   const [uploadMethod, setUploadMethod] = useState<'url' | 'file'>('url');
   const [isUploading, setIsUploading] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragCounterRef = useRef(0);
   const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
@@ -114,51 +116,175 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
     }
   };
 
+  const uploadImageFile = useCallback(
+    async (file: File) => {
+      if (isUploading) return;
+
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('Image size should be less than 5MB');
+        return;
+      }
+
+      if (!file.type.startsWith('image/')) {
+        toast.error('Please select an image file (PNG, JPG, GIF, WEBP)');
+        return;
+      }
+
+      const previousPreview = imagePreview;
+      const previousImage = formData.image;
+      setUploadMethod('file');
+      setImageFile(file);
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+
+      setIsUploading(true);
+      try {
+        const result = await uploadApi.uploadImage(file, 'rms/menu-items');
+        if (result?.url) {
+          setFormData((prev) => ({ ...prev, image: result.url }));
+          setImagePreview(result.url);
+          toast.success('Image uploaded successfully!');
+        } else {
+          toast.error('Failed to upload image');
+          setImageFile(null);
+          setImagePreview(previousPreview);
+          setFormData((prev) => ({ ...prev, image: previousImage }));
+        }
+      } catch (error: any) {
+        console.error('Upload error:', error);
+        toast.error(error?.response?.data?.message || 'Failed to upload image');
+        setImageFile(null);
+        setImagePreview(previousPreview);
+        setFormData((prev) => ({ ...prev, image: previousImage }));
+      } finally {
+        setIsUploading(false);
+      }
+    },
+    [formData.image, imagePreview, isUploading]
+  );
+
   const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    await uploadImageFile(file);
+    e.target.value = '';
+  };
 
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image size should be less than 5MB');
-      return;
-    }
+  const applyDroppedOrPastedUrl = useCallback((rawUrl: string) => {
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return false;
+    const isValidImageUrl =
+      trimmed.startsWith('http://') ||
+      trimmed.startsWith('https://') ||
+      trimmed.startsWith('/images/');
+    if (!isValidImageUrl) return false;
 
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please select an image file');
-      return;
-    }
+    setUploadMethod('url');
+    setImageFile(null);
+    setFormData((prev) => ({ ...prev, image: trimmed }));
+    setImagePreview(trimmed);
+    toast.success('Image URL applied!');
+    return true;
+  }, []);
 
-    setImageFile(file);
-
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-
-    setIsUploading(true);
-    const uploadFormData = new FormData();
-    uploadFormData.append('image', file);
-
-    try {
-      const result: any = await apiUpload('/upload/image', uploadFormData);
-      if (result?.success && result?.data?.url) {
-        setFormData((prev) => ({ ...prev, image: result.data.url }));
-        toast.success('Image uploaded successfully!');
-      } else {
-        toast.error(result?.message || 'Failed to upload image');
-        setImageFile(null);
-        setImagePreview('');
-      }
-    } catch (error: any) {
-      console.error('Upload error:', error);
-      toast.error(error?.response?.data?.message || 'Failed to upload image');
-      setImageFile(null);
-      setImagePreview('');
-    } finally {
-      setIsUploading(false);
+  const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounterRef.current += 1;
+    if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+      setIsDragging(true);
     }
   };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = 'copy';
+    if (!isDragging) setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounterRef.current -= 1;
+    if (dragCounterRef.current <= 0) {
+      dragCounterRef.current = 0;
+      setIsDragging(false);
+    }
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounterRef.current = 0;
+    setIsDragging(false);
+
+    if (isUploading) return;
+
+    const files = e.dataTransfer.files;
+    if (files && files.length > 0) {
+      await uploadImageFile(files[0]);
+      return;
+    }
+
+    // Handle dragging an image directly from a browser tab (e.g. Pinterest)
+    const uriList = e.dataTransfer.getData('text/uri-list');
+    const htmlData = e.dataTransfer.getData('text/html');
+    const plainText = e.dataTransfer.getData('text/plain');
+
+    if (htmlData) {
+      const srcMatch = htmlData.match(/src=["']([^"']+)["']/i);
+      if (srcMatch?.[1] && applyDroppedOrPastedUrl(srcMatch[1])) return;
+    }
+    if (uriList && applyDroppedOrPastedUrl(uriList.split('\n')[0])) return;
+    if (plainText && applyDroppedOrPastedUrl(plainText)) return;
+
+    toast.error('Please drop an image file or valid image URL');
+  };
+
+  useEffect(() => {
+    const handleGlobalPaste = async (e: ClipboardEvent) => {
+      if (isUploading) return;
+      const clipboardData = e.clipboardData;
+      if (!clipboardData) return;
+
+      // 1. Always accept pasted image files (Ctrl+V from screenshot, Pinterest "Copy image", etc.)
+      const items = Array.from(clipboardData.items || []);
+      const imageItem = items.find((item) => item.type.startsWith('image/'));
+      if (imageItem) {
+        const blob = imageItem.getAsFile();
+        if (blob) {
+          e.preventDefault();
+          const ext = blob.type.split('/')[1]?.replace('jpeg', 'jpg') || 'png';
+          const namedFile =
+            blob.name && blob.name !== 'image.png'
+              ? blob
+              : new File([blob], `pasted-dish-${Date.now()}.${ext}`, { type: blob.type });
+          await uploadImageFile(namedFile);
+          return;
+        }
+      }
+
+      // 2. If not typing inside a text input/textarea, allow pasting a direct image URL
+      const target = e.target as HTMLElement | null;
+      const tagName = target?.tagName?.toLowerCase();
+      if (tagName === 'input' || tagName === 'textarea' || target?.isContentEditable) {
+        return;
+      }
+
+      const pastedText = clipboardData.getData('text/plain');
+      if (pastedText && applyDroppedOrPastedUrl(pastedText)) {
+        e.preventDefault();
+      }
+    };
+
+    window.addEventListener('paste', handleGlobalPaste);
+    return () => window.removeEventListener('paste', handleGlobalPaste);
+  }, [applyDroppedOrPastedUrl, isUploading, uploadImageFile]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -339,10 +465,25 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Dish Image
-            </label>
+          <div
+            onDragEnter={handleDragEnter}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className={`rounded-xl transition-colors ${
+              isDragging
+                ? 'p-3 -m-3 border-2 border-dashed border-amber-500 dark:border-[#eab308] bg-amber-50/70 dark:bg-[#1e273b]/60'
+                : ''
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                Dish Image
+              </label>
+              <span className="text-[11px] text-gray-500 dark:text-gray-400">
+                Drag &amp; drop or press Ctrl+V to paste
+              </span>
+            </div>
 
             <div className="flex gap-2 mb-3">
               <button
@@ -403,11 +544,13 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
               <div className="space-y-3">
                 <div className="flex items-center justify-center w-full">
                   <label
-                    className={`flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 dark:border-[#283044] border-dashed rounded-lg cursor-pointer bg-gray-50 dark:bg-[#141b2b] hover:bg-gray-100 dark:hover:bg-[#141b2b] transition-colors ${
-                      isUploading ? 'opacity-50 cursor-not-allowed' : ''
-                    }`}
+                    className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
+                      isDragging
+                        ? 'border-amber-500 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b]'
+                        : 'border-gray-300 dark:border-[#283044] bg-gray-50 dark:bg-[#141b2b] hover:bg-gray-100 dark:hover:bg-[#1e273b]'
+                    } ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
-                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                    <div className="flex flex-col items-center justify-center pt-5 pb-6 px-3 text-center">
                       {isUploading ? (
                         <>
                           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-500 mb-2" />
@@ -415,14 +558,21 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
                             Uploading to Cloudinary...
                           </p>
                         </>
+                      ) : isDragging ? (
+                        <>
+                          <Upload className="w-8 h-8 mb-2 text-amber-500 dark:text-[#eab308]" />
+                          <p className="text-sm font-semibold text-amber-700 dark:text-[#eab308]">
+                            Drop image here to upload
+                          </p>
+                        </>
                       ) : (
                         <>
                           <Upload className="w-8 h-8 mb-2 text-gray-400 dark:text-gray-500" />
-                          <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+                          <p className="mb-1 text-sm text-gray-500 dark:text-gray-400">
                             <span className="font-semibold text-gray-700 dark:text-gray-300">
                               Click to upload
-                            </span>{' '}
-                            or drag and drop
+                            </span>
+                            , drag &amp; drop, or paste (Ctrl+V)
                           </p>
                           <p className="text-xs text-gray-500 dark:text-gray-400">
                             PNG, JPG, JPEG, GIF, WEBP (MAX. 5MB)
@@ -521,9 +671,10 @@ export default function MenuItemModal({ item, categories, onClose, onSave }: Men
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg cursor-pointer"
+              disabled={isUploading}
+              className="flex-1 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {item ? 'Update Item' : 'Create Item'}
+              {isUploading ? 'Uploading Image...' : item ? 'Update Item' : 'Create Item'}
             </button>
           </div>
         </form>
