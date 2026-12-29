@@ -13,6 +13,10 @@ const httpServer = createServer(app);
 // Initialize WebSocket
 websocketService.initialize(httpServer);
 
+// Keep connections alive longer than typical reverse-proxy idle timeouts (e.g. Render/Nginx)
+httpServer.keepAliveTimeout = 65_000;
+httpServer.headersTimeout = 66_000;
+
 const server = httpServer.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📍 Environment: ${process.env.NODE_ENV || 'development'}`);
@@ -28,33 +32,41 @@ const server = httpServer.listen(PORT, () => {
     );
 });
 
-// Graceful shutdown
-process.on('SIGTERM', async () => {
-  console.log('SIGTERM signal received: closing HTTP server');
+let isShuttingDown = false;
+async function gracefulShutdown(signal: string, exitCode = 0) {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.log(`${signal} signal received: closing HTTP server`);
+
+  const forceTimer = setTimeout(() => {
+    console.error('Forced shutdown after 10s timeout');
+    process.exit(exitCode || 1);
+  }, 10_000);
+  forceTimer.unref();
+
   server.close(async () => {
     console.log('HTTP server closed');
-    await prisma.$disconnect();
-    console.log('Database connection closed');
-    process.exit(0);
+    try {
+      await prisma.$disconnect();
+      console.log('Database connection closed');
+    } finally {
+      clearTimeout(forceTimer);
+      process.exit(exitCode);
+    }
   });
+}
+
+process.on('SIGTERM', () => {
+  void gracefulShutdown('SIGTERM', 0);
 });
 
-process.on('SIGINT', async () => {
-  console.log('SIGINT signal received: closing HTTP server');
-  server.close(async () => {
-    console.log('HTTP server closed');
-    await prisma.$disconnect();
-    console.log('Database connection closed');
-    process.exit(0);
-  });
+process.on('SIGINT', () => {
+  void gracefulShutdown('SIGINT', 0);
 });
 
 // Handle unhandled promise rejections
 process.on('unhandledRejection', (err: Error) => {
   console.error('Unhandled Rejection:', err.message);
   console.error(err.stack);
-  server.close(async () => {
-    await prisma.$disconnect();
-    process.exit(1);
-  });
+  void gracefulShutdown('unhandledRejection', 1);
 });

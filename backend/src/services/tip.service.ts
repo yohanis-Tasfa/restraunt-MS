@@ -37,44 +37,45 @@ export class TipService {
       where.createdAt = createdAtFilter;
     }
 
-    const total = await prisma.tip.count({ where });
-
-    const tips = await prisma.tip.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        order: {
-          select: {
-            id: true,
-            orderNumber: true,
-            total: true,
-            table: {
-              select: {
-                id: true,
-                number: true,
+    const [total, tips] = await Promise.all([
+      prisma.tip.count({ where }),
+      prisma.tip.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          order: {
+            select: {
+              id: true,
+              orderNumber: true,
+              total: true,
+              table: {
+                select: {
+                  id: true,
+                  number: true,
+                },
               },
             },
           },
-        },
-        waiter: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            email: true,
+          waiter: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+            },
+          },
+          paidBy: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+            },
           },
         },
-        paidBy: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-          },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
 
     return {
       data: tips,

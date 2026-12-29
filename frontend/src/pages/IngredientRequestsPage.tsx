@@ -34,7 +34,7 @@ import { format } from 'date-fns';
 
 export default function IngredientRequestsPage() {
   const { user } = useAuthStore();
-  const { socket } = useWebSocket();
+  const { socket, isConnected } = useWebSocket();
   const queryClient = useQueryClient();
 
   const userRole = user?.role?.name || '';
@@ -56,7 +56,8 @@ export default function IngredientRequestsPage() {
   const { data: requests = [], isLoading } = useQuery({
     queryKey: ['ingredient-requests', user?.branch?.id],
     queryFn: () => ingredientRequestsApi.getAll({ branchId: user?.branch?.id }),
-    refetchInterval: 10000,
+    refetchInterval: isConnected ? 60_000 : 12_000,
+    refetchIntervalInBackground: false,
   });
 
   // Fetch inventory items for dropdown

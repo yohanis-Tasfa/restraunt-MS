@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ordersApi, type Order, OrderStatus } from '../api/orders';
 import { useAuthStore } from '../store/authStore';
 import { useWebSocket } from '../contexts/WebSocketContext';
+import { useSmartPollInterval } from '../hooks/useSmartPollInterval';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -109,6 +110,8 @@ export default function KitchenPage() {
     return () => clearInterval(timer);
   }, []);
 
+  const kitchenPollInterval = useSmartPollInterval(45_000, 10_000);
+
   // Fetch active kitchen orders
   const { data, isLoading } = useQuery({
     queryKey: ['kitchen-orders', user?.branch?.id],
@@ -117,7 +120,8 @@ export default function KitchenPage() {
         branchId: user?.branch?.id,
         limit: 150,
       }),
-    refetchInterval: 15000, // Background poll every 15s as fallback to WebSocket
+    refetchInterval: kitchenPollInterval, // Slow fallback when WebSocket connected
+    refetchIntervalInBackground: false,
     enabled: !!user?.branch?.id,
   });
 

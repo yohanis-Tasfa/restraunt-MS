@@ -508,6 +508,8 @@ export default function MenuPreviewSection() {
                           <img
                             src={item.image}
                             alt={item.name}
+                            loading="lazy"
+                            decoding="async"
                             draggable={false}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
                           />

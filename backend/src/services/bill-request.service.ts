@@ -54,81 +54,70 @@ export class BillRequestService {
       where.requestedAt = requestedAtFilter;
     }
 
-    console.log('Prisma where clause:', JSON.stringify(where, null, 2));
-
-    const total = await prisma.billRequest.count({ where });
-    console.log('Total bill requests found:', total);
-
-    const billRequests = await prisma.billRequest.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        order: {
-          select: {
-            id: true,
-            orderNumber: true,
-            type: true,
-            status: true,
-            total: true,
-            branchId: true,
-            createdAt: true,
-            items: {
-              select: {
-                id: true,
-                quantity: true,
-                price: true,
-                subtotal: true,
-                menuItem: {
-                  select: {
-                    id: true,
-                    name: true,
+    const [total, billRequests] = await Promise.all([
+      prisma.billRequest.count({ where }),
+      prisma.billRequest.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          order: {
+            select: {
+              id: true,
+              orderNumber: true,
+              type: true,
+              status: true,
+              total: true,
+              branchId: true,
+              createdAt: true,
+              items: {
+                select: {
+                  id: true,
+                  quantity: true,
+                  price: true,
+                  subtotal: true,
+                  menuItem: {
+                    select: {
+                      id: true,
+                      name: true,
+                    },
                   },
                 },
               },
             },
           },
-        },
-        table: {
-          select: {
-            id: true,
-            number: true,
-            capacity: true,
+          table: {
+            select: {
+              id: true,
+              number: true,
+              capacity: true,
+            },
+          },
+          requestedBy: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              username: true,
+            },
+          },
+          processedBy: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              username: true,
+            },
           },
         },
-        requestedBy: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            username: true,
-          },
-        },
-        processedBy: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            username: true,
-          },
-        },
-      },
-      orderBy: { requestedAt: 'desc' },
-    });
+        orderBy: { requestedAt: 'desc' },
+      }),
+    ]);
 
-    console.log('Bill requests fetched from DB:', billRequests.length);
-
-    const result = {
+    return {
       data: billRequests,
       pagination: buildPaginationMeta(total, page, limit),
     };
-
-    console.log('Returning result:', {
-      dataLength: result.data.length,
-      pagination: result.pagination,
-    });
-
-    return result;
   }
 
   async getById(id: string) {

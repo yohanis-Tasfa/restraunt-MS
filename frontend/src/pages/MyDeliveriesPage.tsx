@@ -31,7 +31,8 @@ export default function MyDeliveriesPage() {
   const { data: deliveries = [], isLoading, refetch, isFetching } = useQuery({
     queryKey: ['my-deliveries', user?.branch?.id, user?.id],
     queryFn: () => ordersApi.getMyDeliveries(user?.branch?.id),
-    refetchInterval: 10000,
+    refetchInterval: isConnected ? 45_000 : 12_000,
+    refetchIntervalInBackground: false,
     enabled: !!user?.id,
   });
 

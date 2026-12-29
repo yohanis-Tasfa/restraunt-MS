@@ -93,46 +93,47 @@ export class MenuItemService {
       }
     }
 
-    const total = await prisma.menuItem.count({ where });
-
-    const items = await prisma.menuItem.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        category: {
-          select: {
-            id: true,
-            name: true,
-            parent: {
-              select: {
-                id: true,
-                name: true,
+    const [total, items] = await Promise.all([
+      prisma.menuItem.count({ where }),
+      prisma.menuItem.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          category: {
+            select: {
+              id: true,
+              name: true,
+              parent: {
+                select: {
+                  id: true,
+                  name: true,
+                },
               },
             },
           },
-        },
-        variants: {
-          where: { isActive: true },
-          orderBy: { price: 'asc' },
-        },
-        addons: {
-          where: { isActive: true },
-          orderBy: { name: 'asc' },
-        },
-        _count: {
-          select: {
-            variants: true,
-            addons: true,
-            orderItems: true,
+          variants: {
+            where: { isActive: true },
+            orderBy: { price: 'asc' },
+          },
+          addons: {
+            where: { isActive: true },
+            orderBy: { name: 'asc' },
+          },
+          _count: {
+            select: {
+              variants: true,
+              addons: true,
+              orderItems: true,
+            },
           },
         },
-      },
-      orderBy: [
-        { displayOrder: 'asc' },
-        { createdAt: 'desc' }
-      ],
-    });
+        orderBy: [
+          { displayOrder: 'asc' },
+          { createdAt: 'desc' }
+        ],
+      }),
+    ]);
 
     const normalizedItems = items.map((item) => ({
       ...item,

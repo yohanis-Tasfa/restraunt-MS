@@ -47,27 +47,28 @@ export class SupplierService {
       where.isActive = isActive;
     }
 
-    const total = await prisma.supplier.count({ where });
-
-    const suppliers = await prisma.supplier.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        restaurant: {
-          select: {
-            id: true,
-            name: true,
+    const [total, suppliers] = await Promise.all([
+      prisma.supplier.count({ where }),
+      prisma.supplier.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          restaurant: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+          _count: {
+            select: {
+              purchaseOrders: true,
+            },
           },
         },
-        _count: {
-          select: {
-            purchaseOrders: true,
-          },
-        },
-      },
-      orderBy: { name: 'asc' },
-    });
+        orderBy: { name: 'asc' },
+      }),
+    ]);
 
     return {
       data: suppliers,

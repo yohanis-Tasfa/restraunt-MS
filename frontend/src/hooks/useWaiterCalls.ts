@@ -159,14 +159,14 @@ export function useActiveCalls(enableSound = false) {
     }
   }, [enableSound]);
 
-  // Fetch active calls with fast WebSocket sync and 5s polling fallback
+  // Fetch active calls with WebSocket push sync and smart fallback polling
   const { data: calls, isLoading, error, refetch } = useQuery({
     queryKey: ['waiter-calls-active'],
     queryFn: () => waiterCallsApi.getActiveCalls(),
-    refetchInterval: 5000,
+    refetchInterval: isConnected ? 45_000 : 10_000,
     refetchIntervalInBackground: false,
-    refetchOnWindowFocus: true,
-    staleTime: 4000,
+    refetchOnWindowFocus: false,
+    staleTime: 10_000,
   });
 
   // WebSocket event listeners

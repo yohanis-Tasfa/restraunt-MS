@@ -1,21 +1,23 @@
 import { Router } from 'express';
 import * as menuCategoryController from '../controllers/menu-category.controller';
 import { authenticate, authorize } from '../middleware/auth';
+import { publicReadCache } from '../middleware/compressResponse';
 
 const router = Router();
+const menuCache = publicReadCache(15, 60);
 
 // Public routes (no authentication required)
 // Get all categories (public - for customers viewing menu)
-router.get('/', menuCategoryController.getAll);
+router.get('/', menuCache, menuCategoryController.getAll);
 
 // Get category tree (public - for customers viewing menu)
-router.get('/tree', menuCategoryController.getTree);
+router.get('/tree', menuCache, menuCategoryController.getTree);
 
 // Get single category (public - for customers viewing menu)
-router.get('/:id', menuCategoryController.getById);
+router.get('/:id', menuCache, menuCategoryController.getById);
 
 // Get category items (public - for customers viewing menu)
-router.get('/:id/items', menuCategoryController.getCategoryItems);
+router.get('/:id/items', menuCache, menuCategoryController.getCategoryItems);
 
 // Protected routes (authentication required)
 router.use(authenticate);

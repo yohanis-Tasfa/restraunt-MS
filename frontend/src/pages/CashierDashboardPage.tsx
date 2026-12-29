@@ -35,6 +35,7 @@ import {
   CASHIER_DEMO_RECENT_TRANSACTIONS,
 } from '../data/demo/cashierDemoData';
 import { useBillRequestNotifications } from '../hooks/useBillRequestNotifications';
+import { useSmartPollInterval } from '../hooks/useSmartPollInterval';
 import toast from 'react-hot-toast';
 
 export default function CashierDashboardPage() {
@@ -44,6 +45,8 @@ export default function CashierDashboardPage() {
 
   // Listen for real-time bill requests from waiters
   useBillRequestNotifications();
+  const queuePollInterval = useSmartPollInterval(45_000, 12_000);
+  const metricsPollInterval = useSmartPollInterval(60_000, 20_000);
 
   const todayBounds = useMemo(() => {
     const now = new Date();
@@ -58,7 +61,8 @@ export default function CashierDashboardPage() {
     queryKey: ['bill-requests', 'pending-count'],
     queryFn: () => billRequestsApi.getPendingCount(),
     enabled: !isDemoMode,
-    refetchInterval: 4000,
+    refetchInterval: queuePollInterval,
+    refetchIntervalInBackground: false,
   });
 
   // Query live pending bill requests
@@ -71,7 +75,8 @@ export default function CashierDashboardPage() {
         limit: 50,
       }),
     enabled: !isDemoMode,
-    refetchInterval: 5000,
+    refetchInterval: queuePollInterval,
+    refetchIntervalInBackground: false,
   });
 
   // Query today's payments and paid orders in Live mode
@@ -84,7 +89,8 @@ export default function CashierDashboardPage() {
         limit: 100,
       }),
     enabled: !isDemoMode,
-    refetchInterval: 10000,
+    refetchInterval: metricsPollInterval,
+    refetchIntervalInBackground: false,
   });
 
   const { data: livePaidOrdersRes } = useQuery({
@@ -98,7 +104,8 @@ export default function CashierDashboardPage() {
         limit: 100,
       }),
     enabled: !isDemoMode && !!user?.branch?.id,
-    refetchInterval: 10000,
+    refetchInterval: metricsPollInterval,
+    refetchIntervalInBackground: false,
   });
 
   // Active Tab for live queues: 'bill_requests' | 'waiter_handovers'

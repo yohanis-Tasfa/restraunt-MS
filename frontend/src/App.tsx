@@ -8,16 +8,17 @@ import {
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "react-hot-toast";
-import LoginPage from "./pages/LoginPage";
 import PublicLandingPage from "./pages/PublicLandingPage";
-import CustomerMenuPage from "./pages/CustomerMenuPage";
-import PublicTrackOrderPage from "./pages/PublicTrackOrderPage";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuthStore } from "./store/authStore";
 import { WebSocketProvider } from "./contexts/WebSocketContext";
 import { ThemeProvider, useTheme } from "./contexts/ThemeContext";
 import ErrorBoundary from "./components/common/ErrorBoundary";
+
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const CustomerMenuPage = lazy(() => import("./pages/CustomerMenuPage"));
+const PublicTrackOrderPage = lazy(() => import("./pages/PublicTrackOrderPage"));
 
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
@@ -87,7 +88,10 @@ function ThemedToaster() {
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
       refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
       retry: 1,
     },
   },

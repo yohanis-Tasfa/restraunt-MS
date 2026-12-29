@@ -35,6 +35,7 @@ import { useActiveCalls } from '../hooks/useWaiterCalls';
 import { useBillRequestNotifications } from '../hooks/useBillRequestNotifications';
 import { useAuthStore } from '../store/authStore';
 import { useDemoModeStore } from '../store/demoModeStore';
+import { useSmartPollInterval } from '../hooks/useSmartPollInterval';
 import { ordersApi, OrderStatus, type Order } from '../api/orders';
 import { tablesApi, TableStatus, type Table } from '../api/tables';
 import {
@@ -57,6 +58,8 @@ export default function WaiterDashboardPage() {
 
   // Global Demo vs Live DB mode
   const { isDemoMode: showcaseMode, toggleDemoMode } = useDemoModeStore();
+  const waiterPollInterval = useSmartPollInterval(60_000, 20_000);
+  const waiterOrdersPollInterval = useSmartPollInterval(45_000, 15_000);
 
   // Fetch waiter personal stats from API
   const {
@@ -67,7 +70,8 @@ export default function WaiterDashboardPage() {
     queryKey: ['waiter-my-stats'],
     queryFn: () => ordersApi.getMyStats(),
     enabled: !showcaseMode,
-    refetchInterval: 20000,
+    refetchInterval: waiterPollInterval,
+    refetchIntervalInBackground: false,
   });
 
   // Fetch live waiter paid orders from API
@@ -84,7 +88,8 @@ export default function WaiterDashboardPage() {
         limit: 100,
       }),
     enabled: !!user?.id && !showcaseMode,
-    refetchInterval: 20000,
+    refetchInterval: waiterPollInterval,
+    refetchIntervalInBackground: false,
   });
 
   // Fetch live tables
@@ -92,7 +97,8 @@ export default function WaiterDashboardPage() {
     queryKey: ['tables', user?.branch?.id],
     queryFn: () => tablesApi.getTables(user?.branch?.id),
     enabled: !!user?.branch?.id && !showcaseMode,
-    refetchInterval: 30000,
+    refetchInterval: waiterPollInterval,
+    refetchIntervalInBackground: false,
   });
 
   // Fetch live active orders
@@ -105,7 +111,8 @@ export default function WaiterDashboardPage() {
         limit: 10,
       }),
     enabled: !!user?.branch?.id && !!user?.id && !showcaseMode,
-    refetchInterval: 15000,
+    refetchInterval: waiterOrdersPollInterval,
+    refetchIntervalInBackground: false,
   });
 
   // Strictly separate Demo vs Live DB mode (never substitute demo rows in Live mode)

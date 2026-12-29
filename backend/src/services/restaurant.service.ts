@@ -96,26 +96,25 @@ export class RestaurantService {
       where.city = { contains: city, mode: 'insensitive' };
     }
 
-    // Get total count
-    const total = await prisma.restaurant.count({ where });
-
-    // Get restaurants
-    const restaurants = await prisma.restaurant.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        _count: {
-          select: {
-            branches: true,
-            users: true,
-            menuCategories: true,
-            customers: true,
+    const [total, restaurants] = await Promise.all([
+      prisma.restaurant.count({ where }),
+      prisma.restaurant.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          _count: {
+            select: {
+              branches: true,
+              users: true,
+              menuCategories: true,
+              customers: true,
+            },
           },
         },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
 
     return {
       data: restaurants,
@@ -274,23 +273,24 @@ export class RestaurantService {
       ];
     }
 
-    const total = await prisma.branch.count({ where });
-
-    const branches = await prisma.branch.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        _count: {
-          select: {
-            users: true,
-            tables: true,
-            orders: true,
+    const [total, branches] = await Promise.all([
+      prisma.branch.count({ where }),
+      prisma.branch.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          _count: {
+            select: {
+              users: true,
+              tables: true,
+              orders: true,
+            },
           },
         },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
 
     return {
       data: branches,

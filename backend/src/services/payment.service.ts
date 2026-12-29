@@ -25,30 +25,31 @@ export class PaymentService {
       where.createdAt = createdAtFilter;
     }
 
-    const total = await prisma.payment.count({ where });
-
-    const payments = await prisma.payment.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        order: {
-          select: {
-            id: true,
-            orderNumber: true,
-            total: true,
-            type: true,
-            branch: {
-              select: {
-                id: true,
-                name: true,
+    const [total, payments] = await Promise.all([
+      prisma.payment.count({ where }),
+      prisma.payment.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          order: {
+            select: {
+              id: true,
+              orderNumber: true,
+              total: true,
+              type: true,
+              branch: {
+                select: {
+                  id: true,
+                  name: true,
+                },
               },
             },
           },
         },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
 
     return {
       data: payments,

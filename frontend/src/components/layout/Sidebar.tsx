@@ -84,7 +84,10 @@ export default function Sidebar({
     "Kitchen Staff",
   ].includes(user?.role?.name || "");
 
-  // Query active waiter calls count for real-time red notification badge with fast fallback polling
+  // Slow safety-net polling while WebSocket pushes live updates; faster fallback when disconnected
+  const badgePollInterval = isConnected ? 60_000 : 12_000;
+
+  // Query active waiter calls count for real-time red notification badge with smart fallback polling
   const { data: activeCalls = [] } = useQuery({
     queryKey: ["waiter-calls-active"],
     queryFn: async () => {
@@ -97,7 +100,9 @@ export default function Sidebar({
       }
     },
     enabled: !!user && canSeeWaiterCalls,
-    refetchInterval: 4000,
+    staleTime: 10_000,
+    refetchInterval: badgePollInterval,
+    refetchIntervalInBackground: false,
   });
 
   const pendingCallsCount = Array.isArray(activeCalls)
@@ -145,7 +150,9 @@ export default function Sidebar({
       }
     },
     enabled: !!user && canSeeBillRequests,
-    refetchInterval: 5000,
+    staleTime: 10_000,
+    refetchInterval: badgePollInterval,
+    refetchIntervalInBackground: false,
   });
 
   // Listen for real-time WebSocket events to update bill request count immediately
@@ -184,7 +191,9 @@ export default function Sidebar({
       }
     },
     enabled: !!user && canSeeIngredientRequests,
-    refetchInterval: 6000,
+    staleTime: 10_000,
+    refetchInterval: badgePollInterval,
+    refetchIntervalInBackground: false,
   });
 
   // Listen for real-time WebSocket events to update ingredient requests count
@@ -389,6 +398,62 @@ export default function Sidebar({
     onClose(); // Close sidebar on mobile after navigation
   };
 
+  const renderNavSection = (title: string, items: NavItem[], addTopSpacing = false) => {
+    if (items.length === 0) return null;
+    return (
+      <>
+        {!isCollapsed && (
+          <div
+            className={cn(
+              "px-3 py-2 text-xs font-semibold text-gray-500 dark:text-[#7c8498] uppercase tracking-wider",
+              addTopSpacing && "mt-4",
+            )}
+          >
+            {title}
+          </div>
+        )}
+        {items.map((item) => {
+          const active = isActive(item.path);
+          return (
+            <button
+              key={item.path}
+              onClick={() => handleNavigate(item.path)}
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors relative",
+                active
+                  ? "bg-amber-50 dark:bg-[#28261a] text-amber-800 dark:text-[#f4b62d] font-semibold"
+                  : "text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-[#202430] hover:text-gray-900 dark:hover:text-white",
+                isCollapsed && "lg:justify-center lg:px-2",
+              )}
+              title={isCollapsed ? item.label : undefined}
+            >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="hidden dark:block absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#f4b62d]"
+                />
+              )}
+              <item.icon className="w-5 h-5 flex-shrink-0" />
+              {!isCollapsed && (
+                <>
+                  <span className="flex-1 text-left">{item.label}</span>
+                  {item.badge !== undefined && item.badge > 0 && (
+                    <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-red-600 text-white shadow-sm flex items-center justify-center min-w-[20px] h-5">
+                      {item.badge > 99 ? "99+" : item.badge}
+                    </span>
+                  )}
+                </>
+              )}
+              {isCollapsed && item.badge !== undefined && item.badge > 0 && (
+                <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#0d111a]" />
+              )}
+            </button>
+          );
+        })}
+      </>
+    );
+  };
+
   return (
     <>
       {/* Overlay for mobile */}
@@ -499,131 +564,9 @@ export default function Sidebar({
         {/* Navigation */}
         <div className="flex-1 overflow-y-auto py-4">
           <div className="px-2 space-y-1">
-            {/* Overview Section */}
-            {!isCollapsed && (
-              <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-[#7c8498] uppercase tracking-wider">
-                Overview
-              </div>
-            )}
-            {filteredOverviewItems.map((item) => (
-              <button
-                key={item.path}
-                onClick={() => handleNavigate(item.path)}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors relative",
-                  isActive(item.path)
-                    ? "bg-amber-50 dark:bg-[#28261a] text-amber-800 dark:text-[#f4b62d] font-semibold"
-                    : "text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-[#202430] hover:text-gray-900 dark:hover:text-white",
-                  isCollapsed && "lg:justify-center lg:px-2",
-                )}
-                title={isCollapsed ? item.label : undefined}
-              >
-                {isActive(item.path) && (
-                  <span
-                    aria-hidden="true"
-                    className="hidden dark:block absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#f4b62d]"
-                  />
-                )}
-                <item.icon className="w-5 h-5 flex-shrink-0" />
-                {!isCollapsed && (
-                  <>
-                    <span className="flex-1 text-left">{item.label}</span>
-                    {item.badge !== undefined && item.badge > 0 && (
-                      <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-red-600 text-white shadow-sm flex items-center justify-center min-w-[20px] h-5">
-                        {item.badge > 99 ? "99+" : item.badge}
-                      </span>
-                    )}
-                  </>
-                )}
-                {isCollapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#0d111a]" />
-                )}
-              </button>
-            ))}
-
-            {/* Operations Section */}
-            {!isCollapsed && (
-              <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-[#7c8498] uppercase tracking-wider mt-4">
-                Operations
-              </div>
-            )}
-            {filteredOperationsItems.map((item) => (
-              <button
-                key={item.path}
-                onClick={() => handleNavigate(item.path)}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors relative",
-                  isActive(item.path)
-                    ? "bg-amber-50 dark:bg-[#28261a] text-amber-800 dark:text-[#f4b62d] font-semibold"
-                    : "text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-[#202430] hover:text-gray-900 dark:hover:text-white",
-                  isCollapsed && "lg:justify-center lg:px-2",
-                )}
-                title={isCollapsed ? item.label : undefined}
-              >
-                {isActive(item.path) && (
-                  <span
-                    aria-hidden="true"
-                    className="hidden dark:block absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#f4b62d]"
-                  />
-                )}
-                <item.icon className="w-5 h-5 flex-shrink-0" />
-                {!isCollapsed && (
-                  <>
-                    <span className="flex-1 text-left">{item.label}</span>
-                    {item.badge !== undefined && item.badge > 0 && (
-                      <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-red-600 text-white shadow-sm flex items-center justify-center min-w-[20px] h-5">
-                        {item.badge > 99 ? "99+" : item.badge}
-                      </span>
-                    )}
-                  </>
-                )}
-                {isCollapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#0d111a]" />
-                )}
-              </button>
-            ))}
-
-            {/* Business Section */}
-            {filteredBusinessItems.length > 0 && !isCollapsed && (
-              <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-[#7c8498] uppercase tracking-wider mt-4">
-                Business
-              </div>
-            )}
-            {filteredBusinessItems.map((item) => (
-              <button
-                key={item.path}
-                onClick={() => handleNavigate(item.path)}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors relative",
-                  isActive(item.path)
-                    ? "bg-amber-50 dark:bg-[#28261a] text-amber-800 dark:text-[#f4b62d] font-semibold"
-                    : "text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-[#202430] hover:text-gray-900 dark:hover:text-white",
-                  isCollapsed && "lg:justify-center lg:px-2",
-                )}
-                title={isCollapsed ? item.label : undefined}
-              >
-                {isActive(item.path) && (
-                  <span
-                    aria-hidden="true"
-                    className="hidden dark:block absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#f4b62d]"
-                  />
-                )}
-                <item.icon className="w-5 h-5 flex-shrink-0" />
-                {!isCollapsed && (
-                  <>
-                    <span className="flex-1 text-left">{item.label}</span>
-                    {item.badge !== undefined && item.badge > 0 && (
-                      <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-red-600 text-white shadow-sm flex items-center justify-center min-w-[20px] h-5">
-                        {item.badge > 99 ? "99+" : item.badge}
-                      </span>
-                    )}
-                  </>
-                )}
-                {isCollapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#0d111a]" />
-                )}
-              </button>
-            ))}
+            {renderNavSection("Overview", filteredOverviewItems)}
+            {renderNavSection("Operations", filteredOperationsItems, true)}
+            {renderNavSection("Business", filteredBusinessItems, true)}
           </div>
         </div>
 

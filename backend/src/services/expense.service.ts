@@ -61,24 +61,25 @@ export const expenseService = {
       ];
     }
 
-    const total = await prisma.expense.count({ where });
-
-    const expenses = await prisma.expense.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        user: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            email: true,
+    const [total, expenses] = await Promise.all([
+      prisma.expense.count({ where }),
+      prisma.expense.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          user: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+            },
           },
         },
-      },
-      orderBy: { date: 'desc' },
-    });
+        orderBy: { date: 'desc' },
+      }),
+    ]);
 
     return {
       data: expenses,

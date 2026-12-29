@@ -47,33 +47,32 @@ export class BranchService {
       where.isActive = isActive;
     }
 
-    // Get total count
-    const total = await prisma.branch.count({ where });
-
-    // Get branches
-    const branches = await prisma.branch.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        restaurant: {
-          select: {
-            id: true,
-            name: true,
-            logo: true,
+    const [total, branches] = await Promise.all([
+      prisma.branch.count({ where }),
+      prisma.branch.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          restaurant: {
+            select: {
+              id: true,
+              name: true,
+              logo: true,
+            },
+          },
+          _count: {
+            select: {
+              users: true,
+              tables: true,
+              orders: true,
+              inventory: true,
+            },
           },
         },
-        _count: {
-          select: {
-            users: true,
-            tables: true,
-            orders: true,
-            inventory: true,
-          },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
 
     return {
       data: branches,

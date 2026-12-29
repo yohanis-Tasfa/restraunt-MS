@@ -58,28 +58,29 @@ export class CustomerService {
       where.totalOrders = { gt: 0 };
     }
 
-    const total = await prisma.customer.count({ where });
-
-    const customers = await prisma.customer.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        restaurant: {
-          select: {
-            id: true,
-            name: true,
+    const [total, customers] = await Promise.all([
+      prisma.customer.count({ where }),
+      prisma.customer.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          restaurant: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+          _count: {
+            select: {
+              orders: true,
+              reservations: true,
+            },
           },
         },
-        _count: {
-          select: {
-            orders: true,
-            reservations: true,
-          },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
 
     // Add customer segment
     const customersWithSegment = customers.map((customer) => ({
@@ -311,41 +312,42 @@ export class CustomerService {
       throw new ApiError(404, 'Customer not found');
     }
 
-    const total = await prisma.order.count({
-      where: { customerId },
-    });
-
-    const orders = await prisma.order.findMany({
-      where: { customerId },
-      skip,
-      take: limit,
-      include: {
-        branch: {
-          select: {
-            id: true,
-            name: true,
+    const [total, orders] = await Promise.all([
+      prisma.order.count({
+        where: { customerId },
+      }),
+      prisma.order.findMany({
+        where: { customerId },
+        skip,
+        take: limit,
+        include: {
+          branch: {
+            select: {
+              id: true,
+              name: true,
+            },
           },
-        },
-        table: {
-          select: {
-            id: true,
-            number: true,
+          table: {
+            select: {
+              id: true,
+              number: true,
+            },
           },
-        },
-        items: {
-          include: {
-            menuItem: {
-              select: {
-                id: true,
-                name: true,
-                image: true,
+          items: {
+            include: {
+              menuItem: {
+                select: {
+                  id: true,
+                  name: true,
+                  image: true,
+                },
               },
             },
           },
         },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
 
     return {
       data: orders,
@@ -364,31 +366,32 @@ export class CustomerService {
       throw new ApiError(404, 'Customer not found');
     }
 
-    const total = await prisma.reservation.count({
-      where: { customerId },
-    });
-
-    const reservations = await prisma.reservation.findMany({
-      where: { customerId },
-      skip,
-      take: limit,
-      include: {
-        branch: {
-          select: {
-            id: true,
-            name: true,
+    const [total, reservations] = await Promise.all([
+      prisma.reservation.count({
+        where: { customerId },
+      }),
+      prisma.reservation.findMany({
+        where: { customerId },
+        skip,
+        take: limit,
+        include: {
+          branch: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+          table: {
+            select: {
+              id: true,
+              number: true,
+              capacity: true,
+            },
           },
         },
-        table: {
-          select: {
-            id: true,
-            number: true,
-            capacity: true,
-          },
-        },
-      },
-      orderBy: { reservationDate: 'desc' },
-    });
+        orderBy: { reservationDate: 'desc' },
+      }),
+    ]);
 
     return {
       data: reservations,

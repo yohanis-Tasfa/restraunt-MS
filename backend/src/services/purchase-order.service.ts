@@ -50,29 +50,30 @@ export class PurchaseOrderService {
       where.createdAt = createdAtFilter;
     }
 
-    const total = await prisma.purchaseOrder.count({ where });
-
-    const orders = await prisma.purchaseOrder.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        supplier: {
-          select: {
-            id: true,
-            name: true,
-            phone: true,
-            email: true,
+    const [total, orders] = await Promise.all([
+      prisma.purchaseOrder.count({ where }),
+      prisma.purchaseOrder.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          supplier: {
+            select: {
+              id: true,
+              name: true,
+              phone: true,
+              email: true,
+            },
+          },
+          _count: {
+            select: {
+              items: true,
+            },
           },
         },
-        _count: {
-          select: {
-            items: true,
-          },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
 
     return {
       data: orders,

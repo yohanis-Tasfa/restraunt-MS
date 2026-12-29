@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useTipNotifications } from '../hooks/useTipNotifications';
+import { useSmartPollInterval } from '../hooks/useSmartPollInterval';
 
 export default function WaiterTipsPage() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -22,6 +23,7 @@ export default function WaiterTipsPage() {
 
   // Enable tip notifications
   useTipNotifications();
+  const tipsPollInterval = useSmartPollInterval(60_000, 20_000);
 
   // Calculate date filters
   const getDateFilters = () => {
@@ -59,7 +61,8 @@ export default function WaiterTipsPage() {
         limit: 50,
         ...getDateFilters(),
       }),
-    refetchInterval: 30000, // Refresh every 30 seconds
+    refetchInterval: tipsPollInterval,
+    refetchIntervalInBackground: false,
   });
 
   // Fetch tip summary

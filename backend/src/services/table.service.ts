@@ -62,51 +62,52 @@ export class TableService {
       ];
     }
 
-    const total = await prisma.table.count({ where });
-
-    const tables = await prisma.table.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        floor: {
-          select: {
-            id: true,
-            name: true,
+    const [total, tables] = await Promise.all([
+      prisma.table.count({ where }),
+      prisma.table.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          floor: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+          branch: {
+            select: {
+              id: true,
+              name: true,
+              code: true,
+            },
+          },
+          assignedWaiter: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+            },
+          },
+          customerSessions: {
+            where: { status: 'ACTIVE' },
+            select: {
+              id: true,
+              status: true,
+              startedAt: true,
+            },
+          },
+          _count: {
+            select: {
+              orders: true,
+              reservations: true,
+            },
           },
         },
-        branch: {
-          select: {
-            id: true,
-            name: true,
-            code: true,
-          },
-        },
-        assignedWaiter: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            email: true,
-          },
-        },
-        customerSessions: {
-          where: { status: 'ACTIVE' },
-          select: {
-            id: true,
-            status: true,
-            startedAt: true,
-          },
-        },
-        _count: {
-          select: {
-            orders: true,
-            reservations: true,
-          },
-        },
-      },
-      orderBy: [{ floorId: 'asc' }, { number: 'asc' }],
-    });
+        orderBy: [{ floorId: 'asc' }, { number: 'asc' }],
+      }),
+    ]);
 
     // Ensure every table has a 4-digit PIN assigned
     const tablesWithPin = await Promise.all(

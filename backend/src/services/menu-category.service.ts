@@ -48,28 +48,29 @@ export class MenuCategoryService {
       where.isActive = isActive;
     }
 
-    const total = await prisma.menuCategory.count({ where });
-
-    const categories = await prisma.menuCategory.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        parent: {
-          select: {
-            id: true,
-            name: true,
+    const [total, categories] = await Promise.all([
+      prisma.menuCategory.count({ where }),
+      prisma.menuCategory.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          parent: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+          _count: {
+            select: {
+              children: true,
+              menuItems: true,
+            },
           },
         },
-        _count: {
-          select: {
-            children: true,
-            menuItems: true,
-          },
-        },
-      },
-      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-    });
+        orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      }),
+    ]);
 
     return {
       data: categories,
@@ -168,28 +169,29 @@ export class MenuCategoryService {
       where.isAvailable = isActive;
     }
 
-    const total = await prisma.menuItem.count({ where });
-
-    const items = await prisma.menuItem.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        category: {
-          select: {
-            id: true,
-            name: true,
+    const [total, items] = await Promise.all([
+      prisma.menuItem.count({ where }),
+      prisma.menuItem.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          category: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+          _count: {
+            select: {
+              variants: true,
+              addons: true,
+            },
           },
         },
-        _count: {
-          select: {
-            variants: true,
-            addons: true,
-          },
-        },
-      },
-      orderBy: { name: 'asc' },
-    });
+        orderBy: { name: 'asc' },
+      }),
+    ]);
 
     return {
       data: items,

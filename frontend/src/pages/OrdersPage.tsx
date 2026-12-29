@@ -22,6 +22,7 @@ import { billRequestsApi } from '../api/billRequests';
 import { useAuthStore } from '../store/authStore';
 import { useNotificationStore } from '../store/notificationStore';
 import { useBillRequestNotifications } from '../hooks/useBillRequestNotifications';
+import { useSmartPollInterval } from '../hooks/useSmartPollInterval';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
@@ -148,12 +149,14 @@ export default function OrdersPage() {
 
   // Enable real-time bill request notifications
   useBillRequestNotifications();
+  const billPollInterval = useSmartPollInterval(45_000, 12_000);
 
   // Fetch bill requests to check status for orders
   const { data: billRequestsData } = useQuery({
     queryKey: ['bill-requests'],
     queryFn: () => billRequestsApi.getAll({ page: 1, limit: 100 }),
-    refetchInterval: 5000, // Refresh every 5 seconds
+    refetchInterval: billPollInterval,
+    refetchIntervalInBackground: false,
   });
 
   const billRequests = billRequestsData?.data || [];

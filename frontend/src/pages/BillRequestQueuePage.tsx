@@ -4,6 +4,7 @@ import { billRequestsApi, BillRequestStatus } from '../api/billRequests';
 import type { BillRequest } from '../api/billRequests';
 import { useAuthStore } from '../store/authStore';
 import { useBillRequestNotifications } from '../hooks/useBillRequestNotifications';
+import { useSmartPollInterval } from '../hooks/useSmartPollInterval';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Card } from '../components/ui/card';
@@ -50,30 +51,24 @@ export default function BillRequestQueuePage() {
   // Enable real-time notifications
   useBillRequestNotifications();
 
+  const billQueuePollInterval = useSmartPollInterval(45_000, 12_000);
+
   // Fetch bill requests
   const { data, isLoading, refetch } = useQuery({
     queryKey: ['bill-requests', statusFilter],
-    queryFn: async () => {
-      console.log('Fetching bill requests with params:', {
-        status: statusFilter === 'all' ? undefined : statusFilter.toUpperCase(),
-      });
-      const result = await billRequestsApi.getAll({
+    queryFn: async () =>
+      billRequestsApi.getAll({
         status: statusFilter === 'all' ? undefined : (statusFilter.toUpperCase() as BillRequestStatus),
-        // Not filtering by branch for now since backend returns empty when branchId is passed
         page: 1,
         limit: 50,
-      });
-      console.log('Bill requests fetched:', result);
-      return result;
-    },
-    refetchInterval: 10000, // Refresh every 10 seconds
+      }),
+    refetchInterval: billQueuePollInterval,
+    refetchIntervalInBackground: false,
   });
 
   // The API returns { data: [...], pagination: {...} }
   const billRequests = data?.data || [];
   const pagination = data?.pagination;
-  
-  console.log('Bill requests in component:', billRequests);
 
   // Process bill request mutation
   const processMutation = useMutation({

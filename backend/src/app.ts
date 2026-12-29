@@ -7,6 +7,7 @@ import dotenv from 'dotenv';
 import routes from './routes';
 import { errorHandler } from './middleware/errorHandler';
 import { rateLimiter } from './middleware/rateLimiter';
+import { compressResponse } from './middleware/compressResponse';
 import { ApiError } from './utils/ApiError';
 
 dotenv.config();
@@ -51,6 +52,9 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
+
+// Response compression (zero-dependency gzip for JSON/text >= 1KB)
+app.use(compressResponse);
 
 // Routes
 app.use('/api', routes);

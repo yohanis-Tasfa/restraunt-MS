@@ -74,34 +74,35 @@ export class InventoryService {
       where.quantity = { lte: prisma.inventory.fields.minQuantity };
     }
 
-    const total = await prisma.inventory.count({ where });
-
-    const items = await prisma.inventory.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        branch: {
-          select: {
-            id: true,
-            name: true,
-            restaurant: {
-              select: {
-                id: true,
-                name: true,
+    const [total, items] = await Promise.all([
+      prisma.inventory.count({ where }),
+      prisma.inventory.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          branch: {
+            select: {
+              id: true,
+              name: true,
+              restaurant: {
+                select: {
+                  id: true,
+                  name: true,
+                },
               },
             },
           },
-        },
-        _count: {
-          select: {
-            movements: true,
-            recipeItems: true,
+          _count: {
+            select: {
+              movements: true,
+              recipeItems: true,
+            },
           },
         },
-      },
-      orderBy: { name: 'asc' },
-    });
+        orderBy: { name: 'asc' },
+      }),
+    ]);
 
     return {
       data: items,
@@ -452,16 +453,17 @@ export class InventoryService {
       throw new ApiError(404, 'Inventory item not found');
     }
 
-    const total = await prisma.inventoryMovement.count({
-      where: { inventoryId },
-    });
-
-    const movements = await prisma.inventoryMovement.findMany({
-      where: { inventoryId },
-      skip,
-      take: limit,
-      orderBy: { createdAt: 'desc' },
-    });
+    const [total, movements] = await Promise.all([
+      prisma.inventoryMovement.count({
+        where: { inventoryId },
+      }),
+      prisma.inventoryMovement.findMany({
+        where: { inventoryId },
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
 
     return {
       data: movements,
