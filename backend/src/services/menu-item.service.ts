@@ -24,6 +24,7 @@ interface QueryParams {
   page?: number;
   limit?: number;
   search?: string;
+  restaurantId?: string;
   categoryId?: string;
   isAvailable?: boolean;
   isVegetarian?: boolean;
@@ -38,6 +39,7 @@ export class MenuItemService {
       page: rawPage,
       limit: rawLimit,
       search,
+      restaurantId,
       categoryId,
       isAvailable,
       isVegetarian,
@@ -45,7 +47,7 @@ export class MenuItemService {
       minPrice,
       maxPrice,
     } = params;
-    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 20);
+    const { page, limit, skip } = parsePagination(rawPage, rawLimit, 200);
 
     const where: any = {};
 
@@ -60,8 +62,17 @@ export class MenuItemService {
       where.categoryId = categoryId;
     }
 
+    if (restaurantId) {
+      where.category = { restaurantId };
+    }
+
     if (isAvailable !== undefined) {
       where.isAvailable = isAvailable;
+    }
+
+    if (!categoryId) {
+      // Hide deactivated legacy categories when listing the full menu unless filtered explicitly
+      where.category = { ...(where.category || {}), isActive: true };
     }
 
     if (isVegetarian !== undefined) {

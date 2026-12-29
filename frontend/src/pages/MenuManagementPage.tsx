@@ -37,18 +37,25 @@ export default function MenuManagementPage() {
 
   const lowStockInventoryCount = isDemoMode ? 2 : (inventoryData?.items?.length ?? 0);
 
-  const { data: categories = [] } = useQuery({
-    queryKey: ['categories', user?.restaurant.id],
-    queryFn: () => menuApi.getCategories(user?.restaurant.id),
+  const {
+    data: categories = [],
+    isLoading: isLoadingCategories,
+    isError: isCategoriesError,
+    refetch: refetchCategories,
+  } = useQuery({
+    queryKey: ['categories', user?.restaurant?.id],
+    queryFn: () => menuApi.getCategories(user?.restaurant?.id),
+    retry: 3,
   });
 
   const { data: items = [], isLoading } = useQuery({
-    queryKey: ['menuItems', user?.restaurant.id, selectedCategory],
+    queryKey: ['menuItems', user?.restaurant?.id],
     queryFn: () =>
       menuApi.getMenuItems({
-        restaurantId: user?.restaurant.id,
-        categoryId: selectedCategory === 'all' ? undefined : selectedCategory,
+        restaurantId: user?.restaurant?.id,
+        limit: 500,
       }),
+    retry: 3,
   });
 
   const createMutation = useMutation({
@@ -134,12 +141,14 @@ export default function MenuManagementPage() {
 
     setIsCreatingCategories(true);
     const sampleCategories = [
-      { name: 'Traditional', description: 'Traditional Ethiopian dishes', restaurantId: user.restaurant.id, isActive: true },
-      { name: 'Grill', description: 'Grilled meats and vegetables', restaurantId: user.restaurant.id, isActive: true },
-      { name: 'Vegan', description: 'Plant-based dishes', restaurantId: user.restaurant.id, isActive: true },
-      { name: 'Coffee', description: 'Ethiopian coffee and beverages', restaurantId: user.restaurant.id, isActive: true },
-      { name: 'Drinks', description: 'Fresh juices and beverages', restaurantId: user.restaurant.id, isActive: true },
-      { name: 'Desserts', description: 'Sweet treats', restaurantId: user.restaurant.id, isActive: true },
+      { name: 'Traditional Meat (Tibs & Kitfo)', description: 'Authentic Ethiopian meat dishes prepared with niter kibbeh and spices', sortOrder: 1, restaurantId: user.restaurant.id, isActive: true },
+      { name: 'Fasting & Veggie (Tsom)', description: 'Traditional Ethiopian vegan and fasting-friendly stews, shiro, and beyaynetu', sortOrder: 2, restaurantId: user.restaurant.id, isActive: true },
+      { name: 'Burgers', description: 'Single, double, special, chicken, and fasting burgers', sortOrder: 3, restaurantId: user.restaurant.id, isActive: true },
+      { name: 'Pizza', description: 'Special, beef, chicken, tuna, and vegetable pizzas', sortOrder: 4, restaurantId: user.restaurant.id, isActive: true },
+      { name: 'Sandwiches, Shawarma & Wraps', description: 'Shawarma, burritos, sandwiches, sambusas, and chips', sortOrder: 5, restaurantId: user.restaurant.id, isActive: true },
+      { name: 'Breakfast', description: 'Chechebsa, special foul, enkulal firfir, and morning favorites', sortOrder: 6, restaurantId: user.restaurant.id, isActive: true },
+      { name: 'Hot Drinks', description: 'Buna, macchiato, latte, spiced tea, ginger tea, and hot chocolate', sortOrder: 7, restaurantId: user.restaurant.id, isActive: true },
+      { name: 'Soft Drinks & Cold Drinks', description: 'Coca-Cola, Sprite, Fanta, Mirinda, Ambo, water, and fresh juices', sortOrder: 8, restaurantId: user.restaurant.id, isActive: true },
     ];
 
     try {
@@ -260,11 +269,12 @@ export default function MenuManagementPage() {
   };
 
   const filteredItems = items.filter((item) => {
+    const matchesCategory = selectedCategory === 'all' || item.categoryId === selectedCategory;
     const matchesSearch = searchQuery === '' || 
       item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (item.description && item.description.toLowerCase().includes(searchQuery.toLowerCase()));
     
-    return matchesSearch;
+    return matchesCategory && matchesSearch;
   });
 
   const activeItems = items.filter(item => item.isAvailable).length;
@@ -400,7 +410,7 @@ export default function MenuManagementPage() {
         for (let i = 0; i < filteredItems.length; i++) {
           await menuApi.updateMenuItem(filteredItems[i].id, { displayOrder: i + 1 });
         }
-        await queryClient.refetchQueries({ queryKey: ['menuItems', user?.restaurant.id, selectedCategory] });
+        await queryClient.refetchQueries({ queryKey: ['menuItems', user?.restaurant?.id] });
         toast.success('Order fixed. Please try again.');
         return;
       } catch (error) {
@@ -427,7 +437,7 @@ export default function MenuManagementPage() {
       ]);
       
       // Force refetch to see changes
-      await queryClient.refetchQueries({ queryKey: ['menuItems', user?.restaurant.id, selectedCategory] });
+      await queryClient.refetchQueries({ queryKey: ['menuItems', user?.restaurant?.id] });
       
       toast.success('Position swapped');
     } catch (error) {
@@ -609,26 +619,36 @@ export default function MenuManagementPage() {
       )}
 
       {/* Menu Items Grid */}
-      {isLoading ? (
-        <div className="text-center py-12">Loading menu items...</div>
+      {isLoading || isLoadingCategories ? (
+        <div className="text-center py-12 text-gray-600 dark:text-gray-400">Loading menu items...</div>
+      ) : isCategoriesError ? (
+        <div className="text-center py-12 bg-white dark:bg-[#0d111a] rounded-lg border border-gray-200 dark:border-[#283044]">
+          <p className="text-gray-700 dark:text-gray-300 mb-3">Failed to load menu categories.</p>
+          <button
+            onClick={() => refetchCategories()}
+            className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
       ) : categories.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <p className="text-gray-600 mb-4">No categories found</p>
-          <p className="text-sm text-gray-500 mb-4">Create categories first to organize your menu items</p>
+        <div className="text-center py-12 bg-white dark:bg-[#0d111a] rounded-lg border border-gray-200 dark:border-[#283044]">
+          <p className="text-gray-600 dark:text-gray-300 mb-4">No categories found</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Create categories first to organize your menu items</p>
           <button
             onClick={createSampleCategories}
             disabled={isCreatingCategories}
-            className="px-6 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50"
+            className="px-6 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
           >
             {isCreatingCategories ? 'Creating...' : 'Create Sample Categories'}
           </button>
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <p className="text-gray-600">No menu items found</p>
+        <div className="text-center py-12 bg-white dark:bg-[#0d111a] rounded-lg border border-gray-200 dark:border-[#283044]">
+          <p className="text-gray-600 dark:text-gray-300">No menu items found</p>
           <button
             onClick={() => setIsCreateModalOpen(true)}
-            className="mt-4 text-amber-600 hover:text-amber-700 font-medium"
+            className="mt-4 text-amber-600 hover:text-amber-700 font-medium cursor-pointer"
           >
             Create your first menu item
           </button>

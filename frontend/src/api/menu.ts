@@ -93,9 +93,11 @@ export interface UpdateMenuItemInput {
 }
 
 export const menuApi = {
-  getCategories: async (restaurantId?: string): Promise<MenuCategory[]> => {
+  getCategories: async (restaurantId?: string, options?: { isActive?: boolean; limit?: number }): Promise<MenuCategory[]> => {
     const params = new URLSearchParams();
     if (restaurantId) params.append('restaurantId', restaurantId);
+    params.append('isActive', String(options?.isActive ?? true));
+    params.append('limit', String(options?.limit ?? 100));
     const response = await apiClient.get(`/menu/categories?${params.toString()}`);
     return unwrapList<MenuCategory>(response, 'categories');
   },
@@ -123,12 +125,14 @@ export const menuApi = {
     restaurantId?: string;
     branchId?: string;
     isAvailable?: boolean;
+    limit?: number;
   }): Promise<MenuItem[]> => {
     const params = new URLSearchParams();
     if (filters?.categoryId) params.append('categoryId', filters.categoryId);
     if (filters?.restaurantId) params.append('restaurantId', filters.restaurantId);
     if (filters?.branchId) params.append('branchId', filters.branchId);
     if (filters?.isAvailable !== undefined) params.append('isAvailable', String(filters.isAvailable));
+    params.append('limit', String(filters?.limit ?? 500));
 
     const response = await apiClient.get(`/menu/items?${params.toString()}`);
     return unwrapList<MenuItem>(response, 'menuItems');
