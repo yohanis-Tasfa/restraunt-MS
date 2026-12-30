@@ -383,42 +383,46 @@ export class TableService {
   }
 
   async updateStatus(id: string, status: 'AVAILABLE' | 'OCCUPIED' | 'RESERVED' | 'CLEANING') {
-    const table = await prisma.table.findUnique({
-      where: { id },
-    });
-
-    if (!table) {
-      throw new ApiError(404, 'Table not found');
-    }
-
     const validStatuses = ['AVAILABLE', 'OCCUPIED', 'RESERVED', 'CLEANING'];
     if (!validStatuses.includes(status)) {
       throw new ApiError(400, `Invalid status. Must be one of: ${validStatuses.join(', ')}`);
     }
 
-    const updated = await prisma.table.update({
-      where: { id },
-      data: {
-        status,
-        ...(status === 'AVAILABLE' ? { tablePin: generateTablePin() } : {}),
-      },
-    });
+    try {
+      if (status === 'AVAILABLE') {
+        // Single atomic batch transaction: mark table AVAILABLE, rotate PIN, and close active QR sessions
+        const [updated] = await prisma.$transaction([
+          prisma.table.update({
+            where: { id },
+            data: {
+              status,
+              tablePin: generateTablePin(),
+            },
+          }),
+          prisma.customerSession.updateMany({
+            where: {
+              tableId: id,
+              status: 'ACTIVE',
+            },
+            data: {
+              status: 'COMPLETED',
+              endedAt: new Date(),
+            },
+          }),
+        ]);
+        return updated;
+      }
 
-    // If table is marked as AVAILABLE, also complete any lingering active customer sessions
-    if (status === 'AVAILABLE') {
-      await prisma.customerSession.updateMany({
-        where: {
-          tableId: id,
-          status: 'ACTIVE',
-        },
-        data: {
-          status: 'COMPLETED',
-          endedAt: new Date(),
-        },
+      return await prisma.table.update({
+        where: { id },
+        data: { status },
       });
+    } catch (error: any) {
+      if (error?.code === 'P2025') {
+        throw new ApiError(404, 'Table not found');
+      }
+      throw error;
     }
-
-    return updated;
   }
 
   async rotatePin(id: string) {

@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { tablesApi, TableStatus, type Table } from '../api/tables';
 import { employeesApi, type Employee } from '../api/employees';
-import { customerSessionApi } from '../api/customer-session';
 import { useAuthStore } from '../store/authStore';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
@@ -204,15 +203,47 @@ export default function TablesPage() {
     },
   });
 
-  // Update table status mutation (Waiter & Manager)
+  // Helper: patch a single table optimistically in the React Query cache
+  const patchCachedTable = (tableId: string, patch: Partial<Table>) => {
+    queryClient.setQueriesData<{ data: Table[]; pagination: any }>(
+      { queryKey: ['tables'] },
+      (old) =>
+        old?.data
+          ? {
+              ...old,
+              data: old.data.map((t) => (t.id === tableId ? { ...t, ...patch } : t)),
+            }
+          : old
+    );
+  };
+
+  // Update table status mutation (Waiter & Manager) — optimistic for instant UI response
   const updateStatusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: TableStatus }) =>
       tablesApi.updateTableStatus(id, status),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tables'] });
+    onMutate: async ({ id, status }) => {
+      await queryClient.cancelQueries({ queryKey: ['tables'] });
+      const previous = queryClient.getQueriesData<{ data: Table[]; pagination: any }>({
+        queryKey: ['tables'],
+      });
+      patchCachedTable(id, {
+        status,
+        ...(status === TableStatus.AVAILABLE ? { customerSessions: [] } : {}),
+      });
+      return { previous };
+    },
+    onSuccess: (updated, { id }) => {
+      patchCachedTable(id, {
+        status: updated.status,
+        tablePin: updated.tablePin,
+        ...(updated.status === TableStatus.AVAILABLE ? { customerSessions: [] } : {}),
+      });
       toast.success('Table status updated');
     },
-    onError: (error: any) => {
+    onError: (error: any, _vars, context) => {
+      context?.previous?.forEach(([key, value]) => {
+        queryClient.setQueryData(key, value);
+      });
       toast.error(error.response?.data?.message || 'Failed to update status');
     },
   });
@@ -330,28 +361,33 @@ export default function TablesPage() {
     },
   });
 
-  // Clear table & end session mutation (Waiter & Manager)
+  // Clear table & end active sessions in a single backend call (optimistic UI)
   const clearTableMutation = useMutation({
-    mutationFn: async (table: Table) => {
-      // 1. Try to end active session if one exists
-      try {
-        const session = await customerSessionApi.getActiveSessionByTable(table.id);
-        if (session?.id) {
-          await customerSessionApi.endSession(session.id);
-        }
-      } catch (err) {
-        // No active digital session was found (e.g. table was occupied manually or via POS)
-        // This is normal and expected; we still proceed to set the table available directly.
-      }
-
-      // 2. Always set the table status to AVAILABLE
-      return await tablesApi.updateTableStatus(table.id, TableStatus.AVAILABLE);
+    mutationFn: (table: Table) =>
+      tablesApi.updateTableStatus(table.id, TableStatus.AVAILABLE),
+    onMutate: async (table) => {
+      await queryClient.cancelQueries({ queryKey: ['tables'] });
+      const previous = queryClient.getQueriesData<{ data: Table[]; pagination: any }>({
+        queryKey: ['tables'],
+      });
+      patchCachedTable(table.id, {
+        status: TableStatus.AVAILABLE,
+        customerSessions: [],
+      });
+      return { previous };
     },
-    onSuccess: (_, table) => {
-      queryClient.invalidateQueries({ queryKey: ['tables'] });
+    onSuccess: (updated, table) => {
+      patchCachedTable(table.id, {
+        status: TableStatus.AVAILABLE,
+        tablePin: updated.tablePin,
+        customerSessions: [],
+      });
       toast.success(`Table ${table.number} cleared and is now Available`);
     },
-    onError: (error: any) => {
+    onError: (error: any, _table, context) => {
+      context?.previous?.forEach(([key, value]) => {
+        queryClient.setQueryData(key, value);
+      });
       toast.error(error.response?.data?.message || 'Failed to clear table');
     },
   });

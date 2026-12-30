@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    pull_policy: if_not_present
+    container_name: rms-postgres-local
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rms
+      POSTGRES_PASSWORD: rms_local_password
+      POSTGRES_DB: rms_local
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - rms_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rms -d rms_local"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  rms_pgdata:
