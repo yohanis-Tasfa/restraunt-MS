@@ -18,6 +18,31 @@ declare global {
   }
 }
 
+const AUTH_USER_CACHE_TTL_MS = 60_000;
+const AUTH_USER_CACHE_MAX = 500;
+const authUserCache = new Map<string, { user: any; expiresAt: number }>();
+
+export function setAuthUserCache(user: any): void {
+  if (!user?.id) return;
+  const { password: _pw, ...safeUser } = user;
+  if (authUserCache.size >= AUTH_USER_CACHE_MAX) {
+    const oldestKey = authUserCache.keys().next().value;
+    if (oldestKey) authUserCache.delete(oldestKey);
+  }
+  authUserCache.set(user.id, {
+    user: safeUser,
+    expiresAt: Date.now() + AUTH_USER_CACHE_TTL_MS,
+  });
+}
+
+export function invalidateAuthUserCache(userId?: string): void {
+  if (!userId) {
+    authUserCache.clear();
+    return;
+  }
+  authUserCache.delete(userId);
+}
+
 export const authenticate = asyncHandler(async (req: Request, _res: Response, next: NextFunction) => {
   const token = req.headers.authorization?.replace('Bearer ', '');
 
@@ -28,14 +53,61 @@ export const authenticate = asyncHandler(async (req: Request, _res: Response, ne
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload;
 
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.userId },
-      include: {
-        role: true,
-        restaurant: true,
-        branch: true,
-      },
-    });
+    const cached = authUserCache.get(decoded.userId);
+    let user: any;
+
+    if (cached && cached.expiresAt > Date.now()) {
+      user = cached.user;
+    } else {
+      user = await prisma.user.findUnique({
+        where: { id: decoded.userId },
+        select: {
+          id: true,
+          email: true,
+          username: true,
+          firstName: true,
+          lastName: true,
+          phone: true,
+          profilePicture: true,
+          isActive: true,
+          isLocked: true,
+          roleId: true,
+          restaurantId: true,
+          branchId: true,
+          role: {
+            select: {
+              id: true,
+              name: true,
+              permissions: true,
+            },
+          },
+          restaurant: {
+            select: {
+              id: true,
+              name: true,
+              currency: true,
+              taxRate: true,
+              vatRate: true,
+              serviceCharge: true,
+            },
+          },
+          branch: {
+            select: {
+              id: true,
+              name: true,
+              code: true,
+              restaurantId: true,
+            },
+          },
+        },
+      });
+
+      if (user && user.isActive && !user.isLocked) {
+        setAuthUserCache(user);
+      } else {
+        authUserCache.delete(decoded.userId);
+      }
+    }
 
     if (!user) {
       throw new ApiError(401, 'User not found');

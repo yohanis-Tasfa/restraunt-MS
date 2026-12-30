@@ -5,6 +5,7 @@ import emailService from './email.service';
 import { parsePagination } from '../utils/pagination';
 import { roleService } from './users/role.service';
 import { userAccountService } from './users/user-account.service';
+import { invalidateAuthUserCache } from '../middleware/auth';
 
 interface GetAllUsersParams {
   page?: number;
@@ -531,6 +532,7 @@ export class UserService {
       }
     }
 
+    invalidateAuthUserCache(id);
     return user;
   }
 
@@ -555,6 +557,7 @@ export class UserService {
         where: { id },
         data: { isActive: false },
       });
+      invalidateAuthUserCache(id);
 
       return {
         success: true,
@@ -566,6 +569,7 @@ export class UserService {
     await prisma.user.delete({
       where: { id },
     });
+    invalidateAuthUserCache(id);
 
     return {
       success: true,

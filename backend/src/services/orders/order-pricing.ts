@@ -126,33 +126,50 @@ export async function resolveVerifiedOrderItems(items: OrderItemInput[]) {
 
 /**
  * Generates a unique branch- and date-prefixed sequential order number.
+ * Pass `knownBranchCode` and/or `knownLastOrderNumber` to avoid redundant DB round-trips.
  */
-export async function generateOrderNumber(branchId: string): Promise<string> {
-  const branch = await prisma.branch.findUnique({
-    where: { id: branchId },
-    select: { code: true },
-  });
-
+export async function generateOrderNumber(
+  branchId: string,
+  knownBranchCode?: string,
+  knownLastOrderNumber?: string | null
+): Promise<string> {
   const date = new Date();
   const dateStr = date.toISOString().split('T')[0].replace(/-/g, '');
-  const branchCode = branch?.code || 'ORD';
+
+  const branchCodePromise =
+    knownBranchCode !== undefined
+      ? Promise.resolve(knownBranchCode || 'ORD')
+      : prisma.branch
+          .findUnique({
+            where: { id: branchId },
+            select: { code: true },
+          })
+          .then((b) => b?.code || 'ORD');
 
   const startOfDay = new Date(date.setHours(0, 0, 0, 0));
-  const lastOrder = await prisma.order.findFirst({
-    where: {
-      branchId,
-      createdAt: { gte: startOfDay },
-      orderNumber: { startsWith: `${branchCode}-${dateStr}` },
-    },
-    orderBy: { createdAt: 'desc' },
-    select: { orderNumber: true },
-  });
+  const lastOrderPromise =
+    knownLastOrderNumber !== undefined
+      ? Promise.resolve(knownLastOrderNumber ? { orderNumber: knownLastOrderNumber } : null)
+      : prisma.order.findFirst({
+          where: {
+            branchId,
+            createdAt: { gte: startOfDay },
+          },
+          orderBy: { createdAt: 'desc' },
+          select: { orderNumber: true },
+        });
+
+  const [branchCode, lastOrder] = await Promise.all([branchCodePromise, lastOrderPromise]);
 
   let sequence = 1;
-  if (lastOrder) {
+  if (lastOrder?.orderNumber) {
     const parts = lastOrder.orderNumber.split('-');
-    const lastSequence = parseInt(parts[parts.length - 1], 10);
-    sequence = lastSequence + 1;
+    // Support both BRANCH-DATE-SEQ-RAND (4 parts) and legacy formats
+    const seqCandidate = parts.length >= 4 ? parts[parts.length - 2] : parts[parts.length - 1];
+    const lastSequence = parseInt(seqCandidate, 10);
+    if (Number.isFinite(lastSequence) && lastSequence > 0) {
+      sequence = lastSequence + 1;
+    }
   }
 
   const randomSuffix = Math.floor(Math.random() * 100).toString().padStart(2, '0');

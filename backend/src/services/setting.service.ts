@@ -78,6 +78,17 @@ interface SettingData {
   value: any;
 }
 
+const SETTING_CACHE_TTL_MS = 60_000;
+const settingValueCache = new Map<string, { found: boolean; value: any; expiresAt: number }>();
+
+function invalidateSettingCache(key?: string) {
+  if (!key) {
+    settingValueCache.clear();
+  } else {
+    settingValueCache.delete(key);
+  }
+}
+
 export class SettingService {
   async getAll() {
     const settings = await prisma.setting.findMany({
@@ -131,9 +142,20 @@ export class SettingService {
   }
 
   async getValue(key: string, defaultValue?: any) {
+    const cached = settingValueCache.get(key);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.found ? cached.value : defaultValue;
+    }
+
     try {
       const setting = await prisma.setting.findUnique({
         where: { key },
+      });
+
+      settingValueCache.set(key, {
+        found: Boolean(setting),
+        value: setting?.value,
+        expiresAt: Date.now() + SETTING_CACHE_TTL_MS,
       });
 
       return setting ? setting.value : defaultValue;
@@ -149,6 +171,7 @@ export class SettingService {
       create: { key, value },
     });
 
+    invalidateSettingCache(key);
     return setting;
   }
 
@@ -162,6 +185,7 @@ export class SettingService {
     );
 
     await prisma.$transaction(operations);
+    invalidateSettingCache();
 
     return {
       success: true,
@@ -183,6 +207,7 @@ export class SettingService {
       where: { key },
     });
 
+    invalidateSettingCache(key);
     return {
       success: true,
       message: `Setting '${key}' deleted successfully`,
@@ -204,6 +229,7 @@ export class SettingService {
       create: { key, value: defaultValue },
     });
 
+    invalidateSettingCache(key);
     return setting;
   }
 
@@ -219,6 +245,7 @@ export class SettingService {
     );
 
     await prisma.$transaction(operations);
+    invalidateSettingCache();
 
     return {
       success: true,

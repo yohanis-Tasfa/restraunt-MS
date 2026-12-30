@@ -319,192 +319,282 @@ export class OrderService {
   private generateOrderNumber = generateOrderNumber;
 
   async create(data: CreateOrderData, userId: string) {
-    // Validate branch
-    const branch = await prisma.branch.findUnique({
-      where: { id: data.branchId },
-      include: {
-        restaurant: {
-          select: {
-            id: true,
-            taxRate: true,
-            vatRate: true,
-            serviceCharge: true,
+    const isPaidOnCreate =
+      data.paymentStatus === 'PAID' &&
+      Boolean(data.paymentMethod);
+    const shouldCheckDeposit =
+      data.type === 'DINE_IN' && !isPaidOnCreate && Boolean(data.reservationId || data.tableId);
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+
+    // Batch all independent reads into a single parallel round-trip
+    const [
+      branch,
+      table,
+      customer,
+      { subtotal, orderItems },
+      lastOrderToday,
+      kitchenMode,
+      autoPrintKitchen,
+      eligibleDeposit,
+    ] = await Promise.all([
+      prisma.branch.findUnique({
+        where: { id: data.branchId },
+        select: {
+          id: true,
+          code: true,
+          restaurantId: true,
+          restaurant: {
+            select: {
+              id: true,
+              taxRate: true,
+              vatRate: true,
+              serviceCharge: true,
+            },
           },
         },
-      },
-    });
+      }),
+      data.tableId
+        ? prisma.table.findUnique({
+            where: { id: data.tableId },
+            select: { id: true, branchId: true },
+          })
+        : Promise.resolve(null),
+      data.customerId
+        ? prisma.customer.findUnique({
+            where: { id: data.customerId },
+            select: { id: true },
+          })
+        : Promise.resolve(null),
+      this.resolveVerifiedOrderItems(data.items),
+      prisma.order.findFirst({
+        where: {
+          branchId: data.branchId,
+          createdAt: { gte: startOfDay },
+        },
+        orderBy: { createdAt: 'desc' },
+        select: { orderNumber: true },
+      }),
+      settingService.getValue(SettingKeys.KITCHEN_MODE, 'TABLET_KDS'),
+      settingService.getValue(SettingKeys.AUTO_PRINT_KITCHEN, true),
+      shouldCheckDeposit
+        ? prisma.reservation.findFirst({
+            where: data.reservationId
+              ? {
+                  id: data.reservationId,
+                  branchId: data.branchId,
+                  depositStatus: 'PAID',
+                  depositAmount: { gt: 0 },
+                  appliedOrderId: null,
+                }
+              : {
+                  branchId: data.branchId,
+                  depositStatus: 'PAID',
+                  depositAmount: { gt: 0 },
+                  appliedOrderId: null,
+                  status: { in: ['CONFIRMED', 'SEATED'] },
+                  reservationDate: {
+                    gte: new Date(Date.now() - 6 * 60 * 60 * 1000),
+                    lte: new Date(Date.now() + 6 * 60 * 60 * 1000),
+                  },
+                  OR: [
+                    { tableId: data.tableId },
+                    { reservationTables: { some: { tableId: data.tableId } } },
+                  ],
+                },
+            select: { id: true },
+          })
+        : Promise.resolve(null),
+    ]);
 
     if (!branch) {
       throw new ApiError(404, 'Branch not found');
     }
 
-    // Validate table if provided
     if (data.tableId) {
-      const table = await prisma.table.findUnique({
-        where: { id: data.tableId },
-      });
-
       if (!table) {
         throw new ApiError(404, 'Table not found');
       }
-
       if (table.branchId !== data.branchId) {
         throw new ApiError(400, 'Table does not belong to this branch');
       }
     }
 
-    // Validate customer if provided
-    if (data.customerId) {
-      const customer = await prisma.customer.findUnique({
-        where: { id: data.customerId },
-      });
-
-      if (!customer) {
-        throw new ApiError(404, 'Customer not found');
-      }
+    if (data.customerId && !customer) {
+      throw new ApiError(404, 'Customer not found');
     }
 
-    const { subtotal, orderItems } = await this.resolveVerifiedOrderItems(data.items);
     const manualDiscount = data.discount && data.discount > 0 ? data.discount : 0;
     const deliveryFee =
       data.type === 'DELIVERY' && data.deliveryFee && data.deliveryFee > 0 ? data.deliveryFee : 0;
+    const discount = Math.round(manualDiscount * 100) / 100;
+    const { tax, vat, serviceCharge, total } = this.calculateCharges(
+      subtotal,
+      branch.restaurant,
+      data.type,
+      deliveryFee,
+      discount
+    );
 
-    const orderNumber = await this.generateOrderNumber(data.branchId);
-    const isPaidOnCreate =
-      data.paymentStatus === 'PAID' &&
-      Boolean(data.paymentMethod);
+    let immediatePaymentNotes = 'Collected immediately at POS checkout';
+    if (isPaidOnCreate && data.paymentMethod === 'CASH' && data.amountReceived !== undefined) {
+      if (!Number.isFinite(data.amountReceived) || data.amountReceived < total - 0.01) {
+        throw new ApiError(400, 'Cash received must be greater than or equal to order total');
+      }
+      const changeAmount = Math.max(0, Math.round((data.amountReceived - total) * 100) / 100);
+      immediatePaymentNotes = `Cash received: ${data.amountReceived.toFixed(2)} ETB, Change: ${changeAmount.toFixed(2)} ETB`;
+    }
 
-    const [kitchenMode, autoPrintKitchen] = await Promise.all([
-      settingService.getValue(SettingKeys.KITCHEN_MODE, 'TABLET_KDS'),
-      settingService.getValue(SettingKeys.AUTO_PRINT_KITCHEN, true),
-    ]);
+    const orderNumber = await this.generateOrderNumber(
+      data.branchId,
+      branch.code,
+      lastOrderToday?.orderNumber ?? null
+    );
     const isPaperKot = kitchenMode === 'PAPER_KOT';
 
-    const order = await prisma.$transaction(async (tx) => {
-      const discount = Math.round(manualDiscount * 100) / 100;
-      const { tax, vat, serviceCharge, total } = this.calculateCharges(
-        subtotal,
-        branch.restaurant,
-        data.type,
-        deliveryFee,
-        discount
-      );
-
-      let immediatePaymentNotes = 'Collected immediately at POS checkout';
-      if (isPaidOnCreate && data.paymentMethod === 'CASH' && data.amountReceived !== undefined) {
-        if (!Number.isFinite(data.amountReceived) || data.amountReceived < total - 0.01) {
-          throw new ApiError(400, 'Cash received must be greater than or equal to order total');
-        }
-        const changeAmount = Math.max(0, Math.round((data.amountReceived - total) * 100) / 100);
-        immediatePaymentNotes = `Cash received: ${data.amountReceived.toFixed(2)} ETB, Change: ${changeAmount.toFixed(2)} ETB`;
-      }
-
-      const created = await tx.order.create({
-        data: {
-          orderNumber,
-          type: data.type,
-          status: isPaperKot ? 'PREPARING' : 'PENDING',
-          branchId: data.branchId,
-          tableId: data.tableId,
-          customerId: data.customerId,
-          customerName: data.customerName,
-          customerPhone: data.customerPhone,
-          deliveryAddress: data.deliveryAddress,
-          pickupTime: data.pickupTime,
-          deliveryFee,
-          createdById: userId,
-          subtotal,
-          tax,
-          vat,
-          serviceCharge,
-          discount,
-          total,
-          notes: data.notes,
-          specialInstructions: data.specialInstructions,
-          paymentStatus: isPaidOnCreate ? 'PAID' : 'UNPAID',
-          paymentMethod: data.paymentMethod || null,
-          items: {
-            create: orderItems,
-          },
-          ...(isPaidOnCreate
-            ? {
-                payments: {
-                  create: {
-                    amount: total,
-                    method: data.paymentMethod as any,
-                    reference: data.transactionRef || undefined,
-                    transactionRef: data.transactionRef || undefined,
-                    proofImageUrl: data.proofImageUrl || undefined,
-                    status: 'completed',
-                    notes: immediatePaymentNotes,
-                  },
-                },
-              }
-            : {}),
-        },
-        include: {
-          items: {
-            include: {
-              menuItem: {
-                select: {
-                  id: true,
-                  name: true,
-                  image: true,
-                },
+    const orderCreateData = {
+      orderNumber,
+      type: data.type,
+      status: (isPaperKot ? 'PREPARING' : 'PENDING') as 'PREPARING' | 'PENDING',
+      branchId: data.branchId,
+      tableId: data.tableId,
+      customerId: data.customerId,
+      customerName: data.customerName,
+      customerPhone: data.customerPhone,
+      deliveryAddress: data.deliveryAddress,
+      pickupTime: data.pickupTime,
+      deliveryFee,
+      createdById: userId,
+      subtotal,
+      tax,
+      vat,
+      serviceCharge,
+      discount,
+      total,
+      notes: data.notes,
+      specialInstructions: data.specialInstructions,
+      paymentStatus: (isPaidOnCreate ? 'PAID' : 'UNPAID') as 'PAID' | 'UNPAID',
+      paymentMethod: data.paymentMethod || null,
+      items: {
+        create: orderItems,
+      },
+      ...(isPaidOnCreate
+        ? {
+            payments: {
+              create: {
+                amount: total,
+                method: data.paymentMethod as any,
+                reference: data.transactionRef || undefined,
+                transactionRef: data.transactionRef || undefined,
+                proofImageUrl: data.proofImageUrl || undefined,
+                status: 'completed',
+                notes: immediatePaymentNotes,
               },
             },
-          },
-          branch: {
+          }
+        : {}),
+    };
+
+    const orderInclude = {
+      items: {
+        include: {
+          menuItem: {
             select: {
               id: true,
               name: true,
+              image: true,
             },
           },
-          table: {
-            select: {
-              id: true,
-              number: true,
-              assignedWaiter: {
-                select: {
-                  id: true,
-                  firstName: true,
-                  lastName: true,
-                },
-              },
-            },
-          },
-          createdBy: {
+        },
+      },
+      branch: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+      table: {
+        select: {
+          id: true,
+          number: true,
+          assignedWaiter: {
             select: {
               id: true,
               firstName: true,
               lastName: true,
             },
           },
-          payments: true,
         },
-      });
+      },
+      createdBy: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+        },
+      },
+      payments: true,
+    };
 
+    let order: any;
+    if (!eligibleDeposit) {
+      // Fast path (99% of orders): single batch transaction (no BEGIN/COMMIT interactive round-trips)
+      const batchOps: any[] = [
+        prisma.order.create({
+          data: orderCreateData,
+          include: orderInclude,
+        }),
+      ];
       if (data.tableId) {
-        await tx.table.update({
-          where: { id: data.tableId },
-          data: { status: 'OCCUPIED' },
-        });
+        batchOps.push(
+          prisma.table.update({
+            where: { id: data.tableId },
+            data: { status: 'OCCUPIED' },
+          })
+        );
       }
-
       if (data.callId) {
-        await tx.waiterCall.updateMany({
-          where: { id: data.callId },
-          data: {
-            status: 'COMPLETED',
-            completedAt: new Date(),
-            notes: 'Order confirmed and sent to kitchen',
-          },
-        });
+        batchOps.push(
+          prisma.waiterCall.updateMany({
+            where: { id: data.callId },
+            data: {
+              status: 'COMPLETED',
+              completedAt: new Date(),
+              notes: 'Order confirmed and sent to kitchen',
+            },
+          })
+        );
       }
+      const [created] = await prisma.$transaction(batchOps);
+      order = created;
+    } else {
+      // Interactive transaction only when an eligible reservation deposit must be credited atomically
+      order = await prisma.$transaction(async (tx) => {
+        const created = await tx.order.create({
+          data: orderCreateData,
+          include: orderInclude,
+        });
 
-      if (data.type === 'DINE_IN' && !isPaidOnCreate && (data.reservationId || data.tableId)) {
+        if (data.tableId) {
+          await tx.table.update({
+            where: { id: data.tableId },
+            data: { status: 'OCCUPIED' },
+          });
+        }
+
+        if (data.callId) {
+          await tx.waiterCall.updateMany({
+            where: { id: data.callId },
+            data: {
+              status: 'COMPLETED',
+              completedAt: new Date(),
+              notes: 'Order confirmed and sent to kitchen',
+            },
+          });
+        }
+
         const applied = await reservationService.findAndApplyEligibleDepositInTx(tx, {
-          reservationId: data.reservationId,
+          reservationId: eligibleDeposit.id,
           tableId: data.tableId,
           branchId: data.branchId,
           orderId: created.id,
@@ -515,42 +605,14 @@ export class OrderService {
         if (applied) {
           const refreshed = await tx.order.findUnique({
             where: { id: created.id },
-            include: {
-              items: {
-                include: {
-                  menuItem: {
-                    select: {
-                      id: true,
-                      name: true,
-                      image: true,
-                    },
-                  },
-                },
-              },
-              branch: {
-                select: {
-                  id: true,
-                  name: true,
-                },
-              },
-              table: {
-                select: {
-                  id: true,
-                  number: true,
-                },
-              },
-              payments: true,
-            },
+            include: orderInclude,
           });
-
-          if (refreshed) {
-            return refreshed;
-          }
+          if (refreshed) return refreshed;
         }
-      }
 
-      return created;
-    });
+        return created;
+      });
+    }
 
     const restaurantId = branch?.restaurantId || '';
     websocketService.emitOrderCreated(order, data.branchId, restaurantId);

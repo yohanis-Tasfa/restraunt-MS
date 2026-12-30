@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { History, Printer, RotateCcw } from 'lucide-react';
 import { OrderStatus, type Order } from '../../api/orders';
 import KitchenTicketSlip from './KitchenTicketSlip';
+import { printThermalSlip } from '../../utils/printSlip';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import {
@@ -216,6 +218,8 @@ interface KitchenPrintModalProps {
 }
 
 export function KitchenPrintModal({ order, branchName, onClose }: KitchenPrintModalProps) {
+  const slipContainerRef = useRef<HTMLDivElement>(null);
+
   return (
     <Dialog open={!!order} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
@@ -229,7 +233,7 @@ export function KitchenPrintModal({ order, branchName, onClose }: KitchenPrintMo
         </DialogHeader>
 
         {order && (
-          <div className="max-h-[62vh] overflow-y-auto">
+          <div ref={slipContainerRef} className="max-h-[62vh] overflow-y-auto">
             <KitchenTicketSlip order={order} branchName={branchName} />
           </div>
         )}
@@ -246,7 +250,10 @@ export function KitchenPrintModal({ order, branchName, onClose }: KitchenPrintMo
           <Button
             type="button"
             className="flex-1 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold cursor-pointer"
-            onClick={() => window.print()}
+            onClick={() => {
+              const slipEl = slipContainerRef.current?.querySelector('.print-slip') as HTMLElement | null;
+              printThermalSlip(slipEl, `KOT #${order?.orderNumber || ''}`);
+            }}
           >
             <Printer className="w-4 h-4 mr-1.5" />
             Print Physical Chit

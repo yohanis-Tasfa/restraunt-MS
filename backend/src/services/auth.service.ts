@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import emailService from './email.service';
+import { invalidateAuthUserCache, setAuthUserCache } from '../middleware/auth';
 
 interface RegisterData {
   email: string;
@@ -131,20 +132,24 @@ export class AuthService {
       throw new ApiError(401, 'Invalid credentials');
     }
 
-    // Update last login
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { lastLogin: new Date() },
-    });
-
     // Remove password from response
     const { password, ...userWithoutPassword } = user;
+
+    // Warm auth cache so the dashboard requests right after login skip a DB lookup
+    setAuthUserCache(userWithoutPassword);
 
     // Generate tokens
     const accessToken = this.generateAccessToken(user.id, user.email, user.roleId);
     const refreshToken = this.generateRefreshToken(user.id);
 
-    // Save refresh token
+    // Update lastLogin in the background (non-blocking) while saving the refresh token
+    prisma.user
+      .update({
+        where: { id: user.id },
+        data: { lastLogin: new Date() },
+      })
+      .catch((err) => console.warn('[AuthService] Failed to update lastLogin:', err?.message || err));
+
     await prisma.refreshToken.create({
       data: {
         token: refreshToken,
@@ -288,7 +293,8 @@ export class AuthService {
       data: { password: hashedPassword },
     });
 
-    // Invalidate any active refresh tokens to enforce re-login
+    // Invalidate any active refresh tokens and cached auth user to enforce re-login
+    invalidateAuthUserCache(user.id);
     await prisma.refreshToken.deleteMany({
       where: { userId: user.id },
     });

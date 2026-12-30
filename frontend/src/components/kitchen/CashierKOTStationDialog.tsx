@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Printer, ChefHat, CheckCircle2, Smartphone, Monitor, Trash2 } from 'lucide-react';
 import KitchenTicketSlip from './KitchenTicketSlip';
+import { printThermalSlip } from '../../utils/printSlip';
 import { useWebSocket } from '../../contexts/WebSocketContext';
 import { useAuthStore } from '../../store/authStore';
 import {
@@ -70,6 +71,7 @@ export default function CashierKOTStationDialog({
   const [open, setOpen] = useState(false);
   const [printedIds, setPrintedIds] = useState<Record<string, boolean>>({});
   const seenJobIdsRef = useRef<Set<string>>(new Set());
+  const slipContainerRef = useRef<HTMLDivElement>(null);
 
   const isDesktopStation =
     typeof window !== 'undefined' &&
@@ -143,7 +145,8 @@ export default function CashierKOTStationDialog({
   const handlePrintAndNext = () => {
     if (!currentJob) return;
     setPrintedIds((prev) => ({ ...prev, [currentJob.id]: true }));
-    window.print();
+    const slipEl = slipContainerRef.current?.querySelector('.print-slip') as HTMLElement | null;
+    printThermalSlip(slipEl, `KOT #${currentJob.order?.orderNumber || ''}`);
     setQueue((prev) => {
       const remaining = prev.slice(1);
       if (remaining.length === 0) {
@@ -230,7 +233,7 @@ export default function CashierKOTStationDialog({
                 )}
               </div>
 
-              <div className="max-h-[55vh] overflow-y-auto">
+              <div ref={slipContainerRef} className="max-h-[55vh] overflow-y-auto">
                 <KitchenTicketSlip
                   order={currentJob.order}
                   items={currentJob.items}
