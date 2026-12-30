@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   customerSessionApi,
   waiterCallApi,
@@ -11,7 +11,6 @@ import { menuApi, type MenuItem, type MenuCategory } from "../api/menu";
 import { useCustomerCartStore } from "../store/customerCartStore";
 import {
   ShoppingCart,
-  Users,
   Loader2,
   AlertCircle,
   Plus,
@@ -20,7 +19,6 @@ import {
   Bell,
   X,
   Search,
-  Sparkles,
   ArrowRight,
   Home,
   Utensils,
@@ -60,10 +58,10 @@ export default function CustomerMenuPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCallWaiterOpen, setIsCallWaiterOpen] = useState(false);
+  const [isCallingOrder, setIsCallingOrder] = useState(false);
+  const [isCallingAssistance, setIsCallingAssistance] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [guestCount, setGuestCount] = useState(1);
-  const [showGuestModal, setShowGuestModal] = useState(false);
 
   // Modal customization state
   const [selectedItemForModal, setSelectedItemForModal] =
@@ -83,29 +81,30 @@ export default function CustomerMenuPage() {
   const orderReadyCooldown = getRemainingSeconds("ORDER_READY");
   const assistanceCooldown = getRemainingSeconds("ASSISTANCE");
 
-  // Validate QR code and create/get session
+  // Validate QR code and immediately get or auto-create an active table session
   const {
     isLoading: isLoadingSession,
     error: sessionError,
     data: sessionData,
     refetch: refetchSession,
-  } = useQuery<CustomerSession | { noSession: boolean }>({
+  } = useQuery<CustomerSession>({
     queryKey: ["customer-session", qrCode],
-    queryFn: async (): Promise<CustomerSession | { noSession: boolean }> => {
+    queryFn: async (): Promise<CustomerSession> => {
       if (!qrCode) {
         throw new Error("Invalid QR code");
       }
 
       try {
-        const existingSession =
-          await customerSessionApi.getSessionByQRCode(qrCode);
-        return existingSession;
+        return await customerSessionApi.getSessionByQRCode(qrCode);
       } catch (error: any) {
         if (
           error.response?.status === 404 ||
           error.message?.includes("not found")
         ) {
-          return { noSession: true };
+          return await customerSessionApi.createSession({
+            qrCodeData: qrCode,
+            guestCount: 1,
+          });
         }
         throw error;
       }
@@ -115,26 +114,20 @@ export default function CustomerMenuPage() {
     refetchOnMount: true,
   });
 
-  // Update session state when data changes
+  // Sync resolved session into state and local storage
   useEffect(() => {
-    if (sessionData && !("noSession" in sessionData)) {
-      const cs = sessionData as CustomerSession;
-      setSession(cs);
-      setShowGuestModal(false);
+    if (sessionData) {
+      setSession(sessionData);
       if (qrCode) {
         localStorage.setItem(
           ACTIVE_TABLE_STORAGE_KEY,
           JSON.stringify({
             qrCode,
-            tableNumber: cs.table.number,
-            sessionId: cs.id,
+            tableNumber: sessionData.table.number,
+            sessionId: sessionData.id,
           }),
         );
       }
-    } else if (sessionData && "noSession" in sessionData) {
-      setSession(null);
-      setShowGuestModal(true);
-      localStorage.removeItem(ACTIVE_TABLE_STORAGE_KEY);
     }
   }, [sessionData, qrCode]);
 
@@ -144,45 +137,17 @@ export default function CustomerMenuPage() {
     }
   }, [sessionError]);
 
-  // Create session mutation
-  const createSessionMutation = useMutation({
-    mutationFn: (count: number) =>
-      customerSessionApi.createSession({
-        qrCodeData: qrCode!,
-        guestCount: count,
-      }),
-    onSuccess: (data) => {
-      setSession(data);
-      setShowGuestModal(false);
-      if (qrCode) {
-        localStorage.setItem(
-          ACTIVE_TABLE_STORAGE_KEY,
-          JSON.stringify({
-            qrCode,
-            tableNumber: data.table.number,
-            sessionId: data.id,
-          }),
-        );
-      }
-      toast.success(`Welcome to Table ${data.table.number}!`);
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Failed to start session");
-    },
-  });
-
-  // Fetch menu categories
+  // Fetch menu categories & items in parallel with session lookup for instant load
   const { data: categoriesData } = useQuery({
     queryKey: ["menu-categories"],
     queryFn: () => menuApi.getCategories(),
-    enabled: !!session,
+    enabled: !!qrCode,
   });
 
-  // Fetch menu items
   const { data: menuItemsData, isLoading: isLoadingMenu } = useQuery({
     queryKey: ["menu-items"],
     queryFn: () => menuApi.getMenuItems({ isAvailable: true }),
-    enabled: !!session,
+    enabled: !!qrCode,
   });
 
   const categories = Array.isArray(categoriesData) ? categoriesData : [];
@@ -297,22 +262,15 @@ export default function CustomerMenuPage() {
   const cartTotal = cart.reduce((sum, item) => sum + item.subtotal, 0);
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  const handleStartSession = () => {
-    if (guestCount < 1) {
-      toast.error("Please enter number of guests");
-      return;
-    }
-    createSessionMutation.mutate(guestCount);
-  };
-
   // Submit cart order to waiter
   const handleCallWaiterWithCart = async () => {
-    if (!session) return;
+    if (!session || isCallingOrder || orderReadyCooldown > 0) return;
     if (cart.length === 0) {
       toast.error("Your cart is empty");
       return;
     }
 
+    setIsCallingOrder(true);
     try {
       const itemsPayload = cart.map((ci) => ({
         menuItemId: ci.menuItem.id,
@@ -374,6 +332,8 @@ export default function CustomerMenuPage() {
         "ORDER_READY",
         "Failed to notify waiter. Please try again.",
       );
+    } finally {
+      setIsCallingOrder(false);
     }
   };
 
@@ -392,7 +352,7 @@ export default function CustomerMenuPage() {
   }
 
   // Error state
-  if (sessionError && !showGuestModal && !session) {
+  if (sessionError && !session) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-base-100 text-base-content dark:bg-[#0d111a] dark:text-white p-4">
         <div className="p-8 max-w-md w-full text-center bg-white dark:bg-[#0d111a] border border-red-200 dark:border-red-500/40 rounded-3xl shadow-2xl space-y-4">
@@ -417,64 +377,6 @@ export default function CustomerMenuPage() {
             >
               Browse Public Menu Instead
             </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Guest count modal
-  if (showGuestModal && !session && !isLoadingSession) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-base-100 text-base-content dark:bg-[#0d111a] dark:text-white p-4">
-        <div className="p-8 max-w-md w-full text-center bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-3xl shadow-2xl space-y-6">
-          <div className="w-16 h-16 bg-amber-50 dark:bg-[#eab308]/15 border border-amber-200 dark:border-[#eab308]/40 rounded-2xl flex items-center justify-center mx-auto text-amber-700 dark:text-[#eab308] dark:shadow-[0_0_20px_rgba(234,179,8,0.3)]">
-            <Users className="w-8 h-8" />
-          </div>
-          <div>
-            <h2 className="text-3xl font-serif italic font-bold text-gray-900 dark:text-white">
-              Welcome!
-            </h2>
-            <p className="text-sm text-gray-600 dark:text-white/70 mt-1">
-              How many guests are dining at this table?
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center justify-center gap-4 py-2">
-              <button
-                type="button"
-                onClick={() => setGuestCount(Math.max(1, guestCount - 1))}
-                className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] hover:border-amber-500 dark:hover:border-[#eab308] text-gray-900 dark:text-white flex items-center justify-center text-xl font-bold cursor-pointer transition-colors"
-              >
-                <Minus className="w-5 h-5" />
-              </button>
-              <span className="text-4xl font-extrabold text-amber-700 dark:text-[#eab308] w-16 text-center font-mono">
-                {guestCount}
-              </span>
-              <button
-                type="button"
-                onClick={() => setGuestCount(guestCount + 1)}
-                className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] hover:border-amber-500 dark:hover:border-[#eab308] text-gray-900 dark:text-white flex items-center justify-center text-xl font-bold cursor-pointer transition-colors"
-              >
-                <Plus className="w-5 h-5" />
-              </button>
-            </div>
-
-            <Button
-              onClick={handleStartSession}
-              disabled={createSessionMutation.isPending}
-              className="w-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold py-3.5 rounded-xl shadow-[0_0_20px_rgba(234,179,8,0.3)] text-base cursor-pointer"
-            >
-              {createSessionMutation.isPending ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Starting Session...
-                </>
-              ) : (
-                "Start Browsing Menu"
-              )}
-            </Button>
           </div>
         </div>
       </div>
@@ -507,11 +409,9 @@ export default function CustomerMenuPage() {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <span className="text-xs sm:text-base font-extrabold text-amber-700 dark:text-[#eab308] truncate">
-                  Table {session.table.number}
-                </span>
-                <span className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-50 dark:bg-[#141b2b] border border-amber-200 dark:border-[#283044] text-amber-800 dark:text-white/80 font-semibold flex-shrink-0">
-                  {session.guestCount}{" "}
-                  {session.guestCount === 1 ? "Guest" : "Guests"}
+                  {/^t\d/i.test(session.table.number.trim())
+                    ? session.table.number.trim()
+                    : `Table ${session.table.number}`}
                 </span>
               </div>
               {session.table.assignedWaiter && (
@@ -855,13 +755,22 @@ export default function CustomerMenuPage() {
 
               <Button
                 onClick={handleCallWaiterWithCart}
-                disabled={orderReadyCooldown > 0}
-                className="w-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold py-3.5 rounded-xl shadow-[0_0_20px_rgba(234,179,8,0.4)] text-sm cursor-pointer disabled:opacity-60"
+                disabled={isCallingOrder || orderReadyCooldown > 0}
+                className="w-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold py-3.5 rounded-xl shadow-[0_0_20px_rgba(234,179,8,0.4)] text-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <Bell className="w-4 h-4 mr-2" />
-                {orderReadyCooldown > 0
-                  ? `Waiter Notified • Call again in ${orderReadyCooldown}s`
-                  : "Call Waiter to Place Order"}
+                {isCallingOrder ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Calling Waiter...
+                  </>
+                ) : (
+                  <>
+                    <Bell className="w-4 h-4 mr-2" />
+                    {orderReadyCooldown > 0
+                      ? `Waiter Notified • Call again in ${orderReadyCooldown}s`
+                      : "Call Waiter to Place Order"}
+                  </>
+                )}
               </Button>
             </div>
           )}
@@ -883,9 +792,10 @@ export default function CustomerMenuPage() {
 
           <div className="space-y-2.5 py-3">
             <button
-              disabled={assistanceCooldown > 0}
+              disabled={isCallingAssistance || assistanceCooldown > 0}
               onClick={async () => {
-                if (assistanceCooldown > 0) return;
+                if (isCallingAssistance || assistanceCooldown > 0) return;
+                setIsCallingAssistance(true);
                 try {
                   await waiterCallApi.createCall({
                     sessionId: session.id,
@@ -901,13 +811,17 @@ export default function CustomerMenuPage() {
                   );
                 } catch (err: any) {
                   handleCallError(err, "ASSISTANCE");
+                } finally {
+                  setIsCallingAssistance(false);
                 }
               }}
-              className="w-full p-3.5 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] hover:border-amber-500 dark:hover:border-[#eab308] text-left transition-all cursor-pointer flex items-center justify-between disabled:opacity-60"
+              className="w-full p-3.5 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] hover:border-amber-500 dark:hover:border-[#eab308] text-left transition-all cursor-pointer flex items-center justify-between disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <div>
                 <p className="text-sm font-bold text-gray-900 dark:text-white">
-                  {assistanceCooldown > 0
+                  {isCallingAssistance
+                    ? "Calling Waiter..."
+                    : assistanceCooldown > 0
                     ? `Waiter Notified (${assistanceCooldown}s)`
                     : "Call Waiter"}
                 </p>
@@ -915,7 +829,11 @@ export default function CustomerMenuPage() {
                   Water, napkins, questions, or help
                 </p>
               </div>
-              <ArrowRight className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
+              {isCallingAssistance ? (
+                <Loader2 className="w-4 h-4 text-amber-700 dark:text-[#eab308] animate-spin" />
+              ) : (
+                <ArrowRight className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
+              )}
             </button>
 
             <button

@@ -25,6 +25,30 @@ const lastNotifiedAtByCallId = new Map<string, number>();
 const callCallerMap = new Map<string, CallerInfo>();
 // In-memory blocked device/client timestamps (hydrated lazily from SettingKeys.WAITER_CALL_BLOCKED_CALLERS)
 let blockedCallersCache: Map<string, number> | null = null;
+// Serializes concurrent createCall requests per (tableId, requestType) so rapid taps never insert duplicate PENDING rows
+const activeCallLocks = new Map<string, Promise<void>>();
+
+async function withCallLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const prev = activeCallLocks.get(key) ?? Promise.resolve();
+  let release!: () => void;
+  const next = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const chain = prev.then(
+    () => next,
+    () => next
+  );
+  activeCallLocks.set(key, chain);
+  await prev.catch(() => {});
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (activeCallLocks.get(key) === chain) {
+      activeCallLocks.delete(key);
+    }
+  }
+}
 
 function getCallerBlockKey(info?: CallerInfo): string | null {
   if (!info) return null;
@@ -168,7 +192,9 @@ export const waiterCallService = {
       );
     }
 
-    // 3. Enforce single active PENDING call per (tableId, requestType) & 60s customer cooldown
+    // 3. Serialize per (tableId, requestType) to eliminate race-condition duplicate calls on rapid taps
+    return withCallLock(`${session.tableId}:${requestType}`, async () => {
+    // Enforce single active PENDING call per (tableId, requestType) & 60s customer cooldown
     const existingPending = await prisma.waiterCall.findFirst({
       where: {
         tableId: session.tableId,
@@ -433,6 +459,7 @@ export const waiterCallService = {
     }
 
     return enrichedCall;
+    });
   },
 
   // Get call by ID
