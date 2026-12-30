@@ -46,18 +46,39 @@ export const generateTableQRCode = async (
         light: '#FFFFFF',
       },
     });
-    
-    // Upload QR code to Cloudinary
-    const uploadResult = await cloudinary.uploader.upload(qrCodeDataUrl, {
-      folder: 'qr-codes',
-      public_id: `table_${tableNumber}_${branchId}_${Date.now()}`,
-      resource_type: 'image',
-      overwrite: false,
-    });
-    
+
+    // Try uploading to Cloudinary with a short timeout; fall back to local API image route if unreachable
+    let qrCodeUrl = `/api/tables/qr-image/${encodeURIComponent(qrCodeData)}`;
+    if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
+      let timer: NodeJS.Timeout | undefined;
+      try {
+        const uploadResult = await Promise.race([
+          cloudinary.uploader.upload(qrCodeDataUrl, {
+            folder: 'qr-codes',
+            public_id: `table_${tableNumber}_${branchId}_${Date.now()}`,
+            resource_type: 'image',
+            overwrite: false,
+          }),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error('Cloudinary upload timed out')), 5000);
+          }),
+        ]);
+        if (uploadResult?.secure_url) {
+          qrCodeUrl = uploadResult.secure_url;
+        }
+      } catch (uploadError: any) {
+        console.warn(
+          '[QR] Cloudinary upload unavailable, using local QR image endpoint:',
+          uploadError?.message || uploadError
+        );
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
     return {
       qrCodeData,
-      qrCodeUrl: uploadResult.secure_url,
+      qrCodeUrl,
       menuUrl,
     };
   } catch (error) {

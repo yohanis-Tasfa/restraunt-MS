@@ -361,7 +361,8 @@ export default function CustomerMenuPage() {
             Unable to Load Table
           </h2>
           <p className="text-sm text-gray-600 dark:text-white/70">
-            {sessionError.message ||
+            {(sessionError as any)?.response?.data?.message ||
+              sessionError.message ||
               "Please make sure you have scanned a valid table QR code."}
           </p>
           <div className="pt-2 flex flex-col gap-2">

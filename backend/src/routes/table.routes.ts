@@ -4,7 +4,10 @@ import { authenticate, authorize, requireRole } from '../middleware/auth';
 
 const router = Router();
 
-// All routes require authentication
+// Public QR code image endpoint (offline-safe fallback when Cloudinary is unavailable)
+router.get('/qr-image/:qrCodeData', tableController.getQRCodeImage);
+
+// All remaining routes require authentication
 router.use(authenticate);
 
 // Get all tables (any authenticated user)

@@ -145,7 +145,7 @@ export const customerSessionService = {
     // Extract table ID from QR code
     const tableId = extractTableIdFromQRCode(qrCodeData);
     if (!tableId) {
-      throw new Error('Invalid QR code');
+      throw new ApiError(400, 'Invalid QR code. Please scan a valid table QR code.');
     }
 
     // Verify table exists by ID, QR code data, or table number
@@ -171,7 +171,10 @@ export const customerSessionService = {
     });
 
     if (!table) {
-      throw new Error('Table not found');
+      throw new ApiError(
+        404,
+        'Table not found for this QR code. It may be from a previous database or regenerated — please generate a fresh QR code in Tables.'
+      );
     }
 
     // Check if there's already an active session for this table

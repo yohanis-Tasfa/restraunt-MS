@@ -4,6 +4,7 @@ import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
 import { getParam } from '../utils/request';
+import { generateQRCodeBuffer } from '../utils/qrcode';
 
 const tableService = new TableService();
 
@@ -173,6 +174,23 @@ export const regenerateQRCode = asyncHandler(async (req: Request, res: Response)
   res.status(200).json(
     new ApiResponse(200, result, 'QR code regenerated successfully')
   );
+});
+
+export const getQRCodeImage = asyncHandler(async (req: Request, res: Response) => {
+  const qrCodeData = getParam(req, 'qrCodeData');
+
+  if (!qrCodeData || !/^table_[a-zA-Z0-9_-]{1,120}$/.test(qrCodeData)) {
+    throw new ApiError(400, 'Invalid QR code identifier');
+  }
+
+  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+  const menuUrl = `${frontendUrl}/menu/table/${qrCodeData}`;
+  const buffer = await generateQRCodeBuffer(menuUrl);
+
+  res.setHeader('Content-Type', 'image/png');
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
+  res.send(buffer);
 });
 
 export const downloadQRCode = asyncHandler(async (req: Request, res: Response) => {
