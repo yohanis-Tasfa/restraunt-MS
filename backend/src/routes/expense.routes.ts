@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { expenseController } from '../controllers/expense.controller';
-import { authenticate } from '../middleware/auth';
+import { authenticate, authorize } from '../middleware/auth';
 
 const router = Router();
 
@@ -8,24 +8,24 @@ const router = Router();
 router.use(authenticate);
 
 // Get stats
-router.get('/stats', expenseController.getStats);
+router.get('/stats', authorize('expenses.read', 'Manager', 'Owner', 'Admin', 'Super Admin'), expenseController.getStats);
 
 // Get categories
-router.get('/categories', expenseController.getCategories);
+router.get('/categories', authorize('expenses.read', 'Manager', 'Owner', 'Admin', 'Super Admin'), expenseController.getCategories);
 
 // Get all expenses
-router.get('/', expenseController.getAll);
+router.get('/', authorize('expenses.read', 'Manager', 'Owner', 'Admin', 'Super Admin'), expenseController.getAll);
 
 // Get expense by ID
-router.get('/:id', expenseController.getById);
+router.get('/:id', authorize('expenses.read', 'Manager', 'Owner', 'Admin', 'Super Admin'), expenseController.getById);
 
 // Create expense
-router.post('/', expenseController.create);
+router.post('/', authorize('expenses.create', 'Manager', 'Owner', 'Admin', 'Super Admin'), expenseController.create);
 
 // Update expense
-router.put('/:id', expenseController.update);
+router.put('/:id', authorize('expenses.update', 'Manager', 'Owner', 'Admin', 'Super Admin'), expenseController.update);
 
-// Delete expense
-router.delete('/:id', expenseController.delete);
+// Delete expense (Owner / Super Admin only to preserve financial audit trail)
+router.delete('/:id', authorize('expenses.delete', 'Owner', 'Super Admin'), expenseController.delete);
 
 export default router;

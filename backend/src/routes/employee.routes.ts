@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { employeeController } from '../controllers/employee.controller';
-import { authenticate } from '../middleware/auth';
+import { authenticate, authorize } from '../middleware/auth';
 
 const router = Router();
 
@@ -8,20 +8,20 @@ const router = Router();
 router.use(authenticate);
 
 // Employee routes
-router.post('/', employeeController.createEmployee);
-router.get('/', employeeController.getAllEmployees);
-router.get('/stats', employeeController.getEmployeeStats);
-router.get('/:id', employeeController.getEmployeeById);
-router.put('/:id', employeeController.updateEmployee);
-router.delete('/:id', employeeController.deleteEmployee);
+router.post('/', authorize('employees.update', 'Manager', 'Owner', 'Admin', 'Super Admin'), employeeController.createEmployee);
+router.get('/', authorize('employees.read', 'Manager', 'Owner', 'Admin', 'Super Admin'), employeeController.getAllEmployees);
+router.get('/stats', authorize('employees.read', 'Manager', 'Owner', 'Admin', 'Super Admin'), employeeController.getEmployeeStats);
+router.get('/:id', authorize('employees.read', 'Manager', 'Owner', 'Admin', 'Super Admin'), employeeController.getEmployeeById);
+router.put('/:id', authorize('employees.update', 'Manager', 'Owner', 'Admin', 'Super Admin'), employeeController.updateEmployee);
+router.delete('/:id', authorize('employees.delete', 'Owner', 'Super Admin'), employeeController.deleteEmployee);
 
 // Payroll routes
-router.post('/payroll', employeeController.createPayroll);
-router.get('/payroll/list', employeeController.getPayrolls);
-router.put('/payroll/:id/status', employeeController.updatePayrollStatus);
+router.post('/payroll', authorize('employees.update', 'Manager', 'Owner', 'Admin', 'Super Admin'), employeeController.createPayroll);
+router.get('/payroll/list', authorize('employees.read', 'Manager', 'Owner', 'Admin', 'Super Admin'), employeeController.getPayrolls);
+router.put('/payroll/:id/status', authorize('Owner', 'Admin', 'Super Admin'), employeeController.updatePayrollStatus);
 
 // Attendance routes
-router.get('/attendance/list', employeeController.getAttendance);
-router.post('/attendance', employeeController.markAttendance);
+router.get('/attendance/list', authorize('attendance.read', 'Manager', 'Owner', 'Admin', 'Super Admin'), employeeController.getAttendance);
+router.post('/attendance', authorize('attendance.create', 'Manager', 'Owner', 'Admin', 'Super Admin'), employeeController.markAttendance);
 
 export default router;

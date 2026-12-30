@@ -11,6 +11,12 @@ async function main() {
 
   const roles = [
     {
+      name: 'Super Admin',
+      description: 'System administrator with unrestricted full access across all restaurants, branches, roles, and settings',
+      isSystem: true,
+      permissions: ['*'],
+    },
+    {
       name: 'Owner',
       description: 'Restaurant owner with full system access and business oversight',
       isSystem: true,
@@ -18,7 +24,7 @@ async function main() {
     },
     {
       name: 'Manager',
-      description: 'Branch manager with daily operations, inventory, and staff coordination',
+      description: 'Branch manager with daily operations, billing, inventory, and staff coordination',
       isSystem: true,
       permissions: [
         // Menu Management
@@ -31,9 +37,18 @@ async function main() {
         'orders.create',
         'orders.update',
         'orders.cancel',
-        // Table & Reservation Management
+        // Payment & Billing Management
+        'payments.read',
+        'payments.create',
+        'bill-requests.read',
+        'bill-requests.create',
+        'bill-requests.process',
+        'bill-requests.complete',
+        // Table, Waiter Call & Reservation Management
         'tables.read',
         'tables.update',
+        'waiter-calls.read',
+        'waiter-calls.update',
         'reservations.read',
         'reservations.create',
         'reservations.update',

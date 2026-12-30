@@ -49,17 +49,9 @@ export class TableService {
     }
 
     // Role-based visibility for Waiters:
-    // Display unassigned tables to all, but tables assigned to a waiter are only displayed to that waiter
+    // Waiters only see tables explicitly assigned to them
     if (user?.role?.name === 'Waiter' && user?.id) {
-      where.AND = [
-        ...(where.AND || []),
-        {
-          OR: [
-            { assignedWaiterId: null },
-            { assignedWaiterId: user.id },
-          ],
-        },
-      ];
+      where.assignedWaiterId = user.id;
     }
 
     const [total, tables] = await Promise.all([
@@ -217,17 +209,9 @@ export class TableService {
     const where: any = { branchId };
 
     // Role-based visibility for Waiters:
-    // Display unassigned tables to all, but tables assigned to a waiter are only displayed to that waiter
+    // Waiters only see tables explicitly assigned to them
     if (user?.role?.name === 'Waiter' && user?.id) {
-      where.AND = [
-        ...(where.AND || []),
-        {
-          OR: [
-            { assignedWaiterId: null },
-            { assignedWaiterId: user.id },
-          ],
-        },
-      ];
+      where.assignedWaiterId = user.id;
     }
 
     const tables = await prisma.table.findMany({

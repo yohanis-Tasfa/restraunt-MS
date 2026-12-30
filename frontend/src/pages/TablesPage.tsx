@@ -102,15 +102,10 @@ export default function TablesPage() {
 
   // Table accessibility:
   // - Managers / Admins see ALL tables
-  // - Waiters see ONLY:
-  //   1) Their own assigned tables (table.assignedWaiterId === user.id)
-  //   2) Unassigned tables (open to all waiters)
-  //   * Tables assigned to other waiters are NOT displayed.
+  // - Waiters see ONLY their own assigned tables (table.assignedWaiterId === user.id)
   const accessibleTables = useMemo(() => {
     if (!isWaiter) return tables;
-    return tables.filter(
-      (table: Table) => !table.assignedWaiterId || table.assignedWaiterId === user?.id
-    );
+    return tables.filter((table: Table) => table.assignedWaiterId === user?.id);
   }, [tables, isWaiter, user?.id]);
 
   // Fetch waiters (employees with waiter role) - only managers have access to manage employees
@@ -623,10 +618,10 @@ export default function TablesPage() {
         {isWaiter && (
           <button
             onClick={() => setActiveFilter('my')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer hidden ${
               activeFilter === 'my'
                 ? 'bg-blue-600 text-white'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
+                : 'text-gray-600 dark:text-gray-400'
             }`}
           >
             My Tables <span className="opacity-70 ml-0.5">{stats.myTables}</span>
@@ -655,16 +650,18 @@ export default function TablesPage() {
           Occupied <span className="opacity-70 ml-0.5">{stats.occupied}</span>
         </button>
 
-        <button
-          onClick={() => setActiveFilter('unassigned')}
-          className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-            activeFilter === 'unassigned'
-              ? 'bg-amber-600 dark:bg-[#eab308] text-white dark:text-[#1a1203]'
-              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
-          }`}
-        >
-          Unassigned <span className="opacity-70 ml-0.5">{stats.unassigned}</span>
-        </button>
+        {!isWaiter && (
+          <button
+            onClick={() => setActiveFilter('unassigned')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+              activeFilter === 'unassigned'
+                ? 'bg-amber-600 dark:bg-[#eab308] text-white dark:text-[#1a1203]'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
+            }`}
+          >
+            Unassigned <span className="opacity-70 ml-0.5">{stats.unassigned}</span>
+          </button>
+        )}
       </div>
 
       {/* Tables Grid */}
@@ -675,7 +672,9 @@ export default function TablesPage() {
           </div>
           <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">No tables found</h3>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-            {activeFilter === 'my'
+            {isWaiter && accessibleTables.length === 0
+              ? 'No tables are assigned to you yet. Ask a manager to assign tables to you.'
+              : activeFilter === 'my'
               ? 'No tables are assigned to you yet.'
               : activeFilter === 'unassigned'
               ? 'All tables currently have an assigned waiter.'

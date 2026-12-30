@@ -112,9 +112,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
   // For waiters: show only unassigned tables and tables assigned to this waiter. Hide other waiters' tables.
   const visibleTables = useMemo(() => {
     if (!isWaiter) return tables;
-    return tables.filter(
-      (t: any) => !t.assignedWaiterId || t.assignedWaiterId === user?.id
-    );
+    return tables.filter((t: any) => t.assignedWaiterId === user?.id);
   }, [tables, isWaiter, user?.id]);
 
   // Auto-select table when tables are loaded and we have prefill data
