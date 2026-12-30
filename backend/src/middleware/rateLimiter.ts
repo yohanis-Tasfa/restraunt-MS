@@ -7,7 +7,11 @@ interface RateLimitStore {
   };
 }
 
-export const rateLimiter = (windowMs: number = 15 * 60 * 1000, defaultMax: number = 5000) => {
+export const rateLimiter = (
+  windowMs: number = 15 * 60 * 1000,
+  defaultMax: number = 5000,
+  useEnvOverride: boolean = false
+) => {
   // Each limiter instance maintains its own counter bucket so route-specific limits stay isolated
   const store: RateLimitStore = {};
 
@@ -30,7 +34,10 @@ export const rateLimiter = (windowMs: number = 15 * 60 * 1000, defaultMax: numbe
       return next();
     }
 
-    const envMax = process.env.RATE_LIMIT_MAX ? parseInt(process.env.RATE_LIMIT_MAX, 10) : defaultMax;
+    const envMax =
+      useEnvOverride && process.env.RATE_LIMIT_MAX
+        ? parseInt(process.env.RATE_LIMIT_MAX, 10)
+        : defaultMax;
     const max = isNaN(envMax) ? defaultMax : envMax;
 
     const key = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || 'unknown';

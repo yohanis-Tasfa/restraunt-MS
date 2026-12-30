@@ -22,17 +22,18 @@ const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',').map(o => o.trim())
   : ['http://localhost:5173', 'http://localhost:3000'];
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 app.use(cors({
   origin: (origin, callback) => {
     // Allow requests with no origin (like mobile apps, curl, server-to-server)
     if (!origin) return callback(null, true);
     if (
-      process.env.CORS_ORIGIN === '*' ||
+      (!isProduction && (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:'))) ||
       allowedOrigins.includes(origin) ||
       origin === 'https://restraunt-ms.vercel.app' ||
       (!process.env.CORS_ORIGIN && origin.endsWith('.vercel.app')) ||
-      origin.startsWith('http://localhost:') ||
-      origin.startsWith('http://127.0.0.1:')
+      (!isProduction && process.env.CORS_ORIGIN === '*')
     ) {
       return callback(null, true);
     }
@@ -41,8 +42,8 @@ app.use(cors({
   credentials: true,
 }));
 
-// Rate limiting (disabled in development, configurable via RATE_LIMIT_MAX in production)
-app.use(rateLimiter(15 * 60 * 1000, 5000));
+// Global rate limit (disabled in development, configurable via RATE_LIMIT_MAX in production)
+app.use(rateLimiter(15 * 60 * 1000, 5000, true));
 
 // Body parsing
 app.use(express.json({ limit: '10mb' }));

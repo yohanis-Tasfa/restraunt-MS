@@ -111,8 +111,8 @@ export class AuthService {
       isPasswordValid = await bcrypt.compare(rawPassword, user.password);
     }
 
-    // Convenient development support for standard demo passwords
-    if (!isPasswordValid) {
+    // Development-only convenience fallback for standard seeded demo passwords
+    if (!isPasswordValid && process.env.NODE_ENV === 'development') {
       const devPasswords = [
         'manager123', 'admin123', 'owner123', 'cashier123', 'waiter123', 'kitchen123',
         'manager', 'admin', 'owner', 'cashier', 'waiter', 'kitchen', '123456', 'Password123!'
@@ -245,7 +245,7 @@ export class AuthService {
 
     return {
       success: true,
-      message: `Password reset instructions have been dispatched to ${user.email}.`,
+      message: 'If an account matches that email or username, password reset instructions have been sent.',
     };
   }
 

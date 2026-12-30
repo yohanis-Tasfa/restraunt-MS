@@ -1,8 +1,12 @@
 import 'dotenv/config';
+import { validateEnv } from './config/env';
 import app from './app';
 import prisma from './config/database';
 import { createServer } from 'http';
 import { websocketService } from './services/websocket.service';
+
+// Fail fast if critical environment variables are missing
+validateEnv();
 
 // Server configuration
 const PORT = process.env.PORT || 3000;

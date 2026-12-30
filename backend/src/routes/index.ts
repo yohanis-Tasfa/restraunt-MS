@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import prisma from '../config/database';
 import authRoutes from './auth.routes';
 import restaurantRoutes from './restaurant.routes';
 import branchRoutes from './branch.routes';
@@ -57,13 +58,34 @@ router.use('/tips', tipRoutes);
 router.use('/ingredient-requests', ingredientRequestRoutes);
 router.use('/contact', contactRoutes);
 
-// Health check
-router.get('/health', (_req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'Server is running',
-    timestamp: new Date().toISOString(),
-  });
+// Health check (verifies PostgreSQL connectivity with a 10s timeout for remote poolers)
+router.get('/health', async (_req, res) => {
+  const timestamp = new Date().toISOString();
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    await Promise.race([
+      prisma.$queryRaw`SELECT 1`,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Database health check timed out')), 10000);
+      }),
+    ]);
+    res.status(200).json({
+      success: true,
+      status: 'ok',
+      database: 'connected',
+      timestamp,
+    });
+  } catch {
+    res.status(503).json({
+      success: false,
+      status: 'degraded',
+      database: 'unreachable',
+      message: 'Database is temporarily unreachable',
+      timestamp,
+    });
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 });
 
 export default router;

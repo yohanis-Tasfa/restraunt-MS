@@ -12,6 +12,7 @@ router.post('/public/prepaid', publicOrderLimiter, orderController.createPublicP
 router.get('/public/track/:trackingCode', orderController.trackPublicOrder);
 router.post(
   '/public/track/:trackingCode/confirm-delivery',
+  publicOrderLimiter,
   orderController.confirmPublicDelivery
 );
 router.post(
