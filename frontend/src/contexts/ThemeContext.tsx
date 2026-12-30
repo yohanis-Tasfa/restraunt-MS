@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 
 export type Theme = 'light' | 'dark';
 export type ThemeMode = 'light' | 'dark' | 'system';
@@ -65,12 +65,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   });
 
   const [resolvedTheme, setResolvedTheme] = useState<Theme>(() => resolveTheme(themeMode));
+  const isFirstMountRef = useRef(true);
 
-  // Sync resolved theme whenever mode changes or OS preference updates
+  // Sync resolved theme whenever mode changes; skip forced transition reflow on initial mount
   useEffect(() => {
     const next = resolveTheme(themeMode);
     setResolvedTheme(next);
-    applyThemeToDocument(next, true);
+    applyThemeToDocument(next, !isFirstMountRef.current);
+    isFirstMountRef.current = false;
     try {
       localStorage.setItem('theme', themeMode);
     } catch {
@@ -102,16 +104,19 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setThemeModeState(newMode);
   }, []);
 
+  const contextValue = useMemo(
+    () => ({
+      theme: resolvedTheme,
+      themeMode,
+      toggleTheme,
+      setTheme,
+      setThemeMode,
+    }),
+    [resolvedTheme, themeMode, toggleTheme, setTheme, setThemeMode]
+  );
+
   return (
-    <ThemeContext.Provider
-      value={{
-        theme: resolvedTheme,
-        themeMode,
-        toggleTheme,
-        setTheme,
-        setThemeMode,
-      }}
-    >
+    <ThemeContext.Provider value={contextValue}>
       {children}
     </ThemeContext.Provider>
   );

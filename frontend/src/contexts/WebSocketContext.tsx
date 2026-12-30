@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from '../store/authStore';
 import toast from 'react-hot-toast';
@@ -28,29 +28,25 @@ interface WebSocketProviderProps {
 export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
   const [socket, setSocket] = useState<Socket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
-  const { token, user } = useAuthStore();
+  const token = useAuthStore((s) => s.token);
+  const userId = useAuthStore((s) => s.user?.id);
+  const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
     // Only connect if user is authenticated
-    if (!token || !user) {
-      if (socket) {
-        console.log('Disconnecting WebSocket (no auth)');
-        socket.disconnect();
+    if (!token || !userId) {
+      if (socketRef.current) {
+        socketRef.current.disconnect();
+        socketRef.current = null;
         setSocket(null);
         setIsConnected(false);
       }
       return;
     }
 
-    console.log('Initializing WebSocket connection...');
-
-    // Socket.io connects to the root server, not /api path
     const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-    const wsUrl = apiUrl.replace('/api', ''); // Remove /api if present
-    
-    console.log('WebSocket connecting to:', wsUrl);
+    const wsUrl = apiUrl.replace('/api', '');
 
-    // Create socket connection
     const newSocket = io(wsUrl, {
       auth: {
         token,
@@ -61,25 +57,17 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
       reconnectionAttempts: 10,
     });
 
-    // Connection event handlers
     newSocket.on('connect', () => {
-      console.log('✅ WebSocket connected:', newSocket.id);
       setIsConnected(true);
-      toast.success('Real-time updates enabled', { duration: 2000 });
+      toast.success('Real-time updates enabled', { duration: 2000, id: 'ws-connected' });
     });
 
-    newSocket.on('disconnect', (reason) => {
-      console.log('❌ WebSocket disconnected:', reason);
+    newSocket.on('disconnect', () => {
       setIsConnected(false);
     });
 
-    newSocket.on('connect_error', (error) => {
-      console.error('WebSocket connection error:', error);
+    newSocket.on('connect_error', () => {
       setIsConnected(false);
-    });
-
-    newSocket.on('error', (error) => {
-      console.error('WebSocket error:', error);
     });
 
     // Ping/pong for connection health
@@ -87,26 +75,27 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
       if (newSocket.connected) {
         newSocket.emit('ping');
       }
-    }, 30000); // Every 30 seconds
+    }, 30000);
 
-    newSocket.on('pong', () => {
-      console.log('Pong received from server');
-    });
-
+    socketRef.current = newSocket;
     setSocket(newSocket);
 
-    // Cleanup on unmount or token change
     return () => {
-      console.log('Cleaning up WebSocket connection');
       clearInterval(pingInterval);
       newSocket.disconnect();
+      socketRef.current = null;
       setSocket(null);
       setIsConnected(false);
     };
-  }, [token, user]);
+  }, [token, userId]);
+
+  const contextValue = useMemo(
+    () => ({ socket, isConnected }),
+    [socket, isConnected]
+  );
 
   return (
-    <WebSocketContext.Provider value={{ socket, isConnected }}>
+    <WebSocketContext.Provider value={contextValue}>
       {children}
     </WebSocketContext.Provider>
   );

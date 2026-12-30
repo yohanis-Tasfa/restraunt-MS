@@ -279,7 +279,7 @@ export default function LiveOrderStatusTracker({
 
   return (
     <div className="fixed bottom-4 inset-x-3 sm:inset-x-auto sm:right-6 sm:w-[480px] z-40 transition-all duration-300">
-      <div className="bg-white/95 dark:bg-[#0d111a]/95 backdrop-blur-xl border border-amber-500/45 dark:border-[#eab308]/45 rounded-2xl shadow-2xl shadow-black/20 dark:shadow-black/80 overflow-hidden text-gray-900 dark:text-white transition-all">
+      <div className="bg-white/95 dark:bg-[#0d111a]/95 backdrop-blur-sm border border-amber-500/45 dark:border-[#eab308]/45 rounded-2xl shadow-2xl shadow-black/20 dark:shadow-black/80 overflow-hidden text-gray-900 dark:text-white transition-all">
         {/* Header Bar */}
         <div
           onClick={() => setIsExpanded(!isExpanded)}

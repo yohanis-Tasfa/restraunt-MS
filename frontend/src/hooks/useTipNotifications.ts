@@ -80,5 +80,5 @@ export function useTipNotifications() {
       socket.off('tip:paid', handleTipPaid);
       console.log('Tip notification listeners removed');
     };
-  }, [socket, isConnected, user]);
+  }, [socket, isConnected, user?.id, user?.role?.name]);
 }

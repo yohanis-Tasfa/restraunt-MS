@@ -390,7 +390,7 @@ export default function CustomerMenuPage() {
   return (
     <div className="min-h-screen bg-base-100 text-base-content dark:bg-[#0d111a] dark:text-white pb-24 selection:bg-[#eab308] selection:text-black">
       {/* Sticky Table Header */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#0d111a]/95 backdrop-blur-xl border-b border-gray-200 dark:border-[#283044] shadow-sm dark:shadow-lg">
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#0d111a]/95 backdrop-blur-sm border-b border-gray-200 dark:border-[#283044] shadow-sm dark:shadow-lg">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
@@ -540,6 +540,8 @@ export default function CustomerMenuPage() {
                     <img
                       src={item.image}
                       alt={item.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (

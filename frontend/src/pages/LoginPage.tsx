@@ -196,7 +196,7 @@ export default function LoginPage() {
 
         {/* RIGHT COLUMN: STAFF LOGIN CARD */}
         <div className="lg:col-span-5 flex justify-center lg:justify-end">
-          <div className="relative w-full max-w-[430px] rounded-[32px] sm:rounded-[36px] bg-white/95 dark:bg-[#0d111a]/90 text-gray-900 dark:text-white backdrop-blur-2xl border-2 border-amber-500/60 dark:border-[#eab308]/70 shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_0_40px_rgba(234,179,8,0.22),inset_0_0_20px_rgba(234,179,8,0.06)] p-7 sm:p-9 space-y-5 animate-in fade-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-[430px] rounded-[32px] sm:rounded-[36px] bg-white/95 dark:bg-[#0d111a]/95 text-gray-900 dark:text-white backdrop-blur-md border-2 border-amber-500/60 dark:border-[#eab308]/70 shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_0_40px_rgba(234,179,8,0.22),inset_0_0_20px_rgba(234,179,8,0.06)] p-7 sm:p-9 space-y-5 animate-in fade-in zoom-in-95 duration-200">
             {/* Ambient inner gold top corner highlights */}
             <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#eab308]/15 rounded-full blur-2xl pointer-events-none" />
 

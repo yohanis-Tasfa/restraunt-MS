@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useWebSocket } from '../contexts/WebSocketContext';
 import { useAuthStore } from '../store/authStore';
@@ -7,6 +8,7 @@ import toast from 'react-hot-toast';
 import { AlertTriangle, Package, CheckCircle2, XCircle, Bell, Utensils, Receipt, Ban } from 'lucide-react';
 
 export function useGlobalNotifications() {
+  const navigate = useNavigate();
   const { socket, isConnected } = useWebSocket();
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
@@ -62,7 +64,7 @@ export function useGlobalNotifications() {
           <div
             onClick={() => {
               toast.dismiss(t.id);
-              window.location.href = '/admin/ingredient-requests';
+              navigate('/admin/ingredient-requests');
             }}
             className={`cursor-pointer max-w-md w-full bg-white shadow-xl rounded-xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-3.5 border-l-4 ${
               isUrgent ? 'border-rose-500' : 'border-amber-500'
@@ -160,7 +162,7 @@ export function useGlobalNotifications() {
           <div
             onClick={() => {
               toast.dismiss(t.id);
-              window.location.href = '/admin/waiter-calls';
+              navigate('/admin/waiter-calls');
             }}
             className={`cursor-pointer max-w-md w-full bg-white shadow-xl rounded-xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-3.5 border-l-4 ${
               isCancelRequest ? 'border-rose-600' : 'border-amber-500'
@@ -316,7 +318,7 @@ export function useGlobalNotifications() {
           <div
             onClick={() => {
               toast.dismiss(t.id);
-              window.location.href = '/admin/orders';
+              navigate('/admin/orders');
             }}
             className={`cursor-pointer max-w-md w-full bg-white shadow-xl rounded-xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-3.5 border-l-4 border-green-500 transition-all ${
               t.visible ? 'animate-enter' : 'animate-leave'
@@ -434,7 +436,7 @@ export function useGlobalNotifications() {
             <div
               onClick={() => {
                 toast.dismiss(t.id);
-                window.location.href = '/admin/bill-requests';
+                navigate('/admin/bill-requests');
               }}
               className={`cursor-pointer max-w-md w-full bg-white shadow-xl rounded-xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-3.5 border-l-4 border-amber-500 transition-all ${
                 t.visible ? 'animate-enter' : 'animate-leave'
@@ -497,7 +499,7 @@ export function useGlobalNotifications() {
           <div
             onClick={() => {
               toast.dismiss(t.id);
-              window.location.href = '/admin/orders';
+              navigate('/admin/orders');
             }}
             className={`cursor-pointer max-w-md w-full bg-white shadow-xl rounded-xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-3.5 border-l-4 border-rose-600 transition-all ${
               t.visible ? 'animate-enter' : 'animate-leave'
@@ -575,7 +577,9 @@ export function useGlobalNotifications() {
   }, [
     socket,
     isConnected,
-    user,
+    user?.id,
+    user?.role?.name,
+    navigate,
     addNotification,
     resolveOrderNotifications,
     resolveWaiterCallNotifications,
