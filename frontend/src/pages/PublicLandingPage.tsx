@@ -16,10 +16,17 @@ import PublicReservationModal from "../components/public/PublicReservationModal"
 export default function PublicLandingPage() {
   const [searchParams] = useSearchParams();
   const sectionParam = searchParams.get("section");
+  const reserveParam = searchParams.get("reserve");
   const [activeSection, setActiveSection] = useState("home");
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isReservationOpen, setIsReservationOpen] = useState(false);
+
+  useEffect(() => {
+    if (reserveParam === "1") {
+      setIsReservationOpen(true);
+    }
+  }, [reserveParam]);
   const [activeTableSession, setActiveTableSession] = useState<{
     qrCode: string;
     tableNumber: string;
@@ -130,7 +137,11 @@ export default function PublicLandingPage() {
       />
 
       {/* Navigation */}
-      <PublicNavbar activeSection={activeSection} onNavigate={handleNavigate} />
+      <PublicNavbar
+        activeSection={activeSection}
+        onNavigate={handleNavigate}
+        onBookTable={() => setIsReservationOpen(true)}
+      />
 
       {/* Active Seated Table Return Bar */}
       {activeTableSession && (

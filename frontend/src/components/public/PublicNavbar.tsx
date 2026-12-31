@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Calendar, Menu, X } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { ThemeToggle } from "../ui/ThemeToggle";
+import { usePublicRestaurantConfig } from "../../hooks/usePublicRestaurantConfig";
 
 interface NavItem {
   label: string;
@@ -13,15 +14,31 @@ interface NavItem {
 interface PublicNavbarProps {
   activeSection?: string;
   onNavigate?: (section: string) => void;
+  onBookTable?: () => void;
 }
 
 export default function PublicNavbar({
   activeSection,
   onNavigate,
+  onBookTable,
 }: PublicNavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const { name, fullLocation } = usePublicRestaurantConfig();
+
+  const nameParts = name.split(/\s+/);
+  const brandPrimary = nameParts[0] || "Yoni";
+  const brandSecondary = nameParts.slice(1).join(" ") || "Restaurant";
+
+  const handleBookClick = () => {
+    setIsMobileMenuOpen(false);
+    if (onBookTable) {
+      onBookTable();
+    } else {
+      navigate("/?reserve=1");
+    }
+  };
 
   // Detect scroll for sticky navbar styling
   useEffect(() => {
@@ -72,10 +89,10 @@ export default function PublicNavbar({
           {/* Logo / Brand Name (Compact Single Row) */}
           <Link to="/" className="inline-flex items-baseline gap-2 leading-none group py-0.5">
             <span className="font-serif italic font-bold text-lg sm:text-xl tracking-wide text-slate-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-[#eab308]">
-              Yoni
+              {brandPrimary}
             </span>
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-[#eab308]">
-              Restaurant
+              {brandSecondary}
             </span>
           </Link>
 
@@ -110,28 +127,31 @@ export default function PublicNavbar({
             </Link>
           </div>
 
-          {/* Actions & Staff Login */}
+          {/* Actions & Reserve CTA */}
           <div className="hidden md:flex items-center gap-2.5">
             <ThemeToggle variant="pill" size="sm" />
 
-            <Link
-              to="/admin/login"
-              className="px-3.5 py-1.5 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-lg text-xs shadow-sm dark:shadow-[0_0_12px_rgba(234,179,8,0.28)]"
+            <button
+              type="button"
+              onClick={handleBookClick}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-lg text-xs shadow-sm dark:shadow-[0_0_12px_rgba(234,179,8,0.28)] cursor-pointer transition-colors"
             >
-              Staff Portal
-            </Link>
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Reserve a Table</span>
+            </button>
           </div>
 
           {/* Mobile Menu & Theme Button */}
           <div className="md:hidden flex items-center gap-1.5">
             <ThemeToggle variant="icon" size="sm" />
 
-            <Link
-              to="/admin/login"
-              className="px-2.5 py-1 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-lg text-[11px]"
+            <button
+              type="button"
+              onClick={handleBookClick}
+              className="px-2.5 py-1 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-lg text-[11px] cursor-pointer"
             >
-              Staff
-            </Link>
+              Reserve
+            </button>
 
             <button
               type="button"
@@ -178,7 +198,7 @@ export default function PublicNavbar({
 
             <div className="pt-3 border-t border-gray-200 dark:border-[#283044] flex items-center justify-center text-xs text-slate-500 dark:text-white/70">
               <span className="text-amber-700 dark:text-[#eab308] font-semibold">
-                Bole, Addis Ababa
+                {fullLocation}
               </span>
             </div>
           </div>

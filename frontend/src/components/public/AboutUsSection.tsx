@@ -47,22 +47,22 @@ export default function AboutUsSection() {
             </div>
 
             {/* Floating Stats Card */}
-            <div className="absolute -bottom-6 -right-6 bg-base-100/95 dark:bg-[#0d111a]/95 border-2 border-amber-500/40 dark:border-[#eab308]/50 rounded-2xl p-6 shadow-xl dark:shadow-2xl dark:shadow-black/80">
-              <div className="flex items-center gap-6">
+            <div className="absolute bottom-3 right-3 sm:-bottom-5 sm:-right-4 bg-base-100/95 dark:bg-[#0d111a]/95 border-2 border-amber-500/40 dark:border-[#eab308]/50 rounded-2xl p-3.5 sm:p-5 shadow-xl dark:shadow-2xl dark:shadow-black/80">
+              <div className="flex items-center gap-4 sm:gap-6">
                 <div className="text-center">
-                  <div className="text-3xl font-extrabold text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_10px_rgba(234,179,8,0.35)]">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_10px_rgba(234,179,8,0.35)]">
                     10+
                   </div>
-                  <div className="text-xs uppercase font-semibold text-base-content/60 mt-0.5">
+                  <div className="text-[10px] sm:text-xs uppercase font-semibold text-base-content/60 mt-0.5">
                     Years of Taste
                   </div>
                 </div>
-                <div className="h-10 w-px bg-base-300 dark:bg-[#283044]" />
+                <div className="h-8 sm:h-10 w-px bg-base-300 dark:bg-[#283044]" />
                 <div className="text-center">
-                  <div className="text-3xl font-extrabold text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_10px_rgba(234,179,8,0.35)]">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_10px_rgba(234,179,8,0.35)]">
                     50K+
                   </div>
-                  <div className="text-xs uppercase font-semibold text-base-content/60 mt-0.5">
+                  <div className="text-[10px] sm:text-xs uppercase font-semibold text-base-content/60 mt-0.5">
                     Happy Guests
                   </div>
                 </div>

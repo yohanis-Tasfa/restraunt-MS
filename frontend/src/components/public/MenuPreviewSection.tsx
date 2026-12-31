@@ -2,8 +2,8 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
-  Star,
-  TrendingUp,
+  Leaf,
+  Flame,
   ChevronLeft,
   ChevronRight,
   Search,
@@ -51,11 +51,25 @@ interface MenuItem {
     name: string;
   };
   isAvailable: boolean;
+  isVegetarian?: boolean;
+  isSpicy?: boolean;
   variants?: MenuVariant[];
   addons?: MenuAddon[];
 }
 
 const ITEMS_PER_PAGE = 8;
+const LANDING_CART_STORAGE_KEY = "rms_landing_cart";
+
+function loadStoredCart(): CartItem[] {
+  try {
+    const raw = localStorage.getItem(LANDING_CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function MenuPreviewSection() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -71,11 +85,23 @@ export default function MenuPreviewSection() {
   const startX = useRef(0);
   const scrollLeftStart = useRef(0);
 
-  // Cart & Order Checkout state
-  const [cart, setCart] = useState<CartItem[]>([]);
+  // Cart & Order Checkout state (persisted in localStorage)
+  const [cart, setCart] = useState<CartItem[]>(loadStoredCart);
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (cart.length === 0) {
+        localStorage.removeItem(LANDING_CART_STORAGE_KEY);
+      } else {
+        localStorage.setItem(LANDING_CART_STORAGE_KEY, JSON.stringify(cart));
+      }
+    } catch {
+      // Ignore storage quota or privacy-mode errors
+    }
+  }, [cart]);
 
   const {
     data: rawItems,
@@ -528,34 +554,50 @@ export default function MenuPreviewSection() {
                             </span>
                           </div>
                         )}
-                        {/* Popular Badge */}
-                        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 px-1.5 sm:px-2.5 py-0.5 bg-[#eab308] text-[#1a1203] rounded-full font-bold text-[9px] sm:text-[11px] flex items-center gap-1 shadow-md">
-                          <TrendingUp className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                          <span className="hidden xs:inline">Popular</span>
-                        </div>
+                        {/* Dietary Badges (only when set on menu item) */}
+                        {(item.isVegetarian || item.isSpicy) && (
+                          <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 flex flex-col items-end gap-1">
+                            {item.isVegetarian && (
+                              <div className="px-1.5 sm:px-2 py-0.5 bg-emerald-600/90 text-white rounded-full font-bold text-[9px] sm:text-[10px] flex items-center gap-0.5 sm:gap-1 shadow-md backdrop-blur-sm">
+                                <Leaf className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                                <span className="hidden xs:inline">Fasting</span>
+                              </div>
+                            )}
+                            {item.isSpicy && (
+                              <div className="px-1.5 sm:px-2 py-0.5 bg-red-600/90 text-white rounded-full font-bold text-[9px] sm:text-[10px] flex items-center gap-0.5 sm:gap-1 shadow-md backdrop-blur-sm">
+                                <Flame className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                                <span className="hidden xs:inline">Spicy</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
 
-                      {/* Content: Title, Amount & Add to Order tightly grouped as one compact box */}
+                      {/* Content: Title, Description, Price & Add to Order */}
                       <div className="p-2 sm:p-3.5 space-y-1.5 sm:space-y-2">
-                        {/* Title */}
-                        <h3
-                          className="text-xs sm:text-base md:text-lg font-bold text-base-content group-hover:text-amber-700 dark:group-hover:text-[#eab308] transition-colors duration-200 line-clamp-1"
-                          title={item.name}
-                        >
-                          {item.name}
-                        </h3>
+                        {/* Title & optional short description */}
+                        <div className="space-y-0.5">
+                          <h3
+                            className="text-xs sm:text-base md:text-lg font-bold text-base-content group-hover:text-amber-700 dark:group-hover:text-[#eab308] transition-colors duration-200 line-clamp-1"
+                            title={item.name}
+                          >
+                            {item.name}
+                          </h3>
+                          {item.description ? (
+                            <p
+                              className="text-[11px] sm:text-xs text-base-content/65 line-clamp-1"
+                              title={item.description}
+                            >
+                              {item.description}
+                            </p>
+                          ) : null}
+                        </div>
 
-                        {/* Price & Rating */}
+                        {/* Price */}
                         <div className="flex items-center justify-between">
                           <span className="text-xs sm:text-base md:text-lg font-extrabold text-amber-700 dark:text-[#eab308] leading-none">
                             {formatPrice(item.price)}
                           </span>
-                          <div className="flex items-center gap-1 px-1.5 sm:px-2 py-0.5 bg-yellow-500/10 rounded-full border border-yellow-500/30">
-                            <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-yellow-500 fill-yellow-400" />
-                            <span className="text-[10px] sm:text-[11px] font-bold text-yellow-700 dark:text-yellow-400">
-                              4.8
-                            </span>
-                          </div>
                         </div>
 
                         {/* Order Button */}
@@ -614,7 +656,14 @@ export default function MenuPreviewSection() {
         open={isOrderModalOpen}
         onClose={() => setIsOrderModalOpen(false)}
         cart={cart}
-        onOrderComplete={() => setCart([])}
+        onOrderComplete={() => {
+          setCart([]);
+          try {
+            localStorage.removeItem(LANDING_CART_STORAGE_KEY);
+          } catch {
+            // Ignore storage errors
+          }
+        }}
       />
 
       {/* Floating Cart */}

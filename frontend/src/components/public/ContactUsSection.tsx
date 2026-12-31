@@ -10,8 +10,11 @@ import {
 import { useState } from "react";
 import toast from "react-hot-toast";
 import apiClient from "../../api/client";
+import { usePublicRestaurantConfig } from "../../hooks/usePublicRestaurantConfig";
 
 export default function ContactUsSection() {
+  const { name, phone, phoneHref, email, address, fullLocation, hoursRange } =
+    usePublicRestaurantConfig();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -90,10 +93,10 @@ export default function ContactUsSection() {
                 Phone & Call
               </div>
               <a
-                href="tel:+251965324292"
+                href={phoneHref}
                 className="text-sm font-semibold text-base-content hover:text-amber-700 dark:hover:text-[#eab308] transition truncate block"
               >
-                +251 965 324 292
+                {phone}
               </a>
             </div>
           </div>
@@ -107,12 +110,18 @@ export default function ContactUsSection() {
               <div className="text-[11px] uppercase tracking-wider font-bold text-base-content/60">
                 Email Support
               </div>
-              <a
-                href="mailto:yohanistesfa457@gmail.com"
-                className="text-sm font-semibold text-base-content hover:text-amber-700 dark:hover:text-[#eab308] transition truncate block"
-              >
-                yohanistesfa457@gmail.com
-              </a>
+              {email ? (
+                <a
+                  href={`mailto:${email}`}
+                  className="text-sm font-semibold text-base-content hover:text-amber-700 dark:hover:text-[#eab308] transition truncate block"
+                >
+                  {email}
+                </a>
+              ) : (
+                <span className="text-xs font-semibold text-base-content/75 truncate block">
+                  Use the message form below
+                </span>
+              )}
             </div>
           </div>
 
@@ -125,8 +134,8 @@ export default function ContactUsSection() {
               <div className="text-[11px] uppercase tracking-wider font-bold text-base-content/60">
                 Dining Hall
               </div>
-              <p className="text-xs font-semibold text-base-content truncate">
-                Bole Road, Near Edna Mall
+              <p className="text-xs font-semibold text-base-content truncate" title={fullLocation}>
+                {address}
               </p>
             </div>
           </div>
@@ -141,7 +150,7 @@ export default function ContactUsSection() {
                 Service Hours
               </div>
               <p className="text-xs font-semibold text-base-content truncate">
-                Daily: 11:00 AM &ndash; 11:30 PM
+                Daily: {hoursRange}
               </p>
             </div>
           </div>
@@ -215,7 +224,7 @@ export default function ContactUsSection() {
                     value={formData.phone}
                     onChange={handleChange}
                     className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#0d111a] border border-base-300 dark:border-[#283044] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#eab308]/30 focus:border-[#eab308] transition text-sm"
-                    placeholder="0965324292 / +251 965 324 292"
+                    placeholder="+251 9XX XXX XXX"
                   />
                 </div>
 
@@ -280,10 +289,10 @@ export default function ContactUsSection() {
               <div className="flex items-center gap-2">
                 <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="font-semibold text-base-content">
-                  Yoni Restaurant
+                  {name}
                 </span>
                 <span className="text-base-content/70">
-                  &bull; Bole Road, Addis Ababa
+                  &bull; {fullLocation}
                 </span>
               </div>
               <a

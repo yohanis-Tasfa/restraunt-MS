@@ -1,7 +1,8 @@
-import { ArrowRight, Calendar } from 'lucide-react';
-import heroFoodPlate from '../../assets/hero-food-plate.png';
-import { HeroBackdrop } from './hero/HeroBackdrop';
-import { HeroInfoBar } from './hero/HeroInfoBar';
+import { ArrowRight, Calendar } from "lucide-react";
+import heroFoodPlate from "../../assets/hero-food-plate.png";
+import { HeroBackdrop } from "./hero/HeroBackdrop";
+import { HeroInfoBar } from "./hero/HeroInfoBar";
+import { usePublicRestaurantConfig } from "../../hooks/usePublicRestaurantConfig";
 
 interface HeroSectionProps {
   onViewMenu?: () => void;
@@ -9,17 +10,21 @@ interface HeroSectionProps {
 }
 
 const HERO_COPY = {
-  eyebrow: 'Yoni Restaurant \u2022 Ethiopian & Grill',
-  headlineTop: 'Good Food.',
-  headlineAccent: 'Great Mood.',
+  headlineTop: "Good Food.",
+  headlineAccent: "Great Mood.",
   description:
-    'Enjoy slow-simmered traditional dishes, flame-grilled burgers, and vibrant tropical juices served with warm Ethiopian hospitality.',
-  primaryCta: 'Explore Menu',
-  secondaryCta: 'Reserve a Table',
-  plateAlt: 'Gourmet Double Burger, Fresh Fruit Juices & Golden Fries',
+    "Enjoy slow-simmered traditional dishes, flame-grilled burgers, and vibrant tropical juices served with warm Ethiopian hospitality.",
+  primaryCta: "Explore Menu",
+  secondaryCta: "Reserve a Table",
+  plateAlt: "Gourmet Double Burger, Fresh Fruit Juices & Golden Fries",
 } as const;
 
-export default function HeroSection({ onViewMenu, onBookTable }: HeroSectionProps) {
+export default function HeroSection({
+  onViewMenu,
+  onBookTable,
+}: HeroSectionProps) {
+  const { name } = usePublicRestaurantConfig();
+
   return (
     <section
       id="home"
@@ -33,7 +38,7 @@ export default function HeroSection({ onViewMenu, onBookTable }: HeroSectionProp
           <div className="lg:col-span-6 lg:self-center text-left space-y-5 lg:pb-12">
             <div className="inline-flex items-center px-4 py-1.5 rounded-full border border-[#eab308]/55 bg-black/40 backdrop-blur-sm shadow-lg">
               <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#facc15]">
-                {HERO_COPY.eyebrow}
+                {name} &bull; Ethiopian &amp; Grill
               </span>
             </div>
 
@@ -81,12 +86,6 @@ export default function HeroSection({ onViewMenu, onBookTable }: HeroSectionProp
                 alt={HERO_COPY.plateAlt}
                 className="relative z-10 w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.85)]"
               />
-            </div>
-
-            <div className="flex items-center gap-2.5 mt-2 lg:mt-2.5 lg:mr-28" aria-hidden="true">
-              <span className="w-3 h-3 rounded-full bg-[#eab308] shadow-[0_0_10px_#eab308]" />
-              <span className="w-3 h-3 rounded-full border border-[#eab308]/75 bg-transparent" />
-              <span className="w-3 h-3 rounded-full border border-[#eab308]/75 bg-transparent" />
             </div>
           </div>
         </div>
