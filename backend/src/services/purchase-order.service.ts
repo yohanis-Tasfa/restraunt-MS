@@ -309,92 +309,102 @@ export class PurchaseOrderService {
       throw new ApiError(400, 'Cannot receive cancelled purchase order');
     }
 
-    // Update received quantities and add inventory
-    for (const receivedItem of receivedItems) {
-      const orderItem = order.items.find((item) => item.id === receivedItem.itemId);
-
-      if (!orderItem) {
-        throw new ApiError(404, `Purchase order item ${receivedItem.itemId} not found`);
-      }
-
-      // Update received quantity
-      await prisma.purchaseOrderItem.update({
-        where: { id: receivedItem.itemId },
-        data: {
-          receivedQty: receivedItem.receivedQty,
-        },
-      });
-
-      // Add to inventory
-      await prisma.inventory.update({
-        where: { id: orderItem.inventoryId },
-        data: {
-          quantity: {
-            increment: receivedItem.receivedQty,
-          },
-        },
-      });
-
-      // Create inventory movement
-      await prisma.inventoryMovement.create({
-        data: {
-          inventoryId: orderItem.inventoryId,
-          type: 'IN',
-          quantity: receivedItem.receivedQty,
-          reference: `PO ${order.orderNumber}`,
-          notes: `Received from ${order.supplier?.name || 'supplier'}`,
-        },
-      });
+    if (order.status !== 'APPROVED') {
+      throw new ApiError(400, 'Only approved purchase orders can be received. Please approve this PO first.');
     }
 
-    // Update order status to RECEIVED
-    const updated = await prisma.purchaseOrder.update({
-      where: { id },
-      data: {
-        status: 'RECEIVED',
-        receivedDate: new Date(),
-      },
-      include: {
-        supplier: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
-        items: {
-          include: {
-            inventory: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-          },
-        },
-      },
-    });
+    if (!Array.isArray(receivedItems) || receivedItems.length === 0) {
+      throw new ApiError(400, 'At least one received item is required');
+    }
 
-    // Automatically record procurement expense in the financial ledger
-    try {
-      // Find valid user ID for recording expense
-      let expenseUserId = userId;
-      if (!expenseUserId) {
-        const adminOrManager = await prisma.user.findFirst({
-          where: {
-            role: {
-              name: { in: ['Manager', 'Admin', 'Owner', 'Super Admin'] },
-            },
+    // Resolve user ID for auto-logged expense before starting transaction
+    let expenseUserId = userId;
+    if (!expenseUserId) {
+      const adminOrManager = await prisma.user.findFirst({
+        where: {
+          role: {
+            name: { in: ['Manager', 'Admin', 'Owner', 'Super Admin'] },
           },
-          select: { id: true },
+        },
+        select: { id: true },
+      });
+      expenseUserId = adminOrManager?.id;
+    }
+
+    // Execute all stock, movement, weighted-average cost, PO status, and expense writes atomically
+    const updated = await prisma.$transaction(async (tx) => {
+      let actualReceivedTotal = 0;
+
+      for (const receivedItem of receivedItems) {
+        const receivedQty = Number(receivedItem.receivedQty);
+        if (!Number.isFinite(receivedQty) || receivedQty < 0) {
+          throw new ApiError(400, 'Received quantity must be a valid non-negative number');
+        }
+
+        const orderItem = order.items.find((item) => item.id === receivedItem.itemId);
+        if (!orderItem) {
+          throw new ApiError(404, `Purchase order item ${receivedItem.itemId} not found`);
+        }
+
+        await tx.purchaseOrderItem.update({
+          where: { id: receivedItem.itemId },
+          data: { receivedQty },
         });
-        expenseUserId = adminOrManager?.id;
+
+        if (receivedQty === 0) continue;
+
+        actualReceivedTotal += receivedQty * orderItem.price;
+
+        // Recompute weighted-average unit cost safely
+        const freshInv = await tx.inventory.findUnique({
+          where: { id: orderItem.inventoryId },
+          select: { quantity: true, cost: true },
+        });
+        const prevQty = Math.max(0, freshInv?.quantity || 0);
+        const prevCost = freshInv?.cost || 0;
+        const totalQty = prevQty + receivedQty;
+        const weightedCost =
+          orderItem.price > 0 && totalQty > 0
+            ? Math.round(((prevQty * prevCost + receivedQty * orderItem.price) / totalQty) * 100) / 100
+            : prevCost;
+
+        await tx.inventory.update({
+          where: { id: orderItem.inventoryId },
+          data: {
+            quantity: { increment: receivedQty },
+            cost: weightedCost,
+          },
+        });
+
+        await tx.inventoryMovement.create({
+          data: {
+            inventoryId: orderItem.inventoryId,
+            type: 'IN',
+            quantity: receivedQty,
+            reference: `PO ${order.orderNumber}`,
+            notes: `Received from ${order.supplier?.name || 'supplier'} @ ${orderItem.price}`,
+          },
+        });
       }
 
-      if (expenseUserId) {
-        await prisma.expense.create({
+      const poUpdated = await tx.purchaseOrder.update({
+        where: { id },
+        data: {
+          status: 'RECEIVED',
+          receivedDate: new Date(),
+        },
+        include: {
+          supplier: { select: { id: true, name: true } },
+          items: { include: { inventory: { select: { id: true, name: true } } } },
+        },
+      });
+
+      // Record expense using actual received value (not ordered total if short-shipped)
+      if (expenseUserId && actualReceivedTotal > 0) {
+        await tx.expense.create({
           data: {
             category: 'Ingredients',
-            amount: order.total,
+            amount: Math.round(actualReceivedTotal * 100) / 100,
             description: `Auto-recorded: PO #${order.orderNumber} received from ${order.supplier?.name || 'Supplier'}`,
             reference: order.orderNumber,
             date: new Date(),
@@ -403,9 +413,9 @@ export class PurchaseOrderService {
           },
         });
       }
-    } catch (expErr) {
-      console.error('Failed to auto-create expense for received PO:', expErr);
-    }
+
+      return poUpdated;
+    });
 
     return updated;
   }

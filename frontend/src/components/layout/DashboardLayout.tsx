@@ -71,11 +71,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 <Menu className="w-5 h-5" />
               </button>
 
-              {/* Active Branch Badge */}
+              {/* Restaurant Badge */}
               <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 border border-gray-200 dark:border-[#283044] bg-gray-50/80 dark:bg-[#141b2b] rounded-lg text-gray-900 dark:text-gray-100">
                 <Building2 className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308]" />
                 <span className="text-sm font-semibold">
-                  {user?.branch?.name || "Main Branch"}
+                  {user?.restaurant?.name || "Yoni Restaurant"}
                 </span>
               </div>
             </div>
@@ -156,11 +156,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         <footer className="shrink-0 bg-white dark:bg-[#0d111a] border-t border-gray-200 dark:border-[#283044] px-4 py-1.5 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
           <div className="flex items-center gap-2 truncate">
             <span className="font-semibold text-gray-700 dark:text-gray-300">
-              Yoni Restaurant POS
-            </span>
-            <span className="hidden sm:inline">•</span>
-            <span className="hidden sm:inline">
-              {user?.branch?.name || "Main Branch"}
+              {user?.restaurant?.name || "Yoni Restaurant"} POS
             </span>
           </div>
           <div className="flex items-center gap-3 shrink-0">

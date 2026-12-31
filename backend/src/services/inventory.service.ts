@@ -290,70 +290,64 @@ export class InventoryService {
       );
     }
 
-    // Delete movements first
-    await prisma.inventoryMovement.deleteMany({
-      where: { inventoryId: id },
-    });
-
-    // Delete purchase order items
+    // Preserve historical purchase order audit trail
     if (existing._count.purchaseItems > 0) {
-      await prisma.purchaseOrderItem.deleteMany({
-        where: { inventoryId: id },
-      });
+      throw new ApiError(
+        400,
+        'Cannot delete inventory item that appears on purchase orders. Keep it for financial history or set quantity to 0.'
+      );
     }
 
-    await prisma.inventory.delete({ where: { id } });
+    await prisma.$transaction([
+      prisma.inventoryMovement.deleteMany({ where: { inventoryId: id } }),
+      prisma.inventory.delete({ where: { id } }),
+    ]);
 
     return { message: 'Inventory item deleted successfully' };
   }
 
   async addMovement(data: MovementData) {
-    const item = await prisma.inventory.findUnique({
-      where: { id: data.inventoryId },
-    });
+    const result = await prisma.$transaction(async (tx) => {
+      const item = await tx.inventory.findUnique({
+        where: { id: data.inventoryId },
+      });
 
-    if (!item) {
-      throw new ApiError(404, 'Inventory item not found');
-    }
+      if (!item) {
+        throw new ApiError(404, 'Inventory item not found');
+      }
 
-    // Calculate new quantity
-    let newQuantity = item.quantity;
-
-    if (data.type === 'IN' || data.type === 'ADJUSTMENT') {
-      newQuantity += data.quantity;
-    } else if (data.type === 'OUT' || data.type === 'WASTE' || data.type === 'TRANSFER') {
-      newQuantity -= data.quantity;
+      let newQuantity = item.quantity;
+      if (data.type === 'IN' || data.type === 'ADJUSTMENT') {
+        newQuantity += data.quantity;
+      } else if (data.type === 'OUT' || data.type === 'WASTE' || data.type === 'TRANSFER') {
+        newQuantity -= data.quantity;
+      }
 
       if (newQuantity < 0) {
         throw new ApiError(400, `Insufficient stock. Available: ${item.quantity} ${item.unit}`);
       }
-    }
 
-    // Create movement
-    const movement = await prisma.inventoryMovement.create({
-      data: {
-        inventoryId: data.inventoryId,
-        type: data.type,
-        quantity: data.quantity,
-        reference: data.reference,
-        notes: data.notes,
-      },
-    });
+      const movement = await tx.inventoryMovement.create({
+        data: {
+          inventoryId: data.inventoryId,
+          type: data.type,
+          quantity: data.quantity,
+          reference: data.reference,
+          notes: data.notes,
+        },
+      });
 
-    // Update inventory quantity
-    await prisma.inventory.update({
-      where: { id: data.inventoryId },
-      data: { quantity: newQuantity },
-    });
+      await tx.inventory.update({
+        where: { id: data.inventoryId },
+        data: { quantity: newQuantity },
+      });
 
-    // Auto-create expense for Stock-In with cost information
-    let expense = null;
-    if (data.type === 'IN' && data.totalCost && data.totalCost > 0 && data.userId) {
-      try {
+      let expense = null;
+      if (data.type === 'IN' && data.totalCost && data.totalCost > 0 && data.userId) {
         const expenseDescription = `${item.name} - ${data.quantity} ${item.unit}${data.supplier ? ` from ${data.supplier}` : ''}`;
         const expenseReference = data.paymentMethod || data.reference || 'Stock In';
 
-        expense = await prisma.expense.create({
+        expense = await tx.expense.create({
           data: {
             category: 'Ingredients',
             amount: data.totalCost,
@@ -361,37 +355,29 @@ export class InventoryService {
             reference: expenseReference,
             userId: data.userId,
             date: new Date(),
-            status: 'APPROVED', // Mark as paid immediately
+            status: 'APPROVED',
           },
         });
-      } catch (error) {
-        console.error('Failed to create expense:', error);
-        // Don't fail the entire operation if expense creation fails
       }
-    }
 
-    return {
-      movement,
-      newQuantity,
-      unit: item.unit,
-      expense: expense ? {
-        id: expense.id,
-        amount: expense.amount,
-        category: expense.category,
-      } : null,
-    };
+      return {
+        movement,
+        newQuantity,
+        unit: item.unit,
+        expense: expense
+          ? {
+              id: expense.id,
+              amount: expense.amount,
+              category: expense.category,
+            }
+          : null,
+      };
+    });
+
+    return result;
   }
 
   async getLowStock(branchId?: string) {
-    const where: any = {
-      quantity: { lte: prisma.inventory.fields.minQuantity },
-    };
-
-    if (branchId) {
-      where.branchId = branchId;
-    }
-
-    // Use raw query since we can't compare quantity with minQuantity directly
     const items = await prisma.inventory.findMany({
       where: branchId ? { branchId } : {},
       include: {
@@ -405,9 +391,7 @@ export class InventoryService {
     });
 
     // Filter items where quantity <= minQuantity
-    const lowStockItems = items.filter((item) => item.quantity <= item.minQuantity);
-
-    return lowStockItems;
+    return items.filter((item) => item.quantity <= item.minQuantity);
   }
 
   async getExpiring(branchId?: string, days: number = 7) {

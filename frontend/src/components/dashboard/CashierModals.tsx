@@ -40,7 +40,7 @@ export function CashierReceiptModal({
                 YONI RESTAURANT
               </h4>
               <p className="text-[11px] text-gray-600 dark:text-gray-400">
-                Main Branch • Bole Sub-City, Addis Ababa
+                Bole Sub-City, Addis Ababa
               </p>
               <p className="text-[10px] text-gray-400 dark:text-gray-500">
                 TIN: 0049281920 • VAT Reg: 8492019

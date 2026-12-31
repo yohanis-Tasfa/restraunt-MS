@@ -495,10 +495,10 @@ export default function Sidebar({
             {!isCollapsed && (
               <div>
                 <h1 className="font-bold text-gray-900 dark:text-white text-sm">
-                  Yoni Restaurant
+                  {user?.restaurant?.name || "Yoni Restaurant"}
                 </h1>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  {user?.branch?.name || "Main Branch"}
+                  {user?.role?.name || "Staff Portal"}
                 </p>
               </div>
             )}

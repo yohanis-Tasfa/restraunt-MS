@@ -798,7 +798,7 @@ export default function KitchenPage() {
 
       <KitchenPrintModal
         order={printOrder}
-        branchName={user?.branch?.name || 'Main Branch'}
+        branchName={user?.restaurant?.name || 'Yoni Restaurant'}
         onClose={() => setPrintOrder(null)}
       />
     </div>

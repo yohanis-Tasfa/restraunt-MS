@@ -923,7 +923,7 @@ export default function OrdersPage() {
       {/* Printable Kitchen Order Ticket Modal */}
       <KitchenPrintModal
         order={kotToPrint}
-        branchName={user?.branch?.name || 'Main Branch'}
+        branchName={user?.restaurant?.name || 'Yoni Restaurant'}
         onClose={() => setKotToPrint(null)}
       />
 

@@ -223,23 +223,25 @@ export function AddUserModal({
               </select>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                Assigned Branch
-              </label>
-              <select
-                value={formData.branchId}
-                onChange={(e) => setFormData({ ...formData, branchId: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#283044] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
-              >
-                <option value="">All / Main Branch</option>
-                {branches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {branches.length > 1 && (
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                  Assigned Branch
+                </label>
+                <select
+                  value={formData.branchId}
+                  onChange={(e) => setFormData({ ...formData, branchId: e.target.value })}
+                  className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#283044] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
+                >
+                  <option value="">All / Main Branch</option>
+                  {branches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
 
           <div className="p-3.5 bg-gray-50 dark:bg-[#141b2b] rounded-xl border border-gray-200 dark:border-[#283044] space-y-2.5">
@@ -680,23 +682,25 @@ export function EditUserModal({
               </select>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                Branch
-              </label>
-              <select
-                value={editFormData.branchId}
-                onChange={(e) => setEditFormData({ ...editFormData, branchId: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#283044] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
-              >
-                <option value="">All / Main Branch</option>
-                {branches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {branches.length > 1 && (
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                  Branch
+                </label>
+                <select
+                  value={editFormData.branchId}
+                  onChange={(e) => setEditFormData({ ...editFormData, branchId: e.target.value })}
+                  className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#283044] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
+                >
+                  <option value="">All / Main Branch</option>
+                  {branches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
 
           <div className="p-3.5 bg-gray-50 dark:bg-[#141b2b] rounded-xl border border-gray-200 dark:border-[#283044] space-y-2.5">

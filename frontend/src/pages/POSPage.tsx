@@ -241,7 +241,7 @@ export default function POSPage() {
                 POS System
               </h1>
               <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
-                {user?.branch?.name || "Main Branch"}
+                {user?.restaurant?.name || "Yoni Restaurant"}
               </p>
             </div>
           </div>

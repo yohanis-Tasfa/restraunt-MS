@@ -64,7 +64,7 @@ export default function KitchenTicketSlip({
 
   const shortTicket = formatKotTicketNumber(order.orderNumber);
   const resolvedBranch =
-    branchName || order.branch?.name || 'Main Branch';
+    branchName || order.branch?.restaurant?.name || order.branch?.name || 'Yoni Restaurant';
   const timestampSource = order.createdAt || fallbackTimestamp || new Date().toISOString();
   const formattedTime = format(new Date(timestampSource), 'MMM dd, yyyy • HH:mm:ss');
 

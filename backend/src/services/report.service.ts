@@ -13,6 +13,12 @@ interface ReportParams {
   endDate?: string;
 }
 
+const EXCLUDED_REVENUE_STATUSES: OrderStatus[] = [
+  OrderStatus.CANCELLED,
+  OrderStatus.REFUNDED,
+  OrderStatus.AWAITING_VERIFICATION,
+];
+
 export class ReportService {
   private getDateRange(params: ReportParams): DateRange {
     const endDate = params.endDate ? new Date(params.endDate) : new Date();
@@ -63,8 +69,9 @@ export class ReportService {
           lte: endDate,
         },
         status: {
-          notIn: [OrderStatus.CANCELLED],
+          notIn: EXCLUDED_REVENUE_STATUSES,
         },
+        paymentStatus: 'PAID',
       },
       include: {
         payments: {
@@ -78,6 +85,7 @@ export class ReportService {
     const totalOrders = orders.length;
     const totalRevenue = orders.reduce((sum, order) => sum + (order.total || 0), 0);
     const totalTax = orders.reduce((sum, order) => sum + (order.tax || 0), 0);
+    const totalVat = orders.reduce((sum, order) => sum + (order.vat || 0), 0);
     const totalServiceCharge = orders.reduce((sum, order) => sum + (order.serviceCharge || 0), 0);
     const averageOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
@@ -122,9 +130,10 @@ export class ReportService {
         totalOrders,
         totalRevenue,
         totalTax,
+        totalVat,
         totalServiceCharge,
         averageOrderValue,
-        netRevenue: totalRevenue - totalTax - totalServiceCharge,
+        netRevenue: Math.max(0, totalRevenue - totalTax - totalVat - totalServiceCharge),
       },
       ordersByType,
       paymentsByMethod,
@@ -144,8 +153,9 @@ export class ReportService {
           lte: endDate,
         },
         status: {
-          notIn: [OrderStatus.CANCELLED],
+          notIn: EXCLUDED_REVENUE_STATUSES,
         },
+        paymentStatus: 'PAID',
       },
       orderBy: {
         createdAt: 'asc',
@@ -203,8 +213,9 @@ export class ReportService {
             lte: endDate,
           },
           status: {
-            notIn: [OrderStatus.CANCELLED],
+            notIn: EXCLUDED_REVENUE_STATUSES,
           },
+          paymentStatus: 'PAID',
         },
       },
       include: {
@@ -458,8 +469,9 @@ export class ReportService {
               lte: endDate,
             },
             status: {
-              notIn: [OrderStatus.CANCELLED],
+              notIn: EXCLUDED_REVENUE_STATUSES,
             },
+            paymentStatus: 'PAID',
           },
         },
       },
@@ -506,8 +518,9 @@ export class ReportService {
           lte: endDate,
         },
         status: {
-          notIn: [OrderStatus.CANCELLED],
+          notIn: EXCLUDED_REVENUE_STATUSES,
         },
+        paymentStatus: 'PAID',
       },
       include: {
         branch: {
@@ -557,8 +570,9 @@ export class ReportService {
             lte: endDate,
           },
           status: {
-            notIn: [OrderStatus.CANCELLED],
+            notIn: EXCLUDED_REVENUE_STATUSES,
           },
+          paymentStatus: 'PAID',
         },
       },
       include: {

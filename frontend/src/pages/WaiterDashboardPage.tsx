@@ -632,7 +632,7 @@ export default function WaiterDashboardPage() {
         onOpenChange={setIsHandoverModalOpen}
         periodLabel={periodLabel}
         waiterName={`${user?.firstName || 'Server'} ${user?.lastName || 'Waiter'}`}
-        branchName={user?.branch?.name || 'Bole Main Branch'}
+        branchName={user?.restaurant?.name || 'Yoni Restaurant'}
         totalCashAmount={totalCashAmount}
         cashOrdersCount={cashOrders.length}
         totalTransferAmount={totalTransferAmount}

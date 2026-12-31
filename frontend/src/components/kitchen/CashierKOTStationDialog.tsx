@@ -237,7 +237,7 @@ export default function CashierKOTStationDialog({
                 <KitchenTicketSlip
                   order={currentJob.order}
                   items={currentJob.items}
-                  branchName={user?.branch?.name || currentJob.order?.branch?.name || 'Main Branch'}
+                  branchName={user?.restaurant?.name || 'Yoni Restaurant'}
                   isAddOn={currentJob.isAddOn}
                   fallbackTimestamp={currentJob.timestamp}
                 />

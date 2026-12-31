@@ -103,7 +103,7 @@ export default function MyDeliveriesPage() {
             My Deliveries
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5 flex items-center gap-2">
-            <span>{user?.branch?.name || 'Main Branch'}</span>
+            <span>{user?.restaurant?.name || 'Yoni Restaurant'}</span>
             <span>•</span>
             <span className={isConnected ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : ''}>
               {isConnected ? 'Live Updates Connected' : 'Connecting...'}

@@ -201,15 +201,17 @@ export const getExpensesSummary = asyncHandler(async (req: Request, res: Respons
   }
 
   const expenses = await prisma.expense.findMany({ where });
-  
+  const activeExpenses = expenses.filter((exp: any) => exp.status !== 'REJECTED');
+
   const summary = {
-    totalExpenses: expenses.reduce((sum: number, exp: any) => sum + exp.amount, 0),
+    totalExpenses: activeExpenses.reduce((sum: number, exp: any) => sum + exp.amount, 0),
     totalPaid: expenses.filter((exp: any) => exp.status === 'APPROVED').reduce((sum: number, exp: any) => sum + exp.amount, 0),
     totalPending: expenses.filter((exp: any) => exp.status === 'PENDING').reduce((sum: number, exp: any) => sum + exp.amount, 0),
-    expenseCount: expenses.length,
+    totalRejected: expenses.filter((exp: any) => exp.status === 'REJECTED').reduce((sum: number, exp: any) => sum + exp.amount, 0),
+    expenseCount: activeExpenses.length,
   };
 
-  const byCategory = expenses.reduce((acc: any, exp: any) => {
+  const byCategory = activeExpenses.reduce((acc: any, exp: any) => {
     if (!acc[exp.category]) {
       acc[exp.category] = { category: exp.category, amount: 0, count: 0 };
     }
@@ -244,20 +246,43 @@ export const getProfitLoss = asyncHandler(async (req: Request, res: Response) =>
     };
   }
 
-  // Get orders (revenue)
+  // Realized revenue only: paid orders excluding cancelled, refunded, and unverified online orders
   const orders = await prisma.order.findMany({
-    where: { ...where, status: { in: ['COMPLETED', 'SERVED'] } },
+    where: {
+      ...where,
+      status: { notIn: ['CANCELLED', 'REFUNDED', 'AWAITING_VERIFICATION'] },
+      paymentStatus: 'PAID',
+    },
+    select: {
+      subtotal: true,
+      discount: true,
+      tax: true,
+      vat: true,
+      serviceCharge: true,
+      total: true,
+    },
   });
 
+  const grossSales = orders.reduce((sum: number, order: any) => sum + (order.subtotal || 0), 0);
+  const discounts = orders.reduce((sum: number, order: any) => sum + (order.discount || 0), 0);
+  const tax = orders.reduce((sum: number, order: any) => sum + (order.tax || 0), 0);
+  const vat = orders.reduce((sum: number, order: any) => sum + (order.vat || 0), 0);
+  const serviceCharge = orders.reduce((sum: number, order: any) => sum + (order.serviceCharge || 0), 0);
+  const totalRevenue = orders.reduce((sum: number, order: any) => sum + (order.total || 0), 0);
+  const netSales = Math.max(0, grossSales - discounts);
+
   const revenue = {
-    sales: orders.reduce((sum: number, order: any) => sum + order.subtotal, 0),
-    tax: orders.reduce((sum: number, order: any) => sum + order.tax, 0),
-    serviceCharge: orders.reduce((sum: number, order: any) => sum + order.serviceCharge, 0),
-    totalRevenue: orders.reduce((sum: number, order: any) => sum + order.total, 0),
+    sales: netSales,
+    grossSales,
+    discounts,
+    tax,
+    vat,
+    serviceCharge,
+    totalRevenue,
   };
 
-  // Get expenses
-  const expenseWhere: any = {};
+  // Only APPROVED expenses count toward actual Profit & Loss (exclude PENDING and REJECTED)
+  const expenseWhere: any = { status: 'APPROVED' };
   if (startDate && endDate) {
     expenseWhere.date = {
       gte: new Date(startDate as string),
@@ -265,23 +290,47 @@ export const getProfitLoss = asyncHandler(async (req: Request, res: Response) =>
     };
   }
 
-  const allExpenses = await prisma.expense.findMany({ where: expenseWhere });
+  const approvedExpenses = await prisma.expense.findMany({
+    where: expenseWhere,
+    select: { category: true, amount: true },
+  });
 
+  const dynamicTotals: Record<string, number> = {};
   const expenses = {
-    ingredients: allExpenses.filter((e: any) => e.category === 'Ingredients').reduce((sum: number, e: any) => sum + e.amount, 0),
-    utilities: allExpenses.filter((e: any) => e.category === 'Utilities').reduce((sum: number, e: any) => sum + e.amount, 0),
-    payroll: allExpenses.filter((e: any) => e.category === 'Payroll').reduce((sum: number, e: any) => sum + e.amount, 0),
-    rent: allExpenses.filter((e: any) => e.category === 'Rent').reduce((sum: number, e: any) => sum + e.amount, 0),
-    marketing: allExpenses.filter((e: any) => e.category === 'Marketing').reduce((sum: number, e: any) => sum + e.amount, 0),
-    maintenance: allExpenses.filter((e: any) => e.category === 'Maintenance').reduce((sum: number, e: any) => sum + e.amount, 0),
-    other: allExpenses.filter((e: any) => e.category === 'Other').reduce((sum: number, e: any) => sum + e.amount, 0),
-    totalExpenses: allExpenses.reduce((sum: number, e: any) => sum + e.amount, 0),
+    ingredients: 0,
+    utilities: 0,
+    payroll: 0,
+    rent: 0,
+    marketing: 0,
+    maintenance: 0,
+    other: 0,
+    totalExpenses: 0,
   };
 
+  for (const exp of approvedExpenses) {
+    const amount = Number(exp.amount || 0);
+    const label = String(exp.category || 'Other').trim() || 'Other';
+    const key = label.toLowerCase();
+    dynamicTotals[label] = (dynamicTotals[label] || 0) + amount;
+    expenses.totalExpenses += amount;
+
+    if (key === 'ingredients') expenses.ingredients += amount;
+    else if (key === 'utilities') expenses.utilities += amount;
+    else if (key === 'payroll') expenses.payroll += amount;
+    else if (key === 'rent') expenses.rent += amount;
+    else if (key === 'marketing') expenses.marketing += amount;
+    else if (key === 'maintenance') expenses.maintenance += amount;
+    else expenses.other += amount;
+  }
+
+  // Profit is based on net sales (excluding pass-through tax, VAT, and service charge)
+  const gross = netSales - expenses.ingredients;
+  const net = netSales - expenses.totalExpenses;
+
   const profit = {
-    gross: revenue.sales - expenses.ingredients,
-    net: revenue.totalRevenue - expenses.totalExpenses,
-    margin: revenue.totalRevenue > 0 ? ((revenue.totalRevenue - expenses.totalExpenses) / revenue.totalRevenue) * 100 : 0,
+    gross,
+    net,
+    margin: netSales > 0 ? (net / netSales) * 100 : 0,
   };
 
   const result = {
@@ -291,6 +340,10 @@ export const getProfitLoss = asyncHandler(async (req: Request, res: Response) =>
     },
     revenue,
     expenses,
+    expensesByCategory: Object.entries(dynamicTotals).map(([category, amount]) => ({
+      category,
+      amount,
+    })),
     profit,
   };
 

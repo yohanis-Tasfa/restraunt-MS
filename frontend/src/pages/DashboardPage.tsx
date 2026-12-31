@@ -47,8 +47,8 @@ export default function DashboardPage() {
   // Dynamic greeting based on current hour
   const currentHour = new Date().getHours();
   const greeting = currentHour < 12 ? 'Good morning' : currentHour < 17 ? 'Good afternoon' : 'Good evening';
-  const managerName = user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Branch Manager';
-  const branchName = user?.branch?.name || 'Main Branch';
+  const managerName = user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Manager';
+  const branchName = user?.restaurant?.name || 'Yoni Restaurant';
 
   // Calculate start & end ISO dates based on active date filter preset or custom date picker
   const dateParams = useMemo(

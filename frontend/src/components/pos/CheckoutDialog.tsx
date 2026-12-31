@@ -435,7 +435,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
 
         <KitchenPrintModal
           order={showKotPrintModal ? createdOrder : null}
-          branchName={user?.branch?.name || 'Main Branch'}
+          branchName={user?.restaurant?.name || 'Yoni Restaurant'}
           onClose={() => setShowKotPrintModal(false)}
         />
 

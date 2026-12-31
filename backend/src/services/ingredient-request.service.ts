@@ -152,39 +152,41 @@ export class IngredientRequestService {
       throw new ApiError(400, `Request is already ${request.status}`);
     }
 
-    // Check inventory stock and deduct
-    const inventoryItem = await prisma.inventory.findUnique({
-      where: { id: request.inventoryId },
-    });
+    // Atomic conditional stock deduction + movement record (prevents race-condition negative stock)
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.inventory.updateMany({
+        where: {
+          id: request.inventoryId,
+          quantity: { gte: request.quantity },
+        },
+        data: {
+          quantity: { decrement: request.quantity },
+        },
+      });
 
-    if (!inventoryItem) {
-      throw new ApiError(404, 'Inventory item not found');
-    }
+      if (updated.count === 0) {
+        const current = await tx.inventory.findUnique({
+          where: { id: request.inventoryId },
+          select: { quantity: true, unit: true },
+        });
+        if (!current) {
+          throw new ApiError(404, 'Inventory item not found');
+        }
+        throw new ApiError(
+          400,
+          `Insufficient stock to issue request. Available: ${current.quantity} ${current.unit}`
+        );
+      }
 
-    if (inventoryItem.quantity < request.quantity) {
-      throw new ApiError(
-        400,
-        `Insufficient stock to issue request. Available: ${inventoryItem.quantity} ${inventoryItem.unit}`
-      );
-    }
-
-    // 1. Deduct stock from inventory
-    await prisma.inventory.update({
-      where: { id: request.inventoryId },
-      data: {
-        quantity: inventoryItem.quantity - request.quantity,
-      },
-    });
-
-    // 2. Record inventory movement OUT
-    await prisma.inventoryMovement.create({
-      data: {
-        inventoryId: request.inventoryId,
-        type: 'OUT',
-        quantity: request.quantity,
-        reference: request.requestNumber,
-        notes: `Kitchen requisition issued to ${request.requestedByName}${request.notes ? ` (${request.notes})` : ''}`,
-      },
+      await tx.inventoryMovement.create({
+        data: {
+          inventoryId: request.inventoryId,
+          type: 'OUT',
+          quantity: request.quantity,
+          reference: request.requestNumber,
+          notes: `Kitchen requisition issued to ${request.requestedByName}${request.notes ? ` (${request.notes})` : ''}`,
+        },
+      });
     });
 
     // 3. Mark request APPROVED

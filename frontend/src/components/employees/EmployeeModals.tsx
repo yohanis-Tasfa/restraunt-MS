@@ -157,25 +157,27 @@ export function AddEmployeeModal({
                 ))}
               </select>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Branch
-              </label>
-              <select
-                value={formData.branchId || ''}
-                onChange={(e) => setFormData({ ...formData, branchId: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
-              >
-                <option value="" className="dark:bg-[#0d111a]">
-                  Select Branch
-                </option>
-                {branches.map((branch) => (
-                  <option key={branch.id} value={branch.id} className="dark:bg-[#0d111a]">
-                    {branch.name}
+            {branches.length > 1 && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Branch
+                </label>
+                <select
+                  value={formData.branchId || ''}
+                  onChange={(e) => setFormData({ ...formData, branchId: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500"
+                >
+                  <option value="" className="dark:bg-[#0d111a]">
+                    Select Branch
                   </option>
-                ))}
-              </select>
-            </div>
+                  {branches.map((branch) => (
+                    <option key={branch.id} value={branch.id} className="dark:bg-[#0d111a]">
+                      {branch.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="col-span-2 mt-4">
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">

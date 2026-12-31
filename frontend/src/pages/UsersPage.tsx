@@ -599,7 +599,9 @@ export default function UsersPage() {
                             {u.branch.name}
                           </span>
                         ) : (
-                          <span className="text-gray-400 dark:text-gray-500 italic">All Branches</span>
+                          <span className="text-gray-400 dark:text-gray-500 italic">
+                            {currentUser?.restaurant?.name || 'Yoni Restaurant'}
+                          </span>
                         )}
                       </td>
 

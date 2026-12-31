@@ -478,7 +478,15 @@ export function ProfitLossTab({ dateParams }: ReportTabProps) {
     );
   }
 
-  const revenue = pl?.revenue || { sales: 0, tax: 0, serviceCharge: 0, totalRevenue: 0 };
+  const revenue = pl?.revenue || {
+    sales: 0,
+    grossSales: 0,
+    discounts: 0,
+    tax: 0,
+    vat: 0,
+    serviceCharge: 0,
+    totalRevenue: 0,
+  };
   const expenses = pl?.expenses || {
     ingredients: 0,
     utilities: 0,
@@ -502,7 +510,7 @@ export function ProfitLossTab({ dateParams }: ReportTabProps) {
             {formatReportCurrency(profit.gross, 2)}
           </p>
           <p className="text-xs text-amber-600 dark:text-amber-400 mt-2">
-            Revenue - Direct Costs
+            Net Sales - Ingredients
           </p>
         </div>
         <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/60 dark:to-blue-900/40 rounded-xl shadow p-6 border border-blue-200 dark:border-blue-800/60">
@@ -510,7 +518,7 @@ export function ProfitLossTab({ dateParams }: ReportTabProps) {
           <p className="text-3xl font-bold text-blue-900 dark:text-blue-200">
             {formatReportCurrency(profit.net, 2)}
           </p>
-          <p className="text-xs text-blue-600 dark:text-blue-400 mt-2">After all expenses</p>
+          <p className="text-xs text-blue-600 dark:text-blue-400 mt-2">After approved expenses</p>
         </div>
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950/60 dark:to-purple-900/40 rounded-xl shadow p-6 border border-purple-200 dark:border-purple-800/60">
           <p className="text-sm text-purple-700 dark:text-purple-300 mb-1 font-medium">
@@ -519,7 +527,7 @@ export function ProfitLossTab({ dateParams }: ReportTabProps) {
           <p className="text-3xl font-bold text-purple-900 dark:text-purple-200">
             {profit.margin.toFixed(1)}%
           </p>
-          <p className="text-xs text-purple-600 dark:text-purple-400 mt-2">Net / Revenue</p>
+          <p className="text-xs text-purple-600 dark:text-purple-400 mt-2">Net / Net Sales</p>
         </div>
       </div>
 
@@ -540,10 +548,17 @@ export function ProfitLossTab({ dateParams }: ReportTabProps) {
               Revenue
             </h4>
             <div className="space-y-2 ml-4">
-              <PLRow label="Sales" amount={revenue.sales} />
+              {(revenue.discounts ?? 0) > 0 && (
+                <>
+                  <PLRow label="Gross Sales" amount={revenue.grossSales ?? revenue.sales + revenue.discounts} />
+                  <PLRow label="Discounts" amount={-(revenue.discounts ?? 0)} indent danger />
+                </>
+              )}
+              <PLRow label="Net Sales" amount={revenue.sales} bold />
               <PLRow label="Tax Collected" amount={revenue.tax} indent />
+              <PLRow label="VAT Collected" amount={revenue.vat ?? 0} indent />
               <PLRow label="Service Charges" amount={revenue.serviceCharge} indent />
-              <PLRow label="Total Revenue" amount={revenue.totalRevenue} bold />
+              <PLRow label="Total Collected" amount={revenue.totalRevenue} bold />
             </div>
           </div>
 
@@ -559,7 +574,7 @@ export function ProfitLossTab({ dateParams }: ReportTabProps) {
               <PLRow label="Marketing" amount={expenses.marketing} />
               <PLRow label="Maintenance" amount={expenses.maintenance} />
               <PLRow label="Other" amount={expenses.other} />
-              <PLRow label="Total Expenses" amount={expenses.totalExpenses} bold danger />
+              <PLRow label="Total Expenses (Approved)" amount={expenses.totalExpenses} bold danger />
             </div>
           </div>
 
@@ -577,10 +592,10 @@ export function ProfitLossTab({ dateParams }: ReportTabProps) {
         <ResponsiveContainer width="100%" height={300}>
           <BarChart
             data={[
-              { name: 'Revenue', amount: revenue.totalRevenue, fill: COLORS.primary },
+              { name: 'Net Sales', amount: revenue.sales, fill: COLORS.primary },
               { name: 'Expenses', amount: expenses.totalExpenses, fill: COLORS.danger },
               {
-                name: 'Profit',
+                name: 'Net Profit',
                 amount: profit.net,
                 fill: profit.net >= 0 ? COLORS.primary : COLORS.danger,
               },
