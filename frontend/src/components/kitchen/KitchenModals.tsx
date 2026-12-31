@@ -213,11 +213,11 @@ export function DeliveryHandoverModal({
 
 interface KitchenPrintModalProps {
   order: Order | null;
-  branchName: string;
+  restaurantName: string;
   onClose: () => void;
 }
 
-export function KitchenPrintModal({ order, branchName, onClose }: KitchenPrintModalProps) {
+export function KitchenPrintModal({ order, restaurantName, onClose }: KitchenPrintModalProps) {
   const slipContainerRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -234,7 +234,7 @@ export function KitchenPrintModal({ order, branchName, onClose }: KitchenPrintMo
 
         {order && (
           <div ref={slipContainerRef} className="max-h-[62vh] overflow-y-auto">
-            <KitchenTicketSlip order={order} branchName={branchName} />
+            <KitchenTicketSlip order={order} restaurantName={restaurantName} />
           </div>
         )}
 

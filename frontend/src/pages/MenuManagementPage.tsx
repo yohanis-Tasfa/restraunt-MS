@@ -31,14 +31,13 @@ export default function MenuManagementPage() {
   const { isDemoMode } = useDemoModeStore();
 
   const { data: inventoryData } = useQuery({
-    queryKey: ["menu-low-stock-count", user?.branch?.id],
+    queryKey: ["menu-low-stock-count"],
     queryFn: () =>
       inventoryApi.getAll({
-        branchId: user?.branch?.id,
         lowStock: true,
         limit: 100,
       }),
-    enabled: !!user?.branch?.id && !isDemoMode,
+    enabled: !!user && !isDemoMode,
   });
 
   const lowStockInventoryCount = isDemoMode

@@ -7,9 +7,6 @@ export const employeeController = {
   async createEmployee(req: Request, res: Response) {
     try {
       const data = { ...req.body };
-      if (!data.branchId || data.branchId === '' || data.branchId === 'undefined') {
-        data.branchId = undefined;
-      }
       if (!data.restaurantId && (req as any).user?.restaurantId) {
         data.restaurantId = (req as any).user.restaurantId;
       }

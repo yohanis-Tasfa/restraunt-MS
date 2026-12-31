@@ -40,22 +40,21 @@ export default function InventoryPage() {
 
   // Queries
   const { data: inventoryData, isLoading } = useQuery({
-    queryKey: ['inventory', user?.branch?.id, selectedCategory, searchTerm, view],
+    queryKey: ['inventory', selectedCategory, searchTerm, view],
     queryFn: () => inventoryApi.getAll({
-      branchId: user?.branch?.id,
       category: selectedCategory || undefined,
       search: searchTerm || undefined,
       lowStock: view === 'low-stock',
       expiring: view === 'expiring',
     }),
-    enabled: !!user?.branch?.id,
+    enabled: !!user,
     retry: 1,
   });
 
   const { data: categories } = useQuery({
-    queryKey: ['inventory-categories', user?.branch?.id],
-    queryFn: () => inventoryApi.getCategories(user?.branch?.id),
-    enabled: !!user?.branch?.id,
+    queryKey: ['inventory-categories'],
+    queryFn: () => inventoryApi.getCategories(),
+    enabled: !!user,
     retry: 1,
   });
 
@@ -483,7 +482,7 @@ export default function InventoryPage() {
             if (selectedItem) {
               updateMutation.mutate({ id: selectedItem.id, data });
             } else {
-              createMutation.mutate({ ...data, branchId: user?.branch?.id! });
+              createMutation.mutate({ ...data, restaurantId: user?.restaurant?.id });
             }
           }}
           categories={categories || []}

@@ -19,7 +19,7 @@ interface CreateReservationData {
   guestName?: string;
   guestPhone?: string;
   guestEmail?: string;
-  branchId: string;
+  restaurantId?: string;
   tableId?: string; // Deprecated: for backward compatibility
   tableIds?: string[]; // New: support multiple tables
   reservationDate: Date;
@@ -31,12 +31,12 @@ interface CreateReservationData {
   depositTxRef?: string;
 }
 
-interface UpdateReservationData extends Partial<Omit<CreateReservationData, 'customerId' | 'branchId'>> {}
+interface UpdateReservationData extends Partial<Omit<CreateReservationData, 'customerId' | 'restaurantId'>> {}
 
 interface QueryParams {
   page?: number;
   limit?: number;
-  branchId?: string;
+  restaurantId?: string;
   customerId?: string;
   status?: string;
   startDate?: string;
@@ -154,7 +154,7 @@ export class ReservationService {
     params: {
       reservationId?: string;
       tableId?: string;
-      branchId: string;
+      restaurantId?: string;
       orderId: string;
       orderTotal: number;
       staffId?: string;
@@ -166,7 +166,7 @@ export class ReservationService {
       candidate = await tx.reservation.findFirst({
         where: {
           id: params.reservationId,
-          branchId: params.branchId,
+          ...(params.restaurantId ? { restaurantId: params.restaurantId } : {}),
           depositStatus: 'PAID',
           depositAmount: { gt: 0 },
           appliedOrderId: null,
@@ -177,7 +177,7 @@ export class ReservationService {
       const windowEnd = new Date(Date.now() + 6 * 60 * 60 * 1000);
       candidate = await tx.reservation.findFirst({
         where: {
-          branchId: params.branchId,
+          ...(params.restaurantId ? { restaurantId: params.restaurantId } : {}),
           depositStatus: 'PAID',
           depositAmount: { gt: 0 },
           appliedOrderId: null,
@@ -205,13 +205,13 @@ export class ReservationService {
   }
 
   async getAll(params: QueryParams = {}) {
-    const { page: rawPage, limit: rawLimit, branchId, customerId, status, startDate, endDate } = params;
+    const { page: rawPage, limit: rawLimit, restaurantId, customerId, status, startDate, endDate } = params;
     const { page, limit, skip } = parsePagination(rawPage, rawLimit, 20);
 
     const where: any = {};
 
-    if (branchId) {
-      where.branchId = branchId;
+    if (restaurantId) {
+      where.restaurantId = restaurantId;
     }
 
     if (customerId) {
@@ -243,16 +243,10 @@ export class ReservationService {
               phone: true,
             },
           },
-          branch: {
+          restaurant: {
             select: {
               id: true,
               name: true,
-              restaurant: {
-                select: {
-                  id: true,
-                  name: true,
-                },
-              },
             },
           },
           table: {
@@ -298,19 +292,12 @@ export class ReservationService {
             address: true,
           },
         },
-        branch: {
+        restaurant: {
           select: {
             id: true,
             name: true,
             phone: true,
             address: true,
-            restaurant: {
-              select: {
-                id: true,
-                name: true,
-                phone: true,
-              },
-            },
           },
         },
         table: {
@@ -353,13 +340,13 @@ export class ReservationService {
       throw new ApiError(404, 'Customer not found');
     }
 
-    // Validate branch
-    const branch = await prisma.branch.findUnique({
-      where: { id: data.branchId },
-    });
+    // Resolve restaurant
+    const restaurant = data.restaurantId
+      ? await prisma.restaurant.findUnique({ where: { id: data.restaurantId } })
+      : await prisma.restaurant.findFirst({ orderBy: { createdAt: 'asc' } });
 
-    if (!branch) {
-      throw new ApiError(404, 'Branch not found');
+    if (!restaurant) {
+      throw new ApiError(404, 'Restaurant not found');
     }
 
     // Handle both single tableId and multiple tableIds
@@ -375,10 +362,10 @@ export class ReservationService {
         throw new ApiError(404, 'One or more tables not found');
       }
 
-      // Validate all tables belong to the branch
-      const invalidTables = tables.filter(t => t.branchId !== data.branchId);
+      // Validate all tables belong to the restaurant
+      const invalidTables = tables.filter(t => t.restaurantId !== restaurant.id);
       if (invalidTables.length > 0) {
-        throw new ApiError(400, 'One or more tables do not belong to this branch');
+        throw new ApiError(400, 'One or more tables do not belong to this restaurant');
       }
 
       // Check for conflicting reservations on any of the tables
@@ -419,7 +406,7 @@ export class ReservationService {
           `${customer.firstName} ${customer.lastName}`.trim(),
         guestPhone: data.guestPhone?.trim() || customer.phone || null,
         guestEmail: data.guestEmail?.trim() || customer.email || null,
-        branchId: data.branchId,
+        restaurantId: restaurant.id,
         tableId: tableIds[0] || null, // Keep first table for backward compatibility
         reservationDate: resDate,
         graceExpiresAt,
@@ -445,7 +432,7 @@ export class ReservationService {
             phone: true,
           },
         },
-        branch: {
+        restaurant: {
           select: {
             id: true,
             name: true,
@@ -507,8 +494,8 @@ export class ReservationService {
         throw new ApiError(404, 'Table not found');
       }
 
-      if (table.branchId !== existing.branchId) {
-        throw new ApiError(400, 'Table does not belong to this branch');
+      if (table.restaurantId !== existing.restaurantId) {
+        throw new ApiError(400, 'Table does not belong to this restaurant');
       }
 
       // Check capacity
@@ -569,7 +556,7 @@ export class ReservationService {
             phone: true,
           },
         },
-        branch: {
+        restaurant: {
           select: {
             id: true,
             name: true,
@@ -739,14 +726,14 @@ export class ReservationService {
     return { message: 'Reservation deleted successfully' };
   }
 
-  async getUpcoming(branchId: string, days: number = 7) {
+  async getUpcoming(restaurantId?: string, days: number = 7) {
     const startDate = new Date();
     const endDate = new Date();
     endDate.setDate(endDate.getDate() + days);
 
     const reservations = await prisma.reservation.findMany({
       where: {
-        branchId,
+        ...(restaurantId ? { restaurantId } : {}),
         reservationDate: {
           gte: startDate,
           lte: endDate,
@@ -807,7 +794,7 @@ export class ReservationService {
   }
 
   async getPublicAvailability(params: {
-    branchId?: string;
+    restaurantId?: string;
     date: string;
     guests?: number;
   }) {
@@ -818,7 +805,7 @@ export class ReservationService {
     customerName: string;
     customerPhone: string;
     customerEmail?: string;
-    branchId?: string;
+    restaurantId?: string;
     reservationDate: string;
     guests: number;
     notes?: string;
@@ -844,7 +831,7 @@ export class ReservationService {
       include: {
         reservationTables: { select: { tableId: true } },
         customer: { select: { id: true, firstName: true, lastName: true, phone: true } },
-        branch: { select: { id: true, name: true, phone: true, restaurantId: true } },
+        restaurant: { select: { id: true, name: true, phone: true } },
       },
     });
 
@@ -864,10 +851,10 @@ export class ReservationService {
     const cleanTableIds = Array.isArray(tableIds) ? tableIds.filter(Boolean) : [];
     if (approved && cleanTableIds.length > 0) {
       const validTables = await prisma.table.findMany({
-        where: { id: { in: cleanTableIds }, branchId: reservation.branchId },
+        where: { id: { in: cleanTableIds }, restaurantId: reservation.restaurantId },
       });
       if (validTables.length !== cleanTableIds.length) {
-        throw new ApiError(400, 'One or more selected tables are invalid for this branch');
+        throw new ApiError(400, 'One or more selected tables are invalid');
       }
     }
 
@@ -904,7 +891,7 @@ export class ReservationService {
           },
           include: {
             customer: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
-            branch: { select: { id: true, name: true, phone: true } },
+            restaurant: { select: { id: true, name: true, phone: true } },
             table: { select: { id: true, number: true, capacity: true } },
             reservationTables: {
               include: { table: { select: { id: true, number: true, capacity: true } } },
@@ -929,7 +916,7 @@ export class ReservationService {
         },
         include: {
           customer: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
-          branch: { select: { id: true, name: true, phone: true } },
+          restaurant: { select: { id: true, name: true, phone: true } },
           table: { select: { id: true, number: true, capacity: true } },
           reservationTables: {
             include: { table: { select: { id: true, number: true, capacity: true } } },
@@ -958,8 +945,8 @@ export class ReservationService {
       if (!order) {
         throw new ApiError(404, 'Order not found');
       }
-      if (order.branchId !== reservation.branchId) {
-        throw new ApiError(400, 'Reservation and order must belong to the same branch');
+      if (order.restaurantId !== reservation.restaurantId) {
+        throw new ApiError(400, 'Reservation and order must belong to the same restaurant');
       }
       if (order.paymentStatus === 'PAID') {
         throw new ApiError(400, 'Order is already fully paid');

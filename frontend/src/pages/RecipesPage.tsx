@@ -1,9 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import recipesApi, { type MenuItemWithRecipe, type RecipeItem, type MenuItemRecipe } from '../api/recipes';
 import inventoryApi from '../api/inventory';
-import { Plus, Search, Trash2, Edit2, ChefHat, Package, DollarSign, TrendingUp, PackagePlus, ArrowLeft } from 'lucide-react';
+import { Plus, Search, Trash2, Edit2, ChefHat, Package, DollarSign, TrendingUp, ArrowLeft } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import toast from 'react-hot-toast';
 
@@ -93,14 +92,6 @@ export default function RecipesPage() {
             Link menu items to inventory ingredients for automatic cost calculation
           </p>
         </div>
-
-        <Link
-          to="/admin/ingredients"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-amber-50 dark:bg-[#141b2b] text-amber-800 dark:text-[#eab308] border border-amber-300 dark:border-[#283044] hover:bg-amber-100 dark:hover:bg-[#1e273b] text-xs font-bold transition-all shrink-0 shadow-2xs"
-        >
-          <PackagePlus className="w-4 h-4 text-amber-600 dark:text-[#eab308]" />
-          <span>Check Live Ingredients & Request Stock</span>
-        </Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

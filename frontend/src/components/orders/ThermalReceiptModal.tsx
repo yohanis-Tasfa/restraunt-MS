@@ -14,13 +14,13 @@ import {
 
 interface ThermalReceiptModalProps {
   orderToPrint: { order: Order; type: 'BILL' | 'RECEIPT' } | null;
-  branchName?: string;
+  restaurantName?: string;
   onClose: () => void;
 }
 
 export default function ThermalReceiptModal({
   orderToPrint,
-  branchName,
+  restaurantName,
   onClose,
 }: ThermalReceiptModalProps) {
   return (
@@ -42,7 +42,7 @@ export default function ThermalReceiptModal({
           <div className="print-slip bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-4 font-mono text-xs space-y-2.5">
             <div className="text-center pb-2 border-b border-gray-300 dark:border-[#283044]">
               <h4 className="font-extrabold text-sm uppercase text-gray-900 dark:text-white">
-                {branchName || 'Habesha Restaurant'}
+                {restaurantName || 'Yoni Restaurant'}
               </h4>
               <p className="text-[11px] text-gray-500 dark:text-gray-400">Bole, Addis Ababa, Ethiopia</p>
               <p className="text-[11px] font-bold text-gray-800 dark:text-gray-200 mt-1">

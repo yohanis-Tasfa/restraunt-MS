@@ -7,15 +7,6 @@ export interface Role {
   permissions?: string[];
 }
 
-export interface Branch {
-  id: string;
-  name: string;
-  address?: string;
-  phone?: string;
-}
-
-export type UserBranch = Branch;
-
 export interface UserEmployee {
   id: string;
   employeeCode: string;
@@ -39,7 +30,6 @@ export interface AppUser {
   updatedAt?: string;
   role: Role;
   restaurant?: { id: string; name: string };
-  branch?: UserBranch | null;
   employee?: UserEmployee | null;
 }
 
@@ -52,7 +42,6 @@ export interface CreateUserData {
   phone?: string;
   roleId: string;
   restaurantId?: string;
-  branchId?: string;
   bankAccount?: string;
   salary?: number;
   employeeCode?: string;
@@ -66,7 +55,6 @@ export interface UpdateUserData {
   lastName?: string;
   phone?: string;
   roleId?: string;
-  branchId?: string;
   isActive?: boolean;
   isLocked?: boolean;
   bankAccount?: string;
@@ -124,11 +112,5 @@ export const usersApi = {
 
   getAllRoles: async () => {
     return unwrapList<Role>(await apiClient.get('/users/roles/all'));
-  },
-
-  getBranches: async () => {
-    const res: any = await apiClient.get('/branches');
-    const data = res?.data || res;
-    return (Array.isArray(data) ? data : []) as Branch[];
   },
 };

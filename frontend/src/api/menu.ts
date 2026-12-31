@@ -123,14 +123,12 @@ export const menuApi = {
   getMenuItems: async (filters?: {
     categoryId?: string;
     restaurantId?: string;
-    branchId?: string;
     isAvailable?: boolean;
     limit?: number;
   }): Promise<MenuItem[]> => {
     const params = new URLSearchParams();
     if (filters?.categoryId) params.append('categoryId', filters.categoryId);
     if (filters?.restaurantId) params.append('restaurantId', filters.restaurantId);
-    if (filters?.branchId) params.append('branchId', filters.branchId);
     if (filters?.isAvailable !== undefined) params.append('isAvailable', String(filters.isAvailable));
     params.append('limit', String(filters?.limit ?? 500));
 

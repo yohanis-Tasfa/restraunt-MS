@@ -95,14 +95,20 @@ export default function ReportsPage() {
         const s = salesRes?.data || salesRes;
         const e = expRes?.data || expRes;
         const rev = s?.summary?.totalRevenue || 0;
-        const exp = e?.summary?.totalExpenses || 0;
+        const netRev = s?.summary?.netRevenue ?? rev;
+        const approvedExp = e?.summary?.totalPaid ?? e?.summary?.totalExpenses ?? 0;
 
         rows.push(['Metric', 'Value']);
         rows.push(['Period', `${dateParams.startDate} to ${dateParams.endDate}`]);
-        rows.push(['Total Orders', String(s?.summary?.totalOrders || 0)]);
-        rows.push(['Total Revenue (ETB)', rev.toFixed(2)]);
-        rows.push(['Total Expenses (ETB)', exp.toFixed(2)]);
-        rows.push(['Net Profit (ETB)', (rev - exp).toFixed(2)]);
+        rows.push(['Paid Orders', String(s?.summary?.totalOrders || 0)]);
+        rows.push(['Total Collected (ETB)', rev.toFixed(2)]);
+        rows.push(['Tax (ETB)', (s?.summary?.totalTax || 0).toFixed(2)]);
+        rows.push(['VAT (ETB)', (s?.summary?.totalVat || 0).toFixed(2)]);
+        rows.push(['Service Charge (ETB)', (s?.summary?.totalServiceCharge || 0).toFixed(2)]);
+        rows.push(['Net Sales (ETB)', netRev.toFixed(2)]);
+        rows.push(['Approved Expenses (ETB)', approvedExp.toFixed(2)]);
+        rows.push(['Pending Expenses (ETB)', (e?.summary?.totalPending || 0).toFixed(2)]);
+        rows.push(['Net Profit (ETB)', (netRev - approvedExp).toFixed(2)]);
         rows.push(['Avg Order Value (ETB)', (s?.summary?.averageOrderValue || 0).toFixed(2)]);
       } else if (activeTab === 'sales') {
         const byDateRes: any =
@@ -146,10 +152,13 @@ export default function ReportsPage() {
           (await reportsApi.getProfitLoss(dateParams));
         const pl = plRes?.data || plRes;
         rows.push(['Section', 'Line Item', 'Amount (ETB)']);
-        rows.push(['Revenue', 'Sales', String(pl?.revenue?.sales || 0)]);
+        rows.push(['Revenue', 'Gross Sales', String(pl?.revenue?.grossSales ?? pl?.revenue?.sales ?? 0)]);
+        rows.push(['Revenue', 'Discounts', String(-(pl?.revenue?.discounts || 0))]);
+        rows.push(['Revenue', 'Net Sales', String(pl?.revenue?.sales || 0)]);
         rows.push(['Revenue', 'Tax', String(pl?.revenue?.tax || 0)]);
+        rows.push(['Revenue', 'VAT', String(pl?.revenue?.vat || 0)]);
         rows.push(['Revenue', 'Service Charges', String(pl?.revenue?.serviceCharge || 0)]);
-        rows.push(['Revenue', 'Total Revenue', String(pl?.revenue?.totalRevenue || 0)]);
+        rows.push(['Revenue', 'Total Collected', String(pl?.revenue?.totalRevenue || 0)]);
         Object.entries(pl?.expenses || {}).forEach(([k, v]) =>
           rows.push(['Expense', k, String(v || 0)])
         );

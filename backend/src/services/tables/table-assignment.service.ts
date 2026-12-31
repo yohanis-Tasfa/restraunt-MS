@@ -73,7 +73,7 @@ export class TableAssignmentService {
       where: { assignedWaiterId: waiterId },
       include: {
         floor: { select: { id: true, name: true } },
-        branch: { select: { id: true, name: true } },
+        restaurant: { select: { id: true, name: true } },
         orders: {
           where: {
             status: {
@@ -88,7 +88,7 @@ export class TableAssignmentService {
           orderBy: { createdAt: 'desc' },
         },
       },
-      orderBy: [{ branchId: 'asc' }, { number: 'asc' }],
+      orderBy: [{ number: 'asc' }],
     });
 
     return {

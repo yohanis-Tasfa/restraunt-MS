@@ -137,7 +137,7 @@ export function ManagerOperationsRow({
           <CardTitle className="text-base font-bold text-gray-900 dark:text-white">
             Operations
           </CardTitle>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Live branch status</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">Live floor status</p>
         </CardHeader>
         <CardContent className="space-y-3.5">
           <div>

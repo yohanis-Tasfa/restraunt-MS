@@ -57,9 +57,11 @@ export function OverviewTab({ dateParams }: ReportTabProps) {
   const expenses = expensesData?.data || expensesData;
 
   const revenue = sales?.summary?.totalRevenue || 0;
+  const netRevenue = sales?.summary?.netRevenue ?? revenue;
   const totalExpenses = expenses?.summary?.totalExpenses || 0;
-  const profit = revenue - totalExpenses;
-  const profitMargin = revenue > 0 ? ((profit / revenue) * 100).toFixed(1) : '0';
+  const approvedExpenses = expenses?.summary?.totalPaid ?? totalExpenses;
+  const profit = netRevenue - approvedExpenses;
+  const profitMargin = netRevenue > 0 ? ((profit / netRevenue) * 100).toFixed(1) : '0';
 
   if (loadingSales || loadingExpenses) {
     return (
@@ -75,17 +77,17 @@ export function OverviewTab({ dateParams }: ReportTabProps) {
         <MetricCard
           title="Total Revenue"
           value={formatReportCurrency(revenue)}
-          subtitle={`${sales?.summary?.totalOrders || 0} orders`}
+          subtitle={`${sales?.summary?.totalOrders || 0} paid orders`}
         />
         <MetricCard
-          title="Total Expenses"
-          value={formatReportCurrency(totalExpenses)}
-          subtitle={`${expenses?.summary?.expenseCount || 0} expenses`}
+          title="Approved Expenses"
+          value={formatReportCurrency(approvedExpenses)}
+          subtitle={`${expenses?.summary?.expenseCount || 0} active records`}
         />
         <MetricCard
           title="Net Profit"
           value={formatReportCurrency(profit)}
-          subtitle={`${profitMargin}% margin`}
+          subtitle={`${profitMargin}% of net sales`}
         />
         <MetricCard
           title="Avg Order Value"
@@ -97,45 +99,49 @@ export function OverviewTab({ dateParams }: ReportTabProps) {
         <div className="bg-white dark:bg-[#0d111a] border border-gray-100 dark:border-[#283044] rounded-xl shadow p-6">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Summary</h3>
           <div className="space-y-3">
-            <StatRow label="Orders Completed" value={sales?.summary?.totalOrders || 0} />
+            <StatRow label="Paid Orders" value={sales?.summary?.totalOrders || 0} />
             <StatRow label="Tax Collected" value={formatReportCurrency(sales?.summary?.totalTax)} />
+            <StatRow label="VAT Collected" value={formatReportCurrency(sales?.summary?.totalVat)} />
             <StatRow
               label="Service Charges"
               value={formatReportCurrency(sales?.summary?.totalServiceCharge)}
             />
-            <StatRow label="Net Revenue" value={formatReportCurrency(sales?.summary?.netRevenue)} />
+            <StatRow label="Net Sales" value={formatReportCurrency(netRevenue)} />
           </div>
         </div>
 
         <div className="bg-white dark:bg-[#0d111a] border border-gray-100 dark:border-[#283044] rounded-xl shadow p-6">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Performance Indicators
+            Expense & Margin Health
           </h3>
           <div className="space-y-4">
             <div>
               <div className="flex justify-between text-sm mb-1">
-                <span className="text-gray-600 dark:text-gray-400">Revenue Target</span>
-                <span className="font-semibold text-gray-900 dark:text-white">75%</span>
+                <span className="text-gray-600 dark:text-gray-400">Expense Ratio (Approved / Net Sales)</span>
+                <span className="font-semibold text-gray-900 dark:text-white">
+                  {netRevenue > 0 ? Math.min(999, (approvedExpenses / netRevenue) * 100).toFixed(1) : '0.0'}%
+                </span>
               </div>
               <div className="w-full bg-gray-200 dark:bg-[#141b2b] rounded-full h-2">
                 <div
-                  className="bg-amber-600 dark:bg-[#eab308] h-2 rounded-full"
-                  style={{ width: '75%' }}
+                  className="bg-blue-600 h-2 rounded-full"
+                  style={{
+                    width: `${netRevenue > 0 ? Math.min(100, Math.max(0, (approvedExpenses / netRevenue) * 100)) : 0}%`,
+                  }}
                 />
               </div>
             </div>
             <div>
               <div className="flex justify-between text-sm mb-1">
-                <span className="text-gray-600 dark:text-gray-400">Expense Control</span>
-                <span className="font-semibold text-gray-900 dark:text-white">82%</span>
-              </div>
-              <div className="w-full bg-gray-200 dark:bg-[#141b2b] rounded-full h-2">
-                <div className="bg-blue-600 h-2 rounded-full" style={{ width: '82%' }} />
+                <span className="text-gray-600 dark:text-gray-400">Pending Expenses</span>
+                <span className="font-semibold text-gray-900 dark:text-white">
+                  {formatReportCurrency(expenses?.summary?.totalPending || 0)}
+                </span>
               </div>
             </div>
             <div>
               <div className="flex justify-between text-sm mb-1">
-                <span className="text-gray-600 dark:text-gray-400">Profit Margin</span>
+                <span className="text-gray-600 dark:text-gray-400">Net Profit Margin</span>
                 <span className="font-semibold text-gray-900 dark:text-white">{profitMargin}%</span>
               </div>
               <div className="w-full bg-gray-200 dark:bg-[#141b2b] rounded-full h-2">
@@ -145,7 +151,7 @@ export function OverviewTab({ dateParams }: ReportTabProps) {
                       ? 'bg-amber-600 dark:bg-[#eab308]'
                       : 'bg-orange-500'
                   }`}
-                  style={{ width: `${profitMargin}%` }}
+                  style={{ width: `${Math.min(100, Math.max(0, parseFloat(profitMargin)))}%` }}
                 />
               </div>
             </div>

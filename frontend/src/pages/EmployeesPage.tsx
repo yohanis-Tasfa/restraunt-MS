@@ -60,11 +60,6 @@ interface Role {
   name: string;
 }
 
-interface Branch {
-  id: string;
-  name: string;
-}
-
 interface EmployeesPageProps {
   defaultTab?: 'employees' | 'payroll';
 }
@@ -94,7 +89,6 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
   const [showViewModal, setShowViewModal] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
   const [roles, setRoles] = useState<Role[]>([]);
-  const [branches, setBranches] = useState<Branch[]>([]);
 
   // Payroll state
   const [payrolls, setPayrolls] = useState<Payroll[]>(() => (isDemoMode ? getStoredPayrolls() : []));
@@ -170,7 +164,6 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
   useEffect(() => {
     loadEmployees();
     loadRoles();
-    loadBranches();
   }, [searchTerm, departmentFilter, statusFilter]);
 
   // Sync tab if URL changes
@@ -238,22 +231,6 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
     }
   };
 
-  const loadBranches = async () => {
-    try {
-      const result: any = await apiClient.get('/branches');
-      if (Array.isArray(result?.data?.data)) {
-        setBranches(result.data.data);
-      } else if (Array.isArray(result?.data)) {
-        setBranches(result.data);
-      } else {
-        setBranches([]);
-      }
-    } catch (error) {
-      console.error('Error loading branches:', error);
-      setBranches([]);
-    }
-  };
-
   const handleAddEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -263,7 +240,6 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
       }
       const cleanedData = {
         ...formData,
-        branchId: formData.branchId || undefined,
         restaurantId: formData.restaurantId || undefined,
       };
 
@@ -992,7 +968,6 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
         formData={formData}
         setFormData={setFormData}
         roles={roles}
-        branches={branches}
         departments={departments}
         employmentTypes={employmentTypes}
         onClose={() => {

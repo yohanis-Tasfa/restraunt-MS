@@ -80,26 +80,31 @@ export const payrollAndAttendanceService = {
   },
 
   async updatePayrollStatus(id: string, status: PayrollStatus, managerId?: string) {
-    const payroll = await prisma.payroll.update({
-      where: { id },
-      data: {
-        status,
-        paidAt: status === 'PAID' ? new Date() : null,
-      },
-      include: {
-        employee: {
-          include: {
-            user: { select: { id: true, firstName: true, lastName: true, email: true } },
+    return prisma.$transaction(async (tx) => {
+      const existing = await tx.payroll.findUnique({ where: { id } });
+      if (!existing) {
+        throw new Error('Payroll record not found');
+      }
+
+      const payroll = await tx.payroll.update({
+        where: { id },
+        data: {
+          status,
+          paidAt: status === 'PAID' ? existing.paidAt || new Date() : null,
+        },
+        include: {
+          employee: {
+            include: {
+              user: { select: { id: true, firstName: true, lastName: true, email: true } },
+            },
           },
         },
-      },
-    });
+      });
 
-    if (status === 'PAID') {
-      try {
+      if (status === 'PAID' && existing.status !== 'PAID') {
         let expenseUserId = managerId;
         if (!expenseUserId) {
-          const adminOrManager = await prisma.user.findFirst({
+          const adminOrManager = await tx.user.findFirst({
             where: {
               role: { name: { in: ['Manager', 'Admin', 'Owner', 'Super Admin'] } },
             },
@@ -114,24 +119,30 @@ export const payrollAndAttendanceService = {
         const periodStr = payroll.period
           ? new Date(payroll.period).toISOString().slice(0, 7)
           : '';
+        const reference = `PAY-${payroll.id.slice(-6).toUpperCase()}`;
 
-        await prisma.expense.create({
-          data: {
-            category: 'Payroll',
-            amount: payroll.netSalary,
-            description: `Salary payout: ${employeeName} (${periodStr})`,
-            reference: `PAY-${payroll.id.slice(-6).toUpperCase()}`,
-            date: new Date(),
-            status: 'APPROVED',
-            userId: expenseUserId,
-          },
+        const existingExpense = await tx.expense.findFirst({
+          where: { reference, category: 'Payroll' },
+          select: { id: true },
         });
-      } catch (expErr) {
-        console.error('Failed to auto-create expense for paid payroll:', expErr);
-      }
-    }
 
-    return payroll;
+        if (!existingExpense) {
+          await tx.expense.create({
+            data: {
+              category: 'Payroll',
+              amount: payroll.netSalary,
+              description: `Salary payout: ${employeeName} (${periodStr})`,
+              reference,
+              date: new Date(),
+              status: 'APPROVED',
+              userId: expenseUserId,
+            },
+          });
+        }
+      }
+
+      return payroll;
+    });
   },
 
   async getAttendance(filters?: {

@@ -1,3 +1,4 @@
+import { POStatus } from '@prisma/client';
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination';
@@ -256,20 +257,24 @@ export class PurchaseOrderService {
       throw new ApiError(404, 'Purchase order not found');
     }
 
-    const validStatuses = ['DRAFT', 'SUBMITTED', 'APPROVED', 'RECEIVED', 'CANCELLED'];
+    const validStatuses = ['DRAFT', 'SUBMITTED', 'APPROVED', 'CANCELLED'];
+    if (status === 'RECEIVED') {
+      throw new ApiError(
+        400,
+        'Use receive goods endpoint to mark a purchase order as RECEIVED so stock, cost, and expenses update accurately'
+      );
+    }
     if (!validStatuses.includes(status)) {
       throw new ApiError(400, `Invalid status. Must be one of: ${validStatuses.join(', ')}`);
     }
 
-    const updateData: any = { status };
-
-    if (status === 'RECEIVED') {
-      updateData.receivedDate = new Date();
+    if (['RECEIVED', 'CANCELLED'].includes(order.status)) {
+      throw new ApiError(400, `Cannot change status of a ${order.status.toLowerCase()} purchase order`);
     }
 
     const updated = await prisma.purchaseOrder.update({
       where: { id },
-      data: updateData,
+      data: { status: status as POStatus },
     });
 
     return updated;

@@ -8,11 +8,10 @@ const reportService = new ReportService();
 // ============ SALES REPORTS ============
 
 export const getSalesSummary = asyncHandler(async (req: Request, res: Response) => {
-  const { restaurantId, branchId, startDate, endDate } = req.query;
+  const { restaurantId, startDate, endDate } = req.query;
 
   const params = {
-    restaurantId: restaurantId as string,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
     startDate: startDate as string,
     endDate: endDate as string,
   };
@@ -22,11 +21,10 @@ export const getSalesSummary = asyncHandler(async (req: Request, res: Response) 
 });
 
 export const getSalesByDate = asyncHandler(async (req: Request, res: Response) => {
-  const { restaurantId, branchId, startDate, endDate, groupBy } = req.query;
+  const { restaurantId, startDate, endDate, groupBy } = req.query;
 
   const params = {
-    restaurantId: restaurantId as string,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
     startDate: startDate as string,
     endDate: endDate as string,
   };
@@ -41,11 +39,10 @@ export const getSalesByDate = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const getTopSellingItems = asyncHandler(async (req: Request, res: Response) => {
-  const { restaurantId, branchId, startDate, endDate, limit } = req.query;
+  const { restaurantId, startDate, endDate, limit } = req.query;
 
   const params = {
-    restaurantId: restaurantId as string,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
     startDate: startDate as string,
     endDate: endDate as string,
   };
@@ -58,11 +55,10 @@ export const getTopSellingItems = asyncHandler(async (req: Request, res: Respons
 // ============ INVENTORY REPORTS ============
 
 export const getInventorySummary = asyncHandler(async (req: Request, res: Response) => {
-  const { restaurantId, branchId } = req.query;
+  const { restaurantId } = req.query;
 
   const params = {
-    restaurantId: restaurantId as string,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
   };
 
   const report = await reportService.getInventorySummary(params);
@@ -70,11 +66,10 @@ export const getInventorySummary = asyncHandler(async (req: Request, res: Respon
 });
 
 export const getInventoryMovements = asyncHandler(async (req: Request, res: Response) => {
-  const { restaurantId, branchId, startDate, endDate } = req.query;
+  const { restaurantId, startDate, endDate } = req.query;
 
   const params = {
-    restaurantId: restaurantId as string,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
     startDate: startDate as string,
     endDate: endDate as string,
   };
@@ -84,11 +79,10 @@ export const getInventoryMovements = asyncHandler(async (req: Request, res: Resp
 });
 
 export const getLowStockReport = asyncHandler(async (req: Request, res: Response) => {
-  const { restaurantId, branchId } = req.query;
+  const { restaurantId } = req.query;
 
   const params = {
-    restaurantId: restaurantId as string,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
   };
 
   const report = await reportService.getLowStockReport(params);
@@ -96,11 +90,10 @@ export const getLowStockReport = asyncHandler(async (req: Request, res: Response
 });
 
 export const getExpiringItemsReport = asyncHandler(async (req: Request, res: Response) => {
-  const { restaurantId, branchId, days } = req.query;
+  const { restaurantId, days } = req.query;
 
   const params = {
-    restaurantId: restaurantId as string,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
   };
 
   const daysAhead = days ? parseInt(days as string) : 7;
@@ -111,11 +104,10 @@ export const getExpiringItemsReport = asyncHandler(async (req: Request, res: Res
 // ============ CUSTOMER REPORTS ============
 
 export const getCustomerSummary = asyncHandler(async (req: Request, res: Response) => {
-  const { restaurantId, branchId, startDate, endDate } = req.query;
+  const { restaurantId, startDate, endDate } = req.query;
 
   const params = {
-    restaurantId: restaurantId as string,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
     startDate: startDate as string,
     endDate: endDate as string,
   };
@@ -125,11 +117,10 @@ export const getCustomerSummary = asyncHandler(async (req: Request, res: Respons
 });
 
 export const getTopCustomers = asyncHandler(async (req: Request, res: Response) => {
-  const { restaurantId, branchId, startDate, endDate, limit } = req.query;
+  const { restaurantId, startDate, endDate, limit } = req.query;
 
   const params = {
-    restaurantId: restaurantId as string,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
     startDate: startDate as string,
     endDate: endDate as string,
   };
@@ -141,25 +132,11 @@ export const getTopCustomers = asyncHandler(async (req: Request, res: Response) 
 
 // ============ REVENUE REPORTS ============
 
-export const getRevenueByBranch = asyncHandler(async (req: Request, res: Response) => {
+export const getRevenueByCategory = asyncHandler(async (req: Request, res: Response) => {
   const { restaurantId, startDate, endDate } = req.query;
 
   const params = {
-    restaurantId: restaurantId as string,
-    startDate: startDate as string,
-    endDate: endDate as string,
-  };
-
-  const report = await reportService.getRevenueByBranch(params);
-  res.json(new ApiResponse(200, report, 'Revenue by branch retrieved successfully'));
-});
-
-export const getRevenueByCategory = asyncHandler(async (req: Request, res: Response) => {
-  const { restaurantId, branchId, startDate, endDate } = req.query;
-
-  const params = {
-    restaurantId: restaurantId as string,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
     startDate: startDate as string,
     endDate: endDate as string,
   };
@@ -171,11 +148,10 @@ export const getRevenueByCategory = asyncHandler(async (req: Request, res: Respo
 // ============ DASHBOARD ============
 
 export const getDashboardStats = asyncHandler(async (req: Request, res: Response) => {
-  const { restaurantId, branchId, startDate, endDate } = req.query;
+  const { restaurantId, startDate, endDate } = req.query;
 
   const params = {
-    restaurantId: restaurantId as string,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
     startDate: startDate as string,
     endDate: endDate as string,
   };

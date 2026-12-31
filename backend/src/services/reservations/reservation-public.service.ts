@@ -47,10 +47,10 @@ export async function getReservationPolicySettings(): Promise<ReservationPolicyS
 
 export class ReservationPublicService {
   /**
-   * Public endpoint: returns branch seat availability across hourly dining slots for a date.
+   * Public endpoint: returns restaurant seat availability across hourly dining slots for a date.
    */
   async getPublicAvailability(params: {
-    branchId?: string;
+    restaurantId?: string;
     date: string;
     guests?: number;
   }) {
@@ -59,15 +59,12 @@ export class ReservationPublicService {
       throw new ApiError(400, 'Valid reservation date (YYYY-MM-DD) is required');
     }
 
-    const branch = params.branchId
-      ? await prisma.branch.findUnique({ where: { id: params.branchId } })
-      : await prisma.branch.findFirst({
-          where: { isActive: true },
-          orderBy: { createdAt: 'asc' },
-        });
+    const restaurant = params.restaurantId
+      ? await prisma.restaurant.findUnique({ where: { id: params.restaurantId } })
+      : await prisma.restaurant.findFirst({ orderBy: { createdAt: 'asc' } });
 
-    if (!branch || !branch.isActive) {
-      throw new ApiError(404, 'No active restaurant branch available');
+    if (!restaurant) {
+      throw new ApiError(404, 'Restaurant not available');
     }
 
     const guests = Math.max(1, Math.min(20, Number(params.guests || 2)));
@@ -78,12 +75,12 @@ export class ReservationPublicService {
     // Run independent table, reservation, and policy lookups in parallel
     const [tables, existingReservations, policy] = await Promise.all([
       prisma.table.findMany({
-        where: { branchId: branch.id },
+        where: { restaurantId: restaurant.id },
         select: { id: true, number: true, capacity: true },
       }),
       prisma.reservation.findMany({
         where: {
-          branchId: branch.id,
+          restaurantId: restaurant.id,
           status: { in: ['PENDING', 'CONFIRMED', 'SEATED'] },
           reservationDate: { gte: dayStart, lte: dayEnd },
         },
@@ -93,8 +90,8 @@ export class ReservationPublicService {
     ]);
 
     const totalSeats = tables.reduce((s, t) => s + t.capacity, 0) || 40;
-    const openHour = parseInt((branch.openingTime || '08:00').split(':')[0], 10) || 8;
-    const closeHour = parseInt((branch.closingTime || '22:00').split(':')[0], 10) || 22;
+    const openHour = parseInt((restaurant.openingTime || '08:00').split(':')[0], 10) || 8;
+    const closeHour = parseInt((restaurant.closingTime || '22:00').split(':')[0], 10) || 22;
 
     const now = new Date();
     const slots: Array<{
@@ -126,13 +123,13 @@ export class ReservationPublicService {
     }
 
     return {
-      branch: {
-        id: branch.id,
-        name: branch.name,
-        address: branch.address,
-        phone: branch.phone,
-        openingTime: branch.openingTime || '08:00',
-        closingTime: branch.closingTime || '22:00',
+      restaurant: {
+        id: restaurant.id,
+        name: restaurant.name,
+        address: restaurant.address,
+        phone: restaurant.phone,
+        openingTime: restaurant.openingTime || '08:00',
+        closingTime: restaurant.closingTime || '22:00',
       },
       depositRequired: policy.depositRequired,
       depositAmount: policy.depositAmount,
@@ -151,7 +148,7 @@ export class ReservationPublicService {
     customerName: string;
     customerPhone: string;
     customerEmail?: string;
-    branchId?: string;
+    restaurantId?: string;
     reservationDate: string;
     guests: number;
     notes?: string;
@@ -189,18 +186,15 @@ export class ReservationPublicService {
       ? (data.paymentMethod as string)
       : 'TELEBIRR';
 
-    const [branch, policy] = await Promise.all([
-      data.branchId
-        ? prisma.branch.findUnique({ where: { id: data.branchId } })
-        : prisma.branch.findFirst({
-            where: { isActive: true },
-            orderBy: { createdAt: 'asc' },
-          }),
+    const [restaurant, policy] = await Promise.all([
+      data.restaurantId
+        ? prisma.restaurant.findUnique({ where: { id: data.restaurantId } })
+        : prisma.restaurant.findFirst({ orderBy: { createdAt: 'asc' } }),
       getReservationPolicySettings(),
     ]);
 
-    if (!branch || !branch.isActive) {
-      throw new ApiError(404, 'Restaurant branch is not accepting reservations');
+    if (!restaurant) {
+      throw new ApiError(404, 'Restaurant is not accepting reservations');
     }
 
     const graceExpiresAt = new Date(resDate.getTime() + policy.graceMinutes * 60 * 1000);
@@ -227,7 +221,7 @@ export class ReservationPublicService {
             lastName: parts.slice(1).join(' ') || 'Reservation',
             phone: cleanPhone,
             email: cleanEmail,
-            restaurantId: branch.restaurantId,
+            restaurantId: restaurant.id,
           },
         });
       }
@@ -240,7 +234,7 @@ export class ReservationPublicService {
           guestName: data.customerName.trim(),
           guestPhone: cleanPhone,
           guestEmail: cleanEmail || null,
-          branchId: branch.id,
+          restaurantId: restaurant.id,
           reservationDate: resDate,
           graceExpiresAt,
           guests,
@@ -262,24 +256,19 @@ export class ReservationPublicService {
               email: true,
             },
           },
-          branch: {
+          restaurant: {
             select: {
               id: true,
               name: true,
               address: true,
               phone: true,
-              restaurantId: true,
             },
           },
         },
       });
     });
 
-    websocketService.emitReservationCreated(
-      reservation,
-      branch.id,
-      branch.restaurantId
-    );
+    websocketService.emitReservationCreated(reservation, restaurant.id);
 
     if (cleanEmail && typeof (emailService as any).sendReservationEmail === 'function') {
       (emailService as any)
@@ -305,7 +294,7 @@ export class ReservationPublicService {
         customer: {
           select: { firstName: true, lastName: true, phone: true, email: true },
         },
-        branch: {
+        restaurant: {
           select: { name: true, address: true, phone: true },
         },
         table: {
@@ -340,7 +329,7 @@ export class ReservationPublicService {
         `${reservation.customer.firstName} ${reservation.customer.lastName}`.trim(),
       customerPhone: reservation.guestPhone || reservation.customer.phone || null,
       customerEmail: reservation.guestEmail || reservation.customer.email || null,
-      branch: reservation.branch,
+      restaurant: reservation.restaurant,
       tableNumber: reservation.table?.number || null,
     };
   }

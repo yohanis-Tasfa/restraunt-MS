@@ -71,7 +71,7 @@ export async function deductInventoryForOrder(
           },
         },
       },
-      branch: true,
+      restaurant: true,
     },
   });
 

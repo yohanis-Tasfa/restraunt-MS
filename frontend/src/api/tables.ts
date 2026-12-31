@@ -14,8 +14,8 @@ export interface Table {
   status: TableStatus;
   floorId?: string;
   floor?: any;
-  branchId: string;
-  branch?: any;
+  restaurantId: string;
+  restaurant?: any;
   qrCodeUrl?: string;
   qrCodeData?: string;
   tablePin?: string;
@@ -39,17 +39,17 @@ export interface Table {
 
 export const tablesApi = {
   // Get all tables
-  getTables: async (branchId?: string): Promise<{ data: Table[]; pagination: any }> => {
+  getTables: async (restaurantId?: string): Promise<{ data: Table[]; pagination: any }> => {
     const params = new URLSearchParams();
-    if (branchId) params.append('branchId', branchId);
+    if (restaurantId) params.append('restaurantId', restaurantId);
     
     const response = await apiClient.get(`/tables?${params.toString()}`);
     return response.data;
   },
 
-  // Get tables by branch (grouped by floor)
-  getTablesByBranch: async (branchId: string): Promise<Record<string, Table[]>> => {
-    const response = await apiClient.get(`/tables/branch/${branchId}`);
+  // Get tables grouped by floor
+  getTablesGrouped: async (): Promise<Record<string, Table[]>> => {
+    const response = await apiClient.get('/tables/grouped');
     return response.data;
   },
 
@@ -66,9 +66,9 @@ export const tablesApi = {
   },
 
   // Get available tables
-  getAvailableTables: async (branchId?: string): Promise<Table[]> => {
+  getAvailableTables: async (restaurantId?: string): Promise<Table[]> => {
     const params = new URLSearchParams();
-    if (branchId) params.append('branchId', branchId);
+    if (restaurantId) params.append('restaurantId', restaurantId);
     params.append('status', TableStatus.AVAILABLE);
     
     const response = await apiClient.get(`/tables?${params.toString()}`);
@@ -79,7 +79,7 @@ export const tablesApi = {
   createTable: async (data: {
     number: string;
     capacity: number;
-    branchId: string;
+    restaurantId?: string;
     floorId?: string;
   }): Promise<Table> => {
     const response = await apiClient.post('/tables', data);

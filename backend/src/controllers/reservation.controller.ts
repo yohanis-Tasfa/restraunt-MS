@@ -8,12 +8,12 @@ import { getParam } from '../utils/request';
 const reservationService = new ReservationService();
 
 export const getAll = asyncHandler(async (req: Request, res: Response) => {
-  const { page, limit, branchId, customerId, status, startDate, endDate } = req.query;
+  const { page, limit, restaurantId, customerId, status, startDate, endDate } = req.query;
 
   const result = await reservationService.getAll({
     page: page ? parseInt(page as string) : undefined,
     limit: limit ? parseInt(limit as string) : undefined,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
     customerId: customerId as string,
     status: status as string,
     startDate: startDate as string,
@@ -41,7 +41,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     guestName,
     guestPhone,
     guestEmail,
-    branchId,
+    restaurantId,
     tableId,
     tableIds,
     reservationDate,
@@ -53,8 +53,8 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     depositTxRef,
   } = req.body;
 
-  if (!customerId || !branchId || !reservationDate || !guests) {
-    throw new ApiError(400, 'CustomerId, branchId, reservationDate, and guests are required');
+  if (!customerId || !reservationDate || !guests) {
+    throw new ApiError(400, 'CustomerId, reservationDate, and guests are required');
   }
 
   const reservation = await reservationService.create({
@@ -62,7 +62,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     guestName: guestName ? String(guestName).trim() : undefined,
     guestPhone: guestPhone ? String(guestPhone).trim() : undefined,
     guestEmail: guestEmail ? String(guestEmail).trim() : undefined,
-    branchId,
+    restaurantId: restaurantId || req.user?.restaurantId,
     tableId, // Keep for backward compatibility
     tableIds, // New: array of table IDs
     reservationDate: new Date(reservationDate),
@@ -130,14 +130,10 @@ export const deleteReservation = asyncHandler(async (req: Request, res: Response
 });
 
 export const getUpcoming = asyncHandler(async (req: Request, res: Response) => {
-  const { branchId, days } = req.query;
-
-  if (!branchId) {
-    throw new ApiError(400, 'Branch ID is required');
-  }
+  const { restaurantId, days } = req.query;
 
   const reservations = await reservationService.getUpcoming(
-    branchId as string,
+    (restaurantId as string) || req.user?.restaurantId,
     days ? parseInt(days as string) : undefined
   );
 
@@ -147,9 +143,9 @@ export const getUpcoming = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getPublicAvailability = asyncHandler(async (req: Request, res: Response) => {
-  const { branchId, date, guests } = req.query;
+  const { restaurantId, date, guests } = req.query;
   const availability = await reservationService.getPublicAvailability({
-    branchId: branchId as string | undefined,
+    restaurantId: restaurantId as string | undefined,
     date: (date as string) || new Date().toISOString().slice(0, 10),
     guests: guests ? parseInt(guests as string, 10) : 2,
   });

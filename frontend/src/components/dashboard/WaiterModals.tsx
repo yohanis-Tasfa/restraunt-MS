@@ -15,7 +15,7 @@ interface WaiterShiftHandoverModalProps {
   onOpenChange: (open: boolean) => void;
   periodLabel: string;
   waiterName: string;
-  branchName: string;
+  restaurantName: string;
   totalCashAmount: number;
   cashOrdersCount: number;
   totalTransferAmount: number;
@@ -31,7 +31,7 @@ export function WaiterShiftHandoverModal({
   onOpenChange,
   periodLabel,
   waiterName,
-  branchName,
+  restaurantName,
   totalCashAmount,
   cashOrdersCount,
   totalTransferAmount,
@@ -73,9 +73,9 @@ export function WaiterShiftHandoverModal({
             </div>
             <div className="flex justify-between">
               <span className="text-gray-500 dark:text-gray-400 font-medium">
-                Branch Location:
+                Location:
               </span>
-              <span className="font-semibold text-gray-900 dark:text-white">{branchName}</span>
+              <span className="font-semibold text-gray-900 dark:text-white">{restaurantName}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-500 dark:text-gray-400 font-medium">

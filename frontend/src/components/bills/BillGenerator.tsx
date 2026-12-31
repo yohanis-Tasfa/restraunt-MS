@@ -26,7 +26,7 @@ export default function BillGenerator({ billRequest, open, onOpenChange }: BillG
   const [isPrinting, setIsPrinting] = useState(false);
 
   const order = billRequest.order;
-  const restaurant = order?.branch?.restaurant;
+  const restaurant = order?.restaurant;
 
   // Complete bill request mutation
   const completeMutation = useMutation({

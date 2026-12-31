@@ -1,9 +1,9 @@
 import prisma from '../../config/database';
 
 /**
- * Computes daily order count, revenue, and payment method breakdown for a branch.
+ * Computes daily order count, revenue, and payment method breakdown for the restaurant.
  */
-export async function getDailyOrderStats(branchId?: string, date?: string) {
+export async function getDailyOrderStats(restaurantId?: string, date?: string) {
   const targetDate = date ? new Date(date) : new Date();
   const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0));
   const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999));
@@ -13,8 +13,8 @@ export async function getDailyOrderStats(branchId?: string, date?: string) {
     status: { not: 'CANCELLED' },
   };
 
-  if (branchId) {
-    where.branchId = branchId;
+  if (restaurantId) {
+    where.restaurantId = restaurantId;
   }
 
   const [totalOrders, totalRevenue, paymentStats] = await Promise.all([

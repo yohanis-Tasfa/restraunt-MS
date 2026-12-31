@@ -17,7 +17,6 @@ interface WelcomeCredentialsParams {
   username: string;
   password: string;
   roleName: string;
-  branchName?: string | null;
   restaurantName?: string | null;
   loginUrl?: string;
 }
@@ -137,7 +136,6 @@ export class EmailService {
   public async sendWelcomeCredentials(params: WelcomeCredentialsParams) {
     const loginUrl = params.loginUrl || `${process.env.FRONTEND_URL || 'http://localhost:5173'}/login`;
     const restaurantName = params.restaurantName || 'Yoni Restaurant';
-    const branchName = params.branchName || 'Main Branch';
 
     const subject = `Welcome to ${restaurantName} - Your Staff Portal Credentials`;
 
@@ -185,10 +183,6 @@ export class EmailService {
                       ${params.roleName}
                     </span>
                   </td>
-                </tr>
-                <tr>
-                  <td style="color: #64748b; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Branch:</td>
-                  <td style="color: #0f172a; font-size: 14px; font-weight: 500;">${branchName}</td>
                 </tr>
                 <tr>
                   <td style="color: #64748b; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Email / Login:</td>
@@ -251,7 +245,6 @@ Your staff account has been created.
 
 Account Details:
 - Role: ${params.roleName}
-- Branch: ${branchName}
 - Login Email: ${params.email}
 - Username: ${params.username}
 - Temporary Password: ${params.password}

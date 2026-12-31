@@ -3,7 +3,7 @@ import { format } from 'date-fns';
 export interface KitchenTicketSlipProps {
   order: any;
   items?: any[];
-  branchName?: string;
+  restaurantName?: string;
   isAddOn?: boolean;
   fallbackTimestamp?: string;
   className?: string;
@@ -43,7 +43,7 @@ function formatAddonNames(addons: any): string[] {
 export default function KitchenTicketSlip({
   order,
   items: propItems,
-  branchName,
+  restaurantName,
   isAddOn = false,
   fallbackTimestamp,
   className = '',
@@ -63,8 +63,8 @@ export default function KitchenTicketSlip({
   );
 
   const shortTicket = formatKotTicketNumber(order.orderNumber);
-  const resolvedBranch =
-    branchName || order.branch?.restaurant?.name || order.branch?.name || 'Yoni Restaurant';
+  const resolvedHeader =
+    restaurantName || order.restaurant?.name || 'Yoni Restaurant';
   const timestampSource = order.createdAt || fallbackTimestamp || new Date().toISOString();
   const formattedTime = format(new Date(timestampSource), 'MMM dd, yyyy • HH:mm:ss');
 
@@ -88,10 +88,10 @@ export default function KitchenTicketSlip({
     <div
       className={`print-slip print-slip-kot bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-lg p-4 sm:p-5 font-mono text-gray-900 dark:text-gray-100 space-y-3 ${className}`}
     >
-      {/* Ticket Title & Branch Metadata */}
+      {/* Ticket Title & Restaurant Metadata */}
       <div className="text-center border-b-2 border-dashed border-gray-800 dark:border-[#283044] pb-2.5 space-y-0.5">
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gray-600 dark:text-amber-300">
-          {resolvedBranch}
+          {resolvedHeader}
         </p>
         <h3 className="font-black text-base uppercase tracking-wider text-gray-900 dark:text-white">
           {isAddOn ? 'KITCHEN ADD-ON TICKET' : 'KITCHEN ORDER TICKET'}

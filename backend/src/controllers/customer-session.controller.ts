@@ -187,10 +187,10 @@ export const customerSessionController = {
   // Get session statistics
   async getSessionStats(req: Request, res: Response, next: NextFunction) {
     try {
-      const { branchId, startDate, endDate } = req.query;
+      const { restaurantId, startDate, endDate } = req.query;
 
       const stats = await customerSessionService.getSessionStats({
-        branchId: branchId as string,
+        restaurantId: (restaurantId as string) || req.user?.restaurantId,
         startDate: startDate as string,
         endDate: endDate as string,
       });

@@ -32,16 +32,12 @@ export class OrderSplitTransferService {
         items: true,
         payments: { where: { status: 'completed' } },
         splitOrders: { select: { id: true } },
-        branch: {
-          include: {
-            restaurant: {
-              select: {
-                id: true,
-                taxRate: true,
-                vatRate: true,
-                serviceCharge: true,
-              },
-            },
+        restaurant: {
+          select: {
+            id: true,
+            taxRate: true,
+            vatRate: true,
+            serviceCharge: true,
           },
         },
       },
@@ -101,14 +97,14 @@ export class OrderSplitTransferService {
 
     const parentCharges = calculateCharges(
       parentNewSubtotal,
-      parent.branch.restaurant,
+      parent.restaurant,
       parent.type,
       parent.deliveryFee || 0,
       parentDiscount
     );
     const childCharges = calculateCharges(
       movedSubtotal,
-      parent.branch.restaurant,
+      parent.restaurant,
       parent.type,
       0,
       childDiscount
@@ -179,7 +175,7 @@ export class OrderSplitTransferService {
           parentOrderId: parent.id,
           type: parent.type,
           status: parent.status,
-          branchId: parent.branchId,
+          restaurantId: parent.restaurantId,
           tableId: parent.tableId,
           customerId: parent.customerId,
           customerName: parent.customerName,
@@ -204,9 +200,8 @@ export class OrderSplitTransferService {
       return { parentOrder: updatedParent, splitOrder };
     });
 
-    const restaurantId = parent.branch?.restaurant?.id || '';
-    websocketService.emitOrderStatusUpdated(result.parentOrder, parent.branchId, restaurantId);
-    websocketService.emitOrderStatusUpdated(result.splitOrder, parent.branchId, restaurantId);
+    websocketService.emitOrderStatusUpdated(result.parentOrder, parent.restaurantId);
+    websocketService.emitOrderStatusUpdated(result.splitOrder, parent.restaurantId);
 
     return result;
   }
@@ -223,7 +218,7 @@ export class OrderSplitTransferService {
       where: { id: orderId },
       include: {
         table: true,
-        branch: { select: { id: true, restaurantId: true } },
+        restaurant: { select: { id: true } },
       },
     });
 
@@ -247,8 +242,8 @@ export class OrderSplitTransferService {
       throw new ApiError(404, 'Target table not found');
     }
 
-    if (targetTable.branchId !== order.branchId) {
-      throw new ApiError(400, 'Target table belongs to a different branch');
+    if (targetTable.restaurantId !== order.restaurantId) {
+      throw new ApiError(400, 'Target table belongs to a different restaurant');
     }
 
     if (order.tableId === targetTableId) {
@@ -317,11 +312,7 @@ export class OrderSplitTransferService {
       return updated;
     });
 
-    websocketService.emitOrderStatusUpdated(
-      updatedOrder,
-      order.branchId,
-      order.branch?.restaurantId || ''
-    );
+    websocketService.emitOrderStatusUpdated(updatedOrder, order.restaurantId);
 
     return updatedOrder;
   }

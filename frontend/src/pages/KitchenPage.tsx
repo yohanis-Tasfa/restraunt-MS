@@ -114,32 +114,30 @@ export default function KitchenPage() {
 
   // Fetch active kitchen orders
   const { data, isLoading } = useQuery({
-    queryKey: ['kitchen-orders', user?.branch?.id],
+    queryKey: ['kitchen-orders'],
     queryFn: () =>
       ordersApi.getOrders({
-        branchId: user?.branch?.id,
         limit: 150,
       }),
     refetchInterval: kitchenPollInterval, // Slow fallback when WebSocket connected
     refetchIntervalInBackground: false,
-    enabled: !!user?.branch?.id,
+    enabled: !!user,
   });
 
   // Fetch recent history (SERVED or COMPLETED orders from today)
   const { data: historyData } = useQuery({
-    queryKey: ['kitchen-orders-history', user?.branch?.id],
+    queryKey: ['kitchen-orders-history'],
     queryFn: () =>
       ordersApi.getOrders({
-        branchId: user?.branch?.id,
         limit: 15,
       }),
-    enabled: isHistoryOpen && !!user?.branch?.id,
+    enabled: isHistoryOpen && !!user,
   });
 
   const { data: drivers = [] } = useQuery({
-    queryKey: ['kitchen-drivers', user?.branch?.id],
-    queryFn: () => ordersApi.getDrivers(user?.branch?.id),
-    enabled: !!user?.branch?.id,
+    queryKey: ['kitchen-drivers'],
+    queryFn: () => ordersApi.getDrivers(),
+    enabled: !!user,
   });
 
   const orders = data?.data || [];
@@ -355,7 +353,7 @@ export default function KitchenPage() {
                 </span>
               </div>
               <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium">
-                {user?.branch?.name || 'Main Kitchen'} • {activeOrders.length} active tickets
+                {user?.restaurant?.name || 'Kitchen'} • {activeOrders.length} active tickets
               </p>
             </div>
           </div>
@@ -798,7 +796,7 @@ export default function KitchenPage() {
 
       <KitchenPrintModal
         order={printOrder}
-        branchName={user?.restaurant?.name || 'Yoni Restaurant'}
+        restaurantName={user?.restaurant?.name || 'Yoni Restaurant'}
         onClose={() => setPrintOrder(null)}
       />
     </div>

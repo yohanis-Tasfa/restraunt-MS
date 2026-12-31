@@ -117,17 +117,16 @@ export default function DashboardPage() {
     return `${greeting}, ${managerName} — here's what's happening at ${branchName}.`;
   }, [dateFilter, greeting, managerName, branchName, periodLabel, selectedDate]);
 
-  // Fetch real orders from database matching branch and date filter
+  // Fetch real orders from database matching date filter
   const { data: ordersResponse } = useQuery({
-    queryKey: ['dashboard-orders', user?.branch?.id, dateParams.startDate, dateParams.endDate],
+    queryKey: ['dashboard-orders', dateParams.startDate, dateParams.endDate],
     queryFn: () =>
       ordersApi.getOrders({
-        branchId: user?.branch?.id,
         startDate: dateParams.startDate,
         endDate: dateParams.endDate,
         limit: 200,
       }),
-    enabled: !!user?.branch?.id && !isDemoMode,
+    enabled: !!user && !isDemoMode,
   });
 
   const { data: liveExpensesRes } = useQuery({
@@ -142,14 +141,13 @@ export default function DashboardPage() {
   });
 
   const { data: liveLowStockRes } = useQuery({
-    queryKey: ['dashboard-low-stock', user?.branch?.id],
+    queryKey: ['dashboard-low-stock'],
     queryFn: () =>
       inventoryApi.getAll({
-        branchId: user?.branch?.id,
         lowStock: true,
         limit: 50,
       }),
-    enabled: !!user?.branch?.id && !isDemoMode,
+    enabled: !!user && !isDemoMode,
   });
 
   const todayDateBounds = useMemo(() => {
@@ -161,15 +159,14 @@ export default function DashboardPage() {
   }, []);
 
   const { data: liveReservationsRes } = useQuery({
-    queryKey: ['dashboard-today-reservations', user?.branch?.id, todayDateBounds.startDate],
+    queryKey: ['dashboard-today-reservations', todayDateBounds.startDate],
     queryFn: () =>
       reservationsApi.getReservations({
-        branchId: user?.branch?.id,
         startDate: todayDateBounds.startDate,
         endDate: todayDateBounds.endDate,
         limit: 100,
       }),
-    enabled: !!user?.branch?.id && !isDemoMode,
+    enabled: !!user && !isDemoMode,
   });
 
   const { data: liveEmployeesRes } = useQuery({

@@ -59,7 +59,7 @@ export function TableFormModal({
           <DialogDescription className="text-gray-500 dark:text-gray-400">
             {isEdit
               ? 'Update table number and seating capacity'
-              : 'Create a new table for your restaurant branch'}
+              : 'Create a new table for your restaurant'}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">

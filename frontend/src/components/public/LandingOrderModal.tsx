@@ -221,7 +221,7 @@ export default function LandingOrderModal({
 
       const order: any = await ordersApi.createPublicPrepaid({
         type: fulfillment,
-        branchId: config?.mainBranch?.id,
+        restaurantId: config?.id,
         customerName: customerName.trim(),
         customerPhone: customerPhone.trim(),
         deliveryAddress: fulfillment === 'DELIVERY' ? deliveryAddress.trim() : undefined,

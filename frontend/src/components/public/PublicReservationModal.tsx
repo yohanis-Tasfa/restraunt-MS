@@ -44,7 +44,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
     Array<{ time: string; label: string; available: boolean; remainingSeats: number }>
   >([]);
   const [selectedTime, setSelectedTime] = useState('');
-  const [branchInfo, setBranchInfo] = useState<{
+  const [restaurantInfo, setRestaurantInfo] = useState<{
     id?: string;
     name?: string;
     address?: string;
@@ -76,7 +76,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
     reservationsApi
       .getPublicAvailability({ date, guests })
       .then((res) => {
-        setBranchInfo(res.branch || {});
+        setRestaurantInfo(res.restaurant || {});
         if (typeof res.depositAmount === 'number' && res.depositAmount > 0) {
           setDepositAmount(res.depositAmount);
         }
@@ -142,7 +142,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
         customerName: customerName.trim(),
         customerPhone: customerPhone.trim(),
         customerEmail: customerEmail.trim() || undefined,
-        branchId: branchInfo.id,
+        restaurantId: restaurantInfo.id,
         reservationDate,
         guests,
         notes: notes.trim() || undefined,
@@ -196,8 +196,8 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
               Reserve a Table
             </DialogTitle>
             <DialogDescription className="text-xs text-gray-500 dark:text-white/70">
-              {branchInfo.name || 'Yoni Restaurant'}
-              {branchInfo.address ? ` • ${branchInfo.address}` : ''}
+              {restaurantInfo.name || 'Yoni Restaurant'}
+              {restaurantInfo.address ? ` • ${restaurantInfo.address}` : ''}
             </DialogDescription>
 
             <div className="flex gap-2 pt-2">
@@ -245,7 +245,7 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                 <strong className="text-amber-800 dark:text-[#eab308]">100% credited to your dining bill</strong> when seated.
                 Tables are held for a <strong>{graceMinutes}-minute grace period</strong>; forfeited if no-show.
                 Need changes? Call{' '}
-                <strong className="text-gray-900 dark:text-white">{branchInfo.phone || '0965324292'}</strong> directly.
+                <strong className="text-gray-900 dark:text-white">{restaurantInfo.phone || '0965324292'}</strong> directly.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -518,9 +518,9 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                 {lookupResult.tableNumber && (
                   <p className="text-amber-700 dark:text-[#eab308] font-bold">Assigned Table: {lookupResult.tableNumber}</p>
                 )}
-                {lookupResult.branch?.name && (
+                {lookupResult.restaurant?.name && (
                   <p className="text-gray-500 dark:text-white/60 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5" /> {lookupResult.branch.name}
+                    <MapPin className="w-3.5 h-3.5" /> {lookupResult.restaurant.name}
                   </p>
                 )}
                 <div className="pt-2 border-t border-gray-200 dark:border-[#283044] text-[11px] text-gray-600 dark:text-white/75 flex items-center justify-between gap-2">
@@ -529,10 +529,10 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
                     Running late or need changes? Call restaurant:
                   </span>
                   <a
-                    href={`tel:${lookupResult.branch?.phone || branchInfo.phone || '0965324292'}`}
+                    href={`tel:${lookupResult.restaurant?.phone || restaurantInfo.phone || '0965324292'}`}
                     className="font-bold text-amber-700 dark:text-[#eab308] hover:underline shrink-0"
                   >
-                    {lookupResult.branch?.phone || branchInfo.phone || '0965324292'}
+                    {lookupResult.restaurant?.phone || restaurantInfo.phone || '0965324292'}
                   </a>
                 </div>
               </div>
@@ -585,10 +585,10 @@ export default function PublicReservationModal({ open, onClose }: PublicReservat
             <p className="text-[11px] text-gray-500 dark:text-white/65">
               Need to change plans? Self-cancellation is disabled — please call{' '}
               <a
-                href={`tel:${confirmedReservation.branch?.phone || branchInfo.phone || '0965324292'}`}
+                href={`tel:${confirmedReservation.restaurant?.phone || restaurantInfo.phone || '0965324292'}`}
                 className="text-amber-700 dark:text-[#eab308] font-bold hover:underline"
               >
-                {confirmedReservation.branch?.phone || branchInfo.phone || '0965324292'}
+                {confirmedReservation.restaurant?.phone || restaurantInfo.phone || '0965324292'}
               </a>
               .
             </p>

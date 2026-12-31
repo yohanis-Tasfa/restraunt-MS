@@ -41,7 +41,6 @@ const WaiterCallsPage = lazy(() => import("./pages/WaiterCallsPage"));
 const BillRequestQueuePage = lazy(() => import("./pages/BillRequestQueuePage"));
 const WaiterTipsPage = lazy(() => import("./pages/WaiterTipsPage"));
 const TipsManagementPage = lazy(() => import("./pages/TipsManagementPage"));
-const IngredientsPage = lazy(() => import("./pages/IngredientsPage"));
 const PurchaseOrdersPage = lazy(() => import("./pages/PurchaseOrdersPage"));
 const SuppliersPage = lazy(() => import("./pages/SuppliersPage"));
 const CustomersPage = lazy(() => import("./pages/CustomersPage"));
@@ -295,26 +294,6 @@ function App() {
                       element={
                         <ProtectedRoute allowedRoles={["Owner", "Manager"]}>
                           <MenuManagementPage />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="ingredients"
-                      element={
-                        <ProtectedRoute
-                          allowedRoles={["Owner", "Manager", "Kitchen Staff"]}
-                        >
-                          <IngredientsPage />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="ingredient-requests"
-                      element={
-                        <ProtectedRoute
-                          allowedRoles={["Owner", "Manager", "Kitchen Staff"]}
-                        >
-                          <IngredientsPage />
                         </ProtectedRoute>
                       }
                     />

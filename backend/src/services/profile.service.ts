@@ -26,14 +26,6 @@ export const profileService = {
               description: true,
             },
           },
-          branch: {
-            select: {
-              id: true,
-              name: true,
-              address: true,
-              phone: true,
-            },
-          },
           restaurant: {
             select: {
               id: true,

@@ -9,8 +9,7 @@ export type NotificationType =
   | 'ORDER_READY'
   | 'BILL_REQUEST'
   | 'TIP'
-  | 'SYSTEM'
-  | 'INGREDIENT_REQUEST';
+  | 'SYSTEM';
 
 export interface AppNotification {
   id: string;

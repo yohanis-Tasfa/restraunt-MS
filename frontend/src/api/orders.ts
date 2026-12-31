@@ -49,8 +49,8 @@ export interface Order {
   trackingToken?: string;
   type: OrderType;
   status: OrderStatus;
-  branchId: string;
-  branch?: any;
+  restaurantId: string;
+  restaurant?: any;
   tableId?: string;
   table?: any;
   customerId?: string;
@@ -103,7 +103,7 @@ export interface Order {
 
 export interface CreateOrderData {
   type: OrderType;
-  branchId: string;
+  restaurantId?: string;
   tableId?: string;
   customerId?: string;
   customerName?: string;
@@ -140,6 +140,8 @@ export interface PublicRestaurantConfig {
   email?: string;
   address?: string;
   city?: string;
+  openingTime?: string;
+  closingTime?: string;
   taxRate: number;
   vatRate: number;
   serviceCharge: number;
@@ -148,21 +150,11 @@ export interface PublicRestaurantConfig {
   kitchenMode?: 'TABLET_KDS' | 'PAPER_KOT';
   autoPrintKitchen?: boolean;
   defaultDineInPayment?: 'POST_PAID' | 'PRE_PAID';
-  mainBranch?: {
-    id: string;
-    name: string;
-    code: string;
-    address?: string;
-    phone?: string;
-    openingTime?: string;
-    closingTime?: string;
-    isActive: boolean;
-  } | null;
 }
 
 export interface CreatePublicPrepaidOrderData {
   type: 'TAKEAWAY' | 'DELIVERY';
-  branchId?: string;
+  restaurantId?: string;
   customerName: string;
   customerPhone: string;
   deliveryAddress?: string;
@@ -217,7 +209,7 @@ export const ordersApi = {
 
   // Get orders with filters
   getOrders: async (filters?: {
-    branchId?: string;
+    restaurantId?: string;
     status?: OrderStatus;
     paymentStatus?: string;
     type?: OrderType;
@@ -229,7 +221,7 @@ export const ordersApi = {
     limit?: number;
   }): Promise<{ data: Order[]; pagination: any }> => {
     const params = new URLSearchParams();
-    if (filters?.branchId) params.append('branchId', filters.branchId);
+    if (filters?.restaurantId) params.append('restaurantId', filters.restaurantId);
     if (filters?.status) params.append('status', filters.status);
     if (filters?.paymentStatus) params.append('paymentStatus', filters.paymentStatus);
     if (filters?.type) params.append('type', filters.type);
@@ -293,16 +285,16 @@ export const ordersApi = {
 
   // Available staff delivery drivers for kitchen handover
   getDrivers: async (
-    branchId?: string
+    restaurantId?: string
   ): Promise<Array<{ id: string; firstName: string; lastName: string; phone?: string; role: { name: string } }>> => {
-    const qs = branchId ? `?branchId=${encodeURIComponent(branchId)}` : '';
+    const qs = restaurantId ? `?restaurantId=${encodeURIComponent(restaurantId)}` : '';
     const response = await apiClient.get(`/orders/drivers${qs}`);
     return response.data || [];
   },
 
   // Assigned deliveries for Driver mobile queue
-  getMyDeliveries: async (branchId?: string): Promise<Order[]> => {
-    const qs = branchId ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  getMyDeliveries: async (restaurantId?: string): Promise<Order[]> => {
+    const qs = restaurantId ? `?restaurantId=${encodeURIComponent(restaurantId)}` : '';
     const response = await apiClient.get(`/orders/my-deliveries${qs}`);
     return response.data || [];
   },
@@ -371,7 +363,7 @@ export const ordersApi = {
     return response.data;
   },
 
-  // Public restaurant config (tax, vat, serviceCharge, branch hours)
+  // Public restaurant config (tax, vat, serviceCharge, hours)
   getPublicConfig: async (): Promise<PublicRestaurantConfig> => {
     const response = await apiClient.get('/restaurants/public/config');
     return response.data;

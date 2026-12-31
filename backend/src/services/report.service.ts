@@ -8,7 +8,6 @@ interface DateRange {
 
 interface ReportParams {
   restaurantId?: string;
-  branchId?: string;
   startDate?: string;
   endDate?: string;
 }
@@ -29,13 +28,11 @@ export class ReportService {
     return { startDate, endDate };
   }
 
-  private buildBranchScopedWhere(params: ReportParams) {
+  private buildRestaurantWhere(params: ReportParams) {
     const where: any = {};
 
-    if (params.branchId) {
-      where.branchId = params.branchId;
-    } else if (params.restaurantId) {
-      where.branch = { restaurantId: params.restaurantId };
+    if (params.restaurantId) {
+      where.restaurantId = params.restaurantId;
     }
 
     return where;
@@ -59,7 +56,7 @@ export class ReportService {
 
   async getSalesSummary(params: ReportParams) {
     const { startDate, endDate } = this.getDateRange(params);
-    const where = this.buildBranchScopedWhere(params);
+    const where = this.buildRestaurantWhere(params);
 
     const orders = await prisma.order.findMany({
       where: {
@@ -143,7 +140,7 @@ export class ReportService {
 
   async getSalesByDate(params: ReportParams, groupBy: 'day' | 'week' | 'month' = 'day') {
     const { startDate, endDate } = this.getDateRange(params);
-    const where = this.buildBranchScopedWhere(params);
+    const where = this.buildRestaurantWhere(params);
 
     const orders = await prisma.order.findMany({
       where: {
@@ -202,7 +199,7 @@ export class ReportService {
 
   async getTopSellingItems(params: ReportParams, limit: number = 10) {
     const { startDate, endDate } = this.getDateRange(params);
-    const where = this.buildBranchScopedWhere(params);
+    const where = this.buildRestaurantWhere(params);
 
     const orderItems = await prisma.orderItem.findMany({
       where: {
@@ -262,7 +259,7 @@ export class ReportService {
   // ============ INVENTORY REPORTS ============
 
   async getInventorySummary(params: ReportParams) {
-    const where = this.buildBranchScopedWhere(params);
+    const where = this.buildRestaurantWhere(params);
     const now = new Date();
     const soonThreshold = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
@@ -295,7 +292,7 @@ export class ReportService {
 
   async getInventoryMovements(params: ReportParams) {
     const { startDate, endDate } = this.getDateRange(params);
-    const inventoryWhere = this.buildBranchScopedWhere(params);
+    const inventoryWhere = this.buildRestaurantWhere(params);
 
     const movements = await prisma.inventoryMovement.findMany({
       where: {
@@ -336,7 +333,7 @@ export class ReportService {
   }
 
   async getLowStockReport(params: ReportParams) {
-    const where = this.buildBranchScopedWhere(params);
+    const where = this.buildRestaurantWhere(params);
 
     const lowStockItems = await prisma.inventory.findMany({
       where: {
@@ -346,7 +343,7 @@ export class ReportService {
         },
       },
       include: {
-        branch: {
+        restaurant: {
           select: {
             name: true,
           },
@@ -364,7 +361,7 @@ export class ReportService {
   }
 
   async getExpiringItemsReport(params: ReportParams, days: number = 7) {
-    const where = this.buildBranchScopedWhere(params);
+    const where = this.buildRestaurantWhere(params);
     const expiryDate = new Date();
     expiryDate.setDate(expiryDate.getDate() + days);
 
@@ -377,7 +374,7 @@ export class ReportService {
         },
       },
       include: {
-        branch: {
+        restaurant: {
           select: {
             name: true,
           },
@@ -463,7 +460,7 @@ export class ReportService {
       include: {
         orders: {
           where: {
-            ...(params.branchId ? { branchId: params.branchId } : {}),
+            ...(params.restaurantId ? { restaurantId: params.restaurantId } : {}),
             createdAt: {
               gte: startDate,
               lte: endDate,
@@ -506,60 +503,9 @@ export class ReportService {
 
   // ============ REVENUE REPORTS ============
 
-  async getRevenueByBranch(params: ReportParams) {
-    const { startDate, endDate } = this.getDateRange(params);
-    const where = this.buildBranchScopedWhere(params);
-
-    const orders = await prisma.order.findMany({
-      where: {
-        ...where,
-        createdAt: {
-          gte: startDate,
-          lte: endDate,
-        },
-        status: {
-          notIn: EXCLUDED_REVENUE_STATUSES,
-        },
-        paymentStatus: 'PAID',
-      },
-      include: {
-        branch: {
-          select: {
-            id: true,
-            name: true,
-            address: true,
-          },
-        },
-      },
-    });
-
-    const revenueByBranch = orders.reduce((acc, order) => {
-      const branchId = order.branchId;
-      if (!acc[branchId]) {
-        acc[branchId] = {
-          branch: order.branch,
-          orders: 0,
-          revenue: 0,
-          tax: 0,
-          serviceCharge: 0,
-        };
-      }
-      acc[branchId].orders++;
-      acc[branchId].revenue += order.total || 0;
-      acc[branchId].tax += order.tax || 0;
-      acc[branchId].serviceCharge += order.serviceCharge || 0;
-      return acc;
-    }, {} as Record<string, any>);
-
-    return {
-      period: { startDate, endDate },
-      branches: Object.values(revenueByBranch),
-    };
-  }
-
   async getRevenueByCategory(params: ReportParams) {
     const { startDate, endDate } = this.getDateRange(params);
-    const where = this.buildBranchScopedWhere(params);
+    const where = this.buildRestaurantWhere(params);
 
     const orderItems = await prisma.orderItem.findMany({
       where: {
@@ -616,7 +562,7 @@ export class ReportService {
 
   async getDashboardStats(params: ReportParams) {
     const { startDate, endDate } = this.getDateRange(params);
-    const where = this.buildBranchScopedWhere(params);
+    const where = this.buildRestaurantWhere(params);
 
     const [
       salesSummary,
@@ -640,7 +586,7 @@ export class ReportService {
               lastName: true,
             },
           },
-          branch: {
+          restaurant: {
             select: {
               name: true,
             },

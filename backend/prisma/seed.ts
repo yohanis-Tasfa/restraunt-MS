@@ -12,7 +12,7 @@ async function main() {
   const roles = [
     {
       name: 'Super Admin',
-      description: 'System administrator with unrestricted full access across all restaurants, branches, roles, and settings',
+      description: 'System administrator with unrestricted full access across the restaurant, roles, and settings',
       isSystem: true,
       permissions: ['*'],
     },
@@ -24,7 +24,7 @@ async function main() {
     },
     {
       name: 'Manager',
-      description: 'Branch manager with daily operations, billing, inventory, and staff coordination',
+      description: 'Restaurant manager with daily operations, billing, inventory, and staff coordination',
       isSystem: true,
       permissions: [
         // Menu Management
@@ -82,7 +82,6 @@ async function main() {
         'reports.generate',
         // Basic User Viewing
         'users.read',
-        'branches.read',
       ],
     },
     {
@@ -204,6 +203,8 @@ async function main() {
         address: 'Bole, Addis Ababa',
         city: 'Addis Ababa',
         country: 'Ethiopia',
+        openingTime: '08:00',
+        closingTime: '22:00',
         taxRate: 2,
         vatRate: 15,
         serviceCharge: 10,
@@ -213,31 +214,6 @@ async function main() {
     console.log(`✅ Created restaurant: ${restaurant.name}`);
   } else {
     console.log(`⏭️  Restaurant already exists: ${restaurant.name}`);
-  }
-
-  // Create a demo branch
-  console.log('\nCreating demo branch...');
-
-  let branch = await prisma.branch.findFirst({
-    where: { code: 'MAIN-001' },
-  });
-
-  if (!branch) {
-    branch = await prisma.branch.create({
-      data: {
-        name: 'Main Branch',
-        code: 'MAIN-001',
-        restaurantId: restaurant.id,
-        address: 'Bole Road, Addis Ababa',
-        phone: '+251911234567',
-        isActive: true,
-        openingTime: '08:00',
-        closingTime: '22:00',
-      },
-    });
-    console.log(`✅ Created branch: ${branch.name}`);
-  } else {
-    console.log(`⏭️  Branch already exists: ${branch.name}`);
   }
 
   // Create Owner user
@@ -268,7 +244,6 @@ async function main() {
         phone: '+251911111111',
         roleId: ownerRole.id,
         restaurantId: restaurant.id,
-        branchId: branch.id,
         isActive: true,
         isLocked: false,
       },
@@ -303,12 +278,11 @@ async function main() {
         email: 'manager@rms.com',
         username: 'manager',
         password: hashedPassword,
-        firstName: 'Branch',
+        firstName: 'Restaurant',
         lastName: 'Manager',
         phone: '+251922222222',
         roleId: managerRole.id,
         restaurantId: restaurant.id,
-        branchId: branch.id,
         isActive: true,
         isLocked: false,
       },
@@ -348,7 +322,6 @@ async function main() {
         phone: '+251933333333',
         roleId: cashierRole.id,
         restaurantId: restaurant.id,
-        branchId: branch.id,
         isActive: true,
         isLocked: false,
       },
@@ -388,7 +361,6 @@ async function main() {
         phone: '+251944444444',
         roleId: kitchenRole.id,
         restaurantId: restaurant.id,
-        branchId: branch.id,
         isActive: true,
         isLocked: false,
       },
@@ -428,7 +400,6 @@ async function main() {
         phone: '+251955555555',
         roleId: waiterRole.id,
         restaurantId: restaurant.id,
-        branchId: branch.id,
         isActive: true,
         isLocked: false,
       },
@@ -465,7 +436,6 @@ async function main() {
           phone: '+251966666666',
           roleId: driverRole.id,
           restaurantId: restaurant.id,
-          branchId: branch.id,
           isActive: true,
           isLocked: false,
         },
@@ -482,7 +452,6 @@ async function main() {
   console.log('\n📝 Summary:');
   console.log('   - 6 Roles created (Owner, Manager, Cashier, Kitchen Staff, Waiter, Driver)');
   console.log('   - 1 Restaurant created');
-  console.log('   - 1 Branch created');
   console.log('   - 6 Demo users created');
   console.log('\n🔐 Login Credentials:');
   console.log('   Owner: owner@rms.com / owner123');

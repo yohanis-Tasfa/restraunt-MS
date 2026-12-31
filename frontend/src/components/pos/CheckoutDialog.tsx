@@ -99,9 +99,9 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
 
   // Fetch all tables (not just available ones, because customer might already be at the table)
   const { data: tablesResponse } = useQuery({
-    queryKey: ['tables', user?.branch?.id],
-    queryFn: () => tablesApi.getTables(user?.branch?.id),
-    enabled: open && !!user?.branch?.id && orderType === OrderType.DINE_IN,
+    queryKey: ['tables'],
+    queryFn: () => tablesApi.getTables(),
+    enabled: open && !!user && orderType === OrderType.DINE_IN,
   });
 
   const tables = tablesResponse?.data || [];
@@ -265,7 +265,6 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
 
     const orderData: CreateOrderData = {
       type: orderType,
-      branchId: user?.branch?.id || '',
       tableId: orderType === OrderType.DINE_IN ? selectedTable : undefined,
       customerName: orderType !== OrderType.DINE_IN && customerName.trim() ? customerName.trim() : undefined,
       customerPhone: orderType !== OrderType.DINE_IN && customerPhone.trim() ? customerPhone.trim() : undefined,
@@ -435,7 +434,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
 
         <KitchenPrintModal
           order={showKotPrintModal ? createdOrder : null}
-          branchName={user?.restaurant?.name || 'Yoni Restaurant'}
+          restaurantName={user?.restaurant?.name || 'Yoni Restaurant'}
           onClose={() => setShowKotPrintModal(false)}
         />
 
@@ -445,7 +444,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
               ? { order: createdOrder, type: 'RECEIPT' }
               : null
           }
-          branchName={user?.branch?.name}
+          restaurantName={user?.restaurant?.name || 'Yoni Restaurant'}
           onClose={() => setShowReceiptPrintModal(false)}
         />
       </>

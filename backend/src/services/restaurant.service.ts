@@ -12,6 +12,8 @@ interface CreateRestaurantData {
   address?: string;
   city?: string;
   country?: string;
+  openingTime?: string;
+  closingTime?: string;
   taxRate?: number;
   vatRate?: number;
   serviceCharge?: number;
@@ -29,24 +31,7 @@ interface QueryParams {
 
 export class RestaurantService {
   async getPublicConfig() {
-    const restaurant = await prisma.restaurant.findFirst({
-      include: {
-        branches: {
-          where: { isActive: true },
-          orderBy: { createdAt: 'asc' },
-          select: {
-            id: true,
-            name: true,
-            code: true,
-            address: true,
-            phone: true,
-            openingTime: true,
-            closingTime: true,
-            isActive: true,
-          },
-        },
-      },
-    });
+    const restaurant = await prisma.restaurant.findFirst();
 
     if (!restaurant) {
       throw new ApiError(404, 'Restaurant configuration not found');
@@ -65,6 +50,8 @@ export class RestaurantService {
       email: restaurant.email,
       address: restaurant.address,
       city: restaurant.city,
+      openingTime: restaurant.openingTime || '08:00',
+      closingTime: restaurant.closingTime || '22:00',
       taxRate: restaurant.taxRate,
       vatRate: restaurant.vatRate,
       serviceCharge: restaurant.serviceCharge,
@@ -73,7 +60,6 @@ export class RestaurantService {
       kitchenMode: kitchenMode === 'PAPER_KOT' ? 'PAPER_KOT' : 'TABLET_KDS',
       autoPrintKitchen: Boolean(autoPrintKitchen),
       defaultDineInPayment: defaultDineInPayment === 'PRE_PAID' ? 'PRE_PAID' : 'POST_PAID',
-      mainBranch: restaurant.branches[0] || null,
     };
   }
 
@@ -105,8 +91,9 @@ export class RestaurantService {
         include: {
           _count: {
             select: {
-              branches: true,
               users: true,
+              tables: true,
+              orders: true,
               menuCategories: true,
               customers: true,
             },
@@ -126,19 +113,11 @@ export class RestaurantService {
     const restaurant = await prisma.restaurant.findUnique({
       where: { id },
       include: {
-        branches: {
-          select: {
-            id: true,
-            name: true,
-            code: true,
-            address: true,
-            phone: true,
-            isActive: true,
-          },
-        },
         _count: {
           select: {
             users: true,
+            tables: true,
+            orders: true,
             menuCategories: true,
             customers: true,
             suppliers: true,
@@ -175,7 +154,7 @@ export class RestaurantService {
       },
       include: {
         _count: {
-          select: { branches: true, users: true },
+          select: { tables: true, users: true },
         },
       },
     });
@@ -207,7 +186,7 @@ export class RestaurantService {
       data,
       include: {
         _count: {
-          select: { branches: true, users: true },
+          select: { tables: true, users: true },
         },
       },
     });
@@ -221,7 +200,7 @@ export class RestaurantService {
       where: { id },
       include: {
         _count: {
-          select: { branches: true, users: true },
+          select: { users: true, orders: true },
         },
       },
     });
@@ -230,11 +209,10 @@ export class RestaurantService {
       throw new ApiError(404, 'Restaurant not found');
     }
 
-    // Check if restaurant has branches
-    if (existing._count.branches > 0) {
+    if (existing._count.orders > 0) {
       throw new ApiError(
         400,
-        'Cannot delete restaurant with existing branches. Delete branches first.'
+        'Cannot delete restaurant with existing orders.'
       );
     }
 
@@ -249,52 +227,5 @@ export class RestaurantService {
     await prisma.restaurant.delete({ where: { id } });
 
     return { message: 'Restaurant deleted successfully' };
-  }
-
-  async getBranches(restaurantId: string, params: QueryParams = {}) {
-    // Check if restaurant exists
-    const restaurant = await prisma.restaurant.findUnique({
-      where: { id: restaurantId },
-    });
-
-    if (!restaurant) {
-      throw new ApiError(404, 'Restaurant not found');
-    }
-
-    const { page, limit, skip } = parsePagination(params.page, params.limit, 10);
-    const { search } = params;
-
-    const where: any = { restaurantId };
-
-    if (search) {
-      where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { code: { contains: search, mode: 'insensitive' } },
-      ];
-    }
-
-    const [total, branches] = await Promise.all([
-      prisma.branch.count({ where }),
-      prisma.branch.findMany({
-        where,
-        skip,
-        take: limit,
-        include: {
-          _count: {
-            select: {
-              users: true,
-              tables: true,
-              orders: true,
-            },
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-      }),
-    ]);
-
-    return {
-      data: branches,
-      pagination: buildPaginationMeta(total, page, limit),
-    };
   }
 }

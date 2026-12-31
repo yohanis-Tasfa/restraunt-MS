@@ -14,7 +14,7 @@ export const getBillRequests = asyncHandler(async (req: Request, res: Response) 
     status: req.query.status as any,
     requestedById: req.query.requestedById as string,
     processedById: req.query.processedById as string,
-    branchId: req.query.branchId as string,
+    restaurantId: (req.query.restaurantId as string) || req.user?.restaurantId,
     startDate: req.query.startDate as string,
     endDate: req.query.endDate as string,
   };

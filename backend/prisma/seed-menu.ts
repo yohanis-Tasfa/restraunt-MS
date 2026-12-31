@@ -1170,7 +1170,7 @@ async function cleanupLegacyMenu(
 async function main() {
   console.log("Starting Ethiopian Menu and Tables Seeding...");
 
-  // 1. Find the Restaurant & Branch (falls back to first restaurant if renamed)
+  // 1. Find the Restaurant (falls back to first restaurant if renamed)
   const restaurant =
     (await prisma.restaurant.findFirst({
       where: { name: "Demo Restaurant" },
@@ -1181,15 +1181,7 @@ async function main() {
     );
   }
 
-  const branch = await prisma.branch.findFirst({
-    where: { restaurantId: restaurant.id },
-  });
-  if (!branch) {
-    throw new Error("Branch not found!");
-  }
-
   console.log(`Using Restaurant: ${restaurant.name} (${restaurant.id})`);
-  console.log(`Using Branch: ${branch.name} (${branch.id})`);
 
   // 2. Ensure Tables T1 to T10 exist (never modifies existing tables)
   console.log("\nChecking Dining Tables...");
@@ -1208,16 +1200,16 @@ async function main() {
 
   for (const t of tablesData) {
     const existing = await prisma.table.findFirst({
-      where: { branchId: branch.id, number: t.number },
+      where: { restaurantId: restaurant.id, number: t.number },
     });
     if (!existing) {
       await prisma.table.create({
         data: {
           number: t.number,
           capacity: t.capacity,
-          branchId: branch.id,
+          restaurantId: restaurant.id,
           status: "AVAILABLE",
-          qrCodeData: `TBL-${branch.code}-${t.number}`,
+          qrCodeData: `TBL-${t.number}`,
         },
       });
       console.log(`Created Table ${t.number} (Cap: ${t.capacity})`);

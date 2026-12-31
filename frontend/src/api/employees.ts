@@ -29,10 +29,6 @@ export interface Employee {
       id: string;
       name: string;
     };
-    branch?: {
-      id: string;
-      name: string;
-    };
   };
   payrolls?: Payroll[];
 }
@@ -94,7 +90,6 @@ export interface CreateEmployeeData {
   phone?: string;
   roleId: string;
   restaurantId?: string;
-  branchId?: string;
   employeeCode: string;
   department: string;
   position: string;

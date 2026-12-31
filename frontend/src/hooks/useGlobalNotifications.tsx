@@ -5,7 +5,7 @@ import { useWebSocket } from '../contexts/WebSocketContext';
 import { useAuthStore } from '../store/authStore';
 import { useNotificationStore } from '../store/notificationStore';
 import toast from 'react-hot-toast';
-import { AlertTriangle, Package, CheckCircle2, XCircle, Bell, Utensils, Receipt, Ban } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, XCircle, Bell, Utensils, Receipt, Ban } from 'lucide-react';
 
 export function useGlobalNotifications() {
   const navigate = useNavigate();
@@ -35,89 +35,7 @@ export function useGlobalNotifications() {
 
     if (!isStaffOrAdmin) return;
 
-    // 1. Kitchen Ingredient Requisition Created
-    // STRICT RBAC: ONLY Managers, Admins, Owners. NEVER Waiters or Cashiers!
-    const handleIngredientRequestCreated = (data: any) => {
-      if (!['Manager', 'Admin', 'Owner', 'Super Admin'].includes(userRole)) {
-        return;
-      }
-
-      const req = data.request || data;
-      const isUrgent = req.priority === 'URGENT';
-      const inventoryName = req.inventoryName || 'Kitchen stock';
-      const quantityText = `${req.quantity} ${req.unit || ''}`.trim();
-      const requestedBy = req.requestedByName || 'Kitchen Staff';
-
-      addNotification({
-        type: 'INGREDIENT_REQUEST',
-        title: `Kitchen Requisition${isUrgent ? ' (URGENT)' : ''}`,
-        message: `${requestedBy} requested ${quantityText} of ${inventoryName}`,
-        link: '/admin/ingredient-requests',
-        targetRoles: ['Manager', 'Admin', 'Owner', 'Super Admin'],
-        priority: isUrgent ? 'urgent' : 'high',
-        status: 'PENDING',
-      });
-
-      // Show Toast only for Manager / Owner
-      toast.custom(
-        (t) => (
-          <div
-            onClick={() => {
-              toast.dismiss(t.id);
-              navigate('/admin/ingredient-requests');
-            }}
-            className={`cursor-pointer max-w-md w-full bg-white shadow-xl rounded-xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-3.5 border-l-4 ${
-              isUrgent ? 'border-rose-500' : 'border-amber-500'
-            } transition-all ${t.visible ? 'animate-enter' : 'animate-leave'}`}
-          >
-            <div className="flex items-center gap-3">
-              <span className="p-2 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
-                {isUrgent ? <AlertTriangle className="w-5 h-5 text-rose-600" /> : <Package className="w-5 h-5 text-amber-600" />}
-              </span>
-              <div>
-                <div className="flex items-center gap-2">
-                  <p className="text-sm font-bold text-gray-900">Kitchen Ingredient Requisition</p>
-                  {isUrgent && (
-                    <span className="text-[10px] font-black bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded">
-                      URGENT
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-gray-600 mt-0.5">
-                  {requestedBy} requested{' '}
-                  <strong className="text-gray-900">
-                    {quantityText} of {inventoryName}
-                  </strong>
-                </p>
-                <p className="text-[11px] text-amber-600 font-bold mt-1">
-                  Click to Review & Issue to Kitchen →
-                </p>
-              </div>
-            </div>
-          </div>
-        ),
-        { duration: 9000, position: 'top-right' }
-      );
-    };
-
-    // 2. Kitchen Ingredient Requisition Updated (Approved / Rejected)
-    const handleIngredientRequestUpdated = (data: any) => {
-      if (userRole !== 'Kitchen Staff') return;
-
-      const req = data.request || data;
-      const isApproved = req.status === 'APPROVED';
-      toast.success(
-        data.message ||
-          `Requisition for ${req.inventoryName} was ${
-            isApproved ? 'Approved & Issued' : 'Rejected'
-          }`,
-        {
-          duration: 6000,
-        }
-      );
-    };
-
-    // 3. Waiter Call Created (Customer called waiter / assistance / bill / cancel request)
+    // Waiter Call Created (Customer called waiter / assistance / bill / cancel request)
     // STRICT RBAC: Waiters, Managers, Admins. NEVER Cashier or Kitchen Staff!
     const handleWaiterCallCreated = (call: any) => {
       if (!['Waiter', 'Manager', 'Admin', 'Owner', 'Super Admin'].includes(userRole)) return;
@@ -535,8 +453,6 @@ export function useGlobalNotifications() {
     };
 
     // Register all socket listeners
-    socket.on('ingredientRequest:created', handleIngredientRequestCreated);
-    socket.on('ingredientRequest:updated', handleIngredientRequestUpdated);
     socket.on('waiter-call:created', handleWaiterCallCreated);
     socket.on('waiter-call:acknowledged', handleWaiterCallAcknowledged);
     socket.on('waiter-call:completed', handleWaiterCallCompleted);
@@ -555,8 +471,6 @@ export function useGlobalNotifications() {
     socket.on('delivery:confirmed', handleDeliveryConfirmed);
 
     return () => {
-      socket.off('ingredientRequest:created', handleIngredientRequestCreated);
-      socket.off('ingredientRequest:updated', handleIngredientRequestUpdated);
       socket.off('waiter-call:created', handleWaiterCallCreated);
       socket.off('waiter-call:acknowledged', handleWaiterCallAcknowledged);
       socket.off('waiter-call:completed', handleWaiterCallCompleted);

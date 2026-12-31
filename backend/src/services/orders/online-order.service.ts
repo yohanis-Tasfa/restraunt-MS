@@ -24,7 +24,7 @@ async function findOrderByTrackingCode(tokenOrOrderNumber: string) {
       OR: [{ trackingToken: code.toUpperCase() }, { orderNumber: code }],
     },
     include: {
-      branch: { select: { id: true, restaurantId: true } },
+      restaurant: { select: { id: true } },
     },
   });
 }
@@ -49,25 +49,18 @@ export class OnlineOrderService {
       );
     }
 
-    const branch = data.branchId
-      ? await prisma.branch.findUnique({
-          where: { id: data.branchId },
-          include: { restaurant: true },
-        })
-      : await prisma.branch.findFirst({
-          where: { isActive: true },
-          orderBy: { createdAt: 'asc' },
-          include: { restaurant: true },
-        });
+    const restaurant = data.restaurantId
+      ? await prisma.restaurant.findUnique({ where: { id: data.restaurantId } })
+      : await prisma.restaurant.findFirst({ orderBy: { createdAt: 'asc' } });
 
-    if (!branch || !branch.isActive) {
-      throw new ApiError(400, 'Restaurant branch is currently not accepting online orders');
+    if (!restaurant) {
+      throw new ApiError(400, 'Restaurant is currently not accepting online orders');
     }
 
     const { subtotal, orderItems, maxPrepTime } = await resolveVerifiedOrderItems(data.items);
     const deliveryFee = data.type === 'DELIVERY' ? 100 : 0;
 
-    const orderNumber = await generateOrderNumber(branch.id);
+    const orderNumber = await generateOrderNumber(restaurant.id);
     const trackingToken = crypto.randomBytes(4).toString('hex').toUpperCase();
     const deliveryPin =
       data.type === 'DELIVERY' ? String(Math.floor(1000 + Math.random() * 9000)) : null;
@@ -112,14 +105,14 @@ export class OnlineOrderService {
             lastName: parts.slice(1).join(' ') || 'Guest',
             phone: cleanPhone,
             address: data.deliveryAddress?.trim() || null,
-            restaurantId: branch.restaurantId,
+            restaurantId: restaurant.id,
           },
         });
       }
 
       const { tax, vat, serviceCharge, total } = calculateCharges(
         subtotal,
-        branch.restaurant,
+        restaurant,
         data.type,
         deliveryFee,
         0
@@ -133,7 +126,7 @@ export class OnlineOrderService {
           trackingToken,
           type: data.type,
           status: 'AWAITING_VERIFICATION',
-          branchId: branch.id,
+          restaurantId: restaurant.id,
           customerId: customer.id,
           customerName: data.customerName.trim(),
           customerPhone: cleanPhone,
@@ -172,12 +165,12 @@ export class OnlineOrderService {
             },
           },
           payments: true,
-          branch: { select: { id: true, name: true, restaurantId: true } },
+          restaurant: { select: { id: true, name: true } },
         },
       });
     });
 
-    websocketService.emitOrderStatusUpdated(order, branch.id, branch.restaurantId);
+    websocketService.emitOrderStatusUpdated(order, restaurant.id);
 
     return {
       ...order,
@@ -198,7 +191,7 @@ export class OnlineOrderService {
       where: { id: orderId },
       include: {
         payments: true,
-        branch: true,
+        restaurant: true,
         items: {
           include: {
             menuItem: { select: { id: true, name: true, image: true } },
@@ -240,7 +233,7 @@ export class OnlineOrderService {
             items: {
               include: { menuItem: { select: { id: true, name: true, image: true } } },
             },
-            branch: { select: { id: true, name: true, restaurantId: true } },
+            restaurant: { select: { id: true, name: true } },
             payments: true,
           },
         });
@@ -269,7 +262,7 @@ export class OnlineOrderService {
           items: {
             include: { menuItem: { select: { id: true, name: true, image: true } } },
           },
-          branch: { select: { id: true, name: true, restaurantId: true } },
+          restaurant: { select: { id: true, name: true } },
           payments: true,
         },
       });
@@ -283,11 +276,7 @@ export class OnlineOrderService {
         );
       });
 
-      websocketService.emitOrderCreated(
-        updated,
-        order.branchId,
-        order.branch?.restaurantId || ''
-      );
+      websocketService.emitOrderCreated(updated, order.restaurantId);
 
       if (isPaperKot) {
         websocketService.emitKotPrintNeeded(
@@ -296,17 +285,12 @@ export class OnlineOrderService {
             items: updated.items,
             clientOrigin: 'DESKTOP',
           },
-          order.branchId,
-          order.branch?.restaurantId || ''
+          order.restaurantId
         );
       }
     }
 
-    websocketService.emitOrderStatusUpdated(
-      updated,
-      order.branchId,
-      order.branch?.restaurantId || ''
-    );
+    websocketService.emitOrderStatusUpdated(updated, order.restaurantId);
 
     return updated;
   }
@@ -337,7 +321,7 @@ export class OnlineOrderService {
             menuItem: { select: { name: true, image: true, preparationTime: true } },
           },
         },
-        branch: { select: { name: true, address: true, phone: true } },
+        restaurant: { select: { name: true, address: true, phone: true } },
         payments: {
           select: {
             method: true,
@@ -384,7 +368,7 @@ export class OnlineOrderService {
       deliveryFee: order.deliveryFee,
       total: order.total,
       notes: order.notes,
-      branch: order.branch,
+      restaurant: order.restaurant,
       items: order.items,
       latestPayment: order.payments[0] || null,
       createdAt: order.createdAt,
@@ -416,16 +400,8 @@ export class OnlineOrderService {
     });
 
     websocketService.cancelOrderNotifications(existing.id);
-    websocketService.emitOrderStatusUpdated(
-      updated,
-      existing.branchId,
-      existing.branch?.restaurantId || ''
-    );
-    websocketService.emitDeliveryConfirmed(
-      updated,
-      existing.branchId,
-      existing.branch?.restaurantId || ''
-    );
+    websocketService.emitOrderStatusUpdated(updated, existing.restaurantId);
+    websocketService.emitDeliveryConfirmed(updated, existing.restaurantId);
 
     return this.getPublicTracking(tokenOrOrderNumber);
   }
@@ -454,17 +430,8 @@ export class OnlineOrderService {
       },
     });
 
-    websocketService.emitDeliveryIssue(
-      updated,
-      cleanReason,
-      existing.branchId,
-      existing.branch?.restaurantId || ''
-    );
-    websocketService.emitOrderStatusUpdated(
-      updated,
-      existing.branchId,
-      existing.branch?.restaurantId || ''
-    );
+    websocketService.emitDeliveryIssue(updated, cleanReason, existing.restaurantId);
+    websocketService.emitOrderStatusUpdated(updated, existing.restaurantId);
 
     return this.getPublicTracking(tokenOrOrderNumber);
   }
@@ -475,7 +442,7 @@ export class OnlineOrderService {
   async resolveDeliveryIssue(orderId: string, resolutionNote?: string, user?: any) {
     const existing = await prisma.order.findUnique({
       where: { id: orderId },
-      include: { branch: { select: { id: true, restaurantId: true } } },
+      include: { restaurant: { select: { id: true } } },
     });
 
     if (!existing) throw new ApiError(404, 'Order not found');
@@ -493,11 +460,7 @@ export class OnlineOrderService {
       },
     });
 
-    websocketService.emitOrderStatusUpdated(
-      updated,
-      existing.branchId,
-      existing.branch?.restaurantId || ''
-    );
+    websocketService.emitOrderStatusUpdated(updated, existing.restaurantId);
 
     return updated;
   }

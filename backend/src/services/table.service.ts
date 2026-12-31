@@ -9,17 +9,17 @@ interface CreateTableData {
   number: string;
   capacity: number;
   floorId?: string;
-  branchId: string;
+  restaurantId?: string;
   status?: 'AVAILABLE' | 'OCCUPIED' | 'RESERVED' | 'CLEANING';
 }
 
-interface UpdateTableData extends Partial<Omit<CreateTableData, 'branchId'>> {}
+interface UpdateTableData extends Partial<Omit<CreateTableData, 'restaurantId'>> {}
 
 interface QueryParams {
   page?: number;
   limit?: number;
   search?: string;
-  branchId?: string;
+  restaurantId?: string;
   floorId?: string;
   status?: string;
   user?: any;
@@ -27,7 +27,7 @@ interface QueryParams {
 
 export class TableService {
   async getAll(params: QueryParams = {}) {
-    const { page: rawPage, limit: rawLimit, search, branchId, floorId, status, user } = params;
+    const { page: rawPage, limit: rawLimit, search, restaurantId, floorId, status, user } = params;
     const { page, limit, skip } = parsePagination(rawPage, rawLimit, 50);
 
     const where: any = {};
@@ -36,8 +36,8 @@ export class TableService {
       where.number = { contains: search, mode: 'insensitive' };
     }
 
-    if (branchId) {
-      where.branchId = branchId;
+    if (restaurantId) {
+      where.restaurantId = restaurantId;
     }
 
     if (floorId) {
@@ -67,11 +67,10 @@ export class TableService {
               name: true,
             },
           },
-          branch: {
+          restaurant: {
             select: {
               id: true,
               name: true,
-              code: true,
             },
           },
           assignedWaiter: {
@@ -132,16 +131,10 @@ export class TableService {
             name: true,
           },
         },
-        branch: {
+        restaurant: {
           select: {
             id: true,
             name: true,
-            restaurant: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
           },
         },
         orders: {
@@ -196,17 +189,16 @@ export class TableService {
     return table;
   }
 
-  async getByBranch(branchId: string, user?: any) {
-    // Check if branch exists
-    const branch = await prisma.branch.findUnique({
-      where: { id: branchId },
-    });
+  async getByRestaurant(restaurantId?: string, user?: any) {
+    const resolvedRestaurant = restaurantId
+      ? await prisma.restaurant.findUnique({ where: { id: restaurantId } })
+      : await prisma.restaurant.findFirst({ orderBy: { createdAt: 'asc' } });
 
-    if (!branch) {
-      throw new ApiError(404, 'Branch not found');
+    if (!resolvedRestaurant) {
+      throw new ApiError(404, 'Restaurant not found');
     }
 
-    const where: any = { branchId };
+    const where: any = { restaurantId: resolvedRestaurant.id };
 
     // Role-based visibility for Waiters:
     // Waiters only see tables explicitly assigned to them
@@ -252,13 +244,12 @@ export class TableService {
   }
 
   async create(data: CreateTableData) {
-    // Check if branch exists
-    const branch = await prisma.branch.findUnique({
-      where: { id: data.branchId },
-    });
+    const restaurant = data.restaurantId
+      ? await prisma.restaurant.findUnique({ where: { id: data.restaurantId } })
+      : await prisma.restaurant.findFirst({ orderBy: { createdAt: 'asc' } });
 
-    if (!branch) {
-      throw new ApiError(404, 'Branch not found');
+    if (!restaurant) {
+      throw new ApiError(404, 'Restaurant not found');
     }
 
     // Check if floor exists (if provided)
@@ -272,21 +263,24 @@ export class TableService {
       }
     }
 
-    // Check if table number already exists in this branch
+    // Check if table number already exists
     const existing = await prisma.table.findFirst({
       where: {
         number: data.number,
-        branchId: data.branchId,
+        restaurantId: restaurant.id,
       },
     });
 
     if (existing) {
-      throw new ApiError(400, 'Table number already exists in this branch');
+      throw new ApiError(400, 'Table number already exists');
     }
 
     const table = await prisma.table.create({
       data: {
-        ...data,
+        number: data.number,
+        capacity: data.capacity,
+        floorId: data.floorId,
+        restaurantId: restaurant.id,
         status: data.status || 'AVAILABLE',
         tablePin: generateTablePin(),
       },
@@ -297,7 +291,7 @@ export class TableService {
             name: true,
           },
         },
-        branch: {
+        restaurant: {
           select: {
             id: true,
             name: true,
@@ -334,13 +328,13 @@ export class TableService {
       const numberExists = await prisma.table.findFirst({
         where: {
           number: data.number,
-          branchId: existing.branchId,
+          restaurantId: existing.restaurantId,
           id: { not: id },
         },
       });
 
       if (numberExists) {
-        throw new ApiError(400, 'Table number already exists in this branch');
+        throw new ApiError(400, 'Table number already exists');
       }
     }
 
@@ -354,7 +348,7 @@ export class TableService {
             name: true,
           },
         },
-        branch: {
+        restaurant: {
           select: {
             id: true,
             name: true,
@@ -482,10 +476,10 @@ export class TableService {
       throw new ApiError(404, 'One or more tables not found');
     }
 
-    // Ensure all tables are from the same branch
-    const branchIds = [...new Set(tables.map((t) => t.branchId))];
-    if (branchIds.length > 1) {
-      throw new ApiError(400, 'All tables must be from the same branch');
+    // Ensure all tables belong to the same restaurant
+    const restaurantIds = [...new Set(tables.map((t) => t.restaurantId))];
+    if (restaurantIds.length > 1) {
+      throw new ApiError(400, 'All tables must belong to the same restaurant');
     }
 
     // Ensure all tables are available
@@ -505,7 +499,7 @@ export class TableService {
       data: {
         number: mergedNumber,
         capacity: totalCapacity,
-        branchId: tables[0].branchId,
+        restaurantId: tables[0].restaurantId,
         floorId: tables[0].floorId,
         status: 'AVAILABLE',
       },
@@ -530,13 +524,13 @@ export class TableService {
     throw new ApiError(400, 'Table unmerging requires additional implementation');
   }
 
-  async getAvailability(branchId: string, date?: string) {
+  async getAvailability(restaurantId?: string, date?: string) {
     const targetDate = date ? new Date(date) : new Date();
     const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0));
     const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999));
 
     const tables = await prisma.table.findMany({
-      where: { branchId },
+      where: restaurantId ? { restaurantId } : {},
       include: {
         reservations: {
           where: {

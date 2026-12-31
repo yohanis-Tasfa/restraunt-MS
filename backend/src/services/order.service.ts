@@ -33,7 +33,7 @@ export class OrderService {
       page: rawPage,
       limit: rawLimit,
       search,
-      branchId,
+      restaurantId,
       status,
       paymentStatus,
       type,
@@ -51,8 +51,8 @@ export class OrderService {
       where.orderNumber = { contains: search, mode: 'insensitive' };
     }
 
-    if (branchId) {
-      where.branchId = branchId;
+    if (restaurantId) {
+      where.restaurantId = restaurantId;
     }
 
     if (status) {
@@ -99,11 +99,10 @@ export class OrderService {
         skip,
         take: limit,
         include: {
-          branch: {
+          restaurant: {
             select: {
               id: true,
               name: true,
-              code: true,
             },
           },
           table: {
@@ -216,24 +215,17 @@ export class OrderService {
     const order = await prisma.order.findUnique({
       where: { id },
       include: {
-        branch: {
+        restaurant: {
           select: {
             id: true,
             name: true,
-            code: true,
-            restaurant: {
-              select: {
-                id: true,
-                name: true,
-                logo: true,
-                phone: true,
-                address: true,
-                taxRate: true,
-                vatRate: true,
-                serviceCharge: true,
-                currency: true,
-              },
-            },
+            logo: true,
+            phone: true,
+            address: true,
+            taxRate: true,
+            vatRate: true,
+            serviceCharge: true,
+            currency: true,
           },
         },
         table: {
@@ -329,7 +321,7 @@ export class OrderService {
 
     // Batch all independent reads into a single parallel round-trip
     const [
-      branch,
+      restaurant,
       table,
       customer,
       { subtotal, orderItems },
@@ -338,26 +330,29 @@ export class OrderService {
       autoPrintKitchen,
       eligibleDeposit,
     ] = await Promise.all([
-      prisma.branch.findUnique({
-        where: { id: data.branchId },
-        select: {
-          id: true,
-          code: true,
-          restaurantId: true,
-          restaurant: {
+      data.restaurantId
+        ? prisma.restaurant.findUnique({
+            where: { id: data.restaurantId },
             select: {
               id: true,
               taxRate: true,
               vatRate: true,
               serviceCharge: true,
             },
-          },
-        },
-      }),
+          })
+        : prisma.restaurant.findFirst({
+            orderBy: { createdAt: 'asc' },
+            select: {
+              id: true,
+              taxRate: true,
+              vatRate: true,
+              serviceCharge: true,
+            },
+          }),
       data.tableId
         ? prisma.table.findUnique({
             where: { id: data.tableId },
-            select: { id: true, branchId: true },
+            select: { id: true, restaurantId: true },
           })
         : Promise.resolve(null),
       data.customerId
@@ -369,7 +364,7 @@ export class OrderService {
       this.resolveVerifiedOrderItems(data.items),
       prisma.order.findFirst({
         where: {
-          branchId: data.branchId,
+          ...(data.restaurantId ? { restaurantId: data.restaurantId } : {}),
           createdAt: { gte: startOfDay },
         },
         orderBy: { createdAt: 'desc' },
@@ -382,13 +377,11 @@ export class OrderService {
             where: data.reservationId
               ? {
                   id: data.reservationId,
-                  branchId: data.branchId,
                   depositStatus: 'PAID',
                   depositAmount: { gt: 0 },
                   appliedOrderId: null,
                 }
               : {
-                  branchId: data.branchId,
                   depositStatus: 'PAID',
                   depositAmount: { gt: 0 },
                   appliedOrderId: null,
@@ -407,16 +400,16 @@ export class OrderService {
         : Promise.resolve(null),
     ]);
 
-    if (!branch) {
-      throw new ApiError(404, 'Branch not found');
+    if (!restaurant) {
+      throw new ApiError(404, 'Restaurant not found');
     }
 
     if (data.tableId) {
       if (!table) {
         throw new ApiError(404, 'Table not found');
       }
-      if (table.branchId !== data.branchId) {
-        throw new ApiError(400, 'Table does not belong to this branch');
+      if (table.restaurantId !== restaurant.id) {
+        throw new ApiError(400, 'Table does not belong to this restaurant');
       }
     }
 
@@ -430,7 +423,7 @@ export class OrderService {
     const discount = Math.round(manualDiscount * 100) / 100;
     const { tax, vat, serviceCharge, total } = this.calculateCharges(
       subtotal,
-      branch.restaurant,
+      restaurant,
       data.type,
       deliveryFee,
       discount
@@ -446,8 +439,8 @@ export class OrderService {
     }
 
     const orderNumber = await this.generateOrderNumber(
-      data.branchId,
-      branch.code,
+      restaurant.id,
+      'ORD',
       lastOrderToday?.orderNumber ?? null
     );
     const isPaperKot = kitchenMode === 'PAPER_KOT';
@@ -456,7 +449,7 @@ export class OrderService {
       orderNumber,
       type: data.type,
       status: (isPaperKot ? 'PREPARING' : 'PENDING') as 'PREPARING' | 'PENDING',
-      branchId: data.branchId,
+      restaurantId: restaurant.id,
       tableId: data.tableId,
       customerId: data.customerId,
       customerName: data.customerName,
@@ -507,7 +500,7 @@ export class OrderService {
           },
         },
       },
-      branch: {
+      restaurant: {
         select: {
           id: true,
           name: true,
@@ -596,7 +589,7 @@ export class OrderService {
         const applied = await reservationService.findAndApplyEligibleDepositInTx(tx, {
           reservationId: eligibleDeposit.id,
           tableId: data.tableId,
-          branchId: data.branchId,
+          restaurantId: restaurant.id,
           orderId: created.id,
           orderTotal: total,
           staffId: userId,
@@ -614,8 +607,7 @@ export class OrderService {
       });
     }
 
-    const restaurantId = branch?.restaurantId || '';
-    websocketService.emitOrderCreated(order, data.branchId, restaurantId);
+    websocketService.emitOrderCreated(order, restaurant.id);
 
     if (data.callId) {
       websocketService.cancelWaiterCallNotifications(data.callId);
@@ -628,8 +620,7 @@ export class OrderService {
           items: order.items,
           clientOrigin: data.clientOrigin || 'DESKTOP',
         },
-        data.branchId,
-        restaurantId
+        restaurant.id
       );
     }
 
@@ -673,7 +664,7 @@ export class OrderService {
   async update(id: string, data: UpdateOrderData) {
     const existing = await prisma.order.findUnique({
       where: { id },
-      include: { branch: { include: { restaurant: true } } },
+      include: { restaurant: true },
     });
 
     if (!existing) {
@@ -731,12 +722,7 @@ export class OrderService {
             id: true,
             firstName: true,
             lastName: true,
-            branchId: true,
-            branch: {
-              select: {
-                restaurantId: true,
-              },
-            },
+            restaurantId: true,
           },
         },
       },
@@ -843,8 +829,7 @@ export class OrderService {
       const itemNames = updated.items.map(item => `${item.quantity}x ${item.menuItem.name}`).join(', ');
       
       const waiterId = order.createdBy?.id || '';
-      const branchId = order.branchId || order.createdBy?.branchId || '';
-      const restaurantId = order.createdBy?.branch?.restaurantId || '';
+      const restaurantId = order.restaurantId || order.createdBy?.restaurantId || '';
 
       websocketService.emitOrderReady(
         {
@@ -853,7 +838,6 @@ export class OrderService {
           itemNames,
         },
         waiterId,
-        branchId,
         restaurantId
       );
     }
@@ -863,15 +847,13 @@ export class OrderService {
       websocketService.cancelOrderNotifications(id);
     }
 
-    const branchId = order.branchId || order.createdBy?.branchId || '';
-    const restaurantId = order.createdBy?.branch?.restaurantId || '';
-    websocketService.emitOrderStatusUpdated(updated, branchId, restaurantId);
+    const restaurantId = order.restaurantId || order.createdBy?.restaurantId || '';
+    websocketService.emitOrderStatusUpdated(updated, restaurantId);
 
     if (status === 'HANDED_OVER' && updateData.deliveryDriverId) {
       websocketService.emitDriverAssigned(
         { ...updated, deliveryAddress: order.deliveryAddress },
         updateData.deliveryDriverId,
-        branchId,
         restaurantId
       );
     }
@@ -885,8 +867,11 @@ export class OrderService {
       include: {
         table: true,
         createdBy: {
-          include: {
-            branch: true,
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            restaurantId: true,
           },
         },
         items: {
@@ -904,8 +889,7 @@ export class OrderService {
     const itemsCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
     const itemNames = order.items.map((item) => `${item.quantity}x ${item.menuItem?.name || 'Item'}`).join(', ');
     const waiterId = order.createdBy?.id || '';
-    const branchId = order.branchId || order.createdBy?.branchId || '';
-    const restaurantId = order.createdBy?.branch?.restaurantId || '';
+    const restaurantId = order.restaurantId || order.createdBy?.restaurantId || '';
 
     websocketService.emitOrderReady(
       {
@@ -914,7 +898,6 @@ export class OrderService {
         itemNames,
       },
       waiterId,
-      branchId,
       restaurantId
     );
 
@@ -929,7 +912,7 @@ export class OrderService {
   ) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
-      include: { branch: { include: { restaurant: true } } },
+      include: { restaurant: true },
     });
 
     if (!order) {
@@ -944,7 +927,7 @@ export class OrderService {
     const newSubtotal = order.subtotal + additionalSubtotal;
     const { tax, vat, serviceCharge, total } = this.calculateCharges(
       newSubtotal,
-      order.branch.restaurant,
+      order.restaurant,
       order.type,
       order.deliveryFee || 0,
       order.discount
@@ -1005,16 +988,8 @@ export class OrderService {
       websocketService.cancelWaiterCallNotifications(callId);
     }
 
-    websocketService.emitOrderStatusUpdated(
-      updated,
-      order.branchId,
-      order.branch?.restaurantId || ''
-    );
-    websocketService.emitOrderCreated(
-      updated,
-      order.branchId,
-      order.branch?.restaurantId || ''
-    );
+    websocketService.emitOrderStatusUpdated(updated, order.restaurantId);
+    websocketService.emitOrderCreated(updated, order.restaurantId);
 
     if (isPaperKot || autoPrintKitchen) {
       const kotItems = orderItems.map((oi) => {
@@ -1033,8 +1008,7 @@ export class OrderService {
           clientOrigin: clientOrigin || 'DESKTOP',
           isAddOn: true,
         },
-        order.branchId,
-        order.branch?.restaurantId || ''
+        order.restaurantId
       );
     }
 
@@ -1044,7 +1018,7 @@ export class OrderService {
   async removeItem(orderId: string, itemId: string) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
-      include: { branch: { include: { restaurant: true } }, items: true },
+      include: { restaurant: true, items: true },
     });
 
     if (!order) {
@@ -1067,7 +1041,7 @@ export class OrderService {
     const newSubtotal = Math.max(0, order.subtotal - item.subtotal);
     const { tax, vat, serviceCharge, total } = this.calculateCharges(
       newSubtotal,
-      order.branch.restaurant,
+      order.restaurant,
       order.type,
       order.deliveryFee || 0,
       order.discount
@@ -1091,11 +1065,7 @@ export class OrderService {
       },
     });
 
-    websocketService.emitOrderStatusUpdated(
-      updated,
-      order.branchId,
-      order.branch?.restaurantId || ''
-    );
+    websocketService.emitOrderStatusUpdated(updated, order.restaurantId);
 
     return updated;
   }
@@ -1104,7 +1074,7 @@ export class OrderService {
     const order = await prisma.order.findUnique({
       where: { id },
       include: {
-        branch: true,
+        restaurant: { select: { id: true } },
         table: true,
       },
     });
@@ -1211,17 +1181,13 @@ export class OrderService {
     }
 
     websocketService.cancelOrderNotifications(id);
-    websocketService.emitOrderStatusUpdated(
-      cancelled,
-      order.branchId,
-      order.branch?.restaurantId || ''
-    );
+    websocketService.emitOrderStatusUpdated(cancelled, order.restaurantId);
 
     return cancelled;
   }
 
-  async getDailyStats(branchId?: string, date?: string) {
-    return getDailyOrderStats(branchId, date);
+  async getDailyStats(restaurantId?: string, date?: string) {
+    return getDailyOrderStats(restaurantId, date);
   }
 
   async getWaiterStats(waiterId: string) {
@@ -1240,12 +1206,12 @@ export class OrderService {
     return orderSplitTransferService.transferOrderTable(orderId, targetTableId);
   }
 
-  async getAvailableDrivers(branchId?: string) {
-    return orderDeliveryService.getAvailableDrivers(branchId);
+  async getAvailableDrivers(restaurantId?: string) {
+    return orderDeliveryService.getAvailableDrivers(restaurantId);
   }
 
-  async getMyDeliveries(user: any, branchId?: string) {
-    return orderDeliveryService.getMyDeliveries(user, branchId);
+  async getMyDeliveries(user: any, restaurantId?: string) {
+    return orderDeliveryService.getMyDeliveries(user, restaurantId);
   }
 
   async completeDriverDelivery(

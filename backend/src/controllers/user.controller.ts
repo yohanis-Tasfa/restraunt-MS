@@ -13,14 +13,13 @@ const userService = new UserService();
 
 // User Controllers
 export const getAllUsers = asyncHandler(async (req: Request, res: Response) => {
-  const { page, limit, search, restaurantId, branchId, roleId, status } = req.query;
+  const { page, limit, search, restaurantId, roleId, status } = req.query;
 
   const params = {
     page: page ? parseInt(page as string) : undefined,
     limit: limit ? parseInt(limit as string) : undefined,
     search: search as string,
     restaurantId: restaurantId as string,
-    branchId: branchId as string,
     roleId: roleId as string,
     status: status as UserStatus,
   };
@@ -42,23 +41,7 @@ export const createUser = asyncHandler(async (req: Request, res: Response) => {
     throw new ApiError(400, 'Email, password, first name, and last name are required');
   }
 
-  // Clean empty string branchId
-  if (!data.branchId || data.branchId === '' || data.branchId === 'undefined') {
-    data.branchId = undefined;
-  }
-
-  // If a branch is provided, automatically align restaurantId to the branch's restaurant
-  if (data.branchId) {
-    const branch = await prisma.branch.findUnique({
-      where: { id: data.branchId },
-      select: { id: true, restaurantId: true },
-    });
-    if (branch?.restaurantId) {
-      data.restaurantId = branch.restaurantId;
-    }
-  }
-
-  // Fallback restaurantId and branchId from authenticated user or first restaurant
+  // Fallback restaurantId from authenticated user or first restaurant
   if (!data.restaurantId) {
     const authUser = (req as any).user;
     if (authUser?.restaurantId) {
@@ -67,10 +50,6 @@ export const createUser = asyncHandler(async (req: Request, res: Response) => {
       const defaultRestaurant = await prisma.restaurant.findFirst();
       if (defaultRestaurant) data.restaurantId = defaultRestaurant.id;
     }
-  }
-
-  if (!data.branchId && (req as any).user?.branchId) {
-    data.branchId = (req as any).user.branchId;
   }
 
   if (!data.roleId || !data.restaurantId) {

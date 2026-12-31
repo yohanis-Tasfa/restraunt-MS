@@ -17,12 +17,12 @@ interface CreateInventoryData {
   minQuantity?: number;
   maxQuantity?: number;
   cost: number;
-  branchId: string;
+  restaurantId?: string;
   expiryDate?: Date;
   batchNumber?: string;
 }
 
-interface UpdateInventoryData extends Partial<Omit<CreateInventoryData, 'branchId'>> {}
+interface UpdateInventoryData extends Partial<Omit<CreateInventoryData, 'restaurantId'>> {}
 
 interface MovementData {
   inventoryId: string;
@@ -42,14 +42,14 @@ interface QueryParams {
   page?: number;
   limit?: number;
   search?: string;
-  branchId?: string;
+  restaurantId?: string;
   category?: string;
   lowStock?: boolean;
 }
 
 export class InventoryService {
   async getAll(params: QueryParams = {}) {
-    const { page: rawPage, limit: rawLimit, search, branchId, category, lowStock } = params;
+    const { page: rawPage, limit: rawLimit, search, restaurantId, category, lowStock } = params;
     const { page, limit, skip } = parsePagination(rawPage, rawLimit, 50);
 
     const where: any = {};
@@ -62,8 +62,8 @@ export class InventoryService {
       ];
     }
 
-    if (branchId) {
-      where.branchId = branchId;
+    if (restaurantId) {
+      where.restaurantId = restaurantId;
     }
 
     if (category) {
@@ -81,16 +81,10 @@ export class InventoryService {
         skip,
         take: limit,
         include: {
-          branch: {
+          restaurant: {
             select: {
               id: true,
               name: true,
-              restaurant: {
-                select: {
-                  id: true,
-                  name: true,
-                },
-              },
             },
           },
           _count: {
@@ -114,16 +108,10 @@ export class InventoryService {
     const item = await prisma.inventory.findUnique({
       where: { id },
       include: {
-        branch: {
+        restaurant: {
           select: {
             id: true,
             name: true,
-            restaurant: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
           },
         },
         movements: {
@@ -171,13 +159,12 @@ export class InventoryService {
   }
 
   async create(data: CreateInventoryData) {
-    // Check if branch exists
-    const branch = await prisma.branch.findUnique({
-      where: { id: data.branchId },
-    });
+    const restaurant = data.restaurantId
+      ? await prisma.restaurant.findUnique({ where: { id: data.restaurantId } })
+      : await prisma.restaurant.findFirst({ orderBy: { createdAt: 'asc' } });
 
-    if (!branch) {
-      throw new ApiError(404, 'Branch not found');
+    if (!restaurant) {
+      throw new ApiError(404, 'Restaurant not found');
     }
 
     // Check if SKU already exists (if provided)
@@ -193,13 +180,21 @@ export class InventoryService {
 
     const item = await prisma.inventory.create({
       data: {
-        ...data,
+        name: data.name,
+        description: data.description,
+        sku: data.sku,
+        category: data.category,
+        unit: data.unit,
+        cost: data.cost,
+        maxQuantity: data.maxQuantity,
+        batchNumber: data.batchNumber,
+        restaurantId: restaurant.id,
         quantity: data.quantity || 0,
         minQuantity: data.minQuantity || 0,
         expiryDate: data.expiryDate ? new Date(data.expiryDate) : undefined,
       },
       include: {
-        branch: {
+        restaurant: {
           select: {
             id: true,
             name: true,
@@ -253,7 +248,7 @@ export class InventoryService {
       where: { id },
       data: updateData,
       include: {
-        branch: {
+        restaurant: {
           select: {
             id: true,
             name: true,
@@ -377,11 +372,11 @@ export class InventoryService {
     return result;
   }
 
-  async getLowStock(branchId?: string) {
+  async getLowStock(restaurantId?: string) {
     const items = await prisma.inventory.findMany({
-      where: branchId ? { branchId } : {},
+      where: restaurantId ? { restaurantId } : {},
       include: {
-        branch: {
+        restaurant: {
           select: {
             id: true,
             name: true,
@@ -394,7 +389,7 @@ export class InventoryService {
     return items.filter((item) => item.quantity <= item.minQuantity);
   }
 
-  async getExpiring(branchId?: string, days: number = 7) {
+  async getExpiring(restaurantId?: string, days: number = 7) {
     const today = new Date();
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + days);
@@ -406,14 +401,14 @@ export class InventoryService {
       },
     };
 
-    if (branchId) {
-      where.branchId = branchId;
+    if (restaurantId) {
+      where.restaurantId = restaurantId;
     }
 
     const items = await prisma.inventory.findMany({
       where,
       include: {
-        branch: {
+        restaurant: {
           select: {
             id: true,
             name: true,
@@ -455,8 +450,8 @@ export class InventoryService {
     };
   }
 
-  async getCategories(branchId?: string) {
-    const where = branchId ? { branchId } : {};
+  async getCategories(restaurantId?: string) {
+    const where = restaurantId ? { restaurantId } : {};
 
     const items = await prisma.inventory.findMany({
       where,

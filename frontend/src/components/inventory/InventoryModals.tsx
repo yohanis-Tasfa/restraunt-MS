@@ -5,7 +5,7 @@ interface ItemModalProps {
   isOpen: boolean;
   onClose: () => void;
   item: InventoryItem | null;
-  onSubmit: (data: Omit<CreateInventoryInput, 'branchId'>) => void;
+  onSubmit: (data: Omit<CreateInventoryInput, 'restaurantId'>) => void;
   categories: string[];
 }
 
@@ -439,7 +439,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
             </label>
             <input
               type="text"
-              placeholder="e.g., Invoice #123, Transfer from Branch A"
+              placeholder="e.g., Invoice #123, Supplier Delivery"
               value={formData.reference}
               onChange={(e) => setFormData({ ...formData, reference: e.target.value })}
               className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"

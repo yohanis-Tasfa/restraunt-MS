@@ -93,7 +93,7 @@ const MOCK_EXPENSES: Expense[] = [
     id: 'exp-5',
     category: 'Rent',
     amount: 45000.0,
-    description: 'Monthly Premises Lease - Bole Main Branch Building',
+    description: 'Monthly Premises Lease - Bole Building',
     reference: 'LEASE-OCT-26',
     date: new Date(Date.now() - 12 * 24 * 3600 * 1000).toISOString(),
     status: 'APPROVED',

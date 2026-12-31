@@ -4,7 +4,7 @@ import { authenticate, authorize } from '../middleware/auth';
 
 const router = Router();
 
-// Public configuration endpoint (tax rates, currency, branch hours)
+// Public configuration endpoint (tax rates, currency, hours)
 router.get('/public/config', restaurantController.getPublicConfig);
 
 // All remaining routes require authentication
@@ -15,9 +15,6 @@ router.get('/', restaurantController.getAll);
 
 // Get single restaurant (any authenticated user)
 router.get('/:id', restaurantController.getById);
-
-// Get restaurant branches (any authenticated user)
-router.get('/:id/branches', restaurantController.getBranches);
 
 // Create restaurant (Admin only)
 router.post('/', authorize('restaurants.create', 'Owner', 'Admin'), restaurantController.create);

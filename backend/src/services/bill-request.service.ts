@@ -19,7 +19,7 @@ export class BillRequestService {
       status,
       requestedById,
       processedById,
-      branchId,
+      restaurantId,
       startDate,
       endDate,
     } = params;
@@ -41,11 +41,10 @@ export class BillRequestService {
       where.processedById = processedById;
     }
 
-    // Filter by branch - need to check if order's branchId matches
-    if (branchId) {
+    if (restaurantId) {
       where.order = {
         ...where.order,
-        branchId: branchId,
+        restaurantId,
       };
     }
 
@@ -68,7 +67,7 @@ export class BillRequestService {
               type: true,
               status: true,
               total: true,
-              branchId: true,
+              restaurantId: true,
               createdAt: true,
               items: {
                 select: {
@@ -138,24 +137,17 @@ export class BillRequestService {
                 },
               },
             },
-            branch: {
+            restaurant: {
               select: {
                 id: true,
                 name: true,
-                code: true,
-                restaurant: {
-                  select: {
-                    id: true,
-                    name: true,
-                    logo: true,
-                    phone: true,
-                    address: true,
-                    taxRate: true,
-                    vatRate: true,
-                    serviceCharge: true,
-                    currency: true,
-                  },
-                },
+                logo: true,
+                phone: true,
+                address: true,
+                taxRate: true,
+                vatRate: true,
+                serviceCharge: true,
+                currency: true,
               },
             },
             customer: {
@@ -265,12 +257,7 @@ export class BillRequestService {
             id: true,
             orderNumber: true,
             total: true,
-            branch: {
-              select: {
-                id: true,
-                restaurantId: true,
-              },
-            },
+            restaurantId: true,
           },
         },
         table: {
@@ -290,13 +277,7 @@ export class BillRequestService {
     });
 
     // Emit WebSocket event
-    if (billRequest.order?.branch) {
-      websocketService.emitBillRequestCreated(
-        billRequest,
-        billRequest.order.branch.id,
-        billRequest.order.branch.restaurantId
-      );
-    }
+    websocketService.emitBillRequestCreated(billRequest, billRequest.order?.restaurantId);
 
     return billRequest;
   }
@@ -366,11 +347,7 @@ export class BillRequestService {
                 menuItem: true,
               },
             },
-            branch: {
-              include: {
-                restaurant: true,
-              },
-            },
+            restaurant: true,
           },
         },
         table: true,
@@ -380,13 +357,7 @@ export class BillRequestService {
     });
 
     // Emit WebSocket event
-    if (updated.order?.branch) {
-      websocketService.emitBillRequestProcessed(
-        updated,
-        updated.order.branch.id,
-        updated.order.branch.restaurantId
-      );
-    }
+    websocketService.emitBillRequestProcessed(updated, updated.order?.restaurantId);
 
     return updated;
   }
@@ -412,13 +383,11 @@ export class BillRequestService {
       },
       include: {
         order: {
-          include: {
-            branch: {
-              select: {
-                id: true,
-                restaurantId: true,
-              },
-            },
+          select: {
+            id: true,
+            orderNumber: true,
+            total: true,
+            restaurantId: true,
           },
         },
         table: true,
@@ -428,13 +397,7 @@ export class BillRequestService {
     });
 
     // Emit WebSocket event
-    if (updated.order?.branch) {
-      websocketService.emitBillRequestCompleted(
-        updated,
-        updated.order.branch.id,
-        updated.order.branch.restaurantId
-      );
-    }
+    websocketService.emitBillRequestCompleted(updated, updated.order?.restaurantId);
 
     return updated;
   }
@@ -462,13 +425,11 @@ export class BillRequestService {
       },
       include: {
         order: {
-          include: {
-            branch: {
-              select: {
-                id: true,
-                restaurantId: true,
-              },
-            },
+          select: {
+            id: true,
+            orderNumber: true,
+            total: true,
+            restaurantId: true,
           },
         },
         table: true,
@@ -478,13 +439,7 @@ export class BillRequestService {
     });
 
     // Emit WebSocket event
-    if (updated.order?.branch) {
-      websocketService.emitBillRequestCancelled(
-        updated,
-        updated.order.branch.id,
-        updated.order.branch.restaurantId
-      );
-    }
+    websocketService.emitBillRequestCancelled(updated, updated.order?.restaurantId);
 
     return updated;
   }

@@ -135,7 +135,7 @@ async function attachActiveOrderToCalls<T extends { tableId: string; selectedIte
 
 interface CallStatsFilters {
   waiterId?: string;
-  branchId?: string;
+  restaurantId?: string;
   startDate?: string;
   endDate?: string;
 }
@@ -168,12 +168,6 @@ export const waiterCallService = {
         table: {
           include: {
             assignedWaiter: true,
-            branch: {
-              select: {
-                id: true,
-                restaurantId: true,
-              },
-            },
           },
         },
       },
@@ -208,12 +202,7 @@ export const waiterCallService = {
             id: true,
             number: true,
             capacity: true,
-            branchId: true,
-            branch: {
-              select: {
-                restaurantId: true,
-              },
-            },
+            restaurantId: true,
           },
         },
         waiter: {
@@ -264,12 +253,7 @@ export const waiterCallService = {
               id: true,
               number: true,
               capacity: true,
-              branchId: true,
-              branch: {
-                select: {
-                  restaurantId: true,
-                },
-              },
+              restaurantId: true,
             },
           },
           waiter: {
@@ -289,13 +273,7 @@ export const waiterCallService = {
       }
 
       const [enrichedBumped] = await attachActiveOrderToCalls([bumpedCall]);
-      if (bumpedCall.table.branchId && bumpedCall.table.branch.restaurantId) {
-        websocketService.emitWaiterCallBumped(
-          enrichedBumped,
-          bumpedCall.table.branchId,
-          bumpedCall.table.branch.restaurantId
-        );
-      }
+      websocketService.emitWaiterCallBumped(enrichedBumped, bumpedCall.table.restaurantId);
 
       return {
         ...enrichedBumped,
@@ -331,14 +309,14 @@ export const waiterCallService = {
       );
     }
 
-    // If no waiter assigned to table, find any available waiter in the branch
+    // If no waiter assigned to table, find any available waiter
     let waiterId = session.table.assignedWaiter?.id;
 
     if (!waiterId) {
-      // Find any active waiter in the branch
+      // Find any active waiter in the restaurant
       const availableWaiter = await prisma.user.findFirst({
         where: {
-          branchId: session.table.branchId,
+          restaurantId: session.table.restaurantId,
           isActive: true,
           role: {
             name: {
@@ -385,12 +363,7 @@ export const waiterCallService = {
             id: true,
             number: true,
             capacity: true,
-            branchId: true,
-            branch: {
-              select: {
-                restaurantId: true,
-              },
-            },
+            restaurantId: true,
           },
         },
         waiter: {
@@ -411,13 +384,7 @@ export const waiterCallService = {
     }
 
     // Emit WebSocket event
-    if (call.table.branchId && call.table.branch.restaurantId) {
-      websocketService.emitWaiterCallCreated(
-        enrichedCall,
-        call.table.branchId,
-        call.table.branch.restaurantId
-      );
-    }
+    websocketService.emitWaiterCallCreated(enrichedCall, call.table.restaurantId);
 
     // If requestType is BILL_REQUEST, check for active order and create a billRequest in queue
     if (requestType === 'BILL_REQUEST') {
@@ -601,12 +568,7 @@ export const waiterCallService = {
           select: {
             id: true,
             number: true,
-            branchId: true,
-            branch: {
-              select: {
-                restaurantId: true,
-              },
-            },
+            restaurantId: true,
           },
         },
         waiter: {
@@ -621,26 +583,12 @@ export const waiterCallService = {
 
     // Emit WebSocket events based on status
     const [enriched] = await attachActiveOrderToCalls([call]);
-    if (call.table.branchId && call.table.branch?.restaurantId) {
-      if (status === 'ACKNOWLEDGED') {
-        websocketService.emitWaiterCallAcknowledged(
-          enriched,
-          call.table.branchId,
-          call.table.branch.restaurantId
-        );
-      } else if (status === 'COMPLETED') {
-        websocketService.emitWaiterCallCompleted(
-          enriched,
-          call.table.branchId,
-          call.table.branch.restaurantId
-        );
-      } else {
-        websocketService.emitWaiterCallUpdated(
-          enriched,
-          call.table.branchId,
-          call.table.branch.restaurantId
-        );
-      }
+    if (status === 'ACKNOWLEDGED') {
+      websocketService.emitWaiterCallAcknowledged(enriched, call.table.restaurantId);
+    } else if (status === 'COMPLETED') {
+      websocketService.emitWaiterCallCompleted(enriched, call.table.restaurantId);
+    } else {
+      websocketService.emitWaiterCallUpdated(enriched, call.table.restaurantId);
     }
 
     return enriched;
@@ -660,12 +608,7 @@ export const waiterCallService = {
           select: {
             id: true,
             number: true,
-            branchId: true,
-            branch: {
-              select: {
-                restaurantId: true,
-              },
-            },
+            restaurantId: true,
           },
         },
         waiter: {
@@ -679,13 +622,7 @@ export const waiterCallService = {
     });
 
     // Emit WebSocket event
-    if (call.table.branchId && call.table.branch?.restaurantId) {
-      websocketService.emitWaiterCallCancelled(
-        call,
-        call.table.branchId,
-        call.table.branch.restaurantId
-      );
-    }
+    websocketService.emitWaiterCallCancelled(call, call.table.restaurantId);
 
     return call;
   },
@@ -699,8 +636,7 @@ export const waiterCallService = {
           select: {
             id: true,
             number: true,
-            branchId: true,
-            branch: { select: { restaurantId: true } },
+            restaurantId: true,
           },
         },
       },
@@ -726,8 +662,7 @@ export const waiterCallService = {
           select: {
             id: true,
             number: true,
-            branchId: true,
-            branch: { select: { restaurantId: true } },
+            restaurantId: true,
           },
         },
         waiter: {
@@ -767,25 +702,17 @@ export const waiterCallService = {
     lastNotifiedAtByCallId.delete(id);
     callCallerMap.delete(id);
 
-    if (call.table.branchId && call.table.branch?.restaurantId) {
-      websocketService.emitWaiterCallCancelled(
-        call,
-        call.table.branchId,
-        call.table.branch.restaurantId
-      );
-    }
+    websocketService.emitWaiterCallCancelled(call, call.table.restaurantId);
 
     return call;
   },
 
-  // Get pending calls for a branch
-  async getPendingCallsByBranch(branchId: string) {
+  // Get pending calls for the restaurant
+  async getPendingCallsByRestaurant(restaurantId?: string) {
     const calls = await prisma.waiterCall.findMany({
       where: {
         status: 'PENDING',
-        table: {
-          branchId,
-        },
+        ...(restaurantId ? { table: { restaurantId } } : {}),
       },
       include: {
         session: {
@@ -821,7 +748,7 @@ export const waiterCallService = {
 
   // Get call statistics
   async getCallStats(filters: CallStatsFilters) {
-    const { waiterId, branchId, startDate, endDate } = filters;
+    const { waiterId, restaurantId, startDate, endDate } = filters;
 
     const where: any = {};
 
@@ -829,9 +756,9 @@ export const waiterCallService = {
       where.waiterId = waiterId;
     }
 
-    if (branchId) {
+    if (restaurantId) {
       where.table = {
-        branchId,
+        restaurantId,
       };
     }
 
@@ -924,13 +851,13 @@ export const waiterCallService = {
     requestType?: string;
     tableId?: string;
     waiterId?: string;
-    branchId?: string;
+    restaurantId?: string;
     startDate?: string;
     endDate?: string;
     limit?: number;
     offset?: number;
   }) {
-    const { status, requestType, tableId, waiterId, branchId, startDate, endDate, limit = 50, offset = 0 } = params;
+    const { status, requestType, tableId, waiterId, restaurantId, startDate, endDate, limit = 50, offset = 0 } = params;
 
     const where: any = {};
 
@@ -939,9 +866,9 @@ export const waiterCallService = {
     if (tableId) where.tableId = tableId;
     if (waiterId) where.waiterId = waiterId;
     
-    if (branchId) {
+    if (restaurantId) {
       where.table = {
-        branchId,
+        restaurantId,
       };
     }
 
@@ -999,16 +926,16 @@ export const waiterCallService = {
   },
 
   // Get active calls (PENDING or ACKNOWLEDGED)
-  async getActiveCalls(branchId?: string) {
+  async getActiveCalls(restaurantId?: string) {
     const where: any = {
       status: {
         in: ['PENDING', 'ACKNOWLEDGED'],
       },
     };
 
-    if (branchId) {
+    if (restaurantId) {
       where.table = {
-        branchId,
+        restaurantId,
       };
     }
 

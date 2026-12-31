@@ -112,7 +112,7 @@ export class CustomerService {
             total: true,
             status: true,
             createdAt: true,
-            branch: {
+            restaurant: {
               select: {
                 id: true,
                 name: true,
@@ -128,7 +128,7 @@ export class CustomerService {
             reservationDate: true,
             guests: true,
             status: true,
-            branch: {
+            restaurant: {
               select: {
                 id: true,
                 name: true,
@@ -321,7 +321,7 @@ export class CustomerService {
         skip,
         take: limit,
         include: {
-          branch: {
+          restaurant: {
             select: {
               id: true,
               name: true,
@@ -375,7 +375,7 @@ export class CustomerService {
         skip,
         take: limit,
         include: {
-          branch: {
+          restaurant: {
             select: {
               id: true,
               name: true,

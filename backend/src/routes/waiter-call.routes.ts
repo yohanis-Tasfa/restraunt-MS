@@ -35,8 +35,8 @@ router.get('/waiter/:waiterId', waiterCallController.getCallsForWaiter);
 // Get calls for a session
 router.get('/session/:sessionId', waiterCallController.getCallsForSession);
 
-// Get pending calls for a branch
-router.get('/branch/:branchId/pending', waiterCallController.getPendingCallsByBranch);
+// Get pending calls
+router.get('/pending', waiterCallController.getPendingCallsByRestaurant);
 
 // Acknowledge call
 router.post('/:id/acknowledge', waiterCallController.acknowledgeCall);

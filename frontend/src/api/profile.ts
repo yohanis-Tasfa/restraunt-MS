@@ -17,12 +17,6 @@ export interface UserProfile {
     name: string;
     description?: string;
   };
-  branch?: {
-    id: string;
-    name: string;
-    address?: string;
-    phone?: string;
-  };
   restaurant?: {
     id: string;
     name: string;

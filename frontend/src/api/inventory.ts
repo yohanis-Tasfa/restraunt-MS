@@ -11,7 +11,7 @@ export interface InventoryItem {
   minQuantity: number;
   maxQuantity?: number;
   cost: number;
-  branchId: string;
+  restaurantId?: string;
   expiryDate?: string;
   batchNumber?: string;
   createdAt: string;
@@ -38,7 +38,7 @@ export interface CreateInventoryInput {
   minQuantity: number;
   maxQuantity?: number;
   cost: number;
-  branchId: string;
+  restaurantId?: string;
   expiryDate?: string;
   batchNumber?: string;
 }
@@ -70,7 +70,7 @@ export interface AddMovementInput {
 }
 
 export interface InventoryQueryParams {
-  branchId?: string;
+  restaurantId?: string;
   category?: string;
   search?: string;
   lowStock?: boolean;
@@ -165,25 +165,25 @@ const inventoryApi = {
   },
 
   // Get low stock items
-  getLowStock: async (branchId?: string) => {
+  getLowStock: async (restaurantId?: string) => {
     const response = await apiClient.get<{ data: InventoryItem[] }>('/inventory/low-stock', {
-      params: { branchId }
+      params: restaurantId ? { restaurantId } : undefined
     });
     return response.data;
   },
 
   // Get expiring items
-  getExpiring: async (branchId?: string, days = 7) => {
+  getExpiring: async (restaurantId?: string, days = 7) => {
     const response = await apiClient.get<{ data: InventoryItem[] }>('/inventory/expiring', {
-      params: { branchId, days }
+      params: restaurantId ? { restaurantId, days } : { days }
     });
     return response.data;
   },
 
   // Get categories
-  getCategories: async (branchId?: string) => {
+  getCategories: async (restaurantId?: string) => {
     const response = await apiClient.get<{ data: string[] }>('/inventory/categories', {
-      params: { branchId }
+      params: restaurantId ? { restaurantId } : undefined
     });
     return response.data;
   },

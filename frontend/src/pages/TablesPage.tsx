@@ -93,9 +93,9 @@ export default function TablesPage() {
 
   // Fetch tables
   const { data: tablesData, isLoading, refetch } = useQuery({
-    queryKey: ['tables', user?.branch?.id],
-    queryFn: () => tablesApi.getTables(user?.branch?.id),
-    enabled: !!user?.branch?.id,
+    queryKey: ['tables'],
+    queryFn: () => tablesApi.getTables(),
+    enabled: !!user,
   });
 
   const tables = tablesData?.data || [];
@@ -400,7 +400,7 @@ export default function TablesPage() {
     createTableMutation.mutate({
       number: formData.number,
       capacity: parseInt(formData.capacity),
-      branchId: user?.branch?.id || '',
+      restaurantId: user?.restaurant?.id,
     });
   };
 

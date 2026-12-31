@@ -22,7 +22,7 @@ import {
   ResetPasswordModal,
 } from '../components/users/UserModals';
 import { usersApi } from '../api/users';
-import type { AppUser, Role, CreateUserData, Branch } from '../api/users';
+import type { AppUser, Role, CreateUserData } from '../api/users';
 import { employeesApi } from '../api/employees';
 import { useAuthStore } from '../store/authStore';
 import toast from 'react-hot-toast';
@@ -31,7 +31,6 @@ export default function UsersPage() {
   const currentUser = useAuthStore((state) => state.user);
   const [users, setUsers] = useState<AppUser[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
-  const [branches, setBranches] = useState<Branch[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Filters
@@ -54,7 +53,6 @@ export default function UsersPage() {
     password: '',
     phone: '',
     roleId: '',
-    branchId: '',
     enrollPayroll: false,
     employeeCode: '',
     salary: 10000,
@@ -70,7 +68,6 @@ export default function UsersPage() {
     username: '',
     phone: '',
     roleId: '',
-    branchId: '',
     salary: 10000,
     employeeCode: '',
     bankProvider: 'Telebirr',
@@ -88,15 +85,13 @@ export default function UsersPage() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [usersData, rolesData, branchesData] = await Promise.all([
+      const [usersData, rolesData] = await Promise.all([
         usersApi.getAll({ search, roleId: roleFilter, status: statusFilter }),
         usersApi.getAllRoles().catch(() => []),
-        usersApi.getBranches().catch(() => []),
       ]);
 
       setUsers(usersData.users);
       setRoles(rolesData);
-      setBranches(branchesData);
     } catch (err: any) {
       console.error('Error loading users:', err);
       toast.error('Failed to load users');
@@ -141,8 +136,6 @@ export default function UsersPage() {
         ? `${formData.bankProvider}: ${formData.bankAccountNumber.trim()}`
         : undefined;
 
-      const cleanBranchId = formData.branchId && formData.branchId.trim() ? formData.branchId.trim() : undefined;
-
       const payload: CreateUserData = {
         firstName: formData.firstName.trim(),
         lastName: formData.lastName.trim(),
@@ -151,7 +144,6 @@ export default function UsersPage() {
         password: formData.password.trim(),
         phone: formData.phone.trim() || undefined,
         roleId: formData.roleId,
-        branchId: cleanBranchId,
         bankAccount: finalBankAccount,
         salary: formData.enrollPayroll ? Number(formData.salary) || 10000 : undefined,
         employeeCode: formData.enrollPayroll
@@ -184,7 +176,6 @@ export default function UsersPage() {
         password: '',
         phone: '',
         roleId: '',
-        branchId: '',
         enrollPayroll: true,
         employeeCode: '',
         salary: 10000,
@@ -228,7 +219,6 @@ export default function UsersPage() {
       username: user.username,
       phone: user.phone || '',
       roleId: user.role?.id || '',
-      branchId: user.branch?.id || '',
       salary: user.employee?.salary || 10000,
       employeeCode: user.employee?.employeeCode || '',
       bankProvider: provider,
@@ -254,7 +244,6 @@ export default function UsersPage() {
         username: editFormData.username,
         phone: editFormData.phone,
         roleId: editFormData.roleId,
-        branchId: editFormData.branchId,
         bankAccount: finalBankAccount,
         salary: Number(editFormData.salary) || undefined,
         employeeCode: editFormData.employeeCode || undefined,
@@ -414,7 +403,6 @@ export default function UsersPage() {
               password: generateRandomPassword(),
               phone: '',
               roleId: roles.find((r) => r.name === 'Waiter')?.id || roles[0]?.id || '',
-              branchId: branches[0]?.id || '',
               enrollPayroll: true,
               employeeCode: `EMP-${Math.floor(100 + Math.random() * 900)}`,
               salary: 10000,
@@ -498,7 +486,6 @@ export default function UsersPage() {
                 <th className="py-3 px-4">Contact</th>
                 <th className="py-3 px-4">Role</th>
                 <th className="py-3 px-4">Bank / Payout Account</th>
-                <th className="py-3 px-4">Branch</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4">Last Login</th>
                 <th className="py-3 px-4 text-right">Actions</th>
@@ -507,14 +494,14 @@ export default function UsersPage() {
             <tbody className="divide-y divide-gray-100 dark:divide-[#283044] text-sm">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-gray-400 dark:text-gray-500">
+                  <td colSpan={7} className="py-12 text-center text-gray-400 dark:text-gray-500">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-amber-600 dark:text-[#eab308]" />
                     Loading system users...
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-gray-400 dark:text-gray-500">
+                  <td colSpan={7} className="py-12 text-center text-gray-400 dark:text-gray-500">
                     No users found matching your filters.
                   </td>
                 </tr>
@@ -588,20 +575,6 @@ export default function UsersPage() {
                           >
                             + Add Account
                           </button>
-                        )}
-                      </td>
-
-                      {/* Branch */}
-                      <td className="py-3.5 px-4 text-xs text-gray-600 dark:text-gray-400">
-                        {u.branch ? (
-                          <span className="inline-flex items-center gap-1">
-                            <Building2 className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
-                            {u.branch.name}
-                          </span>
-                        ) : (
-                          <span className="text-gray-400 dark:text-gray-500 italic">
-                            {currentUser?.restaurant?.name || 'Yoni Restaurant'}
-                          </span>
                         )}
                       </td>
 
@@ -707,7 +680,6 @@ export default function UsersPage() {
         formData={formData}
         setFormData={setFormData}
         roles={roles}
-        branches={branches}
         showPassword={showPassword}
         setShowPassword={setShowPassword}
         actionLoading={actionLoading}
@@ -739,7 +711,6 @@ export default function UsersPage() {
         editFormData={editFormData}
         setEditFormData={setEditFormData}
         roles={roles}
-        branches={branches}
         actionLoading={actionLoading}
         onClose={() => setShowEditModal(false)}
         onSubmit={handleUpdateUser}

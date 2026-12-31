@@ -109,13 +109,13 @@ export default function OrderDetailsModal({
     }
   }, [open, order?.id, initialReviewProof]);
 
-  const { data: branchTablesResp } = useQuery({
-    queryKey: ['tables', order?.branchId],
-    queryFn: () => tablesApi.getTables(order?.branchId),
-    enabled: Boolean(open && showTransferPanel && order?.branchId),
+  const { data: tablesResp } = useQuery({
+    queryKey: ['tables'],
+    queryFn: () => tablesApi.getTables(),
+    enabled: Boolean(open && showTransferPanel),
   });
 
-  const transferTables = (branchTablesResp?.data || []).filter(
+  const transferTables = (tablesResp?.data || []).filter(
     (t: any) => t.id !== order?.tableId
   );
 

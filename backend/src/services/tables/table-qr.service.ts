@@ -10,7 +10,7 @@ export class TableQrService {
   async generateQRCode(id: string) {
     const table = await prisma.table.findUnique({
       where: { id },
-      include: { branch: { select: { id: true, name: true } } },
+      include: { restaurant: { select: { id: true, name: true } } },
     });
 
     if (!table) throw new ApiError(404, 'Table not found');
@@ -25,7 +25,7 @@ export class TableQrService {
       };
     }
 
-    const qrCodeResult = await generateTableQRCode(table.id, table.number, table.branchId);
+    const qrCodeResult = await generateTableQRCode(table.id, table.number, table.restaurantId);
     const updated = await prisma.table.update({
       where: { id },
       data: {
@@ -50,7 +50,7 @@ export class TableQrService {
     const qrCodeResult = await regenerateTableQRCode(
       table.id,
       table.number,
-      table.branchId,
+      table.restaurantId,
       table.qrCodeUrl || undefined
     );
 

@@ -199,13 +199,11 @@ export default function POSPage() {
     queryKey: [
       "menu-items",
       user?.restaurant?.id,
-      user?.branch?.id,
       selectedCategory,
     ],
     queryFn: () =>
       menuApi.getMenuItems({
         restaurantId: user?.restaurant?.id,
-        branchId: user?.branch?.id,
         categoryId: selectedCategory === "all" ? undefined : selectedCategory,
         isAvailable: true,
       }),

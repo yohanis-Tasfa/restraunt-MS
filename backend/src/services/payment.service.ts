@@ -38,7 +38,7 @@ export class PaymentService {
               orderNumber: true,
               total: true,
               type: true,
-              branch: {
+              restaurant: {
                 select: {
                   id: true,
                   name: true,
@@ -63,16 +63,10 @@ export class PaymentService {
       include: {
         order: {
           include: {
-            branch: {
+            restaurant: {
               select: {
                 id: true,
                 name: true,
-                restaurant: {
-                  select: {
-                    id: true,
-                    name: true,
-                  },
-                },
               },
             },
             items: {
@@ -205,9 +199,7 @@ export class PaymentService {
     }
 
     websocketService.cancelOrderNotifications(order.id);
-    if (order.branchId) {
-      websocketService.emitOrderStatusUpdated(updatedOrder, order.branchId);
-    }
+    websocketService.emitOrderStatusUpdated(updatedOrder, order.restaurantId);
   }
 
   async create(data: CreatePaymentData, recordedById?: string) {
@@ -311,27 +303,18 @@ export class PaymentService {
                 id: true,
                 firstName: true,
                 lastName: true,
-                branchId: true,
-                branch: {
-                  select: {
-                    id: true,
-                    restaurantId: true,
-                  },
-                },
+                restaurantId: true,
               },
             },
           },
         });
 
         // Emit WebSocket notification to waiter
-        if (tipRecord.waiter?.branchId && tipRecord.waiter.branch?.restaurantId) {
-          websocketService.emitTipReceived(
-            tipRecord,
-            waiterId,
-            tipRecord.waiter.branchId,
-            tipRecord.waiter.branch.restaurantId
-          );
-        }
+        websocketService.emitTipReceived(
+          tipRecord,
+          waiterId,
+          tipRecord.waiter?.restaurantId || undefined
+        );
       }
     }
 
@@ -453,27 +436,18 @@ export class PaymentService {
                 id: true,
                 firstName: true,
                 lastName: true,
-                branchId: true,
-                branch: {
-                  select: {
-                    id: true,
-                    restaurantId: true,
-                  },
-                },
+                restaurantId: true,
               },
             },
           },
         });
 
         // Emit WebSocket notification to waiter
-        if (tipRecord.waiter?.branchId && tipRecord.waiter.branch?.restaurantId) {
-          websocketService.emitTipReceived(
-            tipRecord,
-            waiterId,
-            tipRecord.waiter.branchId,
-            tipRecord.waiter.branch.restaurantId
-          );
-        }
+        websocketService.emitTipReceived(
+          tipRecord,
+          waiterId,
+          tipRecord.waiter?.restaurantId || undefined
+        );
       }
     }
 
@@ -549,11 +523,11 @@ export class PaymentService {
     };
   }
 
-  async getSummary(branchId?: string, startDate?: string, endDate?: string) {
+  async getSummary(restaurantId?: string, startDate?: string, endDate?: string) {
     const where: any = {};
 
-    if (branchId) {
-      where.order = { branchId };
+    if (restaurantId) {
+      where.order = { restaurantId };
     }
 
     if (startDate || endDate) {

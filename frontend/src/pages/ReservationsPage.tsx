@@ -78,29 +78,27 @@ export default function ReservationsPage() {
 
   // Fetch reservations
   const { data, isLoading } = useQuery({
-    queryKey: ['reservations', user?.branch?.id],
+    queryKey: ['reservations'],
     queryFn: () =>
       reservationsApi.getReservations({
-        branchId: user?.branch?.id,
         limit: 100,
       }),
-    enabled: !!user?.branch?.id,
+    enabled: !!user,
   });
 
   const reservations = data?.data || [];
 
   // Open unpaid Dine-In orders for manual deposit application if not yet credited
   const { data: openOrdersData } = useQuery({
-    queryKey: ['open-dinein-orders-for-deposit', user?.branch?.id],
+    queryKey: ['open-dinein-orders-for-deposit'],
     queryFn: () =>
       ordersApi.getOrders({
-        branchId: user?.branch?.id,
         type: OrderType.DINE_IN,
         paymentStatus: 'UNPAID',
         limit: 30,
       }),
     enabled:
-      !!user?.branch?.id &&
+      !!user &&
       isDetailsModalOpen &&
       selectedReservation?.depositStatus === 'PAID',
   });
@@ -108,9 +106,9 @@ export default function ReservationsPage() {
 
   // Fetch available tables
   const { data: tablesData } = useQuery({
-    queryKey: ['tables', user?.branch?.id],
-    queryFn: () => tablesApi.getAvailableTables(user?.branch?.id),
-    enabled: !!user?.branch?.id,
+    queryKey: ['tables'],
+    queryFn: () => tablesApi.getAvailableTables(),
+    enabled: !!user,
   });
 
   const availableTables = Array.isArray(tablesData) ? tablesData : [];
@@ -187,7 +185,7 @@ export default function ReservationsPage() {
     onSuccess: async () => {
       // Force refetch the reservations
       await queryClient.invalidateQueries({ queryKey: ['reservations'] });
-      await queryClient.refetchQueries({ queryKey: ['reservations', user?.branch?.id] });
+      await queryClient.refetchQueries({ queryKey: ['reservations'] });
       toast.success('Reservation created successfully');
       setIsCreateModalOpen(false);
       resetForm();
@@ -203,7 +201,7 @@ export default function ReservationsPage() {
       reservationsApi.updateReservationStatus(id, status),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['reservations'] });
-      await queryClient.refetchQueries({ queryKey: ['reservations', user?.branch?.id] });
+      await queryClient.refetchQueries({ queryKey: ['reservations'] });
       toast.success('Reservation status updated');
       setIsDetailsModalOpen(false);
     },
@@ -217,7 +215,7 @@ export default function ReservationsPage() {
     mutationFn: (id: string) => reservationsApi.cancelReservation(id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['reservations'] });
-      await queryClient.refetchQueries({ queryKey: ['reservations', user?.branch?.id] });
+      await queryClient.refetchQueries({ queryKey: ['reservations'] });
       toast.success('Reservation cancelled');
       setIsDetailsModalOpen(false);
     },
@@ -231,7 +229,7 @@ export default function ReservationsPage() {
     mutationFn: (id: string) => reservationsApi.deleteReservation(id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['reservations'] });
-      await queryClient.refetchQueries({ queryKey: ['reservations', user?.branch?.id] });
+      await queryClient.refetchQueries({ queryKey: ['reservations'] });
       toast.success('Reservation deleted');
       setIsDetailsModalOpen(false);
     },
@@ -256,7 +254,7 @@ export default function ReservationsPage() {
     onSuccess: async (updated, variables) => {
       await queryClient.invalidateQueries({ queryKey: ['reservations'] });
       await queryClient.invalidateQueries({ queryKey: ['tables'] });
-      await queryClient.refetchQueries({ queryKey: ['reservations', user?.branch?.id] });
+      await queryClient.refetchQueries({ queryKey: ['reservations'] });
       if (variables.approved) {
         setSelectedReservation(updated);
         toast.success('Deposit verified & table booking confirmed!');
@@ -278,7 +276,7 @@ export default function ReservationsPage() {
       await queryClient.invalidateQueries({ queryKey: ['reservations'] });
       await queryClient.invalidateQueries({ queryKey: ['orders'] });
       await queryClient.invalidateQueries({ queryKey: ['open-dinein-orders-for-deposit'] });
-      await queryClient.refetchQueries({ queryKey: ['reservations', user?.branch?.id] });
+      await queryClient.refetchQueries({ queryKey: ['reservations'] });
       toast.success(`Credited ${Number(res.creditAmount || 0).toFixed(2)} ETB deposit to order!`);
       setIsDetailsModalOpen(false);
     },
@@ -344,7 +342,6 @@ export default function ReservationsPage() {
         guestName: enteredGuestName,
         guestPhone: normalizedPhone,
         guestEmail: formData.customerEmail.trim() || undefined,
-        branchId: user?.branch?.id || '',
         tableIds: formData.tableIds.length > 0 ? formData.tableIds : undefined,
         reservationDate: formData.reservationDateTime,
         guests: parseInt(formData.guests),

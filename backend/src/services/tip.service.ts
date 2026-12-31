@@ -244,13 +244,7 @@ export class TipService {
             id: true,
             firstName: true,
             lastName: true,
-            branchId: true,
-            branch: {
-              select: {
-                id: true,
-                restaurantId: true,
-              },
-            },
+            restaurantId: true,
           },
         },
         paidBy: {
@@ -264,14 +258,7 @@ export class TipService {
     });
 
     // Emit WebSocket notification to waiter
-    if (updated.waiter.branchId && updated.waiter.branch?.restaurantId) {
-      websocketService.emitTipPaid(
-        updated,
-        tip.waiterId,
-        updated.waiter.branchId,
-        updated.waiter.branch.restaurantId
-      );
-    }
+    websocketService.emitTipPaid(updated, tip.waiterId, updated.waiter.restaurantId || undefined);
 
     return updated;
   }

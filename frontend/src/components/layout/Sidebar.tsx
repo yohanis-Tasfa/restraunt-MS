@@ -5,7 +5,6 @@ import { useAuthStore } from "../../store/authStore";
 import { waiterCallsApi } from "../../api/waiter-calls";
 import { useWebSocket } from "../../contexts/WebSocketContext";
 import { billRequestsApi } from "../../api/billRequests";
-import { ingredientRequestsApi } from "../../api/ingredientRequests";
 import logo from "../../assets/image.png";
 import {
   LayoutDashboard,
@@ -27,7 +26,6 @@ import {
   WifiOff,
   FileText,
   DollarSign,
-  PackagePlus,
   Truck,
   Banknote,
   Building2,
@@ -75,13 +73,6 @@ export default function Sidebar({
     "Cashier",
     "Super Admin",
     "Admin",
-  ].includes(user?.role?.name || "");
-  const canSeeIngredientRequests = [
-    "Owner",
-    "Manager",
-    "Super Admin",
-    "Admin",
-    "Kitchen Staff",
   ].includes(user?.role?.name || "");
 
   // Slow safety-net polling while WebSocket pushes live updates; faster fallback when disconnected
@@ -176,49 +167,6 @@ export default function Sidebar({
     };
   }, [socket, canSeeBillRequests, queryClient]);
 
-  // Query pending ingredient requests count for Manager / Owner / Kitchen Staff
-  const { data: pendingIngredientRequestsCount = 0 } = useQuery({
-    queryKey: ["ingredient-requests", "pending-count", user?.branch?.id],
-    queryFn: async () => {
-      try {
-        const requests = await ingredientRequestsApi.getAll({
-          branchId: user?.branch?.id,
-          status: "PENDING",
-        });
-        return Array.isArray(requests) ? requests.length : 0;
-      } catch (err) {
-        return 0;
-      }
-    },
-    enabled: !!user && canSeeIngredientRequests,
-    staleTime: 10_000,
-    refetchInterval: badgePollInterval,
-    refetchIntervalInBackground: false,
-  });
-
-  // Listen for real-time WebSocket events to update ingredient requests count
-  useEffect(() => {
-    if (!socket || !canSeeIngredientRequests) return;
-
-    const handleIngredientRequestUpdate = () => {
-      queryClient.invalidateQueries({ queryKey: ["ingredient-requests"] });
-    };
-
-    socket.on("ingredientRequest:created", handleIngredientRequestUpdate);
-    socket.on("ingredientRequest:updated", handleIngredientRequestUpdate);
-    socket.on("ingredientRequest:approved", handleIngredientRequestUpdate);
-    socket.on("ingredientRequest:rejected", handleIngredientRequestUpdate);
-    socket.on("ingredientRequest:cancelled", handleIngredientRequestUpdate);
-
-    return () => {
-      socket.off("ingredientRequest:created", handleIngredientRequestUpdate);
-      socket.off("ingredientRequest:updated", handleIngredientRequestUpdate);
-      socket.off("ingredientRequest:approved", handleIngredientRequestUpdate);
-      socket.off("ingredientRequest:rejected", handleIngredientRequestUpdate);
-      socket.off("ingredientRequest:cancelled", handleIngredientRequestUpdate);
-    };
-  }, [socket, canSeeIngredientRequests, queryClient]);
-
   // Overview Section Items
   const overviewItems: NavItem[] = [
     {
@@ -298,16 +246,6 @@ export default function Sidebar({
       label: "Recipes",
       icon: Beef,
       path: "/admin/recipes",
-      roles: ["Owner", "Manager", "Kitchen Staff"],
-    },
-    {
-      label: "Ingredient Requests",
-      icon: PackagePlus,
-      path: "/admin/ingredient-requests",
-      badge:
-        pendingIngredientRequestsCount > 0
-          ? pendingIngredientRequestsCount
-          : undefined,
       roles: ["Owner", "Manager", "Kitchen Staff"],
     },
     {

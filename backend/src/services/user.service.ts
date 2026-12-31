@@ -12,7 +12,6 @@ interface GetAllUsersParams {
   limit?: number;
   search?: string;
   restaurantId?: string;
-  branchId?: string;
   roleId?: string;
   status?: string;
 }
@@ -26,7 +25,6 @@ interface CreateUserData {
   phone?: string;
   roleId: string;
   restaurantId: string;
-  branchId?: string;
   isActive?: boolean;
   isLocked?: boolean;
   bankAccount?: string;
@@ -42,7 +40,6 @@ interface UpdateUserData {
   lastName?: string;
   phone?: string;
   roleId?: string;
-  branchId?: string;
   isActive?: boolean;
   isLocked?: boolean;
   bankAccount?: string;
@@ -63,7 +60,6 @@ export class UserService {
       limit: rawLimit,
       search = '',
       restaurantId,
-      branchId,
       roleId,
       status,
     } = params;
@@ -86,11 +82,6 @@ export class UserService {
     // Restaurant filter
     if (restaurantId) {
       where.restaurantId = restaurantId;
-    }
-
-    // Branch filter
-    if (branchId) {
-      where.branchId = branchId;
     }
 
     // Role filter
@@ -133,12 +124,6 @@ export class UserService {
             },
           },
           restaurant: {
-            select: {
-              id: true,
-              name: true,
-            },
-          },
-          branch: {
             select: {
               id: true,
               name: true,
@@ -203,14 +188,6 @@ export class UserService {
             email: true,
           },
         },
-        branch: {
-          select: {
-            id: true,
-            name: true,
-            address: true,
-            phone: true,
-          },
-        },
         employee: {
           select: {
             id: true,
@@ -269,26 +246,6 @@ export class UserService {
       throw new ApiError(404, 'Restaurant not found');
     }
 
-    // Verify branch exists if provided
-    const cleanBranchId = data.branchId?.trim();
-    if (cleanBranchId) {
-      const branch = await prisma.branch.findUnique({
-        where: { id: cleanBranchId },
-      });
-
-      if (!branch) {
-        throw new ApiError(404, 'Selected branch not found');
-      }
-
-      // Automatically align restaurantId to the branch's restaurant
-      if (branch.restaurantId) {
-        data.restaurantId = branch.restaurantId;
-      }
-      data.branchId = cleanBranchId;
-    } else {
-      data.branchId = undefined;
-    }
-
     // Hash password
     const hashedPassword = await bcrypt.hash(data.password, 10);
 
@@ -302,7 +259,6 @@ export class UserService {
         phone: data.phone?.trim() || null,
         roleId: data.roleId,
         restaurantId: data.restaurantId,
-        branchId: data.branchId || null,
         isActive: data.isActive !== undefined ? data.isActive : true,
         isLocked: data.isLocked !== undefined ? data.isLocked : false,
       },
@@ -324,12 +280,6 @@ export class UserService {
           },
         },
         restaurant: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
-        branch: {
           select: {
             id: true,
             name: true,
@@ -386,7 +336,6 @@ export class UserService {
           username: user.username,
           password: data.password,
           roleName: user.role?.name || role.name || 'Staff',
-          branchName: user.branch?.name || null,
           restaurantName: user.restaurant?.name || restaurant.name || null,
         })
         .catch((err) => console.error('[UserService] Error sending welcome email:', err));
@@ -427,22 +376,6 @@ export class UserService {
       }
     }
 
-    // Verify branch exists if being updated
-    if (data.branchId) {
-      const branch = await prisma.branch.findUnique({
-        where: { id: data.branchId },
-      });
-
-      if (!branch) {
-        throw new ApiError(404, 'Branch not found');
-      }
-
-      // Verify branch belongs to user's restaurant
-      if (branch.restaurantId !== existingUser.restaurantId) {
-        throw new ApiError(400, 'Branch does not belong to the user\'s restaurant');
-      }
-    }
-
     const updatePayload: any = {};
     if (data.email) updatePayload.email = data.email.trim().toLowerCase();
     if (data.username) updatePayload.username = data.username.trim();
@@ -450,7 +383,6 @@ export class UserService {
     if (data.lastName) updatePayload.lastName = data.lastName.trim();
     if (data.phone !== undefined) updatePayload.phone = data.phone?.trim() || null;
     if (data.roleId) updatePayload.roleId = data.roleId;
-    if (data.branchId !== undefined) updatePayload.branchId = data.branchId || null;
     if (data.isActive !== undefined) updatePayload.isActive = data.isActive;
     if (data.isLocked !== undefined) updatePayload.isLocked = data.isLocked;
 
@@ -475,12 +407,6 @@ export class UserService {
           },
         },
         restaurant: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
-        branch: {
           select: {
             id: true,
             name: true,

@@ -4,7 +4,7 @@ import cloudinary from '../config/cloudinary';
 
 export interface QRCodeData {
   tableId: string;
-  branchId: string;
+  restaurantId: string;
   qrCodeData: string; // Unique identifier
   url: string; // Customer menu URL
 }
@@ -19,13 +19,13 @@ export interface QRCodeResult {
  * Generate QR code for a table
  * @param tableId - Table ID
  * @param tableNumber - Table number for display
- * @param branchId - Branch ID
+ * @param restaurantId - Restaurant ID
  * @returns QR code data and Cloudinary URL
  */
 export const generateTableQRCode = async (
   tableId: string,
   tableNumber: string,
-  branchId: string
+  restaurantId: string
 ): Promise<QRCodeResult> => {
   try {
     // Generate unique QR code identifier (kept for backward compatibility)
@@ -55,7 +55,7 @@ export const generateTableQRCode = async (
         const uploadResult = await Promise.race([
           cloudinary.uploader.upload(qrCodeDataUrl, {
             folder: 'qr-codes',
-            public_id: `table_${tableNumber}_${branchId}_${Date.now()}`,
+            public_id: `table_${tableNumber}_${restaurantId}_${Date.now()}`,
             resource_type: 'image',
             overwrite: false,
           }),
@@ -112,14 +112,14 @@ export const generateQRCodeBuffer = async (menuUrl: string): Promise<Buffer> => 
  * Regenerate QR code for an existing table
  * @param tableId - Table ID
  * @param tableNumber - Table number
- * @param branchId - Branch ID
+ * @param restaurantId - Restaurant ID
  * @param oldQrCodeUrl - Old Cloudinary URL to delete
  * @returns New QR code data
  */
 export const regenerateTableQRCode = async (
   tableId: string,
   tableNumber: string,
-  branchId: string,
+  restaurantId: string,
   oldQrCodeUrl?: string
 ): Promise<QRCodeResult> => {
   try {
@@ -137,7 +137,7 @@ export const regenerateTableQRCode = async (
     }
     
     // Generate new QR code
-    return await generateTableQRCode(tableId, tableNumber, branchId);
+    return await generateTableQRCode(tableId, tableNumber, restaurantId);
   } catch (error) {
     console.error('Error regenerating QR code:', error);
     throw new Error('Failed to regenerate QR code');

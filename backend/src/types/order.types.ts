@@ -1,6 +1,6 @@
 export interface CreateOrderData {
   type: 'DINE_IN' | 'TAKEAWAY' | 'DELIVERY' | 'ONLINE';
-  branchId: string;
+  restaurantId?: string;
   tableId?: string;
   customerId?: string;
   customerName?: string;
@@ -24,7 +24,7 @@ export interface CreateOrderData {
 
 export interface CreateOnlinePrepaidOrderData {
   type: 'TAKEAWAY' | 'DELIVERY';
-  branchId?: string;
+  restaurantId?: string;
   customerName: string;
   customerPhone: string;
   deliveryAddress?: string;
@@ -73,7 +73,7 @@ export interface OrderQueryParams {
   page?: number;
   limit?: number;
   search?: string;
-  branchId?: string;
+  restaurantId?: string;
   status?: string;
   paymentStatus?: string;
   type?: string;

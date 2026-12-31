@@ -13,7 +13,6 @@ import {
   Clock,
   ArrowRight,
   X,
-  PackagePlus,
   FileText,
   Ban,
   AlertTriangle,
@@ -29,7 +28,7 @@ export default function NotificationBellDropdown() {
   const { user } = useAuthStore();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<
-    "all" | "requests" | "calls" | "orders" | "bills"
+    "all" | "calls" | "orders" | "bills"
   >("all");
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -83,10 +82,6 @@ export default function NotificationBellDropdown() {
     }
 
     switch (notif.type) {
-      case "INGREDIENT_REQUEST":
-        // STRICT: ONLY Managers and Admin/Owner! NEVER Waiter, NEVER Cashier!
-        return isManagerOrAdmin;
-
       case "WAITER_CALL":
       case "CANCEL_REQUEST":
         return ["Waiter", "Manager", "Admin", "Owner", "Super Admin"].includes(
@@ -133,9 +128,6 @@ export default function NotificationBellDropdown() {
   const unreadCount = visibleNotifications.filter((n) => !n.isRead).length;
 
   // Tab counts
-  const reqCount = visibleNotifications.filter(
-    (n) => n.type === "INGREDIENT_REQUEST",
-  ).length;
   const callsCount = visibleNotifications.filter(
     (n) => n.type === "WAITER_CALL" || n.type === "CANCEL_REQUEST",
   ).length;
@@ -151,7 +143,6 @@ export default function NotificationBellDropdown() {
 
   // Filter based on active tab
   const filteredNotifications = visibleNotifications.filter((notif) => {
-    if (activeTab === "requests") return notif.type === "INGREDIENT_REQUEST";
     if (activeTab === "calls")
       return notif.type === "WAITER_CALL" || notif.type === "CANCEL_REQUEST";
     if (activeTab === "orders")
@@ -173,8 +164,6 @@ export default function NotificationBellDropdown() {
 
     if (notification.link) {
       navigate(notification.link);
-    } else if (notification.type === "INGREDIENT_REQUEST") {
-      navigate("/admin/ingredient-requests");
     } else if (
       notification.type === "WAITER_CALL" ||
       notification.type === "CANCEL_REQUEST"
@@ -316,20 +305,6 @@ export default function NotificationBellDropdown() {
                 All ({visibleNotifications.length})
               </button>
 
-              {/* Kitchen Requisitions Tab: ONLY visible to Manager / Admin / Owner */}
-              {isManagerOrAdmin && (
-                <button
-                  onClick={() => setActiveTab("requests")}
-                  className={`flex-1 py-1 px-2 rounded-lg transition-all whitespace-nowrap cursor-pointer ${
-                    activeTab === "requests"
-                      ? "bg-white dark:bg-[#1e273b] text-amber-800 dark:text-amber-400 shadow-sm font-semibold"
-                      : "hover:text-gray-900 dark:hover:text-white"
-                  }`}
-                >
-                  Kitchen ({reqCount})
-                </button>
-              )}
-
               {/* Calls Tab (Waiters & Managers) */}
               {!isCashier && (
                 <button
@@ -385,16 +360,13 @@ export default function NotificationBellDropdown() {
                 <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
                   {activeTab === "all"
                     ? "You're all caught up with your tasks!"
-                    : activeTab === "requests"
-                      ? "No pending kitchen ingredient requisitions."
-                      : activeTab === "calls"
-                        ? "No waiter calls in queue."
-                        : "No order alerts in queue."}
+                    : activeTab === "calls"
+                      ? "No waiter calls in queue."
+                      : "No order alerts in queue."}
                 </p>
               </div>
             ) : (
               filteredNotifications.map((item) => {
-                const isIngredientRequest = item.type === "INGREDIENT_REQUEST";
                 const isCancelRequest = item.type === "CANCEL_REQUEST";
                 const isDeliveryIssue = item.type === "DELIVERY_ISSUE";
                 const isWaiterCall = item.type === "WAITER_CALL";
@@ -419,28 +391,22 @@ export default function NotificationBellDropdown() {
                     {/* Icon Badge */}
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 ${
-                        isIngredientRequest
-                          ? "bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400"
-                          : isCancelRequest || isDeliveryIssue
-                            ? "bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400"
-                            : isWaiterCall
-                              ? item.status === "COMPLETED"
-                                ? "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400"
-                                : "bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400"
-                              : isBillRequest
-                                ? item.status === "COMPLETED"
+                        isCancelRequest || isDeliveryIssue
+                          ? "bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400"
+                          : isWaiterCall
+                            ? item.status === "COMPLETED"
+                              ? "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400"
+                              : "bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400"
+                            : isBillRequest
+                              ? "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400"
+                              : isOrderReady
+                                ? item.status === "SERVED"
                                   ? "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400"
-                                  : "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400"
-                                : isOrderReady
-                                  ? item.status === "SERVED"
-                                    ? "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400"
-                                    : "bg-green-100 dark:bg-green-950/50 text-green-600 dark:text-emerald-400"
-                                  : "bg-blue-100 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400"
+                                  : "bg-green-100 dark:bg-green-950/50 text-green-600 dark:text-emerald-400"
+                                : "bg-blue-100 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400"
                       }`}
                     >
-                      {isIngredientRequest ? (
-                        <PackagePlus className="w-4 h-4 text-amber-700 dark:text-amber-400" />
-                      ) : isDeliveryIssue ? (
+                      {isDeliveryIssue ? (
                         item.status === "COMPLETED" ? (
                           <CheckCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         ) : (
@@ -524,10 +490,8 @@ export default function NotificationBellDropdown() {
                       <div className="flex items-center justify-between mt-2 pt-1">
                         <span className="text-[11px] font-medium text-amber-700 dark:text-[#eab308] flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                           <span>
-                            {isIngredientRequest
-                              ? "Review Requisition"
-                              : isDeliveryIssue
-                                ? "Inspect Delivery Order"
+                            {isDeliveryIssue
+                              ? "Inspect Delivery Order"
                                 : isCancelRequest
                                   ? item.status === "COMPLETED"
                                     ? "View Resolution"

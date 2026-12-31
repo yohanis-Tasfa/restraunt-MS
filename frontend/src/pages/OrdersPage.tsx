@@ -187,19 +187,18 @@ export default function OrdersPage() {
     }
   };
 
-  // Fetch orders (Waiters are strictly locked to their own orders at their assigned branch)
+  // Fetch orders (Waiters are strictly locked to their own orders)
   const { data, isLoading, refetch } = useQuery({
-    queryKey: ['orders', user?.branch?.id, page, isWaiter ? 'my' : 'all', dateParams.startDate, dateParams.endDate],
+    queryKey: ['orders', page, isWaiter ? 'my' : 'all', dateParams.startDate, dateParams.endDate],
     queryFn: () =>
       ordersApi.getOrders({
-        branchId: user?.branch?.id,
         waiterId: isWaiter ? user?.id : undefined,
         page,
         limit,
         startDate: dateParams.startDate,
         endDate: dateParams.endDate,
       }),
-    enabled: !!user?.branch?.id,
+    enabled: !!user,
   });
 
   const orders = data?.data || [];
@@ -916,14 +915,14 @@ export default function OrdersPage() {
       {/* Printable Bill / Receipt Slip Modal */}
       <ThermalReceiptModal
         orderToPrint={orderToPrint}
-        branchName={user?.branch?.name}
+        restaurantName={user?.restaurant?.name || 'Yoni Restaurant'}
         onClose={() => setOrderToPrint(null)}
       />
 
       {/* Printable Kitchen Order Ticket Modal */}
       <KitchenPrintModal
         order={kotToPrint}
-        branchName={user?.restaurant?.name || 'Yoni Restaurant'}
+        restaurantName={user?.restaurant?.name || 'Yoni Restaurant'}
         onClose={() => setKotToPrint(null)}
       />
 

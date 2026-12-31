@@ -82,7 +82,6 @@ export default function WaiterDashboardPage() {
     queryKey: ['waiter-paid-orders', user?.id, selectedPeriod],
     queryFn: () =>
       ordersApi.getOrders({
-        branchId: user?.branch?.id,
         waiterId: user?.id,
         paymentStatus: 'PAID',
         limit: 100,
@@ -94,23 +93,22 @@ export default function WaiterDashboardPage() {
 
   // Fetch live tables
   const { data: tablesData } = useQuery({
-    queryKey: ['tables', user?.branch?.id],
-    queryFn: () => tablesApi.getTables(user?.branch?.id),
-    enabled: !!user?.branch?.id && !showcaseMode,
+    queryKey: ['tables'],
+    queryFn: () => tablesApi.getTables(),
+    enabled: !!user && !showcaseMode,
     refetchInterval: waiterPollInterval,
     refetchIntervalInBackground: false,
   });
 
   // Fetch live active orders
   const { data: activeOrdersData } = useQuery({
-    queryKey: ['waiter-active-orders', user?.branch?.id, user?.id],
+    queryKey: ['waiter-active-orders', user?.id],
     queryFn: () =>
       ordersApi.getOrders({
-        branchId: user?.branch?.id,
         waiterId: user?.id,
         limit: 10,
       }),
-    enabled: !!user?.branch?.id && !!user?.id && !showcaseMode,
+    enabled: !!user?.id && !showcaseMode,
     refetchInterval: waiterOrdersPollInterval,
     refetchIntervalInBackground: false,
   });
@@ -351,7 +349,7 @@ export default function WaiterDashboardPage() {
               Welcome back, {user?.firstName || 'Waiter'}!
             </h1>
             <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-              {user?.branch?.name ? `${user.branch.name} • ` : 'Bole Main • '}
+              {user?.restaurant?.name ? `${user.restaurant.name} • ` : ''}
               Waiter Sales Performance & Service Dashboard
             </p>
           </div>
@@ -632,7 +630,7 @@ export default function WaiterDashboardPage() {
         onOpenChange={setIsHandoverModalOpen}
         periodLabel={periodLabel}
         waiterName={`${user?.firstName || 'Server'} ${user?.lastName || 'Waiter'}`}
-        branchName={user?.restaurant?.name || 'Yoni Restaurant'}
+        restaurantName={user?.restaurant?.name || 'Yoni Restaurant'}
         totalCashAmount={totalCashAmount}
         cashOrdersCount={cashOrders.length}
         totalTransferAmount={totalTransferAmount}

@@ -8,13 +8,13 @@ import { getParam } from '../utils/request';
 const inventoryService = new InventoryService();
 
 export const getAll = asyncHandler(async (req: Request, res: Response) => {
-  const { page, limit, search, branchId, category, lowStock } = req.query;
+  const { page, limit, search, restaurantId, category, lowStock } = req.query;
 
   const result = await inventoryService.getAll({
     page: page ? parseInt(page as string) : undefined,
     limit: limit ? parseInt(limit as string) : undefined,
     search: search as string,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
     category: category as string,
     lowStock: lowStock === 'true',
   });
@@ -45,13 +45,13 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     minQuantity,
     maxQuantity,
     cost,
-    branchId,
+    restaurantId,
     expiryDate,
     batchNumber,
   } = req.body;
 
-  if (!name || !unit || cost === undefined || !branchId) {
-    throw new ApiError(400, 'Name, unit, cost, and branchId are required');
+  if (!name || !unit || cost === undefined) {
+    throw new ApiError(400, 'Name, unit, and cost are required');
   }
 
   const item = await inventoryService.create({
@@ -64,7 +64,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     minQuantity: minQuantity ? parseFloat(minQuantity) : undefined,
     maxQuantity: maxQuantity ? parseFloat(maxQuantity) : undefined,
     cost: parseFloat(cost),
-    branchId,
+    restaurantId: restaurantId || req.user?.restaurantId,
     expiryDate,
     batchNumber,
   });
@@ -137,9 +137,11 @@ export const addMovement = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getLowStock = asyncHandler(async (req: Request, res: Response) => {
-  const { branchId } = req.query;
+  const { restaurantId } = req.query;
 
-  const items = await inventoryService.getLowStock(branchId as string);
+  const items = await inventoryService.getLowStock(
+    (restaurantId as string) || req.user?.restaurantId
+  );
 
   res.status(200).json(
     new ApiResponse(200, items, 'Low stock items fetched successfully')
@@ -147,10 +149,10 @@ export const getLowStock = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getExpiring = asyncHandler(async (req: Request, res: Response) => {
-  const { branchId, days } = req.query;
+  const { restaurantId, days } = req.query;
 
   const items = await inventoryService.getExpiring(
-    branchId as string,
+    (restaurantId as string) || req.user?.restaurantId,
     days ? parseInt(days as string) : undefined
   );
 
@@ -174,9 +176,11 @@ export const getMovements = asyncHandler(async (req: Request, res: Response) => 
 });
 
 export const getCategories = asyncHandler(async (req: Request, res: Response) => {
-  const { branchId } = req.query;
+  const { restaurantId } = req.query;
 
-  const categories = await inventoryService.getCategories(branchId as string);
+  const categories = await inventoryService.getCategories(
+    (restaurantId as string) || req.user?.restaurantId
+  );
 
   res.status(200).json(
     new ApiResponse(200, categories, 'Inventory categories fetched successfully')

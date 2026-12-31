@@ -29,7 +29,7 @@ interface SessionFilters {
 }
 
 interface SessionStatsFilters {
-  branchId?: string;
+  restaurantId?: string;
   startDate?: string;
   endDate?: string;
 }
@@ -39,19 +39,19 @@ export const customerSessionService = {
   async createOrGetSessionByTableNumber(data: {
     tableNumber: string;
     tablePin?: string;
-    branchId?: string;
+    restaurantId?: string;
     customerName?: string;
     customerPhone?: string;
     guestCount: number;
   }) {
-    const { tableNumber, tablePin, branchId, customerName, customerPhone, guestCount } = data;
+    const { tableNumber, tablePin, restaurantId, customerName, customerPhone, guestCount } = data;
     const cleaned = String(tableNumber || '').trim();
     const numericOnly = cleaned.replace(/^t/i, '');
 
     // Find table by number (supports both "4" and "T4")
     const table = await prisma.table.findFirst({
       where: {
-        ...(branchId && { branchId }),
+        ...(restaurantId && { restaurantId }),
         OR: [
           { number: { equals: cleaned, mode: 'insensitive' } },
           { number: { equals: numericOnly, mode: 'insensitive' } },
@@ -619,13 +619,13 @@ export const customerSessionService = {
 
   // Get session statistics
   async getSessionStats(filters: SessionStatsFilters) {
-    const { branchId, startDate, endDate } = filters;
+    const { restaurantId, startDate, endDate } = filters;
 
     const where: any = {};
 
-    if (branchId) {
+    if (restaurantId) {
       where.table = {
-        branchId,
+        restaurantId,
       };
     }
 

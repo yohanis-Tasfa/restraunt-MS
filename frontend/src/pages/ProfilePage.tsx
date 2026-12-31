@@ -277,10 +277,10 @@ export default function ProfilePage() {
                   {profile.phone}
                 </div>
               )}
-              {profile.branch && (
+              {profile.restaurant && (
                 <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
                   <Building2 className="w-4 h-4 text-amber-600 dark:text-[#eab308]" />
-                  {profile.branch.name}
+                  {profile.restaurant.name}
                 </div>
               )}
             </div>

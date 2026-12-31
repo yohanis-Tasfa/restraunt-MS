@@ -46,7 +46,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         {/* Top Bar */}
         <header className="bg-white dark:bg-[#0d111a] border-b border-gray-200 dark:border-[#283044] h-14 shrink-0">
           <div className="flex items-center justify-between h-full px-4 gap-4">
-            {/* Left Section: Toggle & Branch */}
+            {/* Left Section: Toggle & Restaurant */}
             <div className="flex items-center gap-3">
               {/* Desktop/Tablet Sidebar Collapse Toggle */}
               <button

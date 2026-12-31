@@ -73,7 +73,6 @@ export const authenticate = asyncHandler(async (req: Request, _res: Response, ne
           isLocked: true,
           roleId: true,
           restaurantId: true,
-          branchId: true,
           role: {
             select: {
               id: true,
@@ -89,14 +88,6 @@ export const authenticate = asyncHandler(async (req: Request, _res: Response, ne
               taxRate: true,
               vatRate: true,
               serviceCharge: true,
-            },
-          },
-          branch: {
-            select: {
-              id: true,
-              name: true,
-              code: true,
-              restaurantId: true,
             },
           },
         },

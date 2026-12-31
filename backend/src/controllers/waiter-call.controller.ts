@@ -140,11 +140,11 @@ export const waiterCallController = {
     }
   },
 
-  // Get pending calls for a branch
-  async getPendingCallsByBranch(req: Request, res: Response, next: NextFunction) {
+  // Get pending calls for the restaurant
+  async getPendingCallsByRestaurant(req: Request, res: Response, next: NextFunction) {
     try {
-      const branchId = getParam(req, 'branchId');
-      const calls = await waiterCallService.getPendingCallsByBranch(branchId);
+      const restaurantId = req.user?.restaurantId;
+      const calls = await waiterCallService.getPendingCallsByRestaurant(restaurantId);
 
       res.json(calls);
     } catch (error) {
@@ -155,11 +155,11 @@ export const waiterCallController = {
   // Get call statistics
   async getCallStats(req: Request, res: Response, next: NextFunction) {
     try {
-      const { waiterId, branchId, startDate, endDate } = req.query;
+      const { waiterId, restaurantId, startDate, endDate } = req.query;
 
       const stats = await waiterCallService.getCallStats({
         waiterId: waiterId as string,
-        branchId: branchId as string,
+        restaurantId: (restaurantId as string) || req.user?.restaurantId,
         startDate: startDate as string,
         endDate: endDate as string,
       });
@@ -174,14 +174,14 @@ export const waiterCallController = {
   async getAllCalls(req: Request, res: Response, next: NextFunction) {
     try {
       const { status, requestType, tableId, waiterId, startDate, endDate, limit, offset } = req.query;
-      const branchId = req.user?.branchId;
+      const restaurantId = req.user?.restaurantId;
 
       const result = await waiterCallService.getAllCalls({
         status: status as any,
         requestType: requestType as any,
         tableId: tableId as string,
         waiterId: waiterId as string,
-        branchId: branchId as string,
+        restaurantId: restaurantId as string,
         startDate: startDate as string,
         endDate: endDate as string,
         limit: limit ? parseInt(limit as string) : undefined,
@@ -197,8 +197,8 @@ export const waiterCallController = {
   // Get active calls (PENDING or ACKNOWLEDGED)
   async getActiveCalls(req: Request, res: Response, next: NextFunction) {
     try {
-      const branchId = req.user?.branchId;
-      const calls = await waiterCallService.getActiveCalls(branchId);
+      const restaurantId = req.user?.restaurantId;
+      const calls = await waiterCallService.getActiveCalls(restaurantId);
 
       res.json(calls);
     } catch (error) {

@@ -66,18 +66,3 @@ export const remove = asyncHandler(async (req: Request, res: Response) => {
     new ApiResponse(200, result, 'Restaurant deleted successfully')
   );
 });
-
-export const getBranches = asyncHandler(async (req: Request, res: Response) => {
-  const id = getParam(req, 'id');
-  const { page, limit, search } = req.query;
-
-  const result = await restaurantService.getBranches(id, {
-    page: page ? parseInt(page as string) : undefined,
-    limit: limit ? parseInt(limit as string) : undefined,
-    search: search as string,
-  });
-
-  res.status(200).json(
-    new ApiResponse(200, result, 'Restaurant branches fetched successfully')
-  );
-});

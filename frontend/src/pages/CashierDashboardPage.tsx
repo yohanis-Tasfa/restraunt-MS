@@ -67,10 +67,9 @@ export default function CashierDashboardPage() {
 
   // Query live pending bill requests
   const { data: liveBillRequestsRes, refetch: refetchBills } = useQuery({
-    queryKey: ['cashier-bill-requests', user?.branch?.id],
+    queryKey: ['cashier-bill-requests'],
     queryFn: () =>
       billRequestsApi.getAll({
-        branchId: user?.branch?.id,
         status: BillRequestStatus.PENDING,
         limit: 50,
       }),
@@ -94,16 +93,15 @@ export default function CashierDashboardPage() {
   });
 
   const { data: livePaidOrdersRes } = useQuery({
-    queryKey: ['cashier-today-paid-orders', user?.branch?.id, todayBounds.startDate],
+    queryKey: ['cashier-today-paid-orders', todayBounds.startDate],
     queryFn: () =>
       ordersApi.getOrders({
-        branchId: user?.branch?.id,
         startDate: todayBounds.startDate,
         endDate: todayBounds.endDate,
         paymentStatus: 'PAID',
         limit: 100,
       }),
-    enabled: !isDemoMode && !!user?.branch?.id,
+    enabled: !isDemoMode && !!user,
     refetchInterval: metricsPollInterval,
     refetchIntervalInBackground: false,
   });

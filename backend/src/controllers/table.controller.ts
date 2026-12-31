@@ -9,13 +9,13 @@ import { generateQRCodeBuffer } from '../utils/qrcode';
 const tableService = new TableService();
 
 export const getAll = asyncHandler(async (req: Request, res: Response) => {
-  const { page, limit, search, branchId, floorId, status } = req.query;
+  const { page, limit, search, restaurantId, floorId, status } = req.query;
 
   const result = await tableService.getAll({
     page: page ? parseInt(page as string) : undefined,
     limit: limit ? parseInt(limit as string) : undefined,
     search: search as string,
-    branchId: branchId as string,
+    restaurantId: (restaurantId as string) || req.user?.restaurantId,
     floorId: floorId as string,
     status: status as string,
     user: req.user,
@@ -36,28 +36,28 @@ export const getById = asyncHandler(async (req: Request, res: Response) => {
   );
 });
 
-export const getByBranch = asyncHandler(async (req: Request, res: Response) => {
-  const branchId = getParam(req, 'branchId');
+export const getByRestaurant = asyncHandler(async (req: Request, res: Response) => {
+  const restaurantId = (req.params.restaurantId as string) || req.user?.restaurantId;
 
-  const tables = await tableService.getByBranch(branchId, req.user);
+  const tables = await tableService.getByRestaurant(restaurantId, req.user);
 
   res.status(200).json(
-    new ApiResponse(200, tables, 'Branch tables fetched successfully')
+    new ApiResponse(200, tables, 'Tables fetched successfully')
   );
 });
 
 export const create = asyncHandler(async (req: Request, res: Response) => {
-  const { number, capacity, floorId, branchId, status } = req.body;
+  const { number, capacity, floorId, restaurantId, status } = req.body;
 
-  if (!number || !capacity || !branchId) {
-    throw new ApiError(400, 'Number, capacity, and branchId are required');
+  if (!number || !capacity) {
+    throw new ApiError(400, 'Number and capacity are required');
   }
 
   const table = await tableService.create({
     number,
     capacity: parseInt(capacity),
     floorId,
-    branchId,
+    restaurantId: restaurantId || req.user?.restaurantId,
     status,
   });
 
@@ -141,13 +141,12 @@ export const unmerge = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getAvailability = asyncHandler(async (req: Request, res: Response) => {
-  const { branchId, date } = req.query;
+  const { restaurantId, date } = req.query;
 
-  if (!branchId) {
-    throw new ApiError(400, 'Branch ID is required');
-  }
-
-  const availability = await tableService.getAvailability(branchId as string, date as string);
+  const availability = await tableService.getAvailability(
+    (restaurantId as string) || req.user?.restaurantId,
+    date as string
+  );
 
   res.status(200).json(
     new ApiResponse(200, availability, 'Table availability fetched successfully')

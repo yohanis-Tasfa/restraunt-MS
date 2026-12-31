@@ -16,7 +16,6 @@ export const employeeService = {
     phone?: string;
     roleId: string;
     restaurantId?: string;
-    branchId?: string;
     employeeCode: string;
     department: string;
     position: string;
@@ -31,9 +30,6 @@ export const employeeService = {
     sendEmail?: boolean;
   }) {
     const hashedPassword = await bcrypt.hash(data.password, 10);
-
-    // Clean branchId
-    const cleanBranchId = data.branchId && data.branchId.trim() ? data.branchId.trim() : undefined;
 
     // Check if email already exists
     const existingUser = await prisma.user.findUnique({
@@ -79,7 +75,6 @@ export const employeeService = {
           phone: data.phone?.trim() || null,
           roleId: data.roleId,
           restaurantId: data.restaurantId || null,
-          branchId: cleanBranchId || null,
         },
       });
 
@@ -114,12 +109,6 @@ export const employeeService = {
                   name: true,
                 },
               },
-              branch: {
-                select: {
-                  id: true,
-                  name: true,
-                },
-              },
             },
           },
         },
@@ -136,7 +125,6 @@ export const employeeService = {
           username: result.user.username,
           password: data.password,
           roleName: result.user.role?.name || data.position || 'Staff',
-          branchName: result.user.branch?.name || null,
           restaurantName: null,
         })
         .catch((err) => console.error('[EmployeeService] Error sending welcome email:', err));
@@ -201,12 +189,6 @@ export const employeeService = {
                   name: true,
                 },
               },
-              branch: {
-                select: {
-                  id: true,
-                  name: true,
-                },
-              },
             },
           },
         },
@@ -238,12 +220,6 @@ export const employeeService = {
             phone: true,
             isActive: true,
             role: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-            branch: {
               select: {
                 id: true,
                 name: true,
@@ -346,12 +322,6 @@ export const employeeService = {
               phone: true,
               isActive: true,
               role: {
-                select: {
-                  id: true,
-                  name: true,
-                },
-              },
-              branch: {
                 select: {
                   id: true,
                   name: true,

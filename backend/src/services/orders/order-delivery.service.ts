@@ -3,12 +3,12 @@ import prisma from '../../config/database';
 import { websocketService } from '../websocket.service';
 
 export class OrderDeliveryService {
-  async getAvailableDrivers(branchId?: string) {
+  async getAvailableDrivers(restaurantId?: string) {
     return prisma.user.findMany({
       where: {
         isActive: true,
         isLocked: false,
-        ...(branchId ? { branchId } : {}),
+        ...(restaurantId ? { restaurantId } : {}),
         role: {
           name: { in: ['Driver', 'Waiter', 'Manager'] },
         },
@@ -24,7 +24,7 @@ export class OrderDeliveryService {
     });
   }
 
-  async getMyDeliveries(user: any, branchId?: string) {
+  async getMyDeliveries(user: any, restaurantId?: string) {
     const roleName = user?.role?.name || '';
     const isDriverOnly = roleName === 'Driver';
 
@@ -32,11 +32,11 @@ export class OrderDeliveryService {
       where: {
         type: 'DELIVERY',
         status: { in: ['READY', 'HANDED_OVER', 'COMPLETED'] },
-        ...(branchId ? { branchId } : {}),
+        ...(restaurantId ? { restaurantId } : {}),
         ...(isDriverOnly ? { deliveryDriverId: user.id } : {}),
       },
       include: {
-        branch: { select: { id: true, name: true, phone: true } },
+        restaurant: { select: { id: true, name: true, phone: true } },
         deliveryDriver: { select: { id: true, firstName: true, lastName: true, phone: true } },
         items: {
           include: {
@@ -62,7 +62,7 @@ export class OrderDeliveryService {
   ) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
-      include: { branch: { select: { id: true, restaurantId: true } } },
+      include: { restaurant: { select: { id: true, name: true } } },
     });
 
     if (!order) {
@@ -117,23 +117,15 @@ export class OrderDeliveryService {
         deliveryDriverName: order.deliveryDriverName || actor,
       },
       include: {
-        branch: { select: { id: true, name: true, restaurantId: true } },
+        restaurant: { select: { id: true, name: true } },
         deliveryDriver: { select: { id: true, firstName: true, lastName: true, phone: true } },
       },
     });
 
     websocketService.cancelOrderNotifications(orderId);
-    websocketService.emitOrderStatusUpdated(
-      updated,
-      order.branchId,
-      order.branch?.restaurantId || ''
-    );
+    websocketService.emitOrderStatusUpdated(updated, order.restaurantId);
     if (pinVerified) {
-      websocketService.emitDeliveryConfirmed(
-        updated,
-        order.branchId,
-        order.branch?.restaurantId || ''
-      );
+      websocketService.emitDeliveryConfirmed(updated, order.restaurantId);
     }
 
     const { deliveryPin: hiddenPin, ...safeUpdated } = updated;

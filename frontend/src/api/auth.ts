@@ -20,10 +20,6 @@ export interface AuthResponse {
       id: string;
       name: string;
     };
-    branch?: {
-      id: string;
-      name: string;
-    };
   };
   accessToken: string;
   refreshToken: string;

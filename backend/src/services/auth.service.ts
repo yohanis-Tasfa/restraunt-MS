@@ -14,7 +14,6 @@ interface RegisterData {
   phone?: string;
   roleId: string;
   restaurantId?: string;
-  branchId?: string;
 }
 
 interface LoginData {
@@ -47,7 +46,6 @@ export class AuthService {
       include: {
         role: true,
         restaurant: true,
-        branch: true,
       },
     });
 
@@ -89,7 +87,6 @@ export class AuthService {
       include: {
         role: true,
         restaurant: true,
-        branch: true,
       },
     });
 

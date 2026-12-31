@@ -41,7 +41,7 @@ export interface BillRequestQueryParams {
   status?: BillRequestStatus;
   requestedById?: string;
   processedById?: string;
-  branchId?: string;
+  restaurantId?: string;
   startDate?: string;
   endDate?: string;
 }

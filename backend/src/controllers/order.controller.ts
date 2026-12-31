@@ -11,7 +11,7 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
     page,
     limit,
     search,
-    branchId,
+    restaurantId,
     status,
     paymentStatus,
     type,
@@ -24,21 +24,19 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
   // Strict role isolation: Waiters can ONLY see their own orders, Drivers see their assigned deliveries
   let effectiveWaiterId = waiterId as string | undefined;
   let effectiveDeliveryDriverId = req.query.deliveryDriverId as string | undefined;
-  let effectiveBranchId = branchId as string | undefined;
+  const effectiveRestaurantId = (restaurantId as string | undefined) || req.user?.restaurantId || undefined;
 
   if (req.user?.role?.name === 'Waiter') {
     effectiveWaiterId = req.user.id;
-    effectiveBranchId = req.user.branchId || undefined;
   } else if (req.user?.role?.name === 'Driver') {
     effectiveDeliveryDriverId = req.user.id;
-    effectiveBranchId = req.user.branchId || undefined;
   }
 
   const result = await orderService.getAll({
     page: page ? parseInt(page as string) : undefined,
     limit: limit ? parseInt(limit as string) : undefined,
     search: search as string,
-    branchId: effectiveBranchId,
+    restaurantId: effectiveRestaurantId,
     status: status as string,
     paymentStatus: paymentStatus as string,
     type: type as string,
@@ -67,7 +65,7 @@ export const getById = asyncHandler(async (req: Request, res: Response) => {
 export const create = asyncHandler(async (req: Request, res: Response) => {
   const {
     type,
-    branchId,
+    restaurantId,
     tableId,
     customerId,
     customerName,
@@ -89,14 +87,14 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     reservationId,
   } = req.body;
 
-  if (!type || !branchId || !items || items.length === 0) {
-    throw new ApiError(400, 'Type, branchId, and items are required');
+  if (!type || !items || items.length === 0) {
+    throw new ApiError(400, 'Type and items are required');
   }
 
   const order = await orderService.create(
     {
       type,
-      branchId,
+      restaurantId: restaurantId || req.user?.restaurantId,
       tableId,
       customerId,
       customerName,
@@ -252,14 +250,14 @@ export const transferTable = asyncHandler(async (req: Request, res: Response) =>
 });
 
 export const getDrivers = asyncHandler(async (req: Request, res: Response) => {
-  const branchId = (req.query.branchId as string) || req.user?.branchId;
-  const drivers = await orderService.getAvailableDrivers(branchId);
+  const restaurantId = (req.query.restaurantId as string) || req.user?.restaurantId;
+  const drivers = await orderService.getAvailableDrivers(restaurantId);
   res.status(200).json(new ApiResponse(200, drivers, 'Available drivers fetched successfully'));
 });
 
 export const getMyDeliveries = asyncHandler(async (req: Request, res: Response) => {
-  const branchId = (req.query.branchId as string) || req.user?.branchId;
-  const deliveries = await orderService.getMyDeliveries(req.user, branchId);
+  const restaurantId = (req.query.restaurantId as string) || req.user?.restaurantId;
+  const deliveries = await orderService.getMyDeliveries(req.user, restaurantId);
   res.status(200).json(new ApiResponse(200, deliveries, 'Deliveries fetched successfully'));
 });
 
@@ -322,9 +320,12 @@ export const cancel = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getDailyStats = asyncHandler(async (req: Request, res: Response) => {
-  const { branchId, date } = req.query;
+  const { restaurantId, date } = req.query;
 
-  const stats = await orderService.getDailyStats(branchId as string, date as string);
+  const stats = await orderService.getDailyStats(
+    (restaurantId as string) || req.user?.restaurantId,
+    date as string
+  );
 
   res.status(200).json(
     new ApiResponse(200, stats, 'Daily statistics fetched successfully')
@@ -352,13 +353,10 @@ export const getReceipt = asyncHandler(async (req: Request, res: Response) => {
   // Format receipt data
   const receipt = {
     restaurant: {
-      name: order.branch.restaurant.name,
-      logo: order.branch.restaurant.logo,
-      phone: order.branch.restaurant.phone,
-      address: order.branch.restaurant.address,
-    },
-    branch: {
-      name: order.branch.name,
+      name: order.restaurant.name,
+      logo: order.restaurant.logo,
+      phone: order.restaurant.phone,
+      address: order.restaurant.address,
     },
     order: {
       number: order.orderNumber,

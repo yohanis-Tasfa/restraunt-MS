@@ -16,8 +16,8 @@ router.get('/', tableController.getAll);
 // Get table availability (any authenticated user)
 router.get('/availability', tableController.getAvailability);
 
-// Get tables by branch (any authenticated user)
-router.get('/branch/:branchId', tableController.getByBranch);
+// Get tables grouped by floor (any authenticated user)
+router.get('/grouped', tableController.getByRestaurant);
 
 // Get single table (any authenticated user)
 router.get('/:id', tableController.getById);

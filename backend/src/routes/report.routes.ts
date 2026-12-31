@@ -10,7 +10,6 @@ import {
   getExpiringItemsReport,
   getCustomerSummary,
   getTopCustomers,
-  getRevenueByBranch,
   getRevenueByCategory,
   getDashboardStats,
   getExpensesSummary,
@@ -60,9 +59,6 @@ router.get('/customers/summary', authorize(reportRoles), getCustomerSummary);
 router.get('/customers/top', authorize(reportRoles), getTopCustomers);
 
 // ============ REVENUE REPORTS ============
-// GET /api/reports/revenue/by-branch - Get revenue by branch
-router.get('/revenue/by-branch', authorize(reportRoles), getRevenueByBranch);
-
 // GET /api/reports/revenue/by-category - Get revenue by category
 router.get('/revenue/by-category', authorize(reportRoles), getRevenueByCategory);
 

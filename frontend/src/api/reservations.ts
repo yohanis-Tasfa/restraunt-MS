@@ -32,8 +32,8 @@ export interface Reservation {
     email?: string;
     phone?: string;
   };
-  branchId: string;
-  branch?: any;
+  restaurantId: string;
+  restaurant?: any;
   tableId?: string;
   table?: {
     id: string;
@@ -69,7 +69,7 @@ export interface CreateReservationData {
   guestName?: string;
   guestPhone?: string;
   guestEmail?: string;
-  branchId: string;
+  restaurantId?: string;
   tableId?: string; // Deprecated: for backward compatibility
   tableIds?: string[]; // New: support multiple tables
   reservationDate: string;
@@ -103,7 +103,7 @@ export function getReservationGuestEmail(
 export const reservationsApi = {
   // Get all reservations
   getReservations: async (filters?: {
-    branchId?: string;
+    restaurantId?: string;
     customerId?: string;
     status?: ReservationStatus;
     startDate?: string;
@@ -112,7 +112,7 @@ export const reservationsApi = {
     limit?: number;
   }): Promise<{ data: Reservation[]; pagination: any }> => {
     const params = new URLSearchParams();
-    if (filters?.branchId) params.append('branchId', filters.branchId);
+    if (filters?.restaurantId) params.append('restaurantId', filters.restaurantId);
     if (filters?.customerId) params.append('customerId', filters.customerId);
     if (filters?.status) params.append('status', filters.status);
     if (filters?.startDate) params.append('startDate', filters.startDate);
@@ -125,8 +125,11 @@ export const reservationsApi = {
   },
 
   // Get upcoming reservations
-  getUpcomingReservations: async (branchId: string, days: number = 7): Promise<Reservation[]> => {
-    const response = await apiClient.get(`/reservations/upcoming?branchId=${branchId}&days=${days}`);
+  getUpcomingReservations: async (restaurantId?: string, days: number = 7): Promise<Reservation[]> => {
+    const qs = new URLSearchParams();
+    if (restaurantId) qs.append('restaurantId', restaurantId);
+    qs.append('days', String(days));
+    const response = await apiClient.get(`/reservations/upcoming?${qs.toString()}`);
     return response.data || [];
   },
 
@@ -167,11 +170,11 @@ export const reservationsApi = {
 
   // Public online table booking APIs
   getPublicAvailability: async (params: {
-    branchId?: string;
+    restaurantId?: string;
     date: string;
     guests?: number;
   }): Promise<{
-    branch: {
+    restaurant: {
       id: string;
       name: string;
       address?: string;
@@ -192,7 +195,7 @@ export const reservationsApi = {
     }>;
   }> => {
     const qs = new URLSearchParams();
-    if (params.branchId) qs.append('branchId', params.branchId);
+    if (params.restaurantId) qs.append('restaurantId', params.restaurantId);
     qs.append('date', params.date);
     if (params.guests) qs.append('guests', String(params.guests));
     const response = await apiClient.get(`/reservations/public/availability?${qs.toString()}`);
@@ -203,7 +206,7 @@ export const reservationsApi = {
     customerName: string;
     customerPhone: string;
     customerEmail?: string;
-    branchId?: string;
+    restaurantId?: string;
     reservationDate: string;
     guests: number;
     notes?: string;

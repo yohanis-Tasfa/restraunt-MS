@@ -34,8 +34,6 @@ model User {
   role              Role            @relation(fields: [roleId], references: [id])
   restaurantId      String?
   restaurant        Restaurant?     @relation(fields: [restaurantId], references: [id])
-  branchId          String?
-  branch            Branch?         @relation(fields: [branchId], references: [id])
   
   refreshTokens     RefreshToken[]
   auditLogs         AuditLog[]
@@ -55,7 +53,6 @@ model User {
   @@index([email])
   @@index([roleId])
   @@index([restaurantId])
-  @@index([branchId])
   @@map("users")
 }
 
@@ -105,7 +102,7 @@ model AuditLog {
 }
 
 // ============================================
-// RESTAURANT & BRANCH MANAGEMENT
+// RESTAURANT MANAGEMENT
 // ============================================
 
 model Restaurant {
@@ -118,6 +115,8 @@ model Restaurant {
   address         String?
   city            String?
   country         String    @default("Ethiopia")
+  openingTime     String?   @default("08:00")
+  closingTime     String?   @default("22:00")
   taxRate         Float     @default(0)
   vatRate         Float     @default(15)
   serviceCharge   Float     @default(0)
@@ -125,8 +124,12 @@ model Restaurant {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   
-  branches        Branch[]
   users           User[]
+  floors          Floor[]
+  tables          Table[]
+  orders          Order[]
+  inventory       Inventory[]
+  reservations    Reservation[]
   menuCategories  MenuCategory[]
   customers       Customer[]
   suppliers       Supplier[]
@@ -134,56 +137,34 @@ model Restaurant {
   @@map("restaurants")
 }
 
-model Branch {
-  id              String    @id @default(uuid())
-  name            String
-  code            String    @unique
-  restaurantId    String
-  restaurant      Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  address         String?
-  phone           String?
-  isActive        Boolean   @default(true)
-  openingTime     String?
-  closingTime     String?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  
-  users           User[]
-  tables          Table[]
-  orders          Order[]
-  inventory       Inventory[]
-  reservations    Reservation[]
-  
-  @@index([restaurantId])
-  @@map("branches")
-}
-
 // ============================================
 // FLOOR & TABLE MANAGEMENT
 // ============================================
 
 model Floor {
-  id          String   @id @default(uuid())
-  name        String
-  branchId    String
-  layout      Json?    // Store floor layout as JSON
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           String     @id @default(uuid())
+  name         String
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  layout       Json?      // Store floor layout as JSON
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
   
-  tables      Table[]
+  tables       Table[]
   
+  @@index([restaurantId])
   @@map("floors")
 }
 
 model Table {
-  id          String        @id @default(uuid())
-  number      String
-  capacity    Int
-  status      TableStatus   @default(AVAILABLE)
-  floorId     String?
-  floor       Floor?        @relation(fields: [floorId], references: [id])
-  branchId    String
-  branch      Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  id           String        @id @default(uuid())
+  number       String
+  capacity     Int
+  status       TableStatus   @default(AVAILABLE)
+  floorId      String?
+  floor        Floor?        @relation(fields: [floorId], references: [id])
+  restaurantId String
+  restaurant   Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   
   // QR Code Ordering Fields
   assignedWaiterId  String?
@@ -202,8 +183,8 @@ model Table {
   waiterCalls       WaiterCall[]
   billRequests      BillRequest[]
   
-  @@unique([branchId, number])
-  @@index([branchId])
+  @@unique([restaurantId, number])
+  @@index([restaurantId])
   @@index([assignedWaiterId])
   @@map("tables")
 }
@@ -306,8 +287,8 @@ model Order {
   orderNumber     String       @unique
   type            OrderType    @default(DINE_IN)
   status          OrderStatus  @default(PENDING)
-  branchId        String
-  branch          Branch       @relation(fields: [branchId], references: [id])
+  restaurantId    String
+  restaurant      Restaurant   @relation(fields: [restaurantId], references: [id])
   tableId         String?
   table           Table?       @relation(fields: [tableId], references: [id])
   customerId      String?
@@ -359,7 +340,7 @@ model Order {
   billRequests    BillRequest[]
   tips            Tip[]
   
-  @@index([branchId])
+  @@index([restaurantId])
   @@index([tableId])
   @@index([customerId])
   @@index([createdById])
@@ -515,8 +496,8 @@ model Inventory {
   minQuantity     Float     @default(0)
   maxQuantity     Float?
   cost            Float
-  branchId        String
-  branch          Branch    @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  restaurantId    String
+  restaurant      Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   expiryDate      DateTime?
   batchNumber     String?
   createdAt       DateTime  @default(now())
@@ -526,7 +507,7 @@ model Inventory {
   recipeItems     RecipeItem[]
   purchaseItems   PurchaseOrderItem[]
   
-  @@index([branchId])
+  @@index([restaurantId])
   @@index([category])
   @@map("inventory")
 }
@@ -689,8 +670,8 @@ model Reservation {
   guestName       String?          // Per-booking name snapshot (allows shared phone numbers without overwriting Customer)
   guestPhone      String?          // Per-booking phone snapshot
   guestEmail      String?          // Per-booking email snapshot
-  branchId        String
-  branch          Branch           @relation(fields: [branchId], references: [id])
+  restaurantId    String
+  restaurant      Restaurant       @relation(fields: [restaurantId], references: [id])
   tableId         String?
   table           Table?           @relation(fields: [tableId], references: [id])
   reservationDate DateTime
@@ -713,7 +694,7 @@ model Reservation {
   reservationTables ReservationTable[]
   
   @@index([customerId])
-  @@index([branchId])
+  @@index([restaurantId])
   @@index([reservationDate])
   @@index([depositStatus])
   @@map("reservations")

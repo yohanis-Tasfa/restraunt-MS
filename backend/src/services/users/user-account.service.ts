@@ -69,7 +69,7 @@ export class UserAccountService {
   async resendCredentials(id: string, tempPassword?: string) {
     const user = await prisma.user.findUnique({
       where: { id },
-      include: { role: true, branch: true, restaurant: true },
+      include: { role: true, restaurant: true },
     });
 
     if (!user) {
@@ -91,7 +91,6 @@ export class UserAccountService {
       username: user.username,
       password: effectivePassword,
       roleName: user.role?.name || 'Staff',
-      branchName: user.branch?.name || null,
       restaurantName: user.restaurant?.name || null,
     });
 
