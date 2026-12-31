@@ -51,9 +51,10 @@ export default function PublicNavbar({
 
   const navItems: NavItem[] = [
     { label: "Home", href: "#home", section: "home" },
-    { label: "Menu & Ordering", href: "#menu", section: "menu" },
-    { label: "About Us", href: "#about", section: "about" },
-    { label: "Contact & Location", href: "#contact", section: "contact" },
+    { label: "Menu", href: "#menu", section: "menu" },
+    { label: "About", href: "#about", section: "about" },
+    { label: "Gallery", href: "#gallery", section: "gallery" },
+    { label: "Contact", href: "#contact", section: "contact" },
   ];
 
   const handleNavClick = (

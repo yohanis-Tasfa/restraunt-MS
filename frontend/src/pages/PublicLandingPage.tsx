@@ -8,8 +8,10 @@ import {
 import PublicNavbar from "../components/public/PublicNavbar";
 import Footer from "../components/public/Footer";
 import HeroSection from "../components/public/HeroSection";
+import HowItWorksSection from "../components/public/HowItWorksSection";
 import MenuPreviewSection from "../components/public/MenuPreviewSection";
 import AboutUsSection from "../components/public/AboutUsSection";
+import GallerySection from "../components/public/GallerySection";
 import ContactUsSection from "../components/public/ContactUsSection";
 import PublicReservationModal from "../components/public/PublicReservationModal";
 
@@ -94,7 +96,7 @@ export default function PublicLandingPage() {
       }
 
       // Track active section for navbar
-      const sections = ["home", "menu", "about", "contact"];
+      const sections = ["home", "menu", "about", "gallery", "contact"];
       const scrollPosition = window.scrollY + 120; // Offset for navbar
 
       for (const section of sections) {
@@ -167,11 +169,17 @@ export default function PublicLandingPage() {
           onBookTable={() => setIsReservationOpen(true)}
         />
 
+        {/* How Ordering Works */}
+        <HowItWorksSection />
+
         {/* Menu Preview Section */}
         <MenuPreviewSection />
 
         {/* About Us Section */}
         <AboutUsSection />
+
+        {/* Atmosphere & Dish Gallery */}
+        <GallerySection />
 
         {/* Contact Section */}
         <ContactUsSection />

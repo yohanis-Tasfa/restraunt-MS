@@ -1,63 +1,37 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { MotionConfig, motion, useInView } from "framer-motion";
 import {
-  ArrowRight,
   Leaf,
   Flame,
-  ChevronLeft,
-  ChevronRight,
   Search,
   X,
   Filter,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Utensils,
   ExternalLink,
   RefreshCw,
+  RotateCcw,
 } from "lucide-react";
 import { menuApi } from "../../api/menu";
 import { Link } from "react-router-dom";
 import MenuItemModal from "./MenuItemModal";
 import FloatingCart, { type CartItem } from "./FloatingCart";
 import LandingOrderModal from "./LandingOrderModal";
+import MenuCard3D, {
+  type MenuCardItem,
+  type MenuVariant,
+  type MenuAddon,
+} from "./MenuCard3D";
 import toast from "react-hot-toast";
 
-// Simple UUID generator
 const generateId = () => {
   return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 };
 
-interface MenuVariant {
-  id: string;
-  name: string;
-  price: number;
-  isAvailable: boolean;
-}
-
-interface MenuAddon {
-  id: string;
-  name: string;
-  price: number;
-  isAvailable: boolean;
-}
-
-interface MenuItem {
-  id: string;
-  name: string;
-  description?: string;
-  price: number;
-  image?: string;
-  category?: {
-    id: string;
-    name: string;
-  };
-  isAvailable: boolean;
-  isVegetarian?: boolean;
-  isSpicy?: boolean;
-  variants?: MenuVariant[];
-  addons?: MenuAddon[];
-}
-
-const ITEMS_PER_PAGE = 8;
+const ITEMS_PER_SLIDE = 8; // 2 rows x 4 columns on desktop
 const LANDING_CART_STORAGE_KEY = "rms_landing_cart";
 
 function loadStoredCart(): CartItem[] {
@@ -74,20 +48,26 @@ function loadStoredCart(): CartItem[] {
 export default function MenuPreviewSection() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [dietaryFilter, setDietaryFilter] = useState<"all" | "fasting" | "spicy">("all");
 
-  // Slide & scroll states
+  // Slider state
   const [currentSlide, setCurrentSlide] = useState(0);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [visitedSlides, setVisitedSlides] = useState<number[]>([0]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const hasDragged = useRef(false);
   const startX = useRef(0);
   const scrollLeftStart = useRef(0);
 
+  // Trigger the initial 3D cascade once the menu section enters the viewport
+  const isMenuInView = useInView(sectionRef, { once: true, amount: 0.08 });
+
   // Cart & Order Checkout state (persisted in localStorage)
   const [cart, setCart] = useState<CartItem[]>(loadStoredCart);
-  const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
+  const [selectedItem, setSelectedItem] = useState<MenuCardItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
 
@@ -124,7 +104,7 @@ export default function MenuPreviewSection() {
     staleTime: 60_000,
   });
 
-  const allItems: MenuItem[] = useMemo(
+  const allItems: MenuCardItem[] = useMemo(
     () => (Array.isArray(rawItems) ? rawItems : []),
     [rawItems],
   );
@@ -133,7 +113,30 @@ export default function MenuPreviewSection() {
     [rawCategories],
   );
 
-  // Filter items synchronously during render to avoid transient empty-list flashes
+  // Count available dishes per category for dropdown labels
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of allItems) {
+      const id = item.category?.id;
+      if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    return counts;
+  }, [allItems]);
+
+  const dropdownCategories = useMemo(() => {
+    const nonEmpty = categories.filter((cat) => (categoryCounts.get(cat.id) ?? 0) > 0);
+    return nonEmpty.length > 0 ? nonEmpty : categories;
+  }, [categories, categoryCounts]);
+
+  const hasFastingItems = useMemo(
+    () => allItems.some((item) => Boolean(item.isVegetarian)),
+    [allItems],
+  );
+  const hasSpicyItems = useMemo(
+    () => allItems.some((item) => Boolean(item.isSpicy)),
+    [allItems],
+  );
+
   const filteredItems = useMemo(() => {
     let filtered = allItems;
 
@@ -143,8 +146,14 @@ export default function MenuPreviewSection() {
       );
     }
 
+    if (dietaryFilter === "fasting") {
+      filtered = filtered.filter((item) => Boolean(item.isVegetarian));
+    } else if (dietaryFilter === "spicy") {
+      filtered = filtered.filter((item) => Boolean(item.isSpicy));
+    }
+
     if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
+      const query = searchQuery.trim().toLowerCase();
       filtered = filtered.filter(
         (item) =>
           item.name.toLowerCase().includes(query) ||
@@ -154,43 +163,98 @@ export default function MenuPreviewSection() {
     }
 
     return filtered;
-  }, [allItems, selectedCategory, searchQuery]);
+  }, [allItems, selectedCategory, dietaryFilter, searchQuery]);
 
-  // Split filteredItems into slides of 8 items (2 rows x 4 columns = 2x4 per slide)
-  const slides: MenuItem[][] = [];
-  for (let i = 0; i < filteredItems.length; i += ITEMS_PER_PAGE) {
-    slides.push(filteredItems.slice(i, i + ITEMS_PER_PAGE));
-  }
-  const totalSlides = Math.max(1, slides.length);
-
-  // Horizontal scroll buttons
-  const scroll = (direction: "left" | "right") => {
-    if (scrollContainerRef.current) {
-      const container = scrollContainerRef.current;
-      const scrollAmount = container.clientWidth;
-      container.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
+  // Split filtered items into slides of 8 (2 rows x 4 columns)
+  const slides = useMemo(() => {
+    const result: MenuCardItem[][] = [];
+    for (let i = 0; i < filteredItems.length; i += ITEMS_PER_SLIDE) {
+      result.push(filteredItems.slice(i, i + ITEMS_PER_SLIDE));
     }
+    return result;
+  }, [filteredItems]);
+
+  const totalSlides = Math.max(1, slides.length);
+  const remainingAfterCurrent = Math.max(
+    0,
+    filteredItems.length - (currentSlide + 1) * ITEMS_PER_SLIDE,
+  );
+  const hasActiveFilters =
+    selectedCategory !== "all" ||
+    dietaryFilter !== "all" ||
+    searchQuery.trim().length > 0;
+  const filterKey = `${selectedCategory}|${dietaryFilter}|${searchQuery.trim()}`;
+
+  // Sync arrow states whenever slides change
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) {
+      setCanScrollLeft(false);
+      setCanScrollRight(totalSlides > 1);
+      return;
+    }
+    const { scrollLeft, scrollWidth, clientWidth } = container;
+    setCanScrollLeft(scrollLeft > 20);
+    setCanScrollRight(
+      totalSlides > 1 && scrollLeft < Math.max(0, scrollWidth - clientWidth - 20),
+    );
+  }, [totalSlides]);
+
+  // Mark active slide as visited so its 3D stagger runs once smoothly
+  useEffect(() => {
+    setVisitedSlides((prev) =>
+      prev.includes(currentSlide) ? prev : [...prev, currentSlide],
+    );
+  }, [currentSlide]);
+
+  // Reset to first slide & replay 3D stagger when filters/search change
+  useEffect(() => {
+    setCurrentSlide(0);
+    setVisitedSlides([0]);
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollLeft = 0;
+    }
+    setCanScrollLeft(false);
+    setCanScrollRight(totalSlides > 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCategory, dietaryFilter, searchQuery]);
+
+  const scrollToMenuTop = () => {
+    sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  // Jump to specific slide
-  const goToSlide = (slideIndex: number) => {
-    setCurrentSlide(slideIndex);
+  const goToSlide = (slideIndex: number, scrollTop = false) => {
+    const clamped = Math.min(totalSlides - 1, Math.max(0, slideIndex));
+    setCurrentSlide(clamped);
+    if (scrollTop) {
+      scrollToMenuTop();
+    }
     if (scrollContainerRef.current) {
       const container = scrollContainerRef.current;
       container.scrollTo({
-        left: slideIndex * container.clientWidth,
+        left: clamped * container.clientWidth,
         behavior: "smooth",
       });
     }
   };
 
-  // Track scroll position to update arrow states & active dot indicator (ooo)
+  const handleArrowScroll = (direction: "left" | "right") => {
+    const target = direction === "left" ? currentSlide - 1 : currentSlide + 1;
+    goToSlide(target, false);
+  };
+
+  const handleViewMoreSlide = () => {
+    if (currentSlide < totalSlides - 1) {
+      goToSlide(currentSlide + 1, true);
+    } else {
+      goToSlide(0, true);
+    }
+  };
+
   const handleScroll = () => {
-    if (!scrollContainerRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const { scrollLeft, scrollWidth, clientWidth } = container;
     setCanScrollLeft(scrollLeft > 20);
     setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 20);
 
@@ -205,7 +269,7 @@ export default function MenuPreviewSection() {
     }
   };
 
-  // Mouse drag to scroll
+  // Mouse drag-to-scroll handlers
   const handleMouseDown = (e: React.MouseEvent) => {
     if (!scrollContainerRef.current) return;
     isDragging.current = true;
@@ -226,27 +290,27 @@ export default function MenuPreviewSection() {
 
   const handleMouseUpOrLeave = () => {
     isDragging.current = false;
+    if (hasDragged.current) {
+      window.setTimeout(() => {
+        hasDragged.current = false;
+      }, 50);
+    }
   };
 
-  // Reset scroll when category or search changes
-  useEffect(() => {
-    setCurrentSlide(0);
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollLeft = 0;
-      setCanScrollLeft(false);
-      setCanScrollRight(filteredItems.length > ITEMS_PER_PAGE);
-    }
-  }, [filteredItems, selectedCategory]);
+  const resetFilters = () => {
+    setSelectedCategory("all");
+    setDietaryFilter("all");
+    setSearchQuery("");
+  };
 
-  const handleAddToOrder = (item: MenuItem) => {
+  const handleOpenItem = (item: MenuCardItem) => {
     if (hasDragged.current) return;
-    // Open modal for item customization
     setSelectedItem(item);
     setIsModalOpen(true);
   };
 
   const handleAddToCart = (
-    item: MenuItem,
+    item: MenuCardItem,
     quantity: number,
     selectedVariant?: MenuVariant,
     selectedAddons?: MenuAddon[],
@@ -282,7 +346,7 @@ export default function MenuPreviewSection() {
       subtotal,
     };
 
-    setCart([...cart, cartItem]);
+    setCart((prev) => [...prev, cartItem]);
     toast.success(`Added ${quantity}x ${item.name} to cart`);
   };
 
@@ -292,8 +356,8 @@ export default function MenuPreviewSection() {
       return;
     }
 
-    setCart(
-      cart.map((item) =>
+    setCart((prev) =>
+      prev.map((item) =>
         item.id === itemId
           ? { ...item, quantity, subtotal: item.price * quantity }
           : item,
@@ -302,7 +366,7 @@ export default function MenuPreviewSection() {
   };
 
   const handleRemoveItem = (itemId: string) => {
-    setCart(cart.filter((item) => item.id !== itemId));
+    setCart((prev) => prev.filter((item) => item.id !== itemId));
   };
 
   const handleProceedToOrder = () => {
@@ -318,361 +382,356 @@ export default function MenuPreviewSection() {
   };
 
   return (
-    <section
-      id="menu"
-      className="py-12 sm:py-16 scroll-mt-20 relative overflow-hidden bg-base-200 text-base-content border-t border-base-300 dark:border-[#283044]"
-    >
-      {/* Decorative Background Elements */}
-      <div className="absolute inset-0 opacity-5 pointer-events-none">
-        <div className="absolute top-40 right-20 w-96 h-96 bg-amber-500 rounded-full blur-3xl" />
-        <div className="absolute bottom-40 left-20 w-72 h-72 bg-yellow-500 rounded-full blur-3xl" />
-      </div>
-
-      <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
-        <div className="text-center mb-6 max-w-2xl mx-auto space-y-1.5">
-          {/* Main Title: Our Menu */}
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif italic font-black tracking-tight drop-shadow-sm dark:drop-shadow-2xl">
-            <span className="text-base-content">Our </span>
-            <span className="text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_30px_rgba(234,179,8,0.35)]">
-              Menu
-            </span>
-          </h2>
-
-          {/* Subtitle */}
-          <p className="text-sm sm:text-base font-serif italic text-base-content/75 tracking-wide">
-            Delicious food, made with love
-          </p>
-
-          {/* Elegant Gold Curved Accent Line */}
-          <div className="flex justify-center pt-0.5">
-            <svg
-              className="w-48 sm:w-60 h-3 text-[#eab308] overflow-visible"
-              viewBox="0 0 200 12"
-              fill="none"
-            >
-              <defs>
-                <linearGradient
-                  id="menuWaveGrad"
-                  x1="0%"
-                  y1="0%"
-                  x2="100%"
-                  y2="0%"
-                >
-                  <stop offset="0%" stopColor="#eab308" stopOpacity="0" />
-                  <stop offset="25%" stopColor="#eab308" stopOpacity="1" />
-                  <stop offset="50%" stopColor="#fde68a" stopOpacity="1" />
-                  <stop offset="75%" stopColor="#eab308" stopOpacity="1" />
-                  <stop offset="100%" stopColor="#eab308" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M 10 2 Q 100 11 190 2"
-                stroke="url(#menuWaveGrad)"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                className="filter drop-shadow-[0_0_8px_rgba(234,179,8,0.8)]"
-              />
-            </svg>
-          </div>
+    <MotionConfig reducedMotion="user">
+      <section
+        ref={sectionRef}
+        id="menu"
+        className="py-12 sm:py-16 scroll-mt-20 relative overflow-hidden bg-base-200 text-base-content border-t border-base-300 dark:border-[#283044]"
+      >
+        {/* Subtle Ambient Glow */}
+        <div className="absolute inset-0 opacity-5 pointer-events-none">
+          <div className="absolute top-32 right-20 w-96 h-96 bg-amber-500 rounded-full blur-3xl" />
+          <div className="absolute bottom-32 left-20 w-72 h-72 bg-yellow-500 rounded-full blur-3xl" />
         </div>
 
-        {/* Search and Category Filter Dropdown (Side-by-Side) */}
-        <div className="mb-6 space-y-3">
-          <div className="max-w-2xl mx-auto flex flex-col sm:flex-row items-center gap-3">
-            {/* Search Bar */}
-            <div className="relative flex-1 w-full">
-              <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search by dish name, ingredients..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 bg-base-100 border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content placeholder-gray-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-gray-400 hover:text-base-content rounded-full transition-colors cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
+        <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          {/* Section Header */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 max-w-2xl mx-auto space-y-2"
+          >
+            <div className="inline-flex items-center px-3.5 py-1 border border-[#eab308]/35 bg-[#eab308]/10 rounded-full">
+              <span className="font-bold text-[11px] uppercase tracking-[0.2em] text-amber-700 dark:text-[#eab308]">
+                Menu &amp; Ordering
+              </span>
             </div>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold tracking-tight text-base-content">
+              Explore Our{" "}
+              <span className="text-amber-700 dark:text-[#eab308]">Menu</span>
+            </h2>
+            <p className="text-sm sm:text-base text-base-content/70 leading-relaxed">
+              Tap any dish to customize portions, add-ons, or kitchen notes.
+            </p>
+          </motion.div>
 
-            {/* Category Filter Dropdown */}
-            <div className="relative w-full sm:w-56 flex-shrink-0">
-              <Filter className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-amber-700 dark:text-[#eab308] pointer-events-none" />
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                aria-label="Filter dishes by category"
-                className="w-full appearance-none pl-10 pr-9 py-2.5 bg-base-100 border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content font-medium rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm cursor-pointer"
-              >
-                <option value="all">All Categories</option>
-                {(Array.isArray(categories) ? categories : []).map(
-                  (category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ),
+          {/* Search & Category Dropdown (Side-by-Side) */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-6 space-y-3"
+          >
+            <div className="max-w-2xl mx-auto flex flex-col sm:flex-row items-center gap-3">
+              {/* Search Input */}
+              <div className="relative flex-1 w-full">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/45" />
+                <input
+                  type="text"
+                  placeholder="Search by dish name, ingredients..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Search menu items"
+                  className="w-full pl-10 pr-10 py-2.5 bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content placeholder:text-base-content/45 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-base-content/50 hover:text-base-content rounded-full cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
                 )}
-              </select>
-              <ChevronDown className="absolute right-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-center gap-3 text-xs text-base-content/70 flex-wrap">
-            <span>
-              Seated inside? Use your table QR or 4-digit Table PIN at checkout.
-            </span>
-            <Link
-              to="/track"
-              className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-[#eab308] hover:underline"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              Track Pre-Paid Online Order
-            </Link>
-          </div>
-        </div>
-
-        {/* Dish Items Content - Restored 8-Item Horizontal Slider */}
-        {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-max items-start content-start gap-4 sm:gap-5">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-              <div
-                key={i}
-                className="rounded-2xl p-3.5 bg-base-100 border border-base-300 dark:border-[#283044] animate-pulse space-y-2.5"
-              >
-                <div className="w-full h-36 sm:h-40 rounded-xl bg-base-200" />
-                <div className="h-5 rounded w-3/4 bg-base-200" />
-                <div className="h-4 rounded w-1/2 bg-base-200" />
-                <div className="h-9 rounded-xl w-full bg-base-200" />
               </div>
-            ))}
-          </div>
-        ) : isMenuError && allItems.length === 0 ? (
-          <div className="text-center py-10 space-y-3">
-            <Utensils className="w-12 h-12 mx-auto text-amber-600/60 dark:text-[#eab308]/60" />
-            <p className="text-base font-medium text-base-content/80">
-              Unable to load menu items right now.
-            </p>
-            <p className="text-xs text-base-content/55 max-w-md mx-auto">
-              The server or database connection may still be waking up. Please try again.
-            </p>
-            <button
-              type="button"
-              onClick={() => refetchMenuItems()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold text-xs shadow-sm transition-all cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Retry Loading Menu</span>
-            </button>
-          </div>
-        ) : filteredItems.length === 0 ? (
-          <div className="text-center py-10">
-            <Utensils className="w-12 h-12 mb-3 mx-auto text-base-content/40" />
-            <p className="text-base text-base-content/70">
-              No menu items available at the moment.
-            </p>
-            <p className="text-xs mt-1.5 text-base-content/50">
-              Please check back later or contact us for assistance.
-            </p>
-          </div>
-        ) : (
-          <div className="relative group/carousel px-1">
-            {/* Left Floating Arrow Button */}
-            {totalSlides > 1 && (
-              <button
-                type="button"
-                onClick={() => scroll("left")}
-                disabled={!canScrollLeft}
-                aria-label="Previous slide"
-                className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#0d111a]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-            )}
 
-            {/* Right Floating Arrow Button */}
-            {totalSlides > 1 && (
-              <button
-                type="button"
-                onClick={() => scroll("right")}
-                disabled={!canScrollRight}
-                aria-label="Next slide"
-                className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#0d111a]/95 border border-base-300 dark:border-white/15 text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            )}
-
-            {/* Horizontally scrollable container for 2x4 slides (8 items per slide) */}
-            <div
-              ref={scrollContainerRef}
-              onScroll={handleScroll}
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={handleMouseUpOrLeave}
-              onMouseLeave={handleMouseUpOrLeave}
-              className="flex items-start gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2 px-1 no-scrollbar cursor-grab active:cursor-grabbing select-none"
-            >
-              {slides.map((slideItems, slideIdx) => (
-                <div
-                  key={slideIdx}
-                  className="w-full flex-shrink-0 snap-start grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 auto-rows-max content-start items-start gap-2.5 sm:gap-4 md:gap-5"
+              {/* Category Dropdown Select */}
+              <div className="relative w-full sm:w-60 flex-shrink-0">
+                <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-700 dark:text-[#eab308] pointer-events-none" />
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  aria-label="Filter dishes by category"
+                  className="w-full appearance-none pl-10 pr-9 py-2.5 bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content font-medium rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm cursor-pointer"
                 >
-                  {slideItems.map((item) => (
-                    <div
-                      key={item.id}
-                      className="group relative rounded-xl sm:rounded-2xl overflow-hidden bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/70 transition-all duration-200 hover:-translate-y-1 shadow-sm hover:shadow-lg dark:shadow-none hover:dark:shadow-[0_12px_24px_-4px_rgba(234,179,8,0.25)] flex flex-col h-auto"
+                  <option value="all">
+                    All Categories ({allItems.length})
+                  </option>
+                  {dropdownCategories.map((category) => {
+                    const count = categoryCounts.get(category.id) ?? 0;
+                    return (
+                      <option key={category.id} value={category.id}>
+                        {category.name} ({count})
+                      </option>
+                    );
+                  })}
+                </select>
+                <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50 pointer-events-none" />
+              </div>
+            </div>
+
+            {/* Optional Compact Dietary Filter Chips + Seated Info Line */}
+            <div className="flex items-center justify-center gap-3 text-xs text-base-content/65 flex-wrap">
+              {(hasFastingItems || hasSpicyItems) && (
+                <div className="inline-flex items-center gap-1.5">
+                  {hasFastingItems && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDietaryFilter((prev) =>
+                          prev === "fasting" ? "all" : "fasting",
+                        )
+                      }
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                        dietaryFilter === "fasting"
+                          ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                          : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/80 hover:border-emerald-500/60"
+                      }`}
                     >
-                      {/* Image */}
-                      <div className="relative h-28 xs:h-32 sm:h-40 md:h-44 overflow-hidden">
-                        {item.image ? (
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            loading="lazy"
-                            decoding="async"
-                            draggable={false}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-[#eab308]/20 to-gray-200 dark:to-black/60 flex items-center justify-center text-gray-400 dark:text-gray-600">
-                            <Utensils className="w-8 h-8 sm:w-10 sm:h-10" />
-                          </div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 dark:from-[#0d111a] via-transparent to-transparent opacity-60 pointer-events-none" />
+                      <Leaf className="w-3 h-3" />
+                      <span>Fasting</span>
+                    </button>
+                  )}
+                  {hasSpicyItems && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDietaryFilter((prev) =>
+                          prev === "spicy" ? "all" : "spicy",
+                        )
+                      }
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                        dietaryFilter === "spicy"
+                          ? "bg-red-600 text-white border-red-600 shadow-sm"
+                          : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/80 hover:border-red-500/60"
+                      }`}
+                    >
+                      <Flame className="w-3 h-3" />
+                      <span>Spicy</span>
+                    </button>
+                  )}
+                  <span className="text-base-content/30">&bull;</span>
+                </div>
+              )}
+              <span>
+                Seated inside? Enter your table QR or 4-digit Table PIN at checkout.
+              </span>
+              <Link
+                to="/track"
+                className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-[#eab308] hover:underline"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Track Order</span>
+              </Link>
+            </div>
+          </motion.div>
 
-                        {/* Category Badge */}
-                        {item.category && (
-                          <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 px-2 py-0.5 bg-black/75 backdrop-blur-md rounded-full border border-white/20">
-                            <span className="text-[9px] sm:text-[11px] font-semibold text-white">
-                              {item.category.name}
-                            </span>
-                          </div>
-                        )}
-                        {/* Dietary Badges (only when set on menu item) */}
-                        {(item.isVegetarian || item.isSpicy) && (
-                          <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 flex flex-col items-end gap-1">
-                            {item.isVegetarian && (
-                              <div className="px-1.5 sm:px-2 py-0.5 bg-emerald-600/90 text-white rounded-full font-bold text-[9px] sm:text-[10px] flex items-center gap-0.5 sm:gap-1 shadow-md backdrop-blur-sm">
-                                <Leaf className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                                <span className="hidden xs:inline">Fasting</span>
-                              </div>
-                            )}
-                            {item.isSpicy && (
-                              <div className="px-1.5 sm:px-2 py-0.5 bg-red-600/90 text-white rounded-full font-bold text-[9px] sm:text-[10px] flex items-center gap-0.5 sm:gap-1 shadow-md backdrop-blur-sm">
-                                <Flame className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                                <span className="hidden xs:inline">Spicy</span>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Content: Title, Description, Price & Add to Order */}
-                      <div className="p-2 sm:p-3.5 space-y-1.5 sm:space-y-2">
-                        {/* Title & optional short description */}
-                        <div className="space-y-0.5">
-                          <h3
-                            className="text-xs sm:text-base md:text-lg font-bold text-base-content group-hover:text-amber-700 dark:group-hover:text-[#eab308] transition-colors duration-200 line-clamp-1"
-                            title={item.name}
-                          >
-                            {item.name}
-                          </h3>
-                          {item.description ? (
-                            <p
-                              className="text-[11px] sm:text-xs text-base-content/65 line-clamp-1"
-                              title={item.description}
-                            >
-                              {item.description}
-                            </p>
-                          ) : null}
-                        </div>
-
-                        {/* Price */}
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs sm:text-base md:text-lg font-extrabold text-amber-700 dark:text-[#eab308] leading-none">
-                            {formatPrice(item.price)}
-                          </span>
-                        </div>
-
-                        {/* Order Button */}
-                        <button
-                          onClick={() => handleAddToOrder(item)}
-                          className="w-full py-1.5 sm:py-2.5 px-2 sm:px-3 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold text-xs sm:text-sm rounded-lg sm:rounded-xl transition-all duration-200 flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer shadow-sm hover:shadow-[0_0_16px_rgba(234,179,8,0.4)] active:scale-[0.98]"
-                        >
-                          <span className="hidden xs:inline">Add to Order</span>
-                          <span className="xs:hidden">Add</span>
-                          <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                        </button>
-                      </div>
+          {/* Dish Slider Content (8 items per slide: 2 rows x 4 columns) */}
+          {isLoading ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl overflow-hidden bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] animate-pulse"
+                >
+                  <div className="aspect-[4/3] w-full bg-base-300/60 dark:bg-[#1e273b]" />
+                  <div className="p-3 sm:p-4 space-y-2.5">
+                    <div className="h-4 rounded bg-base-300/70 dark:bg-[#1e273b] w-3/4" />
+                    <div className="h-3 rounded bg-base-300/50 dark:bg-[#1e273b] w-full" />
+                    <div className="flex items-center justify-between pt-2">
+                      <div className="h-4 rounded bg-base-300/70 dark:bg-[#1e273b] w-20" />
+                      <div className="h-8 rounded-lg bg-base-300/70 dark:bg-[#1e273b] w-16" />
                     </div>
-                  ))}
+                  </div>
                 </div>
               ))}
             </div>
+          ) : isMenuError && allItems.length === 0 ? (
+            <div className="text-center py-12 space-y-3">
+              <Utensils className="w-12 h-12 mx-auto text-amber-600/60 dark:text-[#eab308]/60" />
+              <p className="text-base font-medium text-base-content/80">
+                Unable to load menu items right now.
+              </p>
+              <p className="text-xs text-base-content/55 max-w-md mx-auto">
+                The server or database connection may still be waking up. Please try again.
+              </p>
+              <button
+                type="button"
+                onClick={() => refetchMenuItems()}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold text-xs shadow-sm transition-all cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Retry Loading Menu</span>
+              </button>
+            </div>
+          ) : filteredItems.length === 0 ? (
+            <div className="text-center py-12 space-y-3">
+              <Utensils className="w-12 h-12 mx-auto text-base-content/35" />
+              <p className="text-base font-medium text-base-content/75">
+                {hasActiveFilters
+                  ? "No dishes match your current filters."
+                  : "No menu items available at the moment."}
+              </p>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-base-100 dark:bg-[#141b2b] border border-[#eab308]/50 text-amber-700 dark:text-[#eab308] hover:bg-[#eab308] hover:text-[#1a1203] text-xs font-bold transition cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Reset Filters</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="relative px-1">
+              {/* Left Floating Arrow */}
+              {totalSlides > 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleArrowScroll("left")}
+                  disabled={!canScrollLeft}
+                  aria-label="Previous slide"
+                  className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#141b2b]/95 border border-base-300 dark:border-[#283044] text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+              )}
 
-            {/* Bottom Dots Indicator (ooo) */}
-            {totalSlides > 1 && (
-              <div className="mt-6 sm:mt-7 flex items-center justify-center gap-2">
-                {slides.map((_, index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    onClick={() => goToSlide(index)}
-                    aria-label={`Go to slide ${index + 1}`}
-                    className={`transition-all duration-300 cursor-pointer ${
-                      currentSlide === index
-                        ? "w-7 h-2 rounded-full bg-[#eab308] shadow-[0_0_10px_#eab308]"
-                        : "w-2 h-2 rounded-full bg-base-300 dark:bg-white/25 hover:bg-[#eab308]/60"
-                    }`}
-                  />
-                ))}
+              {/* Right Floating Arrow */}
+              {totalSlides > 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleArrowScroll("right")}
+                  disabled={!canScrollRight}
+                  aria-label="Next slide"
+                  className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#141b2b]/95 border border-base-300 dark:border-[#283044] text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              )}
+
+              {/* Horizontal Snap Slider with 3D Staggered Cards */}
+              <div
+                ref={scrollContainerRef}
+                onScroll={handleScroll}
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUpOrLeave}
+                onMouseLeave={handleMouseUpOrLeave}
+                className="flex items-start overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 no-scrollbar cursor-grab active:cursor-grabbing select-none"
+              >
+                {slides.map((slideItems, slideIdx) => {
+                  const isSlideVisible =
+                    isMenuInView &&
+                    (currentSlide === slideIdx || visitedSlides.includes(slideIdx));
+                  return (
+                    <div
+                      key={`${filterKey}-slide-${slideIdx}`}
+                      className="w-full flex-shrink-0 snap-start px-1 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 auto-rows-max content-start gap-3 sm:gap-4 md:gap-5"
+                    >
+                      {slideItems.map((item, itemIdx) => (
+                        <MenuCard3D
+                          key={`${filterKey}-${item.id}`}
+                          item={item}
+                          index={itemIdx}
+                          revealState={isSlideVisible ? "visible" : "hidden"}
+                          replayDelay={currentSlide === slideIdx}
+                          formatPrice={formatPrice}
+                          onOpen={handleOpenItem}
+                        />
+                      ))}
+                    </div>
+                  );
+                })}
               </div>
-            )}
-          </div>
+
+              {/* Bottom Dots + View More Slide Button */}
+              {totalSlides > 1 && (
+                <div className="mt-4 sm:mt-6 flex flex-col items-center gap-4">
+                  <div className="flex items-center justify-center gap-2">
+                    {slides.map((_, index) => (
+                      <button
+                        key={index}
+                        type="button"
+                        onClick={() => goToSlide(index, false)}
+                        aria-label={`Go to slide ${index + 1}`}
+                        className={`transition-all duration-300 cursor-pointer ${
+                          currentSlide === index
+                            ? "w-7 h-2 rounded-full bg-[#eab308] shadow-[0_0_10px_rgba(234,179,8,0.65)]"
+                            : "w-2 h-2 rounded-full bg-base-300 dark:bg-white/25 hover:bg-[#eab308]/60"
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={handleViewMoreSlide}
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-base-100 dark:bg-[#141b2b] hover:bg-[#eab308] text-base-content hover:text-[#1a1203] border border-base-300 dark:border-[#283044] hover:border-[#eab308] font-bold text-sm transition-colors cursor-pointer shadow-sm"
+                  >
+                    {currentSlide < totalSlides - 1 ? (
+                      <>
+                        <span>
+                          View More Dishes ({remainingAfterCurrent} more)
+                        </span>
+                        <ChevronRight className="w-4 h-4" />
+                      </>
+                    ) : (
+                      <>
+                        <RotateCcw className="w-4 h-4" />
+                        <span>Back to First Slide</span>
+                      </>
+                    )}
+                  </motion.button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Menu Item Modal */}
+        {selectedItem && (
+          <MenuItemModal
+            item={selectedItem}
+            isOpen={isModalOpen}
+            onClose={() => {
+              setIsModalOpen(false);
+              setSelectedItem(null);
+            }}
+            onAddToCart={handleAddToCart}
+          />
         )}
-      </div>
 
-      {/* Menu Item Modal */}
-      {selectedItem && (
-        <MenuItemModal
-          item={selectedItem}
-          isOpen={isModalOpen}
-          onClose={() => {
-            setIsModalOpen(false);
-            setSelectedItem(null);
+        {/* Landing Checkout Router */}
+        <LandingOrderModal
+          open={isOrderModalOpen}
+          onClose={() => setIsOrderModalOpen(false)}
+          cart={cart}
+          onOrderComplete={() => {
+            setCart([]);
+            try {
+              localStorage.removeItem(LANDING_CART_STORAGE_KEY);
+            } catch {
+              // Ignore storage errors
+            }
           }}
-          onAddToCart={handleAddToCart}
         />
-      )}
 
-      {/* Landing Checkout Router (Seated Table PIN OR Pre-Paid Pickup / Delivery) */}
-      <LandingOrderModal
-        open={isOrderModalOpen}
-        onClose={() => setIsOrderModalOpen(false)}
-        cart={cart}
-        onOrderComplete={() => {
-          setCart([]);
-          try {
-            localStorage.removeItem(LANDING_CART_STORAGE_KEY);
-          } catch {
-            // Ignore storage errors
-          }
-        }}
-      />
-
-      {/* Floating Cart */}
-      <FloatingCart
-        items={cart}
-        onUpdateQuantity={handleUpdateQuantity}
-        onRemoveItem={handleRemoveItem}
-        onCallWaiter={handleProceedToOrder}
-      />
-    </section>
+        {/* Floating Cart */}
+        <FloatingCart
+          items={cart}
+          onUpdateQuantity={handleUpdateQuantity}
+          onRemoveItem={handleRemoveItem}
+          onCallWaiter={handleProceedToOrder}
+        />
+      </section>
+    </MotionConfig>
   );
 }
