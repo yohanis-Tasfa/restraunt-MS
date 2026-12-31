@@ -1,157 +1,195 @@
-import { Award, Heart, Users, Clock } from "lucide-react";
+import {
+  Flame,
+  UtensilsCrossed,
+  Coffee,
+  ArrowRight,
+  MapPin,
+  Clock,
+} from "lucide-react";
 import restaurantImage from "../../assets/reartaunt image.png";
+import { usePublicRestaurantConfig } from "../../hooks/usePublicRestaurantConfig";
+import GoldWaveDivider from "./GoldWaveDivider";
+
+const KITCHEN_PILLARS = [
+  {
+    title: "Ethiopian Classics",
+    detail: "Tibs, kitfo, shiro, doro wat & fasting platters",
+    icon: Flame,
+  },
+  {
+    title: "Burgers & Pizza",
+    detail: "Special burgers, hot pizzas, wraps & fries",
+    icon: UtensilsCrossed,
+  },
+  {
+    title: "Breakfast & Drinks",
+    detail: "Chechebsa, foul, fresh juices & hot buna",
+    icon: Coffee,
+  },
+] as const;
+
+const DISH_STACK = [
+  { src: "/images/menu/shekla-tibs.jpg", alt: "Shekla Tibs" },
+  { src: "/images/menu/special-burger.jpg", alt: "Special Burger" },
+  { src: "/images/menu/chicken-pizza.jpg", alt: "Chicken Pizza" },
+] as const;
 
 export default function AboutUsSection() {
+  const { name, city, hoursRange, isOpen } = usePublicRestaurantConfig();
+
   return (
     <section
       id="about"
-      className="py-20 scroll-mt-20 relative overflow-hidden bg-base-100 text-base-content border-t border-base-300 dark:border-[#283044]"
+      aria-labelledby="about-heading"
+      className="py-12 sm:py-16 pb-16 sm:pb-20 scroll-mt-20 relative overflow-hidden bg-base-100 text-base-content dark:bg-[#0d111a]"
     >
-      {/* Decorative Background Elements */}
-      <div className="absolute inset-0 pointer-events-none opacity-20">
-        <div className="absolute top-20 left-20 w-96 h-96 bg-[#eab308]/12 rounded-full blur-[140px]" />
-        <div className="absolute bottom-20 right-20 w-72 h-72 bg-[#eab308]/12 rounded-full blur-[140px]" />
-      </div>
+      {/* Lightweight Ambient Radial Glow (no GPU blur filter cost) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 12% 28%, rgba(234,179,8,0.08), transparent 36%), radial-gradient(circle at 88% 76%, rgba(234,179,8,0.06), transparent 34%)",
+        }}
+      />
 
       <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 backdrop-blur-sm border border-[#eab308]/35 bg-[#eab308]/10 rounded-full mb-4">
-            <span className="font-bold text-xs uppercase tracking-[0.2em] text-amber-700 dark:text-[#eab308]">
-              About Us
-            </span>
-          </div>
-          <h2 className="text-3xl md:text-5xl font-serif font-black mb-4 tracking-tight text-base-content drop-shadow-sm dark:drop-shadow-2xl">
-            Where{" "}
-            <span className="text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_25px_rgba(234,179,8,0.3)]">
-              Tradition Meets Innovation
-            </span>
+        {/* Compact Header */}
+        <div className="flex items-center justify-center gap-3 sm:gap-4 mb-7 sm:mb-9">
+          <span
+            aria-hidden="true"
+            className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-[#eab308]/75"
+          />
+          <h2
+            id="about-heading"
+            className="inline-flex items-center px-4 py-1 rounded-full border border-[#eab308]/55 bg-[#eab308]/10 font-bold text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-[#facc15]"
+          >
+            About Us
           </h2>
-          <p className="text-base sm:text-lg max-w-3xl mx-auto text-base-content/75 leading-relaxed">
-            A modern culinary destination celebrating Ethiopian heritage
-            alongside global flavors in a contemporary, world-class setting.
-          </p>
+          <span
+            aria-hidden="true"
+            className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-[#eab308]/75"
+          />
         </div>
 
-        {/* Main Content Grid */}
-        <div className="grid lg:grid-cols-2 gap-12 items-center mb-12">
-          {/* Left: Image/Visual */}
-          <div className="relative">
-            <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-base-300 dark:border-[#283044]">
+        {/* Main Asymmetric 2-Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left: Restaurant Photo with Live Hours & Dish Stack */}
+          <div className="lg:col-span-6 relative pb-4 sm:pb-0">
+            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-xl border border-base-300 dark:border-[#283044] bg-base-200 dark:bg-[#141b2b]">
               <img
                 src={restaurantImage}
-                alt="Restaurant Interior"
+                alt={`${name} dining room`}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
+
+              {/* Live Hours Pill (bottom-left inside frame) */}
+              <div className="absolute top-3 left-3 sm:top-4 sm:left-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/75 border border-white/15 text-white text-[11px] sm:text-xs font-semibold">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    isOpen ? "bg-emerald-400" : "bg-rose-400"
+                  }`}
+                />
+                <Clock className="w-3.5 h-3.5 text-[#facc15]" />
+                <span>{hoursRange}</span>
+              </div>
             </div>
 
-            {/* Floating Stats Card */}
-            <div className="absolute bottom-3 right-3 sm:-bottom-5 sm:-right-4 bg-base-100/95 dark:bg-[#0d111a]/95 border-2 border-amber-500/40 dark:border-[#eab308]/50 rounded-2xl p-3.5 sm:p-5 shadow-xl dark:shadow-2xl dark:shadow-black/80">
-              <div className="flex items-center gap-4 sm:gap-6">
-                <div className="text-center">
-                  <div className="text-2xl sm:text-3xl font-extrabold text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_10px_rgba(234,179,8,0.35)]">
-                    10+
-                  </div>
-                  <div className="text-[10px] sm:text-xs uppercase font-semibold text-base-content/60 mt-0.5">
-                    Years of Taste
-                  </div>
-                </div>
-                <div className="h-8 sm:h-10 w-px bg-base-300 dark:bg-[#283044]" />
-                <div className="text-center">
-                  <div className="text-2xl sm:text-3xl font-extrabold text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_10px_rgba(234,179,8,0.35)]">
-                    50K+
-                  </div>
-                  <div className="text-[10px] sm:text-xs uppercase font-semibold text-base-content/60 mt-0.5">
-                    Happy Guests
-                  </div>
-                </div>
+            {/* Overlapping Kitchen Variety Card (no fake stats, mobile-safe) */}
+            <div className="absolute bottom-0 right-3 sm:-bottom-5 sm:-right-3 bg-base-100 dark:bg-[#141b2b] border border-amber-500/40 dark:border-[#eab308]/45 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl flex items-center gap-3">
+              <div className="flex items-center -space-x-2.5">
+                {DISH_STACK.map((dish) => (
+                  <img
+                    key={dish.src}
+                    src={dish.src}
+                    alt={dish.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border-2 border-base-100 dark:border-[#141b2b]"
+                  />
+                ))}
+              </div>
+              <div className="leading-tight">
+                <p className="text-xs sm:text-sm font-bold text-base-content">
+                  One Kitchen, Every Craving
+                </p>
+                <p className="text-[10px] sm:text-[11px] font-medium text-amber-700 dark:text-[#eab308]">
+                  Freshly cooked to order
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Right: Story Content */}
-          <div className="space-y-6 lg:pl-6">
-            <div>
-              <h3 className="text-2xl sm:text-3xl font-bold mb-3 text-base-content">
-                Ethiopian Heritage, Global Excellence
+          {/* Right: Story, 3 Kitchen Pillars & Actions */}
+          <div className="lg:col-span-6 space-y-6 lg:pl-4">
+            <div className="space-y-3.5">
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-base-content leading-snug">
+                Made for Families, Friends &amp; Every Appetite
               </h3>
-              <p className="leading-relaxed text-base-content/75 text-sm sm:text-base mb-3.5">
-                Founded in 2014, we've redefined dining by seamlessly blending
-                Ethiopia's rich culinary traditions with contemporary
-                international cuisine. Our restaurant embodies modern
-                sophistication while honoring the timeless flavors and communal
-                spirit of Ethiopian culture.
+              <p className="text-sm sm:text-base text-base-content/75 leading-relaxed">
+                At{" "}
+                <span className="font-semibold text-base-content">{name}</span>,
+                you never have to choose between traditional comfort food and
+                modern favorites. Gather around sizzling shekla tibs, rich
+                shiro, doro wat, and fasting platters — or grab juicy burgers,
+                hot cheesy pizzas, wraps, sandwiches, and golden fries.
               </p>
-              <p className="leading-relaxed text-base-content/75 text-sm sm:text-base">
-                From traditional injera-based dishes to modern fusion creations
-                and international favorites, every plate reflects our commitment
-                to quality, innovation, and cultural authenticity in a sleek,
-                upscale environment designed for today's global palate.
+              <p className="text-sm sm:text-base text-base-content/75 leading-relaxed">
+                From hearty breakfasts like chechebsa and foul to refreshing
+                juices and freshly brewed Ethiopian coffee, everything is made
+                fresh with quality ingredients for dine-in, takeaway, and
+                delivery.
               </p>
             </div>
 
-            {/* Core Values - 2x2 Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#283044] rounded-2xl p-4 shadow-sm">
-                <div className="flex-shrink-0 w-10 h-10 bg-amber-500/15 border border-amber-500/30 rounded-xl flex items-center justify-center text-amber-700 dark:text-[#eab308]">
-                  <Award className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-base-content text-sm mb-0.5">
-                    World-Class Standards
-                  </h4>
-                  <p className="text-xs text-base-content/70 leading-relaxed">
-                    Modern facilities and international service excellence.
-                  </p>
-                </div>
-              </div>
+            {/* 3 Kitchen Pillars */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {KITCHEN_PILLARS.map((pillar) => {
+                const Icon = pillar.icon;
+                return (
+                  <div
+                    key={pillar.title}
+                    className="rounded-2xl p-4 bg-base-200/75 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition-colors"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-amber-500/10 dark:bg-[#eab308]/10 border border-amber-500/25 dark:border-[#eab308]/35 flex items-center justify-center text-amber-700 dark:text-[#eab308] mb-2.5">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <h4 className="text-sm font-bold text-base-content mb-1">
+                      {pillar.title}
+                    </h4>
+                    <p className="text-xs text-base-content/65 leading-relaxed">
+                      {pillar.detail}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
 
-              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#283044] rounded-2xl p-4 shadow-sm">
-                <div className="flex-shrink-0 w-10 h-10 bg-amber-500/15 border border-amber-500/30 rounded-xl flex items-center justify-center text-amber-700 dark:text-[#eab308]">
-                  <Heart className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-base-content text-sm mb-0.5">
-                    Fresh & Authentic
-                  </h4>
-                  <p className="text-xs text-base-content/70 leading-relaxed">
-                    Locally sourced organic ingredients and spices.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#283044] rounded-2xl p-4 shadow-sm">
-                <div className="flex-shrink-0 w-10 h-10 bg-amber-500/15 border border-amber-500/30 rounded-xl flex items-center justify-center text-amber-700 dark:text-[#eab308]">
-                  <Users className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-base-content text-sm mb-0.5">
-                    Modern Atmosphere
-                  </h4>
-                  <p className="text-xs text-base-content/70 leading-relaxed">
-                    Sophisticated décor, warm lighting and ambient music.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-3.5 items-start bg-base-200 border border-base-300 dark:border-[#283044] rounded-2xl p-4 shadow-sm">
-                <div className="flex-shrink-0 w-10 h-10 bg-yellow-500/15 border border-yellow-500/30 rounded-xl flex items-center justify-center text-yellow-700 dark:text-yellow-400">
-                  <Clock className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-base-content text-sm mb-0.5">
-                    Tradition Reimagined
-                  </h4>
-                  <p className="text-xs text-base-content/70 leading-relaxed">
-                    Classic recipes with contemporary culinary flair.
-                  </p>
-                </div>
-              </div>
+            {/* Quick Links */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href="#menu"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold text-sm transition-colors shadow-sm"
+              >
+                <span>Explore the Menu</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-base-200/80 dark:bg-[#141b2b] hover:border-[#eab308]/60 text-base-content border border-base-300 dark:border-[#283044] font-semibold text-sm transition-colors"
+              >
+                <MapPin className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
+                <span>Visit Us in {city}</span>
+              </a>
             </div>
           </div>
         </div>
       </div>
+
+      <GoldWaveDivider />
     </section>
   );
 }

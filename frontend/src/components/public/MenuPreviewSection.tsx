@@ -11,12 +11,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Utensils,
-  ExternalLink,
   RefreshCw,
   RotateCcw,
 } from "lucide-react";
 import { menuApi } from "../../api/menu";
-import { Link } from "react-router-dom";
 import MenuItemModal from "./MenuItemModal";
 import FloatingCart, { type CartItem } from "./FloatingCart";
 import LandingOrderModal from "./LandingOrderModal";
@@ -26,6 +24,7 @@ import MenuCard3D, {
   type MenuAddon,
 } from "./MenuCard3D";
 import toast from "react-hot-toast";
+import GoldWaveDivider from "./GoldWaveDivider";
 
 const generateId = () => {
   return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -407,7 +406,7 @@ export default function MenuPreviewSection() {
       <section
         ref={sectionRef}
         id="menu"
-        className="py-12 sm:py-16 scroll-mt-20 relative overflow-hidden bg-base-200 text-base-content border-t border-base-300 dark:border-[#283044]"
+        className="py-10 sm:py-14 pb-16 sm:pb-20 scroll-mt-20 relative overflow-hidden bg-base-200 text-base-content"
       >
         {/* Lightweight Ambient Radial Glow (no GPU blur filter cost) */}
         <div
@@ -420,140 +419,112 @@ export default function MenuPreviewSection() {
         />
 
         <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* Section Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center mb-6 max-w-2xl mx-auto space-y-2"
-          >
-            <div className="inline-flex items-center px-3.5 py-1 border border-[#eab308]/35 bg-[#eab308]/10 rounded-full">
-              <span className="font-bold text-[11px] uppercase tracking-[0.2em] text-amber-700 dark:text-[#eab308]">
-                Menu &amp; Ordering
-              </span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold tracking-tight text-base-content">
-              Explore Our{" "}
-              <span className="text-amber-700 dark:text-[#eab308]">Menu</span>
+          {/* Compact Section Pill */}
+          <div className="flex items-center justify-center gap-3 sm:gap-4 mb-5 sm:mb-6">
+            <span
+              aria-hidden="true"
+              className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-[#eab308]/75"
+            />
+            <h2 className="inline-flex items-center px-4 py-1 rounded-full border border-[#eab308]/55 bg-[#eab308]/10 font-bold text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-[#facc15]">
+              Menu &amp; Ordering
             </h2>
-            <p className="text-sm sm:text-base text-base-content/70 leading-relaxed">
-              Tap any dish to customize portions, add-ons, or kitchen notes.
-            </p>
-          </motion.div>
+            <span
+              aria-hidden="true"
+              className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-[#eab308]/75"
+            />
+          </div>
 
-          {/* Search & Category Dropdown (Side-by-Side) */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-6 space-y-3"
-          >
-            <div className="max-w-2xl mx-auto flex flex-col sm:flex-row items-center gap-3">
-              {/* Search Input */}
-              <div className="relative flex-1 w-full">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/45" />
-                <input
-                  type="text"
-                  placeholder="Search by dish name, ingredients..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label="Search menu items"
-                  className="w-full pl-10 pr-10 py-2.5 bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content placeholder:text-base-content/45 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm"
-                />
-                {searchQuery && (
+          {/* Single Compact Control Row: Search + Category Select + Fasting/Spicy */}
+          <div className="mb-5 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-2.5">
+            {/* Minimized Search Input */}
+            <div className="relative w-full sm:w-52 md:w-60">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/45" />
+              <input
+                type="text"
+                placeholder="Search dishes..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search menu items"
+                className="w-full pl-9 pr-8 py-2 bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content placeholder:text-base-content/45 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-base-content/50 hover:text-base-content rounded-full cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Category Dropdown Select */}
+            <div className="relative w-full sm:w-52 flex-shrink-0">
+              <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-700 dark:text-[#eab308] pointer-events-none" />
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                aria-label="Filter dishes by category"
+                className="w-full appearance-none pl-9 pr-8 py-2 bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content font-medium rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm cursor-pointer"
+              >
+                <option value="all">
+                  All Categories ({allItems.length})
+                </option>
+                {dropdownCategories.map((category) => {
+                  const count = categoryCounts.get(category.id) ?? 0;
+                  return (
+                    <option key={category.id} value={category.id}>
+                      {category.name} ({count})
+                    </option>
+                  );
+                })}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50 pointer-events-none" />
+            </div>
+
+            {/* Fasting & Spicy Chips beside Category Select */}
+            {(hasFastingItems || hasSpicyItems) && (
+              <div className="flex items-center justify-center gap-2 flex-shrink-0">
+                {hasFastingItems && (
                   <button
                     type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label="Clear search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-base-content/50 hover:text-base-content rounded-full cursor-pointer"
+                    onClick={() =>
+                      setDietaryFilter((prev) =>
+                        prev === "fasting" ? "all" : "fasting",
+                      )
+                    }
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                      dietaryFilter === "fasting"
+                        ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                        : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/80 hover:border-emerald-500/60"
+                    }`}
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <Leaf className="w-3.5 h-3.5" />
+                    <span>Fasting</span>
+                  </button>
+                )}
+                {hasSpicyItems && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDietaryFilter((prev) =>
+                        prev === "spicy" ? "all" : "spicy",
+                      )
+                    }
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                      dietaryFilter === "spicy"
+                        ? "bg-red-600 text-white border-red-600 shadow-sm"
+                        : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/80 hover:border-red-500/60"
+                    }`}
+                  >
+                    <Flame className="w-3.5 h-3.5" />
+                    <span>Spicy</span>
                   </button>
                 )}
               </div>
-
-              {/* Category Dropdown Select */}
-              <div className="relative w-full sm:w-60 flex-shrink-0">
-                <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-700 dark:text-[#eab308] pointer-events-none" />
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  aria-label="Filter dishes by category"
-                  className="w-full appearance-none pl-10 pr-9 py-2.5 bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content font-medium rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm cursor-pointer"
-                >
-                  <option value="all">
-                    All Categories ({allItems.length})
-                  </option>
-                  {dropdownCategories.map((category) => {
-                    const count = categoryCounts.get(category.id) ?? 0;
-                    return (
-                      <option key={category.id} value={category.id}>
-                        {category.name} ({count})
-                      </option>
-                    );
-                  })}
-                </select>
-                <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50 pointer-events-none" />
-              </div>
-            </div>
-
-            {/* Optional Compact Dietary Filter Chips + Seated Info Line */}
-            <div className="flex items-center justify-center gap-3 text-xs text-base-content/65 flex-wrap">
-              {(hasFastingItems || hasSpicyItems) && (
-                <div className="inline-flex items-center gap-1.5">
-                  {hasFastingItems && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setDietaryFilter((prev) =>
-                          prev === "fasting" ? "all" : "fasting",
-                        )
-                      }
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
-                        dietaryFilter === "fasting"
-                          ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                          : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/80 hover:border-emerald-500/60"
-                      }`}
-                    >
-                      <Leaf className="w-3 h-3" />
-                      <span>Fasting</span>
-                    </button>
-                  )}
-                  {hasSpicyItems && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setDietaryFilter((prev) =>
-                          prev === "spicy" ? "all" : "spicy",
-                        )
-                      }
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
-                        dietaryFilter === "spicy"
-                          ? "bg-red-600 text-white border-red-600 shadow-sm"
-                          : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/80 hover:border-red-500/60"
-                      }`}
-                    >
-                      <Flame className="w-3 h-3" />
-                      <span>Spicy</span>
-                    </button>
-                  )}
-                  <span className="text-base-content/30">&bull;</span>
-                </div>
-              )}
-              <span>
-                Seated inside? Enter your table QR or 4-digit Table PIN at checkout.
-              </span>
-              <Link
-                to="/track"
-                className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-[#eab308] hover:underline"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span>Track Order</span>
-              </Link>
-            </div>
-          </motion.div>
+            )}
+          </div>
 
           {/* Dish Slider Content (8 items per slide: 2 rows x 4 columns) */}
           {isLoading ? (
@@ -757,6 +728,8 @@ export default function MenuPreviewSection() {
           onRemoveItem={handleRemoveItem}
           onCallWaiter={handleProceedToOrder}
         />
+
+        <GoldWaveDivider />
       </section>
     </MotionConfig>
   );

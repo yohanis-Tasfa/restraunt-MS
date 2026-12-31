@@ -20,7 +20,7 @@ export default function Footer() {
   const brandSecondary = nameParts.slice(1).join(" ") || "Restaurant";
 
   return (
-    <footer className="bg-base-200 text-base-content border-t border-base-300 dark:bg-[#0d111a] dark:text-white dark:border-[#283044] relative overflow-hidden">
+    <footer className="bg-base-200 text-base-content dark:bg-[#0d111a] dark:text-white relative overflow-hidden">
       <div className="w-full px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 pt-7 sm:pt-9 pb-6 sm:pb-7 relative z-10">
         {/* Main 4-Column Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8 pb-6 border-b border-base-300 dark:border-[#283044]">

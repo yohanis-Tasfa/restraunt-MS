@@ -11,6 +11,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import apiClient from "../../api/client";
 import { usePublicRestaurantConfig } from "../../hooks/usePublicRestaurantConfig";
+import GoldWaveDivider from "./GoldWaveDivider";
 
 export default function ContactUsSection() {
   const { name, phone, phoneHref, email, address, fullLocation, hoursRange } =
@@ -53,7 +54,7 @@ export default function ContactUsSection() {
   return (
     <section
       id="contact"
-      className="py-20 scroll-mt-20 relative overflow-hidden bg-base-200 text-base-content border-t border-base-300 dark:border-[#283044]"
+      className="py-16 sm:py-20 pb-20 sm:pb-24 scroll-mt-20 relative overflow-hidden bg-base-200 text-base-content"
     >
       {/* Decorative Background */}
       <div className="absolute inset-0 pointer-events-none opacity-20">
@@ -309,6 +310,8 @@ export default function ContactUsSection() {
           </div>
         </div>
       </div>
+
+      <GoldWaveDivider />
     </section>
   );
 }

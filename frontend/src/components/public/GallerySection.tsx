@@ -4,6 +4,7 @@ import galleryExterior from "../../assets/gallery-exterior.jpg";
 import galleryDiningGuests from "../../assets/gallery-dining-guests.jpg";
 import heroEthiopianHall from "../../assets/hero-ethiopian-hall.jpg";
 import restaurantInterior from "../../assets/reartaunt image.png";
+import GoldWaveDivider from "./GoldWaveDivider";
 
 interface GalleryPhoto {
   id: string;
@@ -87,7 +88,7 @@ export default function GallerySection() {
     <section
       id="gallery"
       aria-labelledby="gallery-heading"
-      className="py-16 sm:py-20 scroll-mt-20 relative overflow-hidden bg-base-200/50 dark:bg-[#0d111a] text-base-content border-t border-base-300 dark:border-[#283044]"
+      className="py-16 sm:py-20 pb-20 sm:pb-24 scroll-mt-20 relative overflow-hidden bg-base-200/50 dark:bg-[#0d111a] text-base-content"
     >
       <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
@@ -239,6 +240,7 @@ export default function GallerySection() {
           </div>
         </div>
       )}
+      <GoldWaveDivider />
     </section>
   );
 }

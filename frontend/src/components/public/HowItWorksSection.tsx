@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { usePublicRestaurantConfig } from "../../hooks/usePublicRestaurantConfig";
+import GoldWaveDivider from "./GoldWaveDivider";
 
 type OrderModeId = "dine-in" | "takeaway" | "delivery";
 
@@ -200,7 +201,7 @@ export default function HowItWorksSection({
       <section
         id="how-it-works"
         aria-label="How it works"
-        className="relative py-8 sm:py-10 pb-12 sm:pb-16 overflow-hidden bg-base-100 text-base-content dark:bg-[#0d111a] border-t border-base-300 dark:border-[#283044]"
+        className="relative py-8 sm:py-10 pb-14 sm:pb-16 overflow-hidden bg-base-100 text-base-content dark:bg-[#0d111a]"
       >
         {/* Lightweight Ambient Radial Glows (no GPU blur filter cost) */}
         <div
@@ -487,44 +488,7 @@ export default function HowItWorksSection({
           </div>
         </div>
 
-        {/* Subtle Flowing Gold Bottom Wave Accent */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-14 sm:h-20 overflow-hidden opacity-75 dark:opacity-90"
-        >
-          <svg
-            viewBox="0 0 1440 120"
-            preserveAspectRatio="none"
-            className="w-full h-full"
-          >
-            <defs>
-              <linearGradient
-                id="howItWorksWaveLeft"
-                x1="0%"
-                y1="0%"
-                x2="100%"
-                y2="0%"
-              >
-                <stop offset="0%" stopColor="#eab308" stopOpacity="0.85" />
-                <stop offset="28%" stopColor="#b45309" stopOpacity="0.45" />
-                <stop offset="50%" stopColor="#eab308" stopOpacity="0" />
-                <stop offset="72%" stopColor="#b45309" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#eab308" stopOpacity="0.85" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0,20 C240,120 480,120 720,115 C960,120 1200,120 1440,20 L1440,120 L0,120 Z"
-              fill="url(#howItWorksWaveLeft)"
-            />
-            <path
-              d="M0,48 C260,124 480,124 720,118 C960,124 1180,124 1440,48"
-              fill="none"
-              stroke="#facc15"
-              strokeOpacity="0.45"
-              strokeWidth="2"
-            />
-          </svg>
-        </div>
+        <GoldWaveDivider />
       </section>
     </MotionConfig>
   );
