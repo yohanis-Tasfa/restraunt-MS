@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs';
+import bcrypt from 'bcrypt';
 import prisma from '../../config/database';
 import { ApiError } from '../../utils/ApiError';
 import emailService from '../email.service';

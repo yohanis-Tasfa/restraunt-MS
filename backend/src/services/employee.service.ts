@@ -1,5 +1,5 @@
 import { EmploymentType, EmployeeStatus } from '@prisma/client';
-import bcrypt from 'bcryptjs';
+import bcrypt from 'bcrypt';
 import emailService from './email.service';
 import prisma from '../config/database';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination';
