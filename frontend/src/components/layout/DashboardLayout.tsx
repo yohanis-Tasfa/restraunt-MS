@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import {
   Menu,
-  Building2,
   ExternalLink,
   PanelLeftClose,
   PanelLeft,
@@ -70,14 +69,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               >
                 <Menu className="w-5 h-5" />
               </button>
-
-              {/* Restaurant Badge */}
-              <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 border border-gray-200 dark:border-[#283044] bg-gray-50/80 dark:bg-[#141b2b] rounded-lg text-gray-900 dark:text-gray-100">
-                <Building2 className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308]" />
-                <span className="text-sm font-semibold">
-                  {user?.restaurant?.name || "Yoni Restaurant"}
-                </span>
-              </div>
             </div>
 
             {/* Right Section: Actions & Icons */}

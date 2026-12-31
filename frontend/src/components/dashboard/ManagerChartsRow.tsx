@@ -1,3 +1,4 @@
+import { useState, useCallback, type MouseEvent, type TouchEvent } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 
 interface ChartPoint {
@@ -39,6 +40,49 @@ export function ManagerChartsRow({
   dynamicPopularDishes,
   totalDishesSold,
 }: ManagerChartsRowProps) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const points = currentStats.chartPoints;
+
+  const updateHoveredFromClientX = useCallback(
+    (clientX: number, rect: DOMRect) => {
+      if (!points.length || rect.width <= 0) {
+        setHoveredIndex(null);
+        return;
+      }
+      const clampedX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      const chartX = (clampedX / rect.width) * 600;
+      let nearestIdx = 0;
+      let nearestDist = Math.abs(points[0].x - chartX);
+      for (let i = 1; i < points.length; i++) {
+        const dist = Math.abs(points[i].x - chartX);
+        if (dist < nearestDist) {
+          nearestDist = dist;
+          nearestIdx = i;
+        }
+      }
+      setHoveredIndex(nearestIdx);
+    },
+    [points]
+  );
+
+  const handleChartMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    updateHoveredFromClientX(e.clientX, e.currentTarget.getBoundingClientRect());
+  };
+
+  const handleChartTouchMove = (e: TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (touch) {
+      updateHoveredFromClientX(touch.clientX, e.currentTarget.getBoundingClientRect());
+    }
+  };
+
+  const activePoint =
+    hoveredIndex !== null && hoveredIndex < points.length ? points[hoveredIndex] : null;
+  const activeXPct = activePoint ? (activePoint.x / 600) * 100 : 0;
+  const activeYTopPct = activePoint
+    ? (Math.min(activePoint.yRev, activePoint.yExp) / 200) * 100
+    : 0;
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <Card className="lg:col-span-2 border-gray-200 dark:border-[#283044] shadow-2xs">
@@ -95,99 +139,170 @@ export function ManagerChartsRow({
           </div>
         </CardHeader>
         <CardContent>
-          <div className="h-72 sm:h-80 relative mt-2">
-            <div className="absolute left-0 top-0 bottom-8 flex flex-col justify-between text-[11px] text-gray-400 dark:text-gray-500 font-mono pr-2">
-              <span>Br 80k</span>
-              <span>Br 60k</span>
-              <span>Br 40k</span>
-              <span>Br 20k</span>
-              <span>Br 0k</span>
-            </div>
+          <div className="h-72 sm:h-80 flex flex-col mt-2 select-none">
+            <div className="flex flex-1 min-h-0">
+              {/* Y-axis labels aligned directly to the plot area */}
+              <div className="w-12 shrink-0 flex flex-col justify-between text-[11px] text-gray-400 dark:text-gray-500 font-mono pr-2 text-right leading-none">
+                <span>Br 80k</span>
+                <span>Br 60k</span>
+                <span>Br 40k</span>
+                <span>Br 20k</span>
+                <span>Br 0k</span>
+              </div>
 
-            <div className="ml-12 mr-2 h-full pb-8 relative">
-              <svg className="w-full h-full" viewBox="0 0 600 200" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="revenueGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#10b981" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
-                  </linearGradient>
-                  <linearGradient id="expenseGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.25" />
-                    <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.02" />
-                  </linearGradient>
-                </defs>
+              {/* Interactive chart plot area (no vertical padding so SVG and HTML dots share exact bounds) */}
+              <div
+                className="flex-1 mr-2 relative cursor-crosshair touch-none"
+                onMouseMove={handleChartMouseMove}
+                onMouseLeave={() => setHoveredIndex(null)}
+                onTouchStart={handleChartTouchMove}
+                onTouchMove={handleChartTouchMove}
+                onTouchEnd={() => setHoveredIndex(null)}
+              >
+                <svg className="w-full h-full block overflow-visible" viewBox="0 0 600 200" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="revenueGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#10b981" stopOpacity="0.35" />
+                      <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
+                    </linearGradient>
+                    <linearGradient id="expenseGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.25" />
+                      <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
 
-                <line x1="0" y1="0" x2="600" y2="0" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" />
-                <line x1="0" y1="50" x2="600" y2="50" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" />
-                <line x1="0" y1="100" x2="600" y2="100" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" />
-                <line x1="0" y1="150" x2="600" y2="150" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" />
-                <line x1="0" y1="200" x2="600" y2="200" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" />
+                  <line x1="0" y1="0" x2="600" y2="0" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                  <line x1="0" y1="50" x2="600" y2="50" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                  <line x1="0" y1="100" x2="600" y2="100" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                  <line x1="0" y1="150" x2="600" y2="150" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                  <line x1="0" y1="200" x2="600" y2="200" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" vectorEffect="non-scaling-stroke" />
 
-                <polygon points={currentStats.revPoly} fill="url(#revenueGrad)" />
-                <polygon points={currentStats.expPoly} fill="url(#expenseGrad)" />
+                  <polygon points={currentStats.revPoly} fill="url(#revenueGrad)" />
+                  <polygon points={currentStats.expPoly} fill="url(#expenseGrad)" />
 
-                <polyline
-                  points={currentStats.revLine}
-                  fill="none"
-                  stroke="#10b981"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <polyline
-                  points={currentStats.expLine}
-                  fill="none"
-                  stroke="#f59e0b"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+                  <polyline
+                    points={currentStats.revLine}
+                    fill="none"
+                    stroke="#10b981"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <polyline
+                    points={currentStats.expLine}
+                    fill="none"
+                    stroke="#f59e0b"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
 
-              {currentStats.chartPoints.map((point, i) => (
-                <div key={i}>
+                {/* Vertical hover crosshair */}
+                {activePoint && (
                   <div
-                    className="absolute group/pt"
+                    className="absolute top-0 bottom-0 w-px border-l border-dashed border-gray-400/70 dark:border-amber-400/50 pointer-events-none z-10"
+                    style={{ left: `${activeXPct}%` }}
+                  />
+                )}
+
+                {/* Data points snapped directly onto the lines */}
+                {points.map((point, i) => {
+                  const isActive = hoveredIndex === i;
+                  const xPct = (point.x / 600) * 100;
+                  return (
+                    <div key={i} className="pointer-events-none">
+                      <div
+                        className={`absolute rounded-full bg-emerald-500 border-2 border-white shadow-xs transition-all duration-150 ${
+                          isActive
+                            ? 'w-4 h-4 ring-4 ring-emerald-500/25 z-20'
+                            : 'w-2.5 h-2.5 z-10 opacity-85'
+                        }`}
+                        style={{
+                          left: `${xPct}%`,
+                          top: `${(point.yRev / 200) * 100}%`,
+                          transform: 'translate(-50%, -50%)',
+                        }}
+                      />
+                      <div
+                        className={`absolute rounded-full bg-amber-500 border-2 border-white shadow-xs transition-all duration-150 ${
+                          isActive
+                            ? 'w-3.5 h-3.5 ring-4 ring-amber-500/25 z-20'
+                            : 'w-2 h-2 z-10 opacity-85'
+                        }`}
+                        style={{
+                          left: `${xPct}%`,
+                          top: `${(point.yExp / 200) * 100}%`,
+                          transform: 'translate(-50%, -50%)',
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+
+                {/* Dynamic tooltip following the hovered chart column */}
+                {activePoint && (
+                  <div
+                    className="absolute pointer-events-none z-30 transition-all duration-75"
                     style={{
-                      left: `${(point.x / 600) * 100}%`,
-                      top: `${(point.yRev / 200) * 100}%`,
-                      transform: 'translate(-50%, -50%)',
+                      left: `${activeXPct}%`,
+                      top:
+                        activeYTopPct < 42
+                          ? `${Math.min(92, activeYTopPct + 6)}%`
+                          : `${Math.max(4, activeYTopPct - 4)}%`,
+                      transform:
+                        activeXPct > 72
+                          ? activeYTopPct < 42
+                            ? 'translate(-100%, 0%)'
+                            : 'translate(-100%, -100%)'
+                          : activeXPct < 28
+                          ? activeYTopPct < 42
+                            ? 'translate(0%, 0%)'
+                            : 'translate(0%, -100%)'
+                          : activeYTopPct < 42
+                          ? 'translate(-50%, 0%)'
+                          : 'translate(-50%, -100%)',
                     }}
                   >
-                    <div className="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white cursor-pointer hover:scale-150 transition-transform shadow-xs" />
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover/pt:opacity-100 transition-opacity pointer-events-none z-20">
-                      <div className="bg-gray-900 text-white rounded-lg shadow-xl px-3 py-2 whitespace-nowrap text-xs">
-                        <p className="font-bold text-gray-200">{point.label}</p>
-                        <p className="text-emerald-400 font-semibold">
-                          Revenue: Br {point.revenue.toLocaleString()}
-                        </p>
-                        <p className="text-amber-400 font-semibold">
-                          Expense: Br {point.expense.toLocaleString()}
-                        </p>
-                        <p className="text-gray-300 text-[10px] border-t border-gray-700 mt-1 pt-1">
-                          Margin: Br {(point.revenue - point.expense).toLocaleString()}
-                        </p>
-                      </div>
+                    <div className="my-2 bg-white dark:bg-[#0b0f17] text-gray-900 dark:text-white border border-gray-200 dark:border-[#283044] rounded-lg shadow-xl px-3 py-2 whitespace-nowrap text-xs">
+                      <p className="font-bold text-gray-700 dark:text-gray-200 mb-1">
+                        {activePoint.label}
+                      </p>
+                      <p className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center justify-between gap-4">
+                        <span>Revenue</span>
+                        <span className="font-mono">Br {activePoint.revenue.toLocaleString()}</span>
+                      </p>
+                      <p className="text-amber-600 dark:text-amber-400 font-semibold flex items-center justify-between gap-4">
+                        <span>Expenses</span>
+                        <span className="font-mono">Br {activePoint.expense.toLocaleString()}</span>
+                      </p>
+                      <p className="text-gray-600 dark:text-gray-300 text-[11px] font-medium border-t border-gray-100 dark:border-[#283044] mt-1.5 pt-1 flex items-center justify-between gap-4">
+                        <span>Net</span>
+                        <span className="font-mono font-bold">
+                          Br {(activePoint.revenue - activePoint.expense).toLocaleString()}
+                        </span>
+                      </p>
                     </div>
                   </div>
-
-                  <div
-                    className="absolute"
-                    style={{
-                      left: `${(point.x / 600) * 100}%`,
-                      top: `${(point.yExp / 200) * 100}%`,
-                      transform: 'translate(-50%, -50%)',
-                    }}
-                  >
-                    <div className="w-3 h-3 rounded-full bg-amber-500 border-2 border-white shadow-xs" />
-                  </div>
-                </div>
-              ))}
+                )}
+              </div>
             </div>
 
-            <div className="flex justify-between text-xs font-medium text-gray-500 ml-12 mr-2">
-              {currentStats.chartPoints.map((p, idx) => (
-                <span key={idx}>{p.label}</span>
+            {/* X-axis labels cleanly inside the card height */}
+            <div className="flex justify-between text-[11px] font-medium text-gray-500 dark:text-gray-400 ml-12 mr-2 pt-2.5 shrink-0">
+              {points.map((p, idx) => (
+                <span
+                  key={idx}
+                  className={
+                    hoveredIndex === idx
+                      ? 'text-gray-900 dark:text-[#eab308] font-bold transition-colors'
+                      : 'transition-colors'
+                  }
+                >
+                  {p.label}
+                </span>
               ))}
             </div>
           </div>
