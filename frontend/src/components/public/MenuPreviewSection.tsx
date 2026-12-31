@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MotionConfig, motion, useInView } from "framer-motion";
 import {
@@ -29,6 +29,10 @@ import toast from "react-hot-toast";
 
 const generateId = () => {
   return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+};
+
+const formatPrice = (price?: number | string | null) => {
+  return `${Number(price ?? 0).toFixed(2)} ETB`;
 };
 
 const ITEMS_PER_SLIDE = 8; // 2 rows x 4 columns on desktop
@@ -251,23 +255,44 @@ export default function MenuPreviewSection() {
     }
   };
 
-  const handleScroll = () => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-    const { scrollLeft, scrollWidth, clientWidth } = container;
-    setCanScrollLeft(scrollLeft > 20);
-    setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 20);
+  const scrollRafRef = useRef(0);
+  const currentSlideRef = useRef(0);
 
-    if (clientWidth > 0 && totalSlides > 1) {
-      const newSlide = Math.min(
-        totalSlides - 1,
-        Math.max(0, Math.round(scrollLeft / clientWidth)),
-      );
-      if (newSlide !== currentSlide) {
-        setCurrentSlide(newSlide);
+  useEffect(() => {
+    currentSlideRef.current = currentSlide;
+  }, [currentSlide]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current) {
+        window.cancelAnimationFrame(scrollRafRef.current);
       }
-    }
-  };
+    };
+  }, []);
+
+  const handleScroll = useCallback(() => {
+    if (scrollRafRef.current) return;
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = 0;
+      const container = scrollContainerRef.current;
+      if (!container) return;
+      const { scrollLeft, scrollWidth, clientWidth } = container;
+      const nextLeft = scrollLeft > 20;
+      const nextRight = scrollLeft < scrollWidth - clientWidth - 20;
+      setCanScrollLeft((prev) => (prev === nextLeft ? prev : nextLeft));
+      setCanScrollRight((prev) => (prev === nextRight ? prev : nextRight));
+
+      if (clientWidth > 0 && totalSlides > 1) {
+        const newSlide = Math.min(
+          totalSlides - 1,
+          Math.max(0, Math.round(scrollLeft / clientWidth)),
+        );
+        if (newSlide !== currentSlideRef.current) {
+          setCurrentSlide(newSlide);
+        }
+      }
+    });
+  }, [totalSlides]);
 
   // Mouse drag-to-scroll handlers
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -303,11 +328,11 @@ export default function MenuPreviewSection() {
     setSearchQuery("");
   };
 
-  const handleOpenItem = (item: MenuCardItem) => {
+  const handleOpenItem = useCallback((item: MenuCardItem) => {
     if (hasDragged.current) return;
     setSelectedItem(item);
     setIsModalOpen(true);
-  };
+  }, []);
 
   const handleAddToCart = (
     item: MenuCardItem,
@@ -377,10 +402,6 @@ export default function MenuPreviewSection() {
     setIsOrderModalOpen(true);
   };
 
-  const formatPrice = (price?: number | string | null) => {
-    return `${Number(price ?? 0).toFixed(2)} ETB`;
-  };
-
   return (
     <MotionConfig reducedMotion="user">
       <section
@@ -388,11 +409,15 @@ export default function MenuPreviewSection() {
         id="menu"
         className="py-12 sm:py-16 scroll-mt-20 relative overflow-hidden bg-base-200 text-base-content border-t border-base-300 dark:border-[#283044]"
       >
-        {/* Subtle Ambient Glow */}
-        <div className="absolute inset-0 opacity-5 pointer-events-none">
-          <div className="absolute top-32 right-20 w-96 h-96 bg-amber-500 rounded-full blur-3xl" />
-          <div className="absolute bottom-32 left-20 w-72 h-72 bg-yellow-500 rounded-full blur-3xl" />
-        </div>
+        {/* Lightweight Ambient Radial Glow (no GPU blur filter cost) */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 85% 22%, rgba(234,179,8,0.06), transparent 36%), radial-gradient(circle at 12% 78%, rgba(234,179,8,0.05), transparent 34%)",
+          }}
+        />
 
         <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Section Header */}
@@ -596,7 +621,7 @@ export default function MenuPreviewSection() {
                   onClick={() => handleArrowScroll("left")}
                   disabled={!canScrollLeft}
                   aria-label="Previous slide"
-                  className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#141b2b]/95 border border-base-300 dark:border-[#283044] text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
+                  className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#141b2b]/95 border border-base-300 dark:border-[#283044] text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -609,7 +634,7 @@ export default function MenuPreviewSection() {
                   onClick={() => handleArrowScroll("right")}
                   disabled={!canScrollRight}
                   aria-label="Next slide"
-                  className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#141b2b]/95 border border-base-300 dark:border-[#283044] text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg backdrop-blur-md transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
+                  className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#141b2b]/95 border border-base-300 dark:border-[#283044] text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -632,6 +657,7 @@ export default function MenuPreviewSection() {
                   return (
                     <div
                       key={`${filterKey}-slide-${slideIdx}`}
+                      style={{ perspective: 1100 }}
                       className="w-full flex-shrink-0 snap-start px-1 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 auto-rows-max content-start gap-3 sm:gap-4 md:gap-5"
                     >
                       {slideItems.map((item, itemIdx) => (

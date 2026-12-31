@@ -1,7 +1,7 @@
-import { useState, useMemo, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { X, ChevronLeft, ChevronRight, Expand } from "lucide-react";
-import { menuApi, type MenuItem } from "../../api/menu";
+import { useState, useEffect } from "react";
+import { X, ChevronLeft, ChevronRight, Expand, PartyPopper, ArrowRight } from "lucide-react";
+import galleryExterior from "../../assets/gallery-exterior.jpg";
+import galleryDiningGuests from "../../assets/gallery-dining-guests.jpg";
 import heroEthiopianHall from "../../assets/hero-ethiopian-hall.jpg";
 import restaurantInterior from "../../assets/reartaunt image.png";
 
@@ -10,77 +10,43 @@ interface GalleryPhoto {
   src: string;
   title: string;
   subtitle: string;
+  layoutClass: string;
 }
+
+const GALLERY_PHOTOS: GalleryPhoto[] = [
+  {
+    id: "exterior",
+    src: galleryExterior,
+    title: "Restaurant Exterior",
+    subtitle: "Our Venue",
+    layoutClass: "col-span-2 lg:row-span-2 aspect-[16/10] lg:aspect-auto lg:min-h-[440px]",
+  },
+  {
+    id: "dining-guests",
+    src: galleryDiningGuests,
+    title: "Guests & Dining Moments",
+    subtitle: "Community",
+    layoutClass: "col-span-2 aspect-[16/9] lg:aspect-[2/1]",
+  },
+  {
+    id: "dining-hall",
+    src: heroEthiopianHall,
+    title: "Main Dining Hall",
+    subtitle: "Atmosphere",
+    layoutClass: "aspect-[4/3]",
+  },
+  {
+    id: "interior",
+    src: restaurantInterior,
+    title: "Warm Interior",
+    subtitle: "Inside the Space",
+    layoutClass: "aspect-[4/3]",
+  },
+];
 
 export default function GallerySection() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-
-  // Reuses the already-cached menu query — no extra network request
-  const { data: rawItems } = useQuery({
-    queryKey: ["public-menu-items"],
-    queryFn: () => menuApi.getMenuItems({ isAvailable: true }),
-    staleTime: 60_000,
-  });
-
-  const photos = useMemo<GalleryPhoto[]>(() => {
-    const curated: GalleryPhoto[] = [
-      {
-        id: "dining-hall",
-        src: heroEthiopianHall,
-        title: "Main Dining Hall",
-        subtitle: "Atmosphere",
-      },
-    ];
-
-    const items: MenuItem[] = Array.isArray(rawItems) ? rawItems : [];
-    const seenCategories = new Set<string>();
-    const dishPhotos: GalleryPhoto[] = [];
-
-    // First pass: pick one dish photo per category for visual variety
-    for (const item of items) {
-      if (dishPhotos.length >= 4) break;
-      if (!item.image) continue;
-      const catKey = item.category?.id || item.category?.name || item.id;
-      if (seenCategories.has(catKey)) continue;
-      seenCategories.add(catKey);
-      dishPhotos.push({
-        id: item.id,
-        src: item.image,
-        title: item.name,
-        subtitle: item.category?.name || "From Our Kitchen",
-      });
-    }
-
-    // Second pass: top up from remaining menu images if fewer than 4 categories had photos
-    if (dishPhotos.length < 4) {
-      const usedIds = new Set(dishPhotos.map((p) => p.id));
-      for (const item of items) {
-        if (dishPhotos.length >= 4) break;
-        if (!item.image || usedIds.has(item.id)) continue;
-        usedIds.add(item.id);
-        dishPhotos.push({
-          id: item.id,
-          src: item.image,
-          title: item.name,
-          subtitle: item.category?.name || "From Our Kitchen",
-        });
-      }
-    }
-
-    // Top up with the real restaurant interior photo if fewer than 4 dish photos are available
-    if (dishPhotos.length < 4) {
-      dishPhotos.push({
-        id: "interior",
-        src: restaurantInterior,
-        title: "Warm Interior",
-        subtitle: "Dining Experience",
-      });
-    }
-
-    return [...curated, ...dishPhotos.slice(0, 4)];
-  }, [rawItems]);
-
-  const activePhoto = activeIndex !== null ? photos[activeIndex] : null;
+  const activePhoto = activeIndex !== null ? GALLERY_PHOTOS[activeIndex] : null;
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -89,27 +55,31 @@ export default function GallerySection() {
         setActiveIndex(null);
       } else if (e.key === "ArrowRight") {
         setActiveIndex((prev) =>
-          prev === null ? null : (prev + 1) % photos.length,
+          prev === null ? null : (prev + 1) % GALLERY_PHOTOS.length,
         );
       } else if (e.key === "ArrowLeft") {
         setActiveIndex((prev) =>
-          prev === null ? null : (prev - 1 + photos.length) % photos.length,
+          prev === null
+            ? null
+            : (prev - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length,
         );
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeIndex, photos.length]);
+  }, [activeIndex]);
 
   const showPrev = () => {
     setActiveIndex((prev) =>
-      prev === null ? null : (prev - 1 + photos.length) % photos.length,
+      prev === null
+        ? null
+        : (prev - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length,
     );
   };
 
   const showNext = () => {
     setActiveIndex((prev) =>
-      prev === null ? null : (prev + 1) % photos.length,
+      prev === null ? null : (prev + 1) % GALLERY_PHOTOS.length,
     );
   };
 
@@ -131,42 +101,26 @@ export default function GallerySection() {
             id="gallery-heading"
             className="text-3xl md:text-5xl font-serif font-bold tracking-tight text-base-content mb-3"
           >
-            A Taste of Our{" "}
-            <span className="text-amber-700 dark:text-[#eab308]">Atmosphere</span>
+            Inside Our{" "}
+            <span className="text-amber-700 dark:text-[#eab308]">Space</span>
           </h2>
           <p className="text-sm sm:text-base text-base-content/70 leading-relaxed">
-            Step inside our dining hall and take a look at dishes prepared fresh
-            from our kitchen every day.
+            Explore our exterior, welcoming interior, and moments shared around
+            the table.
           </p>
         </div>
 
-        {/* Balanced Bento Grid */}
-        <div
-          className={
-            photos.length === 2
-              ? "grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"
-              : photos.length === 3
-                ? "grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5"
-                : photos.length === 4
-                  ? "grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
-                  : "grid grid-cols-2 lg:grid-cols-4 lg:grid-rows-2 gap-3 sm:gap-4"
-          }
-        >
-          {photos.map((photo, index) => {
-            const isFeatured = index === 0 && photos.length >= 5;
+        {/* Balanced 4-Photo Venue Bento Grid */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 lg:grid-rows-2 gap-3 sm:gap-4">
+          {GALLERY_PHOTOS.map((photo, index) => {
+            const isFeatured = index === 0;
             return (
               <button
                 key={photo.id}
                 type="button"
                 onClick={() => setActiveIndex(index)}
                 aria-label={`View ${photo.title}`}
-                className={`group relative overflow-hidden rounded-2xl border border-base-300 dark:border-[#283044] bg-base-200 dark:bg-[#141b2b] text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#eab308] ${
-                  isFeatured
-                    ? "col-span-2 lg:row-span-2 aspect-[16/10] lg:aspect-auto lg:min-h-[420px]"
-                    : photos.length === 2
-                      ? "aspect-[16/10]"
-                      : "aspect-[4/3]"
-                }`}
+                className={`group relative overflow-hidden rounded-2xl border border-base-300 dark:border-[#283044] bg-base-200 dark:bg-[#141b2b] text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#eab308] ${photo.layoutClass}`}
               >
                 <img
                   src={photo.src}
@@ -177,7 +131,7 @@ export default function GallerySection() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
 
-                <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm border border-white/20 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 border border-white/20 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                   <Expand className="w-3.5 h-3.5" />
                 </div>
 
@@ -197,6 +151,31 @@ export default function GallerySection() {
             );
           })}
         </div>
+
+        {/* Private Events & Celebrations Callout */}
+        <div className="mt-5 sm:mt-6 rounded-2xl p-4 sm:p-5 bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-[#eab308]/10 border border-amber-500/25 dark:border-[#eab308]/35 flex items-center justify-center text-amber-700 dark:text-[#eab308]">
+              <PartyPopper className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm sm:text-base font-bold text-base-content">
+                Birthdays, Group Dinners &amp; Private Events
+              </h3>
+              <p className="text-xs sm:text-sm text-base-content/70">
+                Celebrating something special? Contact our team to plan your
+                table setup and dining experience.
+              </p>
+            </div>
+          </div>
+          <a
+            href="#contact"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold text-xs sm:text-sm transition-colors flex-shrink-0 shadow-sm"
+          >
+            <span>Plan an Event</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
       </div>
 
       {/* Lightbox Modal */}
@@ -206,7 +185,7 @@ export default function GallerySection() {
           aria-modal="true"
           aria-label={activePhoto.title}
           onClick={() => setActiveIndex(null)}
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 sm:p-8"
         >
           <button
             type="button"
@@ -217,32 +196,28 @@ export default function GallerySection() {
             <X className="w-5 h-5" />
           </button>
 
-          {photos.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  showPrev();
-                }}
-                aria-label="Previous photo"
-                className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-[#eab308] text-white hover:text-[#1a1203] border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  showNext();
-                }}
-                aria-label="Next photo"
-                className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-[#eab308] text-white hover:text-[#1a1203] border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              showPrev();
+            }}
+            aria-label="Previous photo"
+            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-[#eab308] text-white hover:text-[#1a1203] border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              showNext();
+            }}
+            aria-label="Next photo"
+            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-[#eab308] text-white hover:text-[#1a1203] border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
 
           <div
             onClick={(e) => e.stopPropagation()}

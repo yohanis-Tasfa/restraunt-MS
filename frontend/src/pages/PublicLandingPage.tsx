@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { ChevronUp, ArrowRight } from "lucide-react";
 import {
@@ -21,7 +21,7 @@ export default function PublicLandingPage() {
   const reserveParam = searchParams.get("reserve");
   const [activeSection, setActiveSection] = useState("home");
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const [isReservationOpen, setIsReservationOpen] = useState(false);
 
   useEffect(() => {
@@ -78,27 +78,30 @@ export default function PublicLandingPage() {
     }
   }, [sectionParam]);
 
-  // Track active section and scroll metrics
+  // Track active section and scroll progress without re-rendering on every scroll tick
   useEffect(() => {
-    const handleScroll = () => {
-      // Update scroll to top visibility
-      setShowScrollTop(window.scrollY > 350);
+    const sections = ["home", "menu", "about", "gallery", "contact"];
+    let rafId = 0;
 
-      // Update scroll progress bar
+    const updateScrollState = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+
+      // Update scroll progress bar directly via GPU transform (zero React re-render)
       const totalScroll =
         document.documentElement.scrollHeight - window.innerHeight;
-      if (totalScroll > 0) {
-        const progress = Math.min(
-          100,
-          Math.max(0, (window.scrollY / totalScroll) * 100),
-        );
-        setScrollProgress(progress);
+      if (progressBarRef.current) {
+        const ratio =
+          totalScroll > 0 ? Math.min(1, Math.max(0, scrollY / totalScroll)) : 0;
+        progressBarRef.current.style.transform = `scaleX(${ratio})`;
       }
 
-      // Track active section for navbar
-      const sections = ["home", "menu", "about", "gallery", "contact"];
-      const scrollPosition = window.scrollY + 120; // Offset for navbar
+      // Only trigger state updates when values actually change
+      const nextShowTop = scrollY > 350;
+      setShowScrollTop((prev) => (prev === nextShowTop ? prev : nextShowTop));
 
+      const scrollPosition = scrollY + 120;
+      let nextSection = "home";
       for (const section of sections) {
         const element = document.getElementById(section);
         if (element) {
@@ -107,16 +110,25 @@ export default function PublicLandingPage() {
             scrollPosition >= offsetTop &&
             scrollPosition < offsetTop + offsetHeight
           ) {
-            setActiveSection(section);
+            nextSection = section;
             break;
           }
         }
       }
+      setActiveSection((prev) => (prev === nextSection ? prev : nextSection));
+    };
+
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateScrollState);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    updateScrollState();
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const handleNavigate = (section: string) => {
@@ -132,10 +144,12 @@ export default function PublicLandingPage() {
 
   return (
     <div className="min-h-screen bg-base-100 text-base-content dark:bg-[#0d111a] dark:text-white selection:bg-[#eab308] selection:text-black overflow-x-hidden">
-      {/* Dynamic Scroll Progress Bar */}
+      {/* Dynamic Scroll Progress Bar (GPU-only scaleX, zero layout thrash) */}
       <div
-        className="fixed top-0 left-0 z-50 h-[3px] bg-gradient-to-r from-[#eab308] via-[#fde68a] to-[#ca8a04] shadow-[0_0_12px_rgba(234,179,8,0.8)] pointer-events-none transition-all duration-75 ease-out"
-        style={{ width: `${scrollProgress}%` }}
+        ref={progressBarRef}
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-gradient-to-r from-[#eab308] via-[#fde68a] to-[#ca8a04] shadow-[0_0_10px_rgba(234,179,8,0.65)] pointer-events-none will-change-transform"
+        style={{ transform: "scaleX(0)" }}
       />
 
       {/* Navigation */}

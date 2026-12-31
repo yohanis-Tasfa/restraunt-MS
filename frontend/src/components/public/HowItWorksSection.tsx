@@ -202,14 +202,15 @@ export default function HowItWorksSection({
         aria-label="How it works"
         className="relative py-8 sm:py-10 pb-12 sm:pb-16 overflow-hidden bg-base-100 text-base-content dark:bg-[#0d111a] border-t border-base-300 dark:border-[#283044]"
       >
-        {/* Subtle Warm Ambient Glows */}
+        {/* Lightweight Ambient Radial Glows (no GPU blur filter cost) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          <div className="absolute -left-24 top-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-[#eab308]/10 dark:bg-[#eab308]/12 blur-[120px]" />
-          <div className="absolute -right-24 top-1/3 w-72 h-72 rounded-full bg-[#eab308]/8 dark:bg-[#eab308]/10 blur-[120px]" />
-        </div>
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 8% 55%, rgba(234,179,8,0.12), transparent 34%), radial-gradient(circle at 92% 35%, rgba(234,179,8,0.09), transparent 32%)",
+          }}
+        />
 
         <div className="relative z-10 w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
           {/* Compact Header */}
@@ -266,10 +267,14 @@ export default function HowItWorksSection({
 
           {/* Main Showcase Panel */}
           <div className="relative rounded-3xl border border-[#eab308]/35 dark:border-[#eab308]/40 bg-base-200/50 dark:bg-[#0b0f18]/90 shadow-xl dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] overflow-hidden">
-            {/* Soft Corner Gold Glow behind the Phone */}
+            {/* Soft Corner Gold Glow behind the Phone (radial-gradient, no blur filter) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-16 -left-16 w-80 h-80 rounded-full bg-[#eab308]/20 dark:bg-[#eab308]/25 blur-[90px]"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle at 12% 88%, rgba(234,179,8,0.22), transparent 38%)",
+              }}
             />
 
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6 p-5 sm:p-8 lg:p-10">
@@ -401,7 +406,7 @@ export default function HowItWorksSection({
                         />
                       </motion.div>
                     </AnimatePresence>
-                    <span className="px-3 py-1 rounded-full bg-[#0d111a]/90 border border-[#eab308]/50 text-[#facc15] text-[10px] font-bold shadow-lg backdrop-blur-sm">
+                    <span className="px-3 py-1 rounded-full bg-[#0d111a]/95 border border-[#eab308]/50 text-[#facc15] text-[10px] font-bold shadow-lg">
                       Freshly Made
                     </span>
                   </div>
