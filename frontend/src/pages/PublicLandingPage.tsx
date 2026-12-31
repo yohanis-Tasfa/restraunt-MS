@@ -170,7 +170,7 @@ export default function PublicLandingPage() {
         />
 
         {/* How Ordering Works */}
-        <HowItWorksSection />
+        <HowItWorksSection onStartOrdering={() => handleNavigate("menu")} />
 
         {/* Menu Preview Section */}
         <MenuPreviewSection />
