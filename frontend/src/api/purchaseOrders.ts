@@ -60,6 +60,7 @@ export interface CreatePurchaseOrderInput {
 export interface ReceiveGoodsItemInput {
   itemId: string;
   receivedQty: number;
+  expiryDate?: string;
 }
 
 export const purchaseOrdersApi = {

@@ -18,7 +18,7 @@ router.delete('/:id', authorize('employees.delete', 'Owner', 'Super Admin'), emp
 // Payroll routes
 router.post('/payroll', authorize('employees.update', 'Manager', 'Owner', 'Admin', 'Super Admin'), employeeController.createPayroll);
 router.get('/payroll/list', authorize('employees.read', 'Manager', 'Owner', 'Admin', 'Super Admin'), employeeController.getPayrolls);
-router.put('/payroll/:id/status', authorize('Owner', 'Admin', 'Super Admin'), employeeController.updatePayrollStatus);
+router.put('/payroll/:id/status', authorize('employees.update', 'Manager', 'Owner', 'Admin', 'Super Admin'), employeeController.updatePayrollStatus);
 
 // Attendance routes
 router.get('/attendance/list', authorize('attendance.read', 'Manager', 'Owner', 'Admin', 'Super Admin'), employeeController.getAttendance);

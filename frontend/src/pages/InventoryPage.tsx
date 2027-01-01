@@ -227,17 +227,13 @@ export default function InventoryPage() {
 
           let nextCost = it.cost;
           if (data.type === 'IN' && data.costPerUnit && data.costPerUnit > 0) {
-            const prevQty = Math.max(0, it.quantity);
-            const totalQty = prevQty + Number(data.quantity);
-            nextCost =
-              totalQty > 0
-                ? Math.round(((prevQty * (it.cost || 0) + Number(data.quantity) * data.costPerUnit) / totalQty) * 100) / 100
-                : data.costPerUnit;
+            nextCost = Math.round(data.costPerUnit * 100) / 100;
           }
           return {
             ...it,
             quantity: Math.round(nextQty * 10000) / 10000,
             cost: nextCost,
+            ...(data.type === 'IN' && data.expiryDate ? { expiryDate: data.expiryDate } : {}),
             updatedAt: new Date().toISOString(),
           };
         });
@@ -452,31 +448,31 @@ export default function InventoryPage() {
             <table className="w-full">
               <thead className="bg-gray-50 dark:bg-[#121622] border-b border-gray-200 dark:border-[#283044]">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Item
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     SKU
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Category
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Quantity
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Unit
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Cost
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Expiry
                   </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
@@ -485,54 +481,88 @@ export default function InventoryPage() {
                 {items.map((item) => {
                   const status = getStockStatus(item);
                   const StatusIcon = status.icon;
+                  const totalItemValue = Math.max(0, item.quantity) * (item.cost || 0);
+                  const daysToExpiry = item.expiryDate
+                    ? Math.ceil((new Date(item.expiryDate).getTime() - Date.now()) / (1000 * 3600 * 24))
+                    : null;
                   
                   return (
                     <tr key={item.id} className="hover:bg-gray-50 dark:hover:bg-[#1e273b]/30 transition-colors">
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-3 whitespace-nowrap">
                         <div>
-                          <div className="font-medium text-gray-900 dark:text-white">{item.name}</div>
+                          <div className="font-medium text-sm text-gray-900 dark:text-white">{item.name}</div>
                           {item.description && (
-                            <div className="text-sm text-gray-500 dark:text-gray-400">{item.description}</div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400">{item.description}</div>
                           )}
                           {(item._count?.recipeItems ?? 0) > 0 && (
-                            <span className="inline-block mt-1 px-2 py-0.5 text-[11px] font-medium rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+                            <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-medium rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
                               Used in {item._count!.recipeItems} {item._count!.recipeItems === 1 ? 'dish' : 'dishes'}
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-600 dark:text-gray-400">
                         {item.sku || '—'}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-600 dark:text-gray-400">
                         {item.category || '—'}
                       </td>
 
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`text-2xl font-bold ${
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <span className={`text-lg font-bold ${
                           item.quantity <= item.minQuantity ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'
                         }`}>
                           {item.quantity}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-600 dark:text-gray-400">
                         {item.unit}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-[#eab308] font-extrabold">
-                        ETB {item.cost.toFixed(2)}
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <div className="leading-tight">
+                          <div className="text-xs font-bold text-gray-900 dark:text-[#eab308]">
+                            Br {item.cost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            <span className="text-[10px] font-normal text-gray-500 dark:text-gray-400">/{item.unit}</span>
+                          </div>
+                          <div className="text-[11px] text-gray-500 dark:text-gray-400 font-medium mt-0.5">
+                            Total: Br {totalItemValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </div>
+                        </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${status.color}`}>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
                           <StatusIcon className="w-3.5 h-3.5" />
                           {status.label}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
-                        {item.expiryDate
-                          ? new Date(item.expiryDate).toLocaleDateString()
-                          : '—'}
+                      <td className="px-4 py-3 whitespace-nowrap text-xs">
+                        {item.expiryDate ? (
+                          <div className="leading-tight">
+                            <div
+                              className={
+                                daysToExpiry !== null && daysToExpiry < 0
+                                  ? 'text-red-600 dark:text-red-400 font-semibold'
+                                  : daysToExpiry !== null && daysToExpiry <= 7
+                                  ? 'text-amber-600 dark:text-amber-400 font-semibold'
+                                  : 'text-gray-600 dark:text-gray-300'
+                              }
+                            >
+                              {new Date(item.expiryDate).toLocaleDateString()}
+                            </div>
+                            {daysToExpiry !== null && daysToExpiry < 0 && (
+                              <span className="text-[10px] font-semibold text-red-500 dark:text-red-400">Expired</span>
+                            )}
+                            {daysToExpiry !== null && daysToExpiry >= 0 && daysToExpiry <= 7 && (
+                              <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
+                                {daysToExpiry === 0 ? 'Today' : `${daysToExpiry}d left`}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-gray-400 dark:text-gray-500">—</span>
+                        )}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
+                      <td className="px-4 py-3 whitespace-nowrap text-right text-sm">
                         <div className="flex items-center justify-end gap-2">
                           {item.quantity <= item.minQuantity && (
                             <button

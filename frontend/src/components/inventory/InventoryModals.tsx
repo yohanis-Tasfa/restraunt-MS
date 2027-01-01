@@ -308,6 +308,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
     totalCost: 0,
     supplier: '',
     paymentMethod: 'Cash',
+    expiryDate: '',
   });
 
   const handleTypeChange = (nextType: 'IN' | 'OUT' | 'ADJUSTMENT' | 'WASTE') => {
@@ -348,6 +349,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
       totalCost: formData.type === 'IN' && formData.totalCost > 0 ? formData.totalCost : undefined,
       supplier: formData.type === 'IN' && formData.supplier ? formData.supplier : undefined,
       paymentMethod: formData.type === 'IN' && formData.paymentMethod ? formData.paymentMethod : undefined,
+      expiryDate: formData.type === 'IN' && formData.expiryDate ? formData.expiryDate : undefined,
     });
   };
 
@@ -476,6 +478,21 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                   <option value="CBE Birr">CBE Birr</option>
                   <option value="Telebirr">Telebirr</option>
                 </select>
+              </div>
+
+              <div className="mt-3">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Expiry Date (Optional)
+                </label>
+                <input
+                  type="date"
+                  value={formData.expiryDate}
+                  onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
+                  className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                />
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
+                  Updates this item&apos;s expiry date when left filled; leave blank to keep existing date.
+                </p>
               </div>
 
               {formData.totalCost > 0 && (

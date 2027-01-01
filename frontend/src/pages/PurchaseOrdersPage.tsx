@@ -412,7 +412,7 @@ export default function PurchaseOrdersPage() {
   };
 
   // 3. Receive Goods & Auto-Log Expense
-  const handleConfirmReceive = async () => {
+  const handleConfirmReceive = async (expiryDates?: Record<string, string>) => {
     if (!receivingOrder) return;
     setIsSubmitting(true);
 
@@ -450,6 +450,7 @@ export default function PurchaseOrdersPage() {
       const itemsPayload = (receivingOrder.items || []).map((item) => ({
         itemId: item.id,
         receivedQty: item.quantity,
+        ...(expiryDates?.[item.id] ? { expiryDate: expiryDates[item.id] } : {}),
       }));
       await purchaseOrdersApi.receiveGoods(targetId, itemsPayload);
       toast.success(`Shipment for ${targetOrderNum} received and inventory updated!`);

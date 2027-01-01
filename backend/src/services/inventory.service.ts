@@ -35,6 +35,7 @@ interface MovementData {
   totalCost?: number;
   supplier?: string;
   paymentMethod?: string;
+  expiryDate?: string;
   userId?: string;
 }
 
@@ -262,8 +263,8 @@ export class InventoryService {
     }
 
     const updateData: any = { ...data };
-    if (data.expiryDate) {
-      updateData.expiryDate = new Date(data.expiryDate);
+    if (data.expiryDate !== undefined) {
+      updateData.expiryDate = data.expiryDate ? new Date(data.expiryDate) : null;
     }
 
     const item = await prisma.inventory.update({
@@ -373,7 +374,7 @@ export class InventoryService {
         throw new ApiError(400, `Insufficient stock. Available: ${item.quantity} ${item.unit}`);
       }
 
-      // Recompute weighted-average unit cost on manual Stock In when cost is supplied
+      // Set unit cost to the exact latest Stock In unit price entered
       let updatedCost = item.cost;
       if (data.type === 'IN') {
         const effectiveUnitCost =
@@ -383,12 +384,7 @@ export class InventoryService {
               ? data.totalCost / data.quantity
               : 0;
         if (effectiveUnitCost > 0) {
-          const prevQty = Math.max(0, item.quantity);
-          const totalQty = prevQty + data.quantity;
-          updatedCost =
-            totalQty > 0
-              ? Math.round(((prevQty * (item.cost || 0) + data.quantity * effectiveUnitCost) / totalQty) * 100) / 100
-              : effectiveUnitCost;
+          updatedCost = Math.round(effectiveUnitCost * 100) / 100;
         }
       }
 
@@ -407,6 +403,9 @@ export class InventoryService {
         data: {
           quantity: newQuantity,
           ...(updatedCost !== item.cost ? { cost: updatedCost } : {}),
+          ...(data.type === 'IN' && data.expiryDate
+            ? { expiryDate: new Date(data.expiryDate) }
+            : {}),
         },
       });
 

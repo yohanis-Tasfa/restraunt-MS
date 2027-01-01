@@ -66,6 +66,19 @@ export class PurchaseOrderService {
               email: true,
             },
           },
+          items: {
+            include: {
+              inventory: {
+                select: {
+                  id: true,
+                  name: true,
+                  sku: true,
+                  unit: true,
+                },
+              },
+            },
+            orderBy: { createdAt: 'asc' },
+          },
           _count: {
             select: {
               items: true,
@@ -282,7 +295,7 @@ export class PurchaseOrderService {
 
   async receiveGoods(
     id: string,
-    receivedItems: { itemId: string; receivedQty: number }[],
+    receivedItems: { itemId: string; receivedQty: number; expiryDate?: string }[],
     userId?: string
   ) {
     const order = await prisma.purchaseOrder.findUnique({
@@ -360,25 +373,27 @@ export class PurchaseOrderService {
 
         actualReceivedTotal += receivedQty * orderItem.price;
 
-        // Recompute weighted-average unit cost safely
-        const freshInv = await tx.inventory.findUnique({
-          where: { id: orderItem.inventoryId },
-          select: { quantity: true, cost: true },
-        });
-        const prevQty = Math.max(0, freshInv?.quantity || 0);
-        const prevCost = freshInv?.cost || 0;
-        const totalQty = prevQty + receivedQty;
-        const weightedCost =
-          orderItem.price > 0 && totalQty > 0
-            ? Math.round(((prevQty * prevCost + receivedQty * orderItem.price) / totalQty) * 100) / 100
-            : prevCost;
+        // Set inventory unit cost to the exact latest PO unit price entered
+        const updateData: {
+          quantity: { increment: number };
+          cost?: number;
+          expiryDate?: Date;
+        } = {
+          quantity: { increment: receivedQty },
+        };
+        if (orderItem.price > 0) {
+          updateData.cost = Math.round(orderItem.price * 100) / 100;
+        }
+        if (receivedItem.expiryDate) {
+          const parsedExpiry = new Date(receivedItem.expiryDate);
+          if (!Number.isNaN(parsedExpiry.getTime())) {
+            updateData.expiryDate = parsedExpiry;
+          }
+        }
 
         await tx.inventory.update({
           where: { id: orderItem.inventoryId },
-          data: {
-            quantity: { increment: receivedQty },
-            cost: weightedCost,
-          },
+          data: updateData,
         });
 
         await tx.inventoryMovement.create({

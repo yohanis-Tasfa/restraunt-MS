@@ -36,7 +36,9 @@ export const getById = asyncHandler(async (req: Request, res: Response) => {
 export const create = asyncHandler(async (req: Request, res: Response) => {
   const { name, email, phone, address, city, contactPerson, restaurantId, isActive } = req.body;
 
-  if (!name || !restaurantId) {
+  const resolvedRestaurantId = restaurantId || req.user?.restaurantId;
+
+  if (!name || !resolvedRestaurantId) {
     throw new ApiError(400, 'Name and restaurantId are required');
   }
 
@@ -47,7 +49,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     address,
     city,
     contactPerson,
-    restaurantId,
+    restaurantId: resolvedRestaurantId,
     isActive,
   });
 

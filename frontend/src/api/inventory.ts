@@ -71,6 +71,7 @@ export interface AddMovementInput {
   totalCost?: number;
   supplier?: string;
   paymentMethod?: string;
+  expiryDate?: string;
 }
 
 export interface InventoryQueryParams {
@@ -140,6 +141,7 @@ const inventoryApi = {
       totalCost: data.totalCost,
       supplier: data.supplier,
       paymentMethod: data.paymentMethod,
+      expiryDate: data.expiryDate,
     });
     return response.data;
   },

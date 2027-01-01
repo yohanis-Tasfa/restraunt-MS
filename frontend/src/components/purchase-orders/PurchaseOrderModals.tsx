@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   CheckCircle,
   PackageCheck,
@@ -123,7 +124,7 @@ interface ReceivePurchaseOrderModalProps {
   order: PurchaseOrder | null;
   isSubmitting: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: (expiryDates: Record<string, string>) => void;
 }
 
 export function ReceivePurchaseOrderModal({
@@ -132,6 +133,12 @@ export function ReceivePurchaseOrderModal({
   onClose,
   onConfirm,
 }: ReceivePurchaseOrderModalProps) {
+  const [expiryDates, setExpiryDates] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setExpiryDates({});
+  }, [order?.id]);
+
   if (!order) return null;
 
   return (
@@ -170,23 +177,41 @@ export function ReceivePurchaseOrderModal({
             <span className="font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 text-[10px]">
               Delivered Items to Stock:
             </span>
-            <div className="bg-gray-50 dark:bg-[#141b2b] rounded-lg p-3 border border-gray-200 dark:border-[#283044] space-y-2 max-h-52 overflow-y-auto">
+            <div className="bg-gray-50 dark:bg-[#141b2b] rounded-lg p-3 border border-gray-200 dark:border-[#283044] space-y-3 max-h-60 overflow-y-auto">
               {order.items?.map((item) => (
-                <div key={item.id} className="flex justify-between items-center text-xs">
-                  <div>
-                    <span className="font-semibold text-gray-800 dark:text-gray-200">
-                      {item.inventory?.name}
-                    </span>
-                    <div className="text-[11px] text-gray-400 dark:text-gray-500">
-                      {item.quantity} {item.inventory?.unit} @ Br {item.price}
+                <div key={item.id} className="space-y-1.5 pb-2.5 last:pb-0 border-b last:border-b-0 border-gray-200/70 dark:border-[#283044]">
+                  <div className="flex justify-between items-center text-xs">
+                    <div>
+                      <span className="font-semibold text-gray-800 dark:text-gray-200">
+                        {item.inventory?.name}
+                      </span>
+                      <div className="text-[11px] text-gray-400 dark:text-gray-500">
+                        {item.quantity} {item.inventory?.unit} @ Br {item.price}
+                      </div>
                     </div>
+                    <span className="font-mono font-bold text-gray-900 dark:text-[#eab308]">
+                      Br {item.subtotal.toLocaleString()}
+                    </span>
                   </div>
-                  <span className="font-mono font-bold text-gray-900 dark:text-[#eab308]">
-                    Br {item.subtotal.toLocaleString()}
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-[10px] font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                      Expiry Date (optional):
+                    </label>
+                    <input
+                      type="date"
+                      value={expiryDates[item.id] || ''}
+                      onChange={(e) =>
+                        setExpiryDates((prev) => ({ ...prev, [item.id]: e.target.value }))
+                      }
+                      className="px-2 py-1 text-[11px] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-md focus:ring-1 focus:ring-amber-500"
+                    />
+                  </div>
                 </div>
               ))}
             </div>
+            <p className="text-[10px] text-gray-500 dark:text-gray-400">
+              Leave blank to keep each item&apos;s current expiry date unchanged.
+            </p>
           </div>
         </div>
 
@@ -201,7 +226,7 @@ export function ReceivePurchaseOrderModal({
           <button
             type="button"
             disabled={isSubmitting}
-            onClick={onConfirm}
+            onClick={() => onConfirm(expiryDates)}
             className="px-4 py-2 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition-all shadow-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
           >
             <PackageCheck className="w-4 h-4" />

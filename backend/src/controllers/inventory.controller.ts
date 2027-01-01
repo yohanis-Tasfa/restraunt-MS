@@ -113,7 +113,8 @@ export const addMovement = asyncHandler(async (req: Request, res: Response) => {
     costPerUnit,
     totalCost,
     supplier,
-    paymentMethod
+    paymentMethod,
+    expiryDate,
   } = req.body;
 
   if (!type || quantity === undefined || quantity === null || quantity === '') {
@@ -135,6 +136,7 @@ export const addMovement = asyncHandler(async (req: Request, res: Response) => {
     totalCost: totalCost !== undefined && totalCost !== '' ? parseFloat(String(totalCost)) : undefined,
     supplier,
     paymentMethod,
+    expiryDate: expiryDate || undefined,
     userId: req.user.id,
   });
 
