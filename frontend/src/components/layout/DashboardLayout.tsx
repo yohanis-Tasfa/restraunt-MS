@@ -13,7 +13,7 @@ import { useTipNotifications } from "../../hooks/useTipNotifications";
 import { useGlobalNotifications } from "../../hooks/useGlobalNotifications";
 import NotificationBellDropdown from "../notifications/NotificationBellDropdown";
 import { ThemeToggle } from "../ui/ThemeToggle";
-import { useDemoModeStore } from "../../store/demoModeStore";
+import { useDemoModeStore, isDemoModeEnabled } from "../../store/demoModeStore";
 import { useAuthStore } from "../../store/authStore";
 import CashierKOTStationDialog from "../kitchen/CashierKOTStationDialog";
 
@@ -73,33 +73,35 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
             {/* Right Section: Actions & Icons */}
             <div className="flex items-center gap-2">
-              {/* Live DB vs Demo Mode Switcher */}
-              <button
-                type="button"
-                onClick={toggleDemoMode}
-                title={
-                  isDemoMode
-                    ? "Demo Data Mode active — click to switch back to Live Database"
-                    : "Live Database Mode active — click to preview Demo Data"
-                }
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                  isDemoMode
-                    ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700/60 hover:bg-amber-100 dark:hover:bg-amber-950/80"
-                    : "bg-stone-100 dark:bg-[#141b2b] text-amber-800 dark:text-[#eab308] border-amber-200 dark:border-[#283044] hover:bg-amber-50 dark:hover:bg-[#1e273b]"
-                }`}
-              >
-                {isDemoMode ? (
-                  <>
-                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                    <span>Demo Data</span>
-                  </>
-                ) : (
-                  <>
-                    <Database className="w-3.5 h-3.5" />
-                    <span>Live DB</span>
-                  </>
-                )}
-              </button>
+              {/* Live DB vs Demo Mode Switcher (hidden when VITE_ENABLE_DEMO_MODE=false) */}
+              {isDemoModeEnabled && (
+                <button
+                  type="button"
+                  onClick={toggleDemoMode}
+                  title={
+                    isDemoMode
+                      ? "Demo Data Mode active — click to switch back to Live Database"
+                      : "Live Database Mode active — click to preview Demo Data"
+                  }
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                    isDemoMode
+                      ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700/60 hover:bg-amber-100 dark:hover:bg-amber-950/80"
+                      : "bg-stone-100 dark:bg-[#141b2b] text-amber-800 dark:text-[#eab308] border-amber-200 dark:border-[#283044] hover:bg-amber-50 dark:hover:bg-[#1e273b]"
+                  }`}
+                >
+                  {isDemoMode ? (
+                    <>
+                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                      <span>Demo Data</span>
+                    </>
+                  ) : (
+                    <>
+                      <Database className="w-3.5 h-3.5" />
+                      <span>Live DB</span>
+                    </>
+                  )}
+                </button>
+              )}
 
               <Link
                 to="/"
@@ -119,7 +121,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </header>
 
         {/* Demo Mode Indicator Banner */}
-        {isDemoMode && (
+        {isDemoModeEnabled && isDemoMode && (
           <div className="bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800/60 px-4 py-1.5 flex items-center justify-between gap-2 text-xs text-amber-900 dark:text-amber-200">
             <div className="flex items-center gap-2">
               <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />

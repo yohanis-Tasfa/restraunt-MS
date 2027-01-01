@@ -588,6 +588,27 @@ export function ProfitLossTab({ dateParams }: ReportTabProps) {
             <PLRow label="Gross Profit" amount={profit.gross} bold large success />
             <PLRow label="Net Profit" amount={profit.net} bold large success />
           </div>
+
+          {pl?.cogs && (
+            <div className="rounded-lg bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] p-4 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wide">
+                  Recipe Food Cost (Prepared Dishes)
+                </h4>
+                <span className="text-[11px] text-gray-500 dark:text-gray-400">
+                  Informational — not double-counted with PO Ingredients
+                </span>
+              </div>
+              <PLRow label="Theoretical Recipe COGS" amount={pl.cogs.recipeCost || 0} />
+              <div className="flex items-center justify-between py-1 text-sm">
+                <span className="text-gray-700 dark:text-gray-300">Food Cost % of Net Sales</span>
+                <span className="font-semibold text-gray-900 dark:text-white">
+                  {Number(pl.cogs.foodCostPct || 0).toFixed(1)}%
+                </span>
+              </div>
+              <PLRow label="Estimated Dish Margin (Net Sales - Recipe COGS)" amount={pl.cogs.grossMargin || 0} bold success />
+            </div>
+          )}
         </div>
       </div>
 

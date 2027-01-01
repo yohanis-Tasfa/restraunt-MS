@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit",
     "start": "tsx src/server.ts",
     "seed": "tsx prisma/seed.ts",
+    "seed:demo": "tsx prisma/seed-demo.ts",
+    "seed:demo:reset": "tsx prisma/seed-demo.ts --reset",
     "fix-waiter": "tsx prisma/update-waiter-permissions.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",

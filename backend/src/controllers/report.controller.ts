@@ -207,6 +207,16 @@ export const getProfitLoss = asyncHandler(async (req: Request, res: Response) =>
       vat: true,
       serviceCharge: true,
       total: true,
+      items: {
+        select: {
+          quantity: true,
+          menuItem: {
+            select: {
+              cost: true,
+            },
+          },
+        },
+      },
     },
   });
 
@@ -217,6 +227,16 @@ export const getProfitLoss = asyncHandler(async (req: Request, res: Response) =>
   const serviceCharge = orders.reduce((sum: number, order: any) => sum + (order.serviceCharge || 0), 0);
   const totalRevenue = orders.reduce((sum: number, order: any) => sum + (order.total || 0), 0);
   const netSales = Math.max(0, grossSales - discounts);
+  const recipeCost = orders.reduce(
+    (sum: number, order: any) =>
+      sum +
+      (order.items || []).reduce(
+        (itemSum: number, item: any) =>
+          itemSum + Number(item.quantity || 0) * Number(item.menuItem?.cost || 0),
+        0
+      ),
+    0
+  );
 
   const revenue = {
     sales: netSales,
@@ -280,6 +300,13 @@ export const getProfitLoss = asyncHandler(async (req: Request, res: Response) =>
     margin: netSales > 0 ? (net / netSales) * 100 : 0,
   };
 
+  // Informational recipe-based COGS (not subtracted from cash Net Profit to avoid double-counting POs)
+  const cogs = {
+    recipeCost: Math.round(recipeCost * 100) / 100,
+    foodCostPct: netSales > 0 ? Math.round((recipeCost / netSales) * 10000) / 100 : 0,
+    grossMargin: Math.round((netSales - recipeCost) * 100) / 100,
+  };
+
   const result = {
     period: {
       startDate: startDate || new Date(0).toISOString(),
@@ -292,6 +319,7 @@ export const getProfitLoss = asyncHandler(async (req: Request, res: Response) =>
       amount,
     })),
     profit,
+    cogs,
   };
 
   res.json(new ApiResponse(200, result, 'Profit & Loss report retrieved successfully'));
