@@ -1,12 +1,16 @@
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Search, Upload } from "lucide-react";
 import { menuApi } from "../api/menu";
 import inventoryApi from "../api/inventory";
 import { useDemoModeStore } from "../store/demoModeStore";
 import MenuItemCard from "../components/menu/MenuItemCard";
 import MenuItemModal from "../components/menu/MenuItemModal";
 import VariantsAddonsModal from "../components/menu/VariantsAddonsModal";
+import { MenuStatsAndToolbar } from "../components/menu/MenuStatsAndToolbar";
+import {
+  getSampleCategories,
+  parseMenuImportContent,
+} from "../components/menu/menuSampleCategories";
 import type {
   MenuItem,
   CreateMenuItemInput,
@@ -156,69 +160,7 @@ export default function MenuManagementPage() {
     }
 
     setIsCreatingCategories(true);
-    const sampleCategories = [
-      {
-        name: "Traditional Meat (Tibs & Kitfo)",
-        description:
-          "Authentic Ethiopian meat dishes prepared with niter kibbeh and spices",
-        sortOrder: 1,
-        restaurantId: user.restaurant.id,
-        isActive: true,
-      },
-      {
-        name: "Fasting & Veggie (Tsom)",
-        description:
-          "Traditional Ethiopian vegan and fasting-friendly stews, shiro, and beyaynetu",
-        sortOrder: 2,
-        restaurantId: user.restaurant.id,
-        isActive: true,
-      },
-      {
-        name: "Burgers",
-        description: "Single, double, special, chicken, and fasting burgers",
-        sortOrder: 3,
-        restaurantId: user.restaurant.id,
-        isActive: true,
-      },
-      {
-        name: "Pizza",
-        description: "Special, beef, chicken, tuna, and vegetable pizzas",
-        sortOrder: 4,
-        restaurantId: user.restaurant.id,
-        isActive: true,
-      },
-      {
-        name: "Sandwiches, Shawarma & Wraps",
-        description: "Shawarma, burritos, sandwiches, sambusas, and chips",
-        sortOrder: 5,
-        restaurantId: user.restaurant.id,
-        isActive: true,
-      },
-      {
-        name: "Breakfast",
-        description:
-          "Chechebsa, special foul, enkulal firfir, and morning favorites",
-        sortOrder: 6,
-        restaurantId: user.restaurant.id,
-        isActive: true,
-      },
-      {
-        name: "Hot Drinks",
-        description:
-          "Buna, macchiato, latte, spiced tea, ginger tea, and hot chocolate",
-        sortOrder: 7,
-        restaurantId: user.restaurant.id,
-        isActive: true,
-      },
-      {
-        name: "Soft Drinks & Cold Drinks",
-        description:
-          "Coca-Cola, Sprite, Fanta, Mirinda, Ambo, water, and fresh juices",
-        sortOrder: 8,
-        restaurantId: user.restaurant.id,
-        isActive: true,
-      },
-    ];
+    const sampleCategories = getSampleCategories(user.restaurant.id);
 
     try {
       for (const category of sampleCategories) {
@@ -252,26 +194,7 @@ export default function MenuManagementPage() {
     reader.onload = async (event) => {
       try {
         const content = event.target?.result as string;
-        let items: any[] = [];
-
-        if (fileExtension === "json") {
-          // Parse JSON
-          const parsed = JSON.parse(content);
-          items = Array.isArray(parsed) ? parsed : [parsed];
-        } else {
-          // Parse CSV
-          const lines = content.split("\n").filter((line) => line.trim());
-          const headers = lines[0].split(",").map((h) => h.trim());
-
-          items = lines.slice(1).map((line) => {
-            const values = line.split(",").map((v) => v.trim());
-            const item: any = {};
-            headers.forEach((header, index) => {
-              item[header] = values[index];
-            });
-            return item;
-          });
-        }
+        const items = parseMenuImportContent(content, fileExtension);
 
         // Validate and import items
         let successCount = 0;
@@ -573,212 +496,36 @@ export default function MenuManagementPage() {
         </p>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white dark:bg-[#0d111a] rounded-lg p-4 border border-gray-200 dark:border-[#283044]">
-          <div className="text-2xl font-bold text-gray-900 dark:text-white">
-            {items.length}
-          </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            {categories.length} categories
-          </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            Total items
-          </div>
-        </div>
-        <div className="bg-white dark:bg-[#0d111a] rounded-lg p-4 border border-gray-200 dark:border-[#283044]">
-          <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-            {activeItems}
-          </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            Active
-          </div>
-        </div>
-        <div className="bg-white dark:bg-[#0d111a] rounded-lg p-4 border border-gray-200 dark:border-[#283044]">
-          <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
-            {lowStockInventoryCount}
-          </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            Low stock ingredients
-          </div>
-          <div className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-            {isDemoMode ? "Sample inventory alert" : "From live inventory"}
-          </div>
-        </div>
-        <div className="bg-white dark:bg-[#0d111a] rounded-lg p-4 border border-gray-200 dark:border-[#283044]">
-          <div className="text-2xl font-bold text-red-600 dark:text-red-400">
-            {outOfStockItems}
-          </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            Unavailable
-          </div>
-        </div>
-      </div>
-
-      {/* Search and Category Filters */}
-      <div className="bg-white dark:bg-[#0d111a] rounded-lg border border-gray-200 dark:border-[#283044] p-4 mb-6">
-        <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-          {/* Search */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
-            <input
-              type="text"
-              placeholder="Search dish..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
-            />
-          </div>
-
-          {/* Category Filter Dropdown */}
-          <div className="relative w-full md:w-64">
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:border-transparent appearance-none bg-white dark:bg-[#141b2b] pr-8"
-            >
-              <option
-                value="all"
-                className="text-gray-900 dark:text-white bg-white dark:bg-[#0d111a]"
-              >
-                All Categories ({items.length})
-              </option>
-              {categories.map((cat) => (
-                <option
-                  key={cat.id}
-                  value={cat.id}
-                  className="text-gray-900 dark:text-white bg-white dark:bg-[#0d111a]"
-                >
-                  {cat.name} ({categoryCounts.get(cat.id) || 0})
-                </option>
-              ))}
-            </select>
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-              <svg
-                className="w-4 h-4 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </div>
-          </div>
-
-          {/* Actions */}
-          <div className="flex items-center gap-2">
-            {isBulkMode ? (
-              <button
-                onClick={() => {
-                  setIsBulkMode(false);
-                  setSelectedItems(new Set());
-                }}
-                className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-lg hover:bg-gray-50 dark:hover:bg-[#1e273b] font-medium cursor-pointer"
-              >
-                Cancel
-              </button>
-            ) : (
-              <button
-                onClick={() => setIsBulkMode(true)}
-                className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-lg hover:bg-gray-50 dark:hover:bg-[#1e273b] font-medium cursor-pointer"
-              >
-                Select
-              </button>
-            )}
-            <label
-              className={`flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-lg hover:bg-gray-50 dark:hover:bg-[#1e273b] cursor-pointer font-medium ${isImporting ? "opacity-50 cursor-not-allowed" : ""}`}
-            >
-              <Upload className="w-4 h-4" />
-              <span className="hidden sm:inline">
-                {isImporting ? "Importing..." : "Import"}
-              </span>
-              <input
-                type="file"
-                className="hidden"
-                accept=".csv,.json"
-                onChange={handleImport}
-                disabled={isImporting}
-              />
-            </label>
-            <button
-              onClick={() => setIsCreateModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 text-sm bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg whitespace-nowrap cursor-pointer shadow-sm"
-            >
-              <Plus className="w-4 h-4" />
-              New Item
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Bulk Actions Toolbar */}
-      {isBulkMode && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={
-                  selectedItems.size === filteredItems.length &&
-                  filteredItems.length > 0
-                }
-                onChange={toggleSelectAll}
-                className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
-              />
-              <span className="text-sm font-medium text-gray-700">
-                {selectedItems.size} selected
-              </span>
-            </div>
-
-            {selectedItems.size > 0 && (
-              <>
-                <div className="h-6 w-px bg-gray-300" />
-                <button
-                  onClick={() => handleBulkAvailability(true)}
-                  className="px-3 py-1.5 text-sm bg-amber-600 text-white rounded-lg hover:bg-amber-700"
-                >
-                  Mark Available
-                </button>
-                <button
-                  onClick={() => handleBulkAvailability(false)}
-                  className="px-3 py-1.5 text-sm bg-gray-500 text-white rounded-lg hover:bg-gray-600"
-                >
-                  Mark Unavailable
-                </button>
-
-                <select
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      handleBulkCategoryChange(e.target.value);
-                    }
-                  }}
-                  className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-white"
-                  defaultValue=""
-                >
-                  <option value="">Move to Category...</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-
-                <button
-                  onClick={handleBulkDelete}
-                  className="px-3 py-1.5 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600"
-                >
-                  Delete Selected
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      <MenuStatsAndToolbar
+        totalItems={items.length}
+        categories={categories}
+        categoryCounts={categoryCounts}
+        activeItems={activeItems}
+        lowStockInventoryCount={lowStockInventoryCount}
+        outOfStockItems={outOfStockItems}
+        isDemoMode={isDemoMode}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        selectedCategory={selectedCategory}
+        setSelectedCategory={setSelectedCategory}
+        isBulkMode={isBulkMode}
+        onEnterBulkMode={() => setIsBulkMode(true)}
+        onExitBulkMode={() => {
+          setIsBulkMode(false);
+          setSelectedItems(new Set());
+        }}
+        selectedCount={selectedItems.size}
+        allFilteredSelected={
+          selectedItems.size === filteredItems.length && filteredItems.length > 0
+        }
+        onToggleSelectAll={toggleSelectAll}
+        onBulkAvailability={handleBulkAvailability}
+        onBulkCategoryChange={handleBulkCategoryChange}
+        onBulkDelete={handleBulkDelete}
+        isImporting={isImporting}
+        onImport={handleImport}
+        onNewItem={() => setIsCreateModalOpen(true)}
+      />
 
       {/* Menu Items Grid */}
       {isLoading || isLoadingCategories ? (

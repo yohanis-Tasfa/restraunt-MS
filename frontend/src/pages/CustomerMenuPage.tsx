@@ -13,49 +13,31 @@ import {
   ShoppingCart,
   Loader2,
   AlertCircle,
-  Plus,
-  Minus,
-  Trash2,
   Bell,
-  X,
   Search,
   ArrowRight,
   Home,
-  Utensils,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
 import { ThemeToggle } from "../components/ui/ThemeToggle";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "../components/ui/dialog";
 import MenuItemModal from "../components/public/MenuItemModal";
 import LiveOrderStatusTracker, {
   type ActiveOrderData,
 } from "../components/public/LiveOrderStatusTracker";
 import BillRequestDialog from "../components/public/BillRequestDialog";
+import {
+  CustomerCartDrawer,
+  type CustomerCartItem,
+} from "../components/public/customer-menu/CustomerCartDrawer";
+import { CallWaiterDialog } from "../components/public/customer-menu/CallWaiterDialog";
+import { CustomerDishGrid } from "../components/public/customer-menu/CustomerDishGrid";
 import { useWaiterCallCooldown } from "../hooks/useWaiterCallCooldown";
-
-interface CartItem {
-  id: string;
-  menuItem: MenuItem;
-  quantity: number;
-  variant?: { id?: string; name: string; price: number };
-  addons?: Array<{ id?: string; name: string; price: number }>;
-  notes?: string;
-  subtotal: number;
-}
 
 export default function CustomerMenuPage() {
   const { qrCode } = useParams<{ qrCode: string }>();
   const [session, setSession] = useState<CustomerSession | null>(null);
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CustomerCartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCallWaiterOpen, setIsCallWaiterOpen] = useState(false);
   const [isCallingOrder, setIsCallingOrder] = useState(false);
@@ -206,7 +188,7 @@ export default function CustomerMenuPage() {
     }
     const subtotal = itemPrice * quantity;
 
-    const newCartItem: CartItem = {
+    const newCartItem: CustomerCartItem = {
       id: `${item.id}-${Date.now()}`,
       menuItem: item,
       quantity,
@@ -246,7 +228,7 @@ export default function CustomerMenuPage() {
           }
           return ci;
         })
-        .filter((ci) => ci !== null) as CartItem[],
+        .filter((ci) => ci !== null) as CustomerCartItem[],
     );
   };
 
@@ -513,86 +495,11 @@ export default function CustomerMenuPage() {
 
       {/* Main Dishes Grid */}
       <main className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
-        {isLoadingMenu ? (
-          <div className="text-center py-16 text-gray-500 dark:text-white/60 space-y-3">
-            <Loader2 className="w-8 h-8 animate-spin mx-auto text-amber-700 dark:text-[#eab308]" />
-            <p className="text-sm">Loading delicious food...</p>
-          </div>
-        ) : filteredItems.length === 0 ? (
-          <div className="text-center py-16 bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-3xl p-8 max-w-md mx-auto">
-            <Utensils className="w-10 h-10 mb-2 mx-auto text-amber-700/60 dark:text-[#eab308]/60" />
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
-              No dishes found
-            </h3>
-            <p className="text-xs text-gray-500 dark:text-white/60">
-              Try searching for another dish or choose a different category.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4 md:gap-5">
-            {filteredItems.map((item: MenuItem) => (
-              <div
-                key={item.id}
-                onClick={() => handleOpenItemModal(item)}
-                className="group bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] hover:border-amber-500/70 dark:hover:border-[#eab308]/70 rounded-xl sm:rounded-2xl overflow-hidden shadow-sm sm:shadow-md dark:shadow-lg transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col active:scale-[0.98]"
-              >
-                <div className="relative aspect-[4/3] sm:h-36 md:h-40 overflow-hidden bg-gray-100 dark:bg-black/40">
-                  {item.image ? (
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-white/40">
-                      <Utensils className="w-8 h-8 sm:w-10 sm:h-10" />
-                    </div>
-                  )}
-                  {item.category && (
-                    <span className="absolute top-2 left-2 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-black/75 backdrop-blur-md text-white border border-white/20">
-                      {item.category.name}
-                    </span>
-                  )}
-                </div>
-
-                <div className="p-2.5 sm:p-3 md:p-3.5 flex-1 flex flex-col justify-between space-y-1.5 sm:space-y-2.5">
-                  <div>
-                    <h3
-                      className="font-bold text-xs sm:text-sm md:text-base text-gray-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-[#eab308] transition-colors line-clamp-1"
-                      title={item.name}
-                    >
-                      {item.name}
-                    </h3>
-                    {item.description && (
-                      <p className="text-[11px] sm:text-xs text-gray-500 dark:text-white/60 line-clamp-1 mt-0.5 hidden xs:block">
-                        {item.description}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1 gap-1">
-                    <span className="text-xs sm:text-sm md:text-base font-extrabold text-amber-700 dark:text-[#eab308] truncate">
-                      {Number(item.price ?? item.variants?.[0]?.price ?? 0).toFixed(2)} ETB
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleOpenItemModal(item);
-                      }}
-                      className="px-2 xs:px-3 py-1 sm:py-1.5 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold text-xs rounded-lg sm:rounded-xl transition-all shadow-xs flex items-center justify-center gap-1 cursor-pointer active:scale-95 flex-shrink-0"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span className="hidden xs:inline">Add</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        <CustomerDishGrid
+          isLoadingMenu={isLoadingMenu}
+          filteredItems={filteredItems}
+          onSelectItem={handleOpenItemModal}
+        />
 
         {/* Mobile Sticky Floating View Order Bar */}
         {cart.length > 0 && (
@@ -659,206 +566,51 @@ export default function CustomerMenuPage() {
       )}
 
       {/* Cart Drawer */}
-      <Dialog open={isCartOpen} onOpenChange={setIsCartOpen}>
-        <DialogContent className="sm:max-w-md max-h-[85vh] p-0 bg-white text-gray-900 border border-gray-200 dark:bg-[#0d111a] dark:text-white dark:border-[#283044] overflow-hidden flex flex-col">
-          <DialogHeader className="p-4 border-b border-gray-200 dark:border-[#283044]">
-            <DialogTitle className="flex items-center justify-between text-lg font-bold text-gray-900 dark:text-white">
-              <span className="flex items-center gap-2">
-                <ShoppingCart className="w-5 h-5 text-amber-700 dark:text-[#eab308]" />
-                Your Cart • Table {session.table.number}
-              </span>
-              <button
-                onClick={() => setIsCartOpen(false)}
-                className="p-1 text-gray-500 hover:text-gray-900 dark:text-white/60 dark:hover:text-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
-            {cart.length === 0 ? (
-              <div className="text-center py-12 text-gray-500 dark:text-white/60 space-y-2">
-                <ShoppingCart className="w-12 h-12 mx-auto text-gray-300 dark:text-white/20" />
-                <p className="text-sm font-medium">Your cart is empty</p>
-                <p className="text-xs text-gray-400 dark:text-white/40">
-                  Select dishes from the menu to get started
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {cart.map((ci) => (
-                  <div
-                    key={ci.id}
-                    className="p-3 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">
-                        {ci.menuItem.name}
-                      </p>
-                      {ci.variant && (
-                        <p className="text-[11px] text-amber-700 dark:text-[#eab308]">
-                          Size/Type: {ci.variant.name}
-                        </p>
-                      )}
-                      {ci.addons && ci.addons.length > 0 && (
-                        <p className="text-[10px] text-gray-500 dark:text-white/60 truncate">
-                          Addons: {ci.addons.map((a) => a.name).join(", ")}
-                        </p>
-                      )}
-                      {ci.notes && (
-                        <p className="text-[10px] text-amber-600 dark:text-amber-300 italic">
-                          Note: {ci.notes}
-                        </p>
-                      )}
-                      <p className="text-xs font-extrabold text-amber-700 dark:text-[#eab308] mt-0.5">
-                        {Number(ci.subtotal ?? 0).toFixed(2)} ETB
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      <button
-                        onClick={() => updateQuantity(ci.id, -1)}
-                        className="w-7 h-7 rounded-lg bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
-                      >
-                        <Minus className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="text-xs font-bold w-4 text-center">
-                        {ci.quantity}
-                      </span>
-                      <button
-                        onClick={() => updateQuantity(ci.id, 1)}
-                        className="w-7 h-7 rounded-lg bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => removeFromCart(ci.id)}
-                        className="p-1 text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 ml-1 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {cart.length > 0 && (
-            <div className="p-4 border-t border-gray-200 dark:border-[#283044] bg-gray-50 dark:bg-[#121622] space-y-3">
-              <div className="flex justify-between items-center text-sm font-bold">
-                <span className="text-gray-600 dark:text-white/80">
-                  Total Amount
-                </span>
-                <span className="text-xl font-extrabold text-amber-700 dark:text-[#eab308]">
-                  {Number(cartTotal || 0).toFixed(2)} ETB
-                </span>
-              </div>
-
-              <Button
-                onClick={handleCallWaiterWithCart}
-                disabled={isCallingOrder || orderReadyCooldown > 0}
-                className="w-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold py-3.5 rounded-xl shadow-[0_0_20px_rgba(234,179,8,0.4)] text-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {isCallingOrder ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Calling Waiter...
-                  </>
-                ) : (
-                  <>
-                    <Bell className="w-4 h-4 mr-2" />
-                    {orderReadyCooldown > 0
-                      ? `Waiter Notified • Call again in ${orderReadyCooldown}s`
-                      : "Call Waiter to Place Order"}
-                  </>
-                )}
-              </Button>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <CustomerCartDrawer
+        open={isCartOpen}
+        onOpenChange={setIsCartOpen}
+        tableNumber={session.table.number}
+        cart={cart}
+        cartTotal={cartTotal}
+        isCallingOrder={isCallingOrder}
+        orderReadyCooldown={orderReadyCooldown}
+        onUpdateQuantity={updateQuantity}
+        onRemoveFromCart={removeFromCart}
+        onSubmitOrder={handleCallWaiterWithCart}
+      />
 
       {/* Call Waiter Modal */}
-      <Dialog open={isCallWaiterOpen} onOpenChange={setIsCallWaiterOpen}>
-        <DialogContent className="sm:max-w-md bg-white text-gray-900 border border-gray-200 dark:bg-[#0d111a] dark:text-white dark:border-[#283044]">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
-              <Bell className="w-5 h-5 text-amber-700 dark:text-[#eab308]" />
-              Need Assistance? • Table {session.table.number}
-            </DialogTitle>
-            <DialogDescription className="text-xs text-gray-500 dark:text-white/70">
-              Your waiter will be notified immediately to assist your table.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-2.5 py-3">
-            <button
-              disabled={isCallingAssistance || assistanceCooldown > 0}
-              onClick={async () => {
-                if (isCallingAssistance || assistanceCooldown > 0) return;
-                setIsCallingAssistance(true);
-                try {
-                  await waiterCallApi.createCall({
-                    sessionId: session.id,
-                    requestType: "ASSISTANCE",
-                    selectedItems: {
-                      notes: "Customer requested waiter assistance",
-                    },
-                  });
-                  startCooldown("ASSISTANCE", 60);
-                  setIsCallWaiterOpen(false);
-                  toast.success(
-                    "Waiter called! Someone will be with you shortly.",
-                  );
-                } catch (err: any) {
-                  handleCallError(err, "ASSISTANCE");
-                } finally {
-                  setIsCallingAssistance(false);
-                }
-              }}
-              className="w-full p-3.5 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] hover:border-amber-500 dark:hover:border-[#eab308] text-left transition-all cursor-pointer flex items-center justify-between disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              <div>
-                <p className="text-sm font-bold text-gray-900 dark:text-white">
-                  {isCallingAssistance
-                    ? "Calling Waiter..."
-                    : assistanceCooldown > 0
-                    ? `Waiter Notified (${assistanceCooldown}s)`
-                    : "Call Waiter"}
-                </p>
-                <p className="text-xs text-gray-500 dark:text-white/60">
-                  Water, napkins, questions, or help
-                </p>
-              </div>
-              {isCallingAssistance ? (
-                <Loader2 className="w-4 h-4 text-amber-700 dark:text-[#eab308] animate-spin" />
-              ) : (
-                <ArrowRight className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
-              )}
-            </button>
-
-            <button
-              onClick={() => {
-                setIsCallWaiterOpen(false);
-                setIsBillDialogOpen(true);
-              }}
-              className="w-full p-3.5 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] hover:border-amber-500 dark:hover:border-[#eab308] text-left transition-all cursor-pointer flex items-center justify-between"
-            >
-              <div>
-                <p className="text-sm font-bold text-gray-900 dark:text-white">
-                  Request Bill & Pay
-                </p>
-                <p className="text-xs text-gray-500 dark:text-white/60">
-                  Ready to pay cash, Telebirr, CBE, or card
-                </p>
-              </div>
-              <ArrowRight className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
-            </button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <CallWaiterDialog
+        open={isCallWaiterOpen}
+        onOpenChange={setIsCallWaiterOpen}
+        tableNumber={session.table.number}
+        isCallingAssistance={isCallingAssistance}
+        assistanceCooldown={assistanceCooldown}
+        onCallAssistance={async () => {
+          if (isCallingAssistance || assistanceCooldown > 0) return;
+          setIsCallingAssistance(true);
+          try {
+            await waiterCallApi.createCall({
+              sessionId: session.id,
+              requestType: "ASSISTANCE",
+              selectedItems: {
+                notes: "Customer requested waiter assistance",
+              },
+            });
+            startCooldown("ASSISTANCE", 60);
+            setIsCallWaiterOpen(false);
+            toast.success("Waiter called! Someone will be with you shortly.");
+          } catch (err: any) {
+            handleCallError(err, "ASSISTANCE");
+          } finally {
+            setIsCallingAssistance(false);
+          }
+        }}
+        onRequestBill={() => {
+          setIsCallWaiterOpen(false);
+          setIsBillDialogOpen(true);
+        }}
+      />
 
       {/* Live Order Status Tracker */}
       {activeOrder && session && (

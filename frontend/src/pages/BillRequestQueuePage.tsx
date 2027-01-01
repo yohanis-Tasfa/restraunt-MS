@@ -7,7 +7,6 @@ import { useBillRequestNotifications } from '../hooks/useBillRequestNotification
 import { useSmartPollInterval } from '../hooks/useSmartPollInterval';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { Card } from '../components/ui/card';
 import {
   Select,
   SelectContent,
@@ -16,29 +15,17 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '../components/ui/dialog';
-import {
   FileText,
   Clock,
   CheckCircle,
-  XCircle,
   Loader2,
   AlertCircle,
   User,
-  Table as TableIcon,
-  DollarSign,
-  Eye,
-  Receipt,
   Printer,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { format } from 'date-fns';
 import BillGenerator from '../components/bills/BillGenerator';
+import { BillRequestDetailsModal } from '../components/bills/BillRequestDetailsModal';
 
 export default function BillRequestQueuePage() {
   const { user } = useAuthStore();
@@ -608,200 +595,18 @@ export default function BillRequestQueuePage() {
       </div>
 
       {/* Bill Request Details Modal */}
-      <Dialog open={isDetailsModalOpen} onOpenChange={setIsDetailsModalOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0d111a] border dark:border-[#283044]">
-          <DialogHeader>
-            <DialogTitle className="text-gray-900 dark:text-white">Bill Request Details</DialogTitle>
-            <DialogDescription className="text-gray-500 dark:text-gray-400">
-              {selectedRequest && format(new Date(selectedRequest.requestedAt), 'MMM dd, yyyy HH:mm')}
-            </DialogDescription>
-          </DialogHeader>
-
-          {selectedRequest && selectedRequest.order && (
-            <div className="space-y-6">
-              {/* Request Info */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Status</p>
-                  <Badge className={getStatusColor(selectedRequest.status)}>
-                    {selectedRequest.status}
-                  </Badge>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Priority</p>
-                  <p className={`font-medium ${getPriorityColor(selectedRequest.priority)}`}>
-                    {selectedRequest.priority}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Table</p>
-                  <p className="font-medium text-gray-900 dark:text-white">
-                    {selectedRequest.table?.number ? `Table ${selectedRequest.table.number}` : 'N/A'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Requested By</p>
-                  <p className="font-medium text-gray-900 dark:text-white">
-                    {selectedRequest.requestedBy?.firstName} {selectedRequest.requestedBy?.lastName}
-                  </p>
-                </div>
-                {selectedRequest.processedBy && (
-                  <>
-                    <div>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">Processed By</p>
-                      <p className="font-medium text-gray-900 dark:text-white">
-                        {selectedRequest.processedBy.firstName} {selectedRequest.processedBy.lastName}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">Processed At</p>
-                      <p className="font-medium text-gray-900 dark:text-white">
-                        {selectedRequest.processedAt &&
-                          format(new Date(selectedRequest.processedAt), 'MMM dd, yyyy HH:mm')}
-                      </p>
-                    </div>
-                  </>
-                )}
-              </div>
-
-              {/* Order Details */}
-              <div className="border-t border-gray-200 dark:border-[#283044] pt-4">
-                <h3 className="font-semibold mb-3 text-gray-900 dark:text-white">Order Information</h3>
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                  <div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Order Number</p>
-                    <p className="font-medium text-gray-900 dark:text-white">{selectedRequest.order.orderNumber}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Order Status</p>
-                    <p className="font-medium text-gray-900 dark:text-white">{selectedRequest.order.status}</p>
-                  </div>
-                </div>
-
-                {/* Order Items */}
-                <div className="space-y-2 mb-4">
-                  <h4 className="font-medium text-sm text-gray-900 dark:text-white">Items</h4>
-                  {(selectedRequest.order.items || []).map((item: any) => (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between p-3 bg-gray-50 dark:bg-[#141b2b] border dark:border-[#283044] rounded-lg"
-                    >
-                      <div className="flex-1">
-                        <p className="font-medium text-gray-900 dark:text-white">{item.menuItem?.name || item.name || 'Unknown Item'}</p>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">Qty: {item.quantity}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-bold text-gray-900 dark:text-[#eab308]">Br {(item.subtotal || 0).toFixed(2)}</p>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                          @ Br {(item.price || 0).toFixed(2)}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Order Totals */}
-                <div className="border-t border-gray-200 dark:border-[#283044] pt-3 space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600 dark:text-gray-400">Subtotal</span>
-                    <span className="font-medium text-gray-900 dark:text-white">Br {selectedRequest.order.subtotal?.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600 dark:text-gray-400">Tax</span>
-                    <span className="font-medium text-gray-900 dark:text-white">Br {selectedRequest.order.tax?.toFixed(2)}</span>
-                  </div>
-                  {selectedRequest.order.serviceCharge > 0 && (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 dark:text-gray-400">Service Charge</span>
-                      <span className="font-medium text-gray-900 dark:text-white">
-                        Br {selectedRequest.order.serviceCharge.toFixed(2)}
-                      </span>
-                    </div>
-                  )}
-                  {selectedRequest.order.discount > 0 && (
-                    <div className="flex justify-between text-sm text-red-600 dark:text-red-400">
-                      <span>Discount</span>
-                      <span className="font-medium">
-                        -Br {selectedRequest.order.discount.toFixed(2)}
-                      </span>
-                    </div>
-                  )}
-                  <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-200 dark:border-[#283044] text-gray-900 dark:text-[#eab308]">
-                    <span className="text-gray-900 dark:text-white">Total</span>
-                    <span>Br {selectedRequest.order.total?.toFixed(2)}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Notes */}
-              {selectedRequest.notes && !/^[0-9a-f-]{36}$/i.test(selectedRequest.notes.trim()) && (
-                <div className="border-t border-gray-200 dark:border-[#283044] pt-4">
-                  <h3 className="font-semibold mb-2 text-gray-900 dark:text-white">Notes</h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{selectedRequest.notes}</p>
-                </div>
-              )}
-
-              {/* Actions */}
-              <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-[#283044]">
-                {selectedRequest.status === BillRequestStatus.PENDING && (
-                  <>
-                    <Button
-                      onClick={() => {
-                        handleProcess(selectedRequest.id);
-                        setIsDetailsModalOpen(false);
-                      }}
-                      className="flex-1 bg-blue-600 hover:bg-blue-700 cursor-pointer"
-                    >
-                      <Loader2 className="w-4 h-4 mr-2" />
-                      Start Processing
-                    </Button>
-                    <Button
-                      onClick={() => {
-                        setIsDetailsModalOpen(false);
-                        handleProcessAndGenerate(selectedRequest);
-                      }}
-                      className="flex-1 bg-purple-600 hover:bg-purple-700 cursor-pointer"
-                    >
-                      <Receipt className="w-4 h-4 mr-2" />
-                      Generate Bill
-                    </Button>
-                  </>
-                )}
-
-                {selectedRequest.status === BillRequestStatus.PROCESSING && (
-                  <>
-                    <Button
-                      onClick={() => {
-                        setIsDetailsModalOpen(false);
-                        handleGenerateBill(selectedRequest);
-                      }}
-                      className="flex-1 bg-purple-600 hover:bg-purple-700 cursor-pointer"
-                    >
-                      <Receipt className="w-4 h-4 mr-2" />
-                      Generate & Print Bill
-                    </Button>
-                    <Button
-                      onClick={() => handleComplete(selectedRequest.id)}
-                      className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold font-bold cursor-pointer"
-                    >
-                      <CheckCircle className="w-4 h-4 mr-2" />
-                      Mark as Completed
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      onClick={() => handleCancel(selectedRequest.id)}
-                      className="cursor-pointer"
-                    >
-                      <XCircle className="w-4 h-4 mr-2" />
-                      Cancel
-                    </Button>
-                  </>
-                )}
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <BillRequestDetailsModal
+        open={isDetailsModalOpen}
+        onOpenChange={setIsDetailsModalOpen}
+        request={selectedRequest}
+        getStatusColor={getStatusColor}
+        getPriorityColor={getPriorityColor}
+        onProcess={handleProcess}
+        onProcessAndGenerate={handleProcessAndGenerate}
+        onGenerateBill={handleGenerateBill}
+        onComplete={handleComplete}
+        onCancel={handleCancel}
+      />
 
       {/* Bill Generator Modal */}
       {selectedRequest && (
