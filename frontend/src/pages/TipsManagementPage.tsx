@@ -308,8 +308,8 @@ export default function TipsManagementPage() {
     setIsSubmittingPayout(true);
 
     const noteText = payoutNotes.trim()
-      ? `${payoutNotes} (via ${payoutDisbursementMethod.replace('_', ' ')})`
-      : `Disbursed via ${payoutDisbursementMethod.replace('_', ' ')}`;
+      ? `${payoutNotes.trim()} (via ${payoutDisbursementMethod.replace(/_/g, ' ')})`
+      : `Disbursed via ${payoutDisbursementMethod.replace(/_/g, ' ')}`;
 
     if (isDemoMode) {
       setLocallyPaidIds((prev) => new Set(prev).add(targetTipId));
@@ -439,6 +439,13 @@ export default function TipsManagementPage() {
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
             <CreditCard className="w-3.5 h-3.5" />
             Card (POS)
+          </span>
+        );
+      case 'BANK_TRANSFER':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+            <CreditCard className="w-3.5 h-3.5" />
+            Bank Transfer
           </span>
         );
       default:
@@ -579,7 +586,9 @@ export default function TipsManagementPage() {
               <option value="CASH">Cash</option>
               <option value="TELEBIRR">Telebirr</option>
               <option value="CBE_BIRR">CBE Birr</option>
+              <option value="BANK_TRANSFER">Bank Transfer</option>
               <option value="CARD">Card</option>
+              <option value="MOBILE">Mobile Money</option>
             </select>
 
             {/* Waiter Filter */}
@@ -649,8 +658,8 @@ export default function TipsManagementPage() {
                 <th className="py-3 px-2 sm:px-4">Waiter</th>
                 {/* Column 3: Table */}
                 <th className="py-3 px-2 sm:px-4">Table</th>
-                {/* Column 4: Method & Status */}
-                <th className="py-3 px-2 sm:px-4">Method</th>
+                {/* Column 4: Customer Payment Method */}
+                <th className="py-3 px-2 sm:px-4">Paid Via</th>
                 {/* Desktop Columns */}
                 <th className="py-3 px-4 hidden md:table-cell">Order Total</th>
                 <th className="py-3 px-4 hidden md:table-cell text-right">Date & Time</th>
@@ -691,10 +700,37 @@ export default function TipsManagementPage() {
                             <span>Disburse</span>
                           </button>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 dark:bg-[#141b2b] text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-[#283044]">
-                            <CheckCircle className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                            <span>Paid</span>
-                          </span>
+                          <div className="space-y-0.5">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 dark:bg-[#141b2b] text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-[#283044]">
+                              <CheckCircle className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                              <span>Paid</span>
+                            </span>
+                            {(tip.paidBy || tip.notes) && (
+                              <p
+                                className="text-[10px] text-gray-500 dark:text-gray-400 max-w-[170px] truncate"
+                                title={
+                                  [
+                                    tip.notes?.split('\n').pop(),
+                                    tip.paidBy
+                                      ? `By ${tip.paidBy.firstName} ${tip.paidBy.lastName}`
+                                      : '',
+                                    tip.paidAt
+                                      ? format(new Date(tip.paidAt), 'MMM d, HH:mm')
+                                      : '',
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' • ')
+                                }
+                              >
+                                {tip.method === 'CASH' && !tip.paidBy
+                                  ? 'Cash kept by staff'
+                                  : tip.notes?.split('\n').pop() ||
+                                    (tip.paidBy
+                                      ? `By ${tip.paidBy.firstName} ${tip.paidBy.lastName}`
+                                      : 'Paid out')}
+                              </p>
+                            )}
+                          </div>
                         )}
                       </div>
                     </td>

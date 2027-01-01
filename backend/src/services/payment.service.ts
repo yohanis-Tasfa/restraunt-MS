@@ -91,10 +91,30 @@ export class PaymentService {
     return payment;
   }
 
-  private async resolveWaiterId(userId?: string, order?: any): Promise<string | null> {
-    // 1. If userId belongs to a waiter, attribute tip directly to that waiter
+  private async resolveWaiterId(
+    db: any,
+    userId?: string,
+    order?: any,
+    tipRecipientId?: string
+  ): Promise<string | null> {
+    // 1. Explicit recipient selected by collector during payment
+    if (tipRecipientId) {
+      const explicitUser = await db.user.findUnique({
+        where: { id: tipRecipientId },
+        select: { id: true, isActive: true, restaurantId: true },
+      });
+      if (!explicitUser || !explicitUser.isActive) {
+        throw new ApiError(400, 'Selected tip recipient is invalid or inactive');
+      }
+      if (order?.restaurantId && explicitUser.restaurantId && explicitUser.restaurantId !== order.restaurantId) {
+        throw new ApiError(400, 'Selected tip recipient belongs to a different restaurant');
+      }
+      return explicitUser.id;
+    }
+
+    // 2. If collector is a waiter, attribute tip directly to that waiter
     if (userId) {
-      const user = await prisma.user.findUnique({
+      const user = await db.user.findUnique({
         where: { id: userId },
         include: { role: true },
       });
@@ -103,14 +123,14 @@ export class PaymentService {
       }
     }
 
-    // 2. If table has an assigned waiter, attribute to table's waiter
+    // 3. If table has an assigned waiter, attribute to table's waiter
     if (order?.table?.assignedWaiterId) {
       return order.table.assignedWaiterId;
     }
 
-    // 3. If order creator was a waiter, attribute to order creator
+    // 4. If order creator was a waiter, attribute to order creator
     if (order?.createdById) {
-      const creator = await prisma.user.findUnique({
+      const creator = await db.user.findUnique({
         where: { id: order.createdById },
         include: { role: true },
       });
@@ -119,23 +139,28 @@ export class PaymentService {
       }
     }
 
-    // 4. Fallback to userId if available, otherwise order.createdById
-    return userId || order?.createdById || null;
+    // Do NOT silently fall back to Manager/Cashier/Admin
+    return null;
   }
 
   /**
    * Synchronizes order, bill requests, active customer sessions, and table availability once an order is settled.
    */
-  private async finalizeOrderSettlement(order: any, paymentMethod: string, paymentStatus: 'UNPAID' | 'PAID') {
+  private async finalizeOrderSettlement(
+    order: any,
+    paymentMethod: string,
+    paymentStatus: 'UNPAID' | 'PAID',
+    db: any = prisma
+  ) {
     if (paymentStatus !== 'PAID') {
-      await prisma.order.update({
+      await db.order.update({
         where: { id: order.id },
         data: { paymentStatus: 'UNPAID' },
       });
-      return;
+      return null;
     }
 
-    const updatedOrder = await prisma.order.update({
+    const updatedOrder = await db.order.update({
       where: { id: order.id },
       data: {
         paymentStatus: 'PAID',
@@ -149,7 +174,7 @@ export class PaymentService {
     });
 
     // Complete any open bill requests for this order
-    await prisma.billRequest.updateMany({
+    await db.billRequest.updateMany({
       where: {
         orderId: order.id,
         status: { in: ['PENDING', 'PROCESSING'] },
@@ -161,7 +186,7 @@ export class PaymentService {
 
     // Close active waiter calls for this table when settled
     if (order.tableId) {
-      await prisma.waiterCall.updateMany({
+      await db.waiterCall.updateMany({
         where: {
           tableId: order.tableId,
           requestType: { in: ['BILL_REQUEST', 'CANCEL_REQUEST'] },
@@ -174,7 +199,7 @@ export class PaymentService {
       });
 
       // Only release table & close session if no other active unpaid orders exist for this table
-      const remainingOpenOrders = await prisma.order.count({
+      const remainingOpenOrders = await db.order.count({
         where: {
           tableId: order.tableId,
           id: { not: order.id },
@@ -184,7 +209,7 @@ export class PaymentService {
       });
 
       if (remainingOpenOrders === 0) {
-        await prisma.customerSession.updateMany({
+        await db.customerSession.updateMany({
           where: {
             tableId: order.tableId,
             status: 'ACTIVE',
@@ -198,237 +223,304 @@ export class PaymentService {
       }
     }
 
-    websocketService.cancelOrderNotifications(order.id);
-    websocketService.emitOrderStatusUpdated(updatedOrder, order.restaurantId);
+    return updatedOrder;
   }
 
   async create(data: CreatePaymentData, recordedById?: string) {
-    // Validate order
-    const order = await prisma.order.findUnique({
-      where: { id: data.orderId },
-      include: {
-        payments: true,
-        table: true,
-      },
-    });
-
-    if (!order) {
-      throw new ApiError(404, 'Order not found');
-    }
-
-    if (order.status === 'CANCELLED') {
-      throw new ApiError(400, 'Cannot process payment for cancelled order');
-    }
-
-    // Calculate total paid so far (ignore pending verification or rejected attempts)
-    const totalPaid = order.payments
-      .filter((p) => p.status === 'completed')
-      .reduce((sum, p) => sum + p.amount, 0);
-    const remaining = order.total - totalPaid;
-
-    // Validate payment amount
-    if (data.amount <= 0) {
+    if (!Number.isFinite(data.amount) || data.amount <= 0) {
       throw new ApiError(400, 'Payment amount must be greater than 0');
     }
 
-    // Allow overpayment for tips - payment can be more than remaining balance
-    // Only validate it's not unreasonably high
-    if (data.amount > order.total * 3) {
-      throw new ApiError(
-        400,
-        `Payment amount (${data.amount} ETB) seems unreasonably high`
-      );
-    }
-
-    // Calculate tip if paying more than remaining balance
-    let tipAmount = 0;
-    if (data.amount > remaining) {
-      tipAmount = Math.round((data.amount - remaining) * 100) / 100;
-    }
-
-    // Amount applied to the order balance
-    const paymentAmountTowardOrder = Math.min(data.amount, remaining);
-
-    // Create payment (store only order-applied amount so overpayment tips don't inflate revenue)
-    const payment = await prisma.payment.create({
-      data: {
-        orderId: data.orderId,
-        amount: paymentAmountTowardOrder,
-        method: data.method,
-        reference: data.reference,
-        proofImageUrl: data.proofImageUrl,
-        transactionRef: data.transactionRef,
-        notes: tipAmount > 0
-          ? `${data.notes || ''}\nTotal received: ${data.amount} ETB (includes ${tipAmount.toFixed(2)} ETB tip)`.trim()
-          : data.notes,
-        status: 'completed',
-      },
-      include: {
-        order: {
-          select: {
-            id: true,
-            orderNumber: true,
-            total: true,
+    const { payment, updatedOrder, tipRecord, orderRestaurantId } =
+      await prisma.$transaction(async (tx) => {
+        // Validate order inside transaction to prevent duplicate/raced payment & tip creation
+        const order = await tx.order.findUnique({
+          where: { id: data.orderId },
+          include: {
+            payments: true,
             table: true,
-            createdById: true,
           },
-        },
-      },
-    });
+        });
 
-    // Update order payment status & synchronize table/session lifecycle
-    const newTotalPaid = totalPaid + paymentAmountTowardOrder;
-    const paymentStatus: 'UNPAID' | 'PAID' = newTotalPaid >= order.total - 0.01 ? 'PAID' : 'UNPAID';
+        if (!order) {
+          throw new ApiError(404, 'Order not found');
+        }
 
-    await this.finalizeOrderSettlement(order, data.method, paymentStatus);
+        if (order.status === 'CANCELLED') {
+          throw new ApiError(400, 'Cannot process payment for cancelled order');
+        }
 
-    // Create Tip record if there is an overpayment (tip)
-    if (tipAmount > 0) {
-      const waiterId = await this.resolveWaiterId(recordedById, order);
+        // Calculate total paid so far (ignore pending verification or rejected attempts)
+        const totalPaid = order.payments
+          .filter((p) => p.status === 'completed')
+          .reduce((sum, p) => sum + p.amount, 0);
+        const remaining = Math.round((order.total - totalPaid) * 100) / 100;
 
-      if (waiterId) {
-        const tipRecord = await prisma.tip.create({
+        if (order.paymentStatus === 'PAID' || remaining <= 0.01) {
+          throw new ApiError(400, 'This order is already fully paid');
+        }
+
+        // Allow overpayment for tips - only validate it's not unreasonably high
+        if (data.amount > order.total * 3) {
+          throw new ApiError(
+            400,
+            `Payment amount (${data.amount} ETB) seems unreasonably high`
+          );
+        }
+
+        const tipAmount =
+          data.amount > remaining
+            ? Math.round((data.amount - remaining) * 100) / 100
+            : 0;
+
+        let waiterId: string | null = null;
+        if (tipAmount > 0) {
+          waiterId = await this.resolveWaiterId(
+            tx,
+            recordedById,
+            order,
+            data.tipRecipientId
+          );
+          if (!waiterId) {
+            throw new ApiError(
+              400,
+              'Please select which waiter or staff member should receive this tip'
+            );
+          }
+        }
+
+        // Amount applied to the order balance
+        const paymentAmountTowardOrder =
+          Math.round(Math.min(data.amount, remaining) * 100) / 100;
+
+        // Create payment (store only order-applied amount so overpayment tips don't inflate revenue)
+        const createdPayment = await tx.payment.create({
           data: {
             orderId: data.orderId,
-            paymentId: payment.id,
-            waiterId,
-            amount: tipAmount,
+            amount: paymentAmountTowardOrder,
             method: data.method,
-            status: data.method === 'CASH' ? 'PAID' : 'PENDING',
-            notes: `Tip from ${data.method} payment (${data.amount} ETB for ${order.total} ETB bill)`,
+            reference: data.reference,
+            proofImageUrl: data.proofImageUrl,
+            transactionRef: data.transactionRef,
+            notes:
+              tipAmount > 0
+                ? `${data.notes || ''}\nTotal received: ${data.amount.toFixed(2)} ETB (includes ${tipAmount.toFixed(2)} ETB tip)`.trim()
+                : data.notes,
+            status: 'completed',
           },
           include: {
-            waiter: {
+            order: {
               select: {
                 id: true,
-                firstName: true,
-                lastName: true,
-                restaurantId: true,
+                orderNumber: true,
+                total: true,
+                table: true,
+                createdById: true,
               },
             },
           },
         });
 
-        // Emit WebSocket notification to waiter
-        websocketService.emitTipReceived(
-          tipRecord,
-          waiterId,
-          tipRecord.waiter?.restaurantId || undefined
+        const newTotalPaid = totalPaid + paymentAmountTowardOrder;
+        const paymentStatus: 'UNPAID' | 'PAID' =
+          newTotalPaid >= order.total - 0.01 ? 'PAID' : 'UNPAID';
+
+        const settledOrder = await this.finalizeOrderSettlement(
+          order,
+          data.method,
+          paymentStatus,
+          tx
         );
-      }
+
+        let createdTip: any = null;
+        if (tipAmount > 0 && waiterId) {
+          createdTip = await tx.tip.create({
+            data: {
+              orderId: data.orderId,
+              paymentId: createdPayment.id,
+              waiterId,
+              amount: tipAmount,
+              method: data.method,
+              status: data.method === 'CASH' ? 'PAID' : 'PENDING',
+              notes: `Tip from ${data.method} payment (${data.amount.toFixed(2)} ETB received for ${order.total.toFixed(2)} ETB bill)`,
+            },
+            include: {
+              waiter: {
+                select: {
+                  id: true,
+                  firstName: true,
+                  lastName: true,
+                  restaurantId: true,
+                },
+              },
+            },
+          });
+        }
+
+        return {
+          payment: createdPayment,
+          updatedOrder: settledOrder,
+          tipRecord: createdTip,
+          orderRestaurantId: order.restaurantId,
+        };
+      });
+
+    if (updatedOrder) {
+      websocketService.cancelOrderNotifications(data.orderId);
+      websocketService.emitOrderStatusUpdated(updatedOrder, orderRestaurantId);
+    }
+
+    if (tipRecord) {
+      websocketService.emitTipReceived(
+        tipRecord,
+        tipRecord.waiterId,
+        tipRecord.waiter?.restaurantId || undefined
+      );
     }
 
     return payment;
   }
 
   /**
-   * Collect payment from customer - used by waiters
+   * Collect payment from customer - used by waiters and managers
    * Handles cash and transfer with photo upload
    * Returns change amount for cash payments
    */
-  async collectPayment(data: CreatePaymentData & { amountReceived?: number }, collectedById?: string) {
-    // Validate order
-    const order = await prisma.order.findUnique({
-      where: { id: data.orderId },
-      include: {
-        payments: true,
-        table: true,
-      },
-    });
-
-    if (!order) {
-      throw new ApiError(404, 'Order not found');
-    }
-
-    if (order.status === 'CANCELLED') {
-      throw new ApiError(400, 'Cannot process payment for cancelled order');
-    }
-
-    // Calculate total paid so far (ignore pending verification or rejected attempts)
-    const totalPaid = order.payments
-      .filter((p) => p.status === 'completed')
-      .reduce((sum, p) => sum + p.amount, 0);
-    const remaining = order.total - totalPaid;
-
-    // Validate payment amount
-    if (data.amount <= 0) {
+  async collectPayment(
+    data: CreatePaymentData & { amountReceived?: number },
+    collectedById?: string
+  ) {
+    if (!Number.isFinite(data.amount) || data.amount <= 0) {
       throw new ApiError(400, 'Payment amount must be greater than 0');
-    }
-
-    // Allow overpayment for tips - payment can be more than remaining balance
-    // Only validate it's not unreasonably high (e.g., more than 3x the order total)
-    if (data.amount > order.total * 3) {
-      throw new ApiError(
-        400,
-        `Payment amount (${data.amount} ETB) seems unreasonably high`
-      );
     }
 
     // For CASH, calculate change
     let change = 0;
-    let tipAmount = 0;
     if (data.method === 'CASH' && data.amountReceived) {
       if (data.amountReceived < data.amount) {
         throw new ApiError(400, 'Amount received is less than payment amount');
       }
-      change = data.amountReceived - data.amount;
-    }
-
-    // Calculate tip if paying more than remaining balance
-    if (data.amount > remaining) {
-      tipAmount = data.amount - remaining;
+      change = Math.round((data.amountReceived - data.amount) * 100) / 100;
     }
 
     // For TRANSFER, require proof image
-    if ((data.method === 'BANK_TRANSFER' || data.method === 'MOBILE' || data.method === 'TELEBIRR' || data.method === 'CBE_BIRR') && !data.proofImageUrl) {
+    if (
+      (data.method === 'BANK_TRANSFER' ||
+        data.method === 'MOBILE' ||
+        data.method === 'TELEBIRR' ||
+        data.method === 'CBE_BIRR') &&
+      !data.proofImageUrl
+    ) {
       throw new ApiError(400, 'Transfer proof image is required for digital payments');
     }
 
-    // Actual payment amount toward order (excluding tip)
-    const paymentAmountTowardOrder = Math.min(data.amount, remaining);
+    const {
+      payment,
+      tipAmount,
+      tipRecord,
+      remainingAfter,
+      newTotalPaid,
+      paymentStatus,
+      updatedOrder,
+      orderRestaurantId,
+    } = await prisma.$transaction(async (tx) => {
+      // Validate order inside transaction to prevent duplicate/raced payment & tip creation
+      const order = await tx.order.findUnique({
+        where: { id: data.orderId },
+        include: {
+          payments: true,
+          table: true,
+        },
+      });
 
-    // Create payment
-    const payment = await prisma.payment.create({
-      data: {
-        orderId: data.orderId,
-        amount: paymentAmountTowardOrder, // Only the amount applied to the order
-        method: data.method,
-        reference: data.reference,
-        proofImageUrl: data.proofImageUrl,
-        transactionRef: data.transactionRef,
-        notes: tipAmount > 0 
-          ? `${data.notes || ''}\nTotal received: ${data.amount} ETB (includes ${tipAmount.toFixed(2)} ETB tip)`.trim()
-          : data.notes,
-        status: 'completed',
-      },
-      include: {
-        order: {
-          select: {
-            id: true,
-            orderNumber: true,
-            total: true,
-            table: true,
-            createdById: true, // Get waiter ID
+      if (!order) {
+        throw new ApiError(404, 'Order not found');
+      }
+
+      if (order.status === 'CANCELLED') {
+        throw new ApiError(400, 'Cannot process payment for cancelled order');
+      }
+
+      // Calculate total paid so far (ignore pending verification or rejected attempts)
+      const totalPaid = order.payments
+        .filter((p) => p.status === 'completed')
+        .reduce((sum, p) => sum + p.amount, 0);
+      const remaining = Math.round((order.total - totalPaid) * 100) / 100;
+
+      if (order.paymentStatus === 'PAID' || remaining <= 0.01) {
+        throw new ApiError(400, 'This order is already fully paid');
+      }
+
+      if (data.amount > order.total * 3) {
+        throw new ApiError(
+          400,
+          `Payment amount (${data.amount} ETB) seems unreasonably high`
+        );
+      }
+
+      const calculatedTip =
+        data.amount > remaining
+          ? Math.round((data.amount - remaining) * 100) / 100
+          : 0;
+
+      let waiterId: string | null = null;
+      if (calculatedTip > 0) {
+        waiterId = await this.resolveWaiterId(
+          tx,
+          collectedById,
+          order,
+          data.tipRecipientId
+        );
+        if (!waiterId) {
+          throw new ApiError(
+            400,
+            'Please select which waiter or staff member should receive this tip'
+          );
+        }
+      }
+
+      // Actual payment amount toward order (excluding tip)
+      const paymentAmountTowardOrder =
+        Math.round(Math.min(data.amount, remaining) * 100) / 100;
+
+      const createdPayment = await tx.payment.create({
+        data: {
+          orderId: data.orderId,
+          amount: paymentAmountTowardOrder,
+          method: data.method,
+          reference: data.reference,
+          proofImageUrl: data.proofImageUrl,
+          transactionRef: data.transactionRef,
+          notes:
+            calculatedTip > 0
+              ? `${data.notes || ''}\nTotal received: ${data.amount.toFixed(2)} ETB (includes ${calculatedTip.toFixed(2)} ETB tip)`.trim()
+              : data.notes,
+          status: 'completed',
+        },
+        include: {
+          order: {
+            select: {
+              id: true,
+              orderNumber: true,
+              total: true,
+              table: true,
+              createdById: true,
+            },
           },
         },
-      },
-    });
+      });
 
-    // Create Tip record if there's an overpayment
-    let tipRecord = null;
-    if (tipAmount > 0) {
-      const waiterId = await this.resolveWaiterId(collectedById, order);
-
-      if (waiterId) {
-        tipRecord = await prisma.tip.create({
+      let createdTip: any = null;
+      if (calculatedTip > 0 && waiterId) {
+        createdTip = await tx.tip.create({
           data: {
             orderId: data.orderId,
-            paymentId: payment.id,
+            paymentId: createdPayment.id,
             waiterId,
-            amount: tipAmount,
+            amount: calculatedTip,
             method: data.method,
             status: data.method === 'CASH' ? 'PAID' : 'PENDING',
-            notes: `Tip from ${data.method} payment - pending payout`,
+            notes: `Tip from ${data.method} payment (${data.amount.toFixed(2)} ETB received for ${order.total.toFixed(2)} ETB bill)`,
           },
           include: {
             waiter: {
@@ -441,28 +533,50 @@ export class PaymentService {
             },
           },
         });
-
-        // Emit WebSocket notification to waiter
-        websocketService.emitTipReceived(
-          tipRecord,
-          waiterId,
-          tipRecord.waiter?.restaurantId || undefined
-        );
       }
+
+      const nextPaidTotal = totalPaid + paymentAmountTowardOrder;
+      const nextStatus: 'UNPAID' | 'PAID' =
+        nextPaidTotal >= order.total - 0.01 ? 'PAID' : 'UNPAID';
+
+      const settledOrder = await this.finalizeOrderSettlement(
+        order,
+        data.method,
+        nextStatus,
+        tx
+      );
+
+      return {
+        payment: createdPayment,
+        tipAmount: calculatedTip,
+        tipRecord: createdTip,
+        remainingAfter: Math.max(0, Math.round((remaining - paymentAmountTowardOrder) * 100) / 100),
+        newTotalPaid: nextPaidTotal,
+        paymentStatus: nextStatus,
+        updatedOrder: settledOrder,
+        orderRestaurantId: order.restaurantId,
+      };
+    });
+
+    if (updatedOrder) {
+      websocketService.cancelOrderNotifications(data.orderId);
+      websocketService.emitOrderStatusUpdated(updatedOrder, orderRestaurantId);
     }
 
-    // Update order payment status & synchronize table/session lifecycle
-    const newTotalPaid = totalPaid + paymentAmountTowardOrder; // Only count payment toward order, not tip
-    const paymentStatus: 'UNPAID' | 'PAID' = newTotalPaid >= order.total - 0.01 ? 'PAID' : 'UNPAID';
-
-    await this.finalizeOrderSettlement(order, data.method, paymentStatus);
+    if (tipRecord) {
+      websocketService.emitTipReceived(
+        tipRecord,
+        tipRecord.waiterId,
+        tipRecord.waiter?.restaurantId || undefined
+      );
+    }
 
     return {
       payment,
       change,
       tip: tipAmount,
       tipId: tipRecord?.id,
-      remaining: Math.max(0, remaining - paymentAmountTowardOrder), // Remaining after payment (not tip)
+      remaining: remainingAfter,
       totalPaid: newTotalPaid,
       isFullyPaid: paymentStatus === 'PAID',
     };

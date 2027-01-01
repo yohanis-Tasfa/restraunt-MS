@@ -155,6 +155,19 @@ export const tipsApi = {
     const response = await apiClient.get(`/tips/stats/pending-payout?${params.toString()}`);
     return response.data;
   },
+
+  // Get active service staff eligible for tip attribution
+  getTipRecipients: async (): Promise<
+    Array<{
+      id: string;
+      firstName: string;
+      lastName: string;
+      role?: { name: string };
+    }>
+  > => {
+    const response = await apiClient.get('/tips/staff');
+    return Array.isArray(response.data) ? response.data : [];
+  },
 };
 
 export default tipsApi;

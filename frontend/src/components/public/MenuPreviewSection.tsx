@@ -504,26 +504,26 @@ export default function MenuPreviewSection() {
               )}
             </div>
 
-            {/* Compact Horizontal Category Pills (text-only, single row on desktop) */}
+            {/* Compact Wrapping Category Pills (2-3 rows on mobile, single row on desktop) */}
             {dropdownCategories.length > 0 && (
               <div
                 role="tablist"
                 aria-label="Menu categories"
-                className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 md:flex-wrap md:justify-center snap-x"
+                className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={selectedCategory === "all"}
                   onClick={() => setSelectedCategory("all")}
-                  className={`flex-shrink-0 snap-start px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-semibold border transition-all duration-200 cursor-pointer whitespace-nowrap ${
                     selectedCategory === "all"
                       ? "bg-gradient-to-r from-[#facc15] via-[#eab308] to-[#f59e0b] text-[#1a1203] border-[#eab308] font-bold shadow-[0_2px_10px_rgba(234,179,8,0.28)]"
                       : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/85 hover:border-[#eab308]/60 hover:text-base-content"
                   }`}
                 >
                   All
-                  <span className="ml-1 text-[10px] opacity-65">
+                  <span className="ml-0.5 sm:ml-1 text-[9px] sm:text-[10px] opacity-65">
                     {allItems.length}
                   </span>
                 </button>
@@ -540,14 +540,14 @@ export default function MenuPreviewSection() {
                       aria-selected={isActive}
                       title={category.name}
                       onClick={() => setSelectedCategory(category.id)}
-                      className={`flex-shrink-0 snap-start px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                      className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-semibold border transition-all duration-200 cursor-pointer whitespace-nowrap ${
                         isActive
                           ? "bg-gradient-to-r from-[#facc15] via-[#eab308] to-[#f59e0b] text-[#1a1203] border-[#eab308] font-bold shadow-[0_2px_10px_rgba(234,179,8,0.28)]"
                           : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/85 hover:border-[#eab308]/60 hover:text-base-content"
                       }`}
                     >
                       {label}
-                      <span className="ml-1 text-[10px] opacity-65">
+                      <span className="ml-0.5 sm:ml-1 text-[9px] sm:text-[10px] opacity-65">
                         {count}
                       </span>
                     </button>

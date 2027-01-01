@@ -43,6 +43,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     proofImageUrl,
     transactionRef,
     notes,
+    tipRecipientId,
   } = req.body;
 
   if (!orderId || !amount || !method) {
@@ -58,6 +59,7 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
       proofImageUrl,
       transactionRef,
       notes,
+      tipRecipientId: tipRecipientId ? String(tipRecipientId) : undefined,
     },
     req.user?.id,
   );
@@ -115,6 +117,7 @@ export const collectPayment = asyncHandler(
       proofImageUrl,
       transactionRef,
       notes,
+      tipRecipientId,
     } = req.body;
 
     if (!orderId || !amount || !method) {
@@ -130,6 +133,7 @@ export const collectPayment = asyncHandler(
         proofImageUrl,
         transactionRef,
         notes,
+        tipRecipientId: tipRecipientId ? String(tipRecipientId) : undefined,
       },
       req.user?.id,
     );

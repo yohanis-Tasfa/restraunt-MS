@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Dialog,
   DialogContent,
@@ -12,6 +12,8 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { paymentsApi, PaymentMethod } from '../../api/payments';
+import { tipsApi } from '../../api/tips';
+import { useAuthStore } from '../../store/authStore';
 import type { Order } from '../../api/orders';
 import { uploadApi } from '../../api/upload';
 import { 
@@ -37,6 +39,7 @@ interface PaymentDialogProps {
 
 export default function PaymentDialog({ open, onOpenChange, order }: PaymentDialogProps) {
   const queryClient = useQueryClient();
+  const { user } = useAuthStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.CASH);
@@ -44,6 +47,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
   const [reference, setReference] = useState('');
   const [transactionRef, setTransactionRef] = useState('');
   const [notes, setNotes] = useState('');
+  const [tipRecipientId, setTipRecipientId] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [paymentId, setPaymentId] = useState<string>('');
   
@@ -63,6 +67,25 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
 
   const effectivePaid = Math.max(basePaid, paidSoFarLocal);
   const remainingDue = order ? Math.max(0, Math.round((order.total - effectivePaid) * 100) / 100) : 0;
+  const parsedAmount = parseFloat(amount);
+  const tipPreview =
+    Number.isFinite(parsedAmount) && parsedAmount > remainingDue && remainingDue > 0
+      ? Math.round((parsedAmount - remainingDue) * 100) / 100
+      : 0;
+  const appliedToBillPreview = Number.isFinite(parsedAmount)
+    ? Math.max(0, Math.round(Math.min(parsedAmount, remainingDue) * 100) / 100)
+    : 0;
+  const isWaiterUser = user?.role?.name === 'Waiter';
+  const defaultWaiterId = isWaiterUser
+    ? user?.id || ''
+    : order?.table?.assignedWaiterId || '';
+
+  const { data: tipStaff = [] } = useQuery({
+    queryKey: ['tip-staff'],
+    queryFn: () => tipsApi.getTipRecipients(),
+    enabled: open && tipPreview > 0,
+    staleTime: 60_000,
+  });
 
   useEffect(() => {
     if (open && order) {
@@ -70,8 +93,9 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
       const due = Math.max(0, order.total - basePaid);
       setAmount(due.toFixed(2));
       setSplitEvenCount(1);
+      setTipRecipientId(defaultWaiterId);
     }
-  }, [open, order?.id, basePaid]);
+  }, [open, order?.id, basePaid, defaultWaiterId]);
 
   // Upload image to backend (which uploads to Cloudinary)
   const uploadImageToCloudinary = async (file: File): Promise<string> => {
@@ -140,6 +164,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
       proofImageUrl?: string;
       transactionRef?: string;
       notes?: string;
+      tipRecipientId?: string;
     }) => {
       return paymentsApi.createPayment(data);
     },
@@ -150,6 +175,8 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
       queryClient.invalidateQueries({ queryKey: ['orders'] });
       queryClient.invalidateQueries({ queryKey: ['payments'] });
       queryClient.invalidateQueries({ queryKey: ['tables'] });
+      queryClient.invalidateQueries({ queryKey: ['tips'] });
+      queryClient.invalidateQueries({ queryKey: ['tips-summary'] });
 
       if (order && nextPaid < order.total - 0.01) {
         const nextRemaining = Math.max(0, order.total - nextPaid);
@@ -182,6 +209,16 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
       return;
     }
 
+    if (remainingDue <= 0.01 || order.paymentStatus === 'PAID') {
+      toast.error('This order is already fully paid');
+      return;
+    }
+
+    if (tipPreview > 0 && !tipRecipientId && !defaultWaiterId) {
+      toast.error('Please select which waiter or staff member should receive this tip');
+      return;
+    }
+
     // Validate proof for digital payments
     if (requiresProof() && !proofImage) {
       toast.error(`Please upload payment proof screenshot for ${paymentMethod}`);
@@ -210,6 +247,7 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
         proofImageUrl,
         transactionRef: transactionRef || undefined,
         notes: notes || undefined,
+        tipRecipientId: tipPreview > 0 ? tipRecipientId || defaultWaiterId || undefined : undefined,
       });
     } catch (error) {
       setIsUploadingImage(false);
@@ -499,9 +537,46 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
               required
             />
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Order total: {order.total.toFixed(2)} ETB
+              Remaining bill due: {remainingDue.toFixed(2)} ETB (Order total: {order.total.toFixed(2)} ETB)
             </p>
           </div>
+
+          {/* Live Tip Breakdown & Recipient Selector */}
+          {tipPreview > 0 && (
+            <div className="rounded-xl p-3.5 bg-amber-50/80 dark:bg-[#141b2b] border border-amber-300 dark:border-[#eab308]/45 space-y-2.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-gray-600 dark:text-gray-400">Applied to Bill</span>
+                <span className="font-bold text-gray-900 dark:text-white">
+                  Br {appliedToBillPreview.toFixed(2)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-sm font-extrabold border-t border-amber-200 dark:border-[#283044] pt-2">
+                <span className="text-amber-800 dark:text-[#eab308]">Tip to Service Staff</span>
+                <span className="text-amber-800 dark:text-[#eab308]">
+                  +Br {tipPreview.toFixed(2)}
+                </span>
+              </div>
+              <div>
+                <Label htmlFor="tipRecipientId" className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                  Tip Recipient {!defaultWaiterId ? '*' : '(Service Staff)'}
+                </Label>
+                <select
+                  id="tipRecipientId"
+                  value={tipRecipientId}
+                  onChange={(e) => setTipRecipientId(e.target.value)}
+                  className="mt-1 w-full px-3 py-2 text-xs rounded-lg border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                >
+                  <option value="">Select waiter / staff...</option>
+                  {tipStaff.map((staff) => (
+                    <option key={staff.id} value={staff.id}>
+                      {staff.firstName} {staff.lastName}
+                      {staff.role?.name ? ` (${staff.role.name})` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
 
           {/* Payment Proof Upload for Digital Payments */}
           {requiresProof() && (
@@ -602,13 +677,15 @@ export default function PaymentDialog({ open, onOpenChange, order }: PaymentDial
           </Button>
           <Button
             onClick={handleProcessPayment}
-            disabled={processPaymentMutation.isPending || isUploadingImage}
+            disabled={processPaymentMutation.isPending || isUploadingImage || remainingDue <= 0.01}
             className="bg-amber-600 hover:bg-amber-700 text-white font-bold"
           >
             {isUploadingImage 
               ? 'Uploading Proof...' 
               : processPaymentMutation.isPending 
               ? 'Processing...' 
+              : remainingDue <= 0.01
+              ? 'Already Paid'
               : `Pay ${amount || '0.00'} ETB`}
           </Button>
         </DialogFooter>

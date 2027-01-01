@@ -102,3 +102,12 @@ export const getPendingPayoutAmount = asyncHandler(async (req: Request, res: Res
     new ApiResponse(200, result, 'Pending payout amount fetched successfully')
   );
 });
+
+export const getTipRecipients = asyncHandler(async (req: Request, res: Response) => {
+  const restaurantId = (req.query.restaurantId as string) || req.user?.restaurantId;
+  const staff = await tipService.getTipRecipients(restaurantId);
+
+  res.status(200).json(
+    new ApiResponse(200, staff, 'Tip recipients fetched successfully')
+  );
+});

@@ -22,6 +22,13 @@ router.get('/my-tips', authorize('orders.read'), tipController.getMyTips);
 // Get my tip summary (Waiter)
 router.get('/my-tips/summary', authorize('orders.read'), tipController.getMyTipSummary);
 
+// Get eligible staff recipients for tip attribution (must stay before /:id)
+router.get(
+  '/staff',
+  authorize(['Manager', 'Cashier', 'Waiter', 'Admin', 'Owner', 'Super Admin', 'payments.create']),
+  tipController.getTipRecipients
+);
+
 // Get single tip (Manager/Owner+)
 router.get('/:id', authorize('reports.read'), tipController.getById);
 

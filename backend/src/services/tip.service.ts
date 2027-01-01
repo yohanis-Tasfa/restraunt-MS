@@ -283,4 +283,32 @@ export class TipService {
       count: result._count,
     };
   }
+
+  async getTipRecipients(restaurantId?: string) {
+    const users = await prisma.user.findMany({
+      where: {
+        isActive: true,
+        ...(restaurantId ? { restaurantId } : {}),
+      },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        role: {
+          select: {
+            name: true,
+          },
+        },
+      },
+      orderBy: [{ firstName: 'asc' }, { lastName: 'asc' }],
+    });
+
+    // Prioritize Waiters first, then other service staff
+    return users.sort((a, b) => {
+      const aWaiter = a.role?.name === 'Waiter' ? 0 : 1;
+      const bWaiter = b.role?.name === 'Waiter' ? 0 : 1;
+      if (aWaiter !== bWaiter) return aWaiter - bWaiter;
+      return `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`);
+    });
+  }
 }

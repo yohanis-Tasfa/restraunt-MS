@@ -33,6 +33,7 @@ export interface CreatePaymentData {
   proofImageUrl?: string;
   transactionRef?: string;
   notes?: string;
+  tipRecipientId?: string;
 }
 
 export interface PaymentSummary {
@@ -111,6 +112,7 @@ export const paymentsApi = {
     proofImageUrl?: string;
     transactionRef?: string;
     notes?: string;
+    tipRecipientId?: string;
   }): Promise<Payment> => {
     const response = await apiClient.post('/payments/collect', data);
     return response.data;

@@ -6,6 +6,7 @@ export interface CreatePaymentData {
   proofImageUrl?: string;
   transactionRef?: string;
   notes?: string;
+  tipRecipientId?: string;
 }
 
 export interface RefundPaymentData {

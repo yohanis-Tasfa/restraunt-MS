@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useState, useEffect } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   Dialog,
   DialogContent,
@@ -16,6 +16,8 @@ import { Banknote, Upload, CheckCircle, Loader2, Camera, X } from 'lucide-react'
 import toast from 'react-hot-toast';
 import apiClient from '../../api/client';
 import uploadApi from '../../api/upload';
+import { tipsApi } from '../../api/tips';
+import { useAuthStore } from '../../store/authStore';
 
 interface PaymentCollectionDialogProps {
   open: boolean;
@@ -52,15 +54,41 @@ export default function PaymentCollectionDialog({
   billRequest,
   onPaymentComplete,
 }: PaymentCollectionDialogProps) {
+  const { user } = useAuthStore();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH');
   const [amount, setAmount] = useState<string>(billRequest.selectedItems.total.toFixed(2));
   const [amountReceived, setAmountReceived] = useState<string>('');
+  const [tipRecipientId, setTipRecipientId] = useState<string>('');
   const [proofImage, setProofImage] = useState<File | null>(null);
   const [proofImagePreview, setProofImagePreview] = useState<string>('');
   const [transactionRef, setTransactionRef] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+
+  const billTotal = Number(billRequest.selectedItems.total || 0);
+  const parsedAmount = parseFloat(amount);
+  const tipPreview =
+    Number.isFinite(parsedAmount) && parsedAmount > billTotal && billTotal > 0
+      ? Math.round((parsedAmount - billTotal) * 100) / 100
+      : 0;
+  const appliedToBillPreview = Number.isFinite(parsedAmount)
+    ? Math.max(0, Math.round(Math.min(parsedAmount, billTotal) * 100) / 100)
+    : 0;
+  const isWaiterUser = user?.role?.name === 'Waiter';
+
+  const { data: tipStaff = [] } = useQuery({
+    queryKey: ['tip-staff'],
+    queryFn: () => tipsApi.getTipRecipients(),
+    enabled: open && tipPreview > 0,
+    staleTime: 60_000,
+  });
+
+  useEffect(() => {
+    if (open) {
+      setTipRecipientId(isWaiterUser ? user?.id || '' : '');
+    }
+  }, [open, isWaiterUser, user?.id]);
 
   const change = paymentMethod === 'CASH' && amountReceived
     ? Math.max(0, parseFloat(amountReceived) - parseFloat(amount))
@@ -126,6 +154,10 @@ export default function PaymentCollectionDialog({
         paymentData.transactionRef = transactionRef;
       }
 
+      if (tipPreview > 0 && tipRecipientId) {
+        paymentData.tipRecipientId = tipRecipientId;
+      }
+
       const response = await apiClient.post('/payments/collect', paymentData);
 
       // Complete bill request
@@ -166,6 +198,11 @@ export default function PaymentCollectionDialog({
       }
     }
 
+    if (tipPreview > 0 && !isWaiterUser && !tipRecipientId) {
+      toast.error('Please select which waiter or staff member should receive this tip');
+      return;
+    }
+
     collectPaymentMutation.mutate();
   };
 
@@ -175,6 +212,7 @@ export default function PaymentCollectionDialog({
       setPaymentMethod('CASH');
       setAmount(billRequest.selectedItems.total.toFixed(2));
       setAmountReceived('');
+      setTipRecipientId(isWaiterUser ? user?.id || '' : '');
       setProofImage(null);
       setProofImagePreview('');
       setTransactionRef('');
@@ -290,6 +328,45 @@ export default function PaymentCollectionDialog({
               className="mt-1 bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
             />
           </div>
+
+          {/* Live Tip Breakdown & Recipient Selector */}
+          {tipPreview > 0 && (
+            <div className="rounded-xl p-3 bg-amber-50/80 dark:bg-[#141b2b] border border-amber-300 dark:border-[#eab308]/45 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-gray-600 dark:text-gray-400">Applied to Bill</span>
+                <span className="font-bold text-gray-900 dark:text-white">
+                  {appliedToBillPreview.toFixed(2)} ብር
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-sm font-extrabold border-t border-amber-200 dark:border-[#283044] pt-1.5">
+                <span className="text-amber-800 dark:text-[#eab308]">Tip to Service Staff</span>
+                <span className="text-amber-800 dark:text-[#eab308]">
+                  +{tipPreview.toFixed(2)} ብር
+                </span>
+              </div>
+              {!isWaiterUser && (
+                <div>
+                  <Label htmlFor="collectTipRecipient" className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                    Tip Recipient *
+                  </Label>
+                  <select
+                    id="collectTipRecipient"
+                    value={tipRecipientId}
+                    onChange={(e) => setTipRecipientId(e.target.value)}
+                    className="mt-1 w-full px-3 py-2 text-xs rounded-lg border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
+                  >
+                    <option value="">Select waiter / staff...</option>
+                    {tipStaff.map((staff) => (
+                      <option key={staff.id} value={staff.id}>
+                        {staff.firstName} {staff.lastName}
+                        {staff.role?.name ? ` (${staff.role.name})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Cash Payment Fields */}
           {paymentMethod === 'CASH' && (
