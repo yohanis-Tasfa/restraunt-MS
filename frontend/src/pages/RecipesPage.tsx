@@ -6,6 +6,40 @@ import { Plus, Search, Trash2, Edit2, ChefHat, Package, DollarSign, TrendingUp, 
 import { Button } from '../components/ui/button';
 import toast from 'react-hot-toast';
 
+const UNIT_FACTORS: Record<string, { family: string; factor: number }> = {
+  mg: { family: 'mass', factor: 0.001 },
+  g: { family: 'mass', factor: 1 },
+  gram: { family: 'mass', factor: 1 },
+  grams: { family: 'mass', factor: 1 },
+  kg: { family: 'mass', factor: 1000 },
+  kilogram: { family: 'mass', factor: 1000 },
+  kilograms: { family: 'mass', factor: 1000 },
+  ml: { family: 'volume', factor: 1 },
+  milliliter: { family: 'volume', factor: 1 },
+  milliliters: { family: 'volume', factor: 1 },
+  l: { family: 'volume', factor: 1000 },
+  liter: { family: 'volume', factor: 1000 },
+  liters: { family: 'volume', factor: 1000 },
+  litre: { family: 'volume', factor: 1000 },
+  litres: { family: 'volume', factor: 1000 },
+  pc: { family: 'count', factor: 1 },
+  pcs: { family: 'count', factor: 1 },
+  piece: { family: 'count', factor: 1 },
+  pieces: { family: 'count', factor: 1 },
+  dozen: { family: 'count', factor: 12 },
+  doz: { family: 'count', factor: 12 },
+};
+
+function convertUnitQty(quantity: number, fromUnit?: string, toUnit?: string): number {
+  const fromKey = String(fromUnit || '').trim().toLowerCase();
+  const toKey = String(toUnit || '').trim().toLowerCase();
+  if (!fromKey || !toKey || fromKey === toKey) return quantity;
+  const from = UNIT_FACTORS[fromKey];
+  const to = UNIT_FACTORS[toKey];
+  if (!from || !to || from.family !== to.family) return quantity;
+  return (quantity * from.factor) / to.factor;
+}
+
 export default function RecipesPage() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
@@ -398,7 +432,8 @@ function RecipeDetails({
         ) : (
           <div className="divide-y divide-gray-200 dark:divide-[#283044]">
             {recipe.recipeItems.map((item: RecipeItem) => {
-              const itemCost = (item.inventory.cost || 0) * item.quantity;
+              const convertedQty = convertUnitQty(item.quantity, item.unit, item.inventory.unit);
+              const itemCost = (item.inventory.cost || 0) * convertedQty;
               return (
                 <div
                   key={item.id}
@@ -581,7 +616,7 @@ function AddIngredientModal({
               <p className="text-sm text-blue-900 dark:text-blue-200">
                 <span className="font-medium">Estimated cost:</span>{' '}
                 <span className="font-bold text-blue-950 dark:text-[#eab308]">
-                  Br {((selectedItem.cost || 0) * quantity).toFixed(2)}
+                  Br {((selectedItem.cost || 0) * convertUnitQty(quantity, unit, selectedItem.unit)).toFixed(2)}
                 </span>
               </p>
             </div>

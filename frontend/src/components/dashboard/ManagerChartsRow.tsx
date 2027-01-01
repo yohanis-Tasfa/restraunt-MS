@@ -18,8 +18,6 @@ interface PopularDishItem {
 }
 
 interface ManagerChartsRowProps {
-  timeframe: '1d' | '7d' | '30d' | '90d';
-  setTimeframe: (t: '1d' | '7d' | '30d' | '90d') => void;
   periodLabel: string;
   currentStats: {
     revPoly: string;
@@ -33,8 +31,6 @@ interface ManagerChartsRowProps {
 }
 
 export function ManagerChartsRow({
-  timeframe,
-  setTimeframe,
   periodLabel,
   currentStats,
   dynamicPopularDishes,
@@ -93,47 +89,22 @@ export function ManagerChartsRow({
                 Sales overview
               </CardTitle>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Revenue vs. expenses -{' '}
-                {timeframe === '1d'
-                  ? `today (${periodLabel})`
-                  : timeframe === '7d'
-                  ? 'last 7 days'
-                  : timeframe === '30d'
-                  ? 'last 30 days'
-                  : 'last 90 days'}
+                Revenue vs. expenses — {periodLabel}
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-3 text-xs font-medium mr-2">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                  <span className="text-gray-600 dark:text-gray-300 text-xs font-semibold">
-                    Revenue
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                  <span className="text-gray-600 dark:text-gray-300 text-xs font-semibold">
-                    Expenses
-                  </span>
-                </div>
+            <div className="flex items-center gap-3 text-xs font-medium">
+              <div className="flex items-center gap-1.5">
+                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                <span className="text-gray-600 dark:text-gray-300 text-xs font-semibold">
+                  Revenue
+                </span>
               </div>
-
-              <div className="flex bg-gray-100 dark:bg-[#141b2b] p-0.5 rounded-md border border-gray-200 dark:border-[#283044] text-xs font-medium">
-                {(['1d', '7d', '30d', '90d'] as const).map((period) => (
-                  <button
-                    key={period}
-                    onClick={() => setTimeframe(period)}
-                    className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
-                      timeframe === period
-                        ? 'bg-white dark:bg-[#1e273b] text-gray-900 dark:text-[#eab308] shadow-2xs font-bold'
-                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {period}
-                  </button>
-                ))}
+              <div className="flex items-center gap-1.5">
+                <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+                <span className="text-gray-600 dark:text-gray-300 text-xs font-semibold">
+                  Expenses
+                </span>
               </div>
             </div>
           </div>

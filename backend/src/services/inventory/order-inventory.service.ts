@@ -41,7 +41,7 @@ const UNIT_ALIASES: Record<string, { family: string; factor: number }> = {
  * Converts a recipe quantity (e.g. 200 g) into the inventory item's unit (e.g. 0.2 kg).
  * Falls back to the raw quantity if units match or belong to unknown/different families.
  */
-function convertUnitQuantity(quantity: number, fromUnit?: string, toUnit?: string): number {
+export function convertUnitQuantity(quantity: number, fromUnit?: string, toUnit?: string): number {
   const fromKey = String(fromUnit || '').trim().toLowerCase();
   const toKey = String(toUnit || '').trim().toLowerCase();
   if (!fromKey || !toKey || fromKey === toKey) return quantity;

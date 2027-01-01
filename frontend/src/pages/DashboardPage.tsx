@@ -38,7 +38,14 @@ export default function DashboardPage() {
   const { isDemoMode } = useDemoModeStore();
   const [dateFilter, setDateFilter] = useState<'today' | 'week' | 'month' | 'all' | 'custom'>('today');
   const [selectedDate, setSelectedDate] = useState<string>('');
-  const [timeframe, setTimeframe] = useState<'1d' | '7d' | '30d' | '90d'>('1d');
+  const timeframe: '1d' | '7d' | '30d' | '90d' =
+    dateFilter === 'week'
+      ? '7d'
+      : dateFilter === 'month'
+      ? '30d'
+      : dateFilter === 'all'
+      ? '90d'
+      : '1d';
   const [orderChannelFilter, setOrderChannelFilter] = useState<'ALL' | 'DINE_IN' | 'TAKEAWAY' | 'DELIVERY'>('ALL');
   const [selectedOrder, setSelectedOrder] = useState<RecentOrder | null>(null);
   const [isPoModalOpen, setIsPoModalOpen] = useState(false);
@@ -59,27 +66,16 @@ export default function DashboardPage() {
   const handlePresetChange = (preset: 'today' | 'week' | 'month' | 'all') => {
     setDateFilter(preset);
     setSelectedDate('');
-    if (preset === 'today') setTimeframe('1d');
-    else if (preset === 'week') setTimeframe('7d');
-    else if (preset === 'month') setTimeframe('30d');
-    else if (preset === 'all') setTimeframe('90d');
   };
 
   const handleDateSelect = (dateStr: string) => {
     setSelectedDate(dateStr);
-    if (dateStr) {
-      setDateFilter('custom');
-      setTimeframe('1d');
-    } else {
-      setDateFilter('today');
-      setTimeframe('1d');
-    }
+    setDateFilter(dateStr ? 'custom' : 'today');
   };
 
   const handleClearDate = () => {
     setSelectedDate('');
     setDateFilter('today');
-    setTimeframe('1d');
   };
 
   const periodLabel = useMemo(() => {
@@ -800,8 +796,6 @@ export default function DashboardPage() {
       </div>
 
       <ManagerChartsRow
-        timeframe={timeframe}
-        setTimeframe={setTimeframe}
         periodLabel={periodLabel}
         currentStats={currentStats}
         dynamicPopularDishes={dynamicPopularDishes}
