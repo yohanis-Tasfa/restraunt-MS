@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import {
@@ -11,19 +10,14 @@ import {
   AlertTriangle,
   ShieldCheck,
   CheckCircle,
-  Ban,
   Printer,
   Receipt,
   FileText,
   CreditCard,
   X,
   RotateCcw,
-  ArrowRightLeft,
-  Split,
-  ExternalLink,
 } from 'lucide-react';
-import { OrderStatus, ordersApi, type Order } from '../../api/orders';
-import { tablesApi } from '../../api/tables';
+import { OrderStatus, type Order } from '../../api/orders';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import {
@@ -42,6 +36,8 @@ import {
   getTransitMinutes,
   isDeliveryOverdue,
 } from './orderDisplayHelpers';
+import { OrderProofVerificationPanel } from './order-details/OrderProofVerificationPanel';
+import { OrderTableTransferSplitPanel } from './order-details/OrderTableTransferSplitPanel';
 
 interface OrderDetailsModalProps {
   open: boolean;
@@ -92,65 +88,13 @@ export default function OrderDetailsModal({
   onOpenRefundModal,
   onOrderMutated,
 }: OrderDetailsModalProps) {
-  const queryClient = useQueryClient();
-  const [showTransferPanel, setShowTransferPanel] = useState(false);
-  const [targetTableId, setTargetTableId] = useState('');
-  const [showSplitPanel, setShowSplitPanel] = useState(false);
-  const [splitSelections, setSplitSelections] = useState<Record<string, number>>({});
   const [showProofVerification, setShowProofVerification] = useState(false);
-  const [showRejectInput, setShowRejectInput] = useState(false);
-  const [rejectReason, setRejectReason] = useState('');
 
   useEffect(() => {
     if (open) {
       setShowProofVerification(Boolean(initialReviewProof));
-      setShowRejectInput(false);
-      setRejectReason('');
     }
   }, [open, order?.id, initialReviewProof]);
-
-  const { data: tablesResp } = useQuery({
-    queryKey: ['tables'],
-    queryFn: () => tablesApi.getTables(),
-    enabled: Boolean(open && showTransferPanel),
-  });
-
-  const transferTables = (tablesResp?.data || []).filter(
-    (t: any) => t.id !== order?.tableId
-  );
-
-  const transferMutation = useMutation({
-    mutationFn: () => ordersApi.transferTable(order!.id, targetTableId),
-    onSuccess: (updated) => {
-      toast.success('Order transferred to new table!');
-      setShowTransferPanel(false);
-      setTargetTableId('');
-      queryClient.invalidateQueries({ queryKey: ['orders'] });
-      queryClient.invalidateQueries({ queryKey: ['tables'] });
-      onOrderMutated?.(updated);
-    },
-    onError: (err: any) => {
-      toast.error(err?.response?.data?.message || 'Failed to transfer table');
-    },
-  });
-
-  const splitMutation = useMutation({
-    mutationFn: (itemsPayload: Array<{ orderItemId: string; quantity?: number }>) =>
-      ordersApi.splitOrder(order!.id, itemsPayload),
-    onSuccess: (res) => {
-      toast.success(
-        `Created split check #${res.splitOrder.orderNumber} (${res.splitOrder.total.toFixed(2)} ETB)`
-      );
-      setShowSplitPanel(false);
-      setSplitSelections({});
-      queryClient.invalidateQueries({ queryKey: ['orders'] });
-      queryClient.invalidateQueries({ queryKey: ['tables'] });
-      onOrderMutated?.(res.parentOrder);
-    },
-    onError: (err: any) => {
-      toast.error(err?.response?.data?.message || 'Failed to split order');
-    },
-  });
 
   const totalUnitsCount = order
     ? (order.items || []).reduce((sum: number, it: any) => sum + Number(it.quantity || 0), 0)
@@ -392,258 +336,23 @@ export default function OrderDetailsModal({
             {/* Online Pre-Paid Proof Review Panel (opened when clicking Verify & Send to Kitchen) */}
             {showProofVerification &&
               order.status === OrderStatus.AWAITING_VERIFICATION &&
-              (isCashier || isManagerOrOwner) &&
-              (() => {
-                const latestPayment = order.payments?.[0];
-                const proofUrl = latestPayment?.proofImageUrl || latestPayment?.receiptUrl;
-                const txnRef = latestPayment?.transactionRef || latestPayment?.transactionId;
-                return (
-                  <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/25 border border-amber-300 dark:border-amber-700/60 space-y-3">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div>
-                        <h4 className="text-sm font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
-                          <ShieldCheck className="w-4 h-4" />
-                          Pre-Payment Receipt Inspection
-                        </h4>
-                        <p className="text-xs text-amber-800 dark:text-amber-300 mt-0.5">
-                          Check receipt image &amp; payment details, then Send to Kitchen or Reject.
-                        </p>
-                      </div>
-                      <Badge className="bg-amber-200 text-amber-950 font-bold">
-                        {order.paymentMethod || latestPayment?.method || 'PREPAID'} &bull; Br{' '}
-                        {Number(order.total || 0).toFixed(2)}
-                      </Badge>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-white/80 dark:bg-[#141b2b] p-2.5 rounded-lg border border-amber-200/70 dark:border-[#283044]">
-                      <div>
-                        <span className="text-gray-500 dark:text-gray-400">Customer:</span>{' '}
-                        <strong className="text-gray-900 dark:text-white">
-                          {order.customerName || 'Online Guest'}{' '}
-                          {order.customerPhone ? `(${order.customerPhone})` : ''}
-                        </strong>
-                      </div>
-                      <div>
-                        <span className="text-gray-500 dark:text-gray-400">Transaction Ref:</span>{' '}
-                        <span className="font-mono font-semibold text-gray-900 dark:text-white">
-                          {txnRef || 'Not provided (Optional)'}
-                        </span>
-                      </div>
-                    </div>
-
-                    {proofUrl ? (
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                            Uploaded Payment Screenshot
-                          </span>
-                          <a
-                            href={proofUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-[#eab308] hover:underline"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            Open Full Image
-                          </a>
-                        </div>
-                        <div className="rounded-lg overflow-hidden border border-amber-200 dark:border-amber-800 bg-white dark:bg-[#141b2b]">
-                          <img
-                            src={proofUrl}
-                            alt="Customer payment proof"
-                            className="max-h-64 w-full object-contain"
-                          />
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="text-xs text-rose-700 dark:text-rose-300 font-medium">
-                        No payment screenshot attached.
-                      </p>
-                    )}
-
-                    {!showRejectInput ? (
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          onClick={() => onVerifyPayment({ orderId: order.id, approved: true })}
-                          disabled={isVerifyingPayment}
-                          className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
-                        >
-                          <CheckCircle className="w-4 h-4 mr-1.5" />
-                          {isVerifyingPayment ? 'Sending...' : 'Send to Kitchen'}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => setShowRejectInput(true)}
-                          disabled={isVerifyingPayment}
-                          className="cursor-pointer"
-                        >
-                          <Ban className="w-4 h-4 mr-1.5" />
-                          Reject
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="space-y-2 pt-1">
-                        <input
-                          type="text"
-                          placeholder="Reason for rejecting payment proof (optional)"
-                          value={rejectReason}
-                          onChange={(e) => setRejectReason(e.target.value)}
-                          className="w-full px-3 py-2 text-xs rounded-lg border border-rose-300 dark:border-rose-800 bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
-                        />
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() =>
-                              onVerifyPayment({
-                                orderId: order.id,
-                                approved: false,
-                                reason:
-                                  rejectReason.trim() || 'Payment proof could not be verified',
-                              })
-                            }
-                            disabled={isVerifyingPayment}
-                            className="flex-1 cursor-pointer"
-                          >
-                            Confirm Reject &amp; Cancel Order
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setShowRejectInput(false)}
-                            className="cursor-pointer"
-                          >
-                            Back
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
+              (isCashier || isManagerOrOwner) && (
+                <OrderProofVerificationPanel
+                  order={order}
+                  isVerifyingPayment={isVerifyingPayment}
+                  onVerifyPayment={onVerifyPayment}
+                />
+              )}
 
             {/* Order Actions: Table Transfer & Split Check */}
             {canModifyTableOrSplit && (order.type === 'DINE_IN' || totalUnitsCount >= 2) && (
-              <div className="p-3 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] space-y-2.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  {order.type === 'DINE_IN' && !isCashier && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        setShowTransferPanel((v) => !v);
-                        setShowSplitPanel(false);
-                      }}
-                      className="h-8 text-xs font-semibold gap-1 cursor-pointer"
-                    >
-                      <ArrowRightLeft className="w-3.5 h-3.5" />
-                      Transfer Table
-                    </Button>
-                  )}
-
-                  {totalUnitsCount >= 2 && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        setShowSplitPanel((v) => !v);
-                        setShowTransferPanel(false);
-                      }}
-                      className="h-8 text-xs font-semibold gap-1 cursor-pointer"
-                    >
-                      <Split className="w-3.5 h-3.5" />
-                      Split Check By Item
-                    </Button>
-                  )}
-                </div>
-
-                {showTransferPanel && (
-                  <div className="pt-2 border-t border-gray-200 dark:border-[#283044] flex flex-wrap items-center gap-2">
-                    <select
-                      value={targetTableId}
-                      onChange={(e) => setTargetTableId(e.target.value)}
-                      className="flex-1 min-w-[160px] px-2.5 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
-                    >
-                      <option value="">Select destination table...</option>
-                      {transferTables.map((t: any) => (
-                        <option key={t.id} value={t.id}>
-                          Table {t.number} ({t.capacity} seats • {t.status})
-                        </option>
-                      ))}
-                    </select>
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={!targetTableId || transferMutation.isPending}
-                      onClick={() => transferMutation.mutate()}
-                      className="h-8 text-xs bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer"
-                    >
-                      {transferMutation.isPending ? 'Moving...' : 'Confirm Move'}
-                    </Button>
-                  </div>
-                )}
-
-                {showSplitPanel && (
-                  <div className="pt-2 border-t border-gray-200 dark:border-[#283044] space-y-2 text-xs">
-                    <p className="font-semibold text-gray-700 dark:text-gray-300">
-                      Select item quantities to move onto a separate printable check (at least 1 item stays here):
-                    </p>
-                    <div className="space-y-1.5 max-h-40 overflow-y-auto">
-                      {(order.items || []).map((item: any) => {
-                        const qtySelected = splitSelections[item.id] || 0;
-                        return (
-                          <div
-                            key={item.id}
-                            className="flex items-center justify-between gap-2 p-2 rounded-lg bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044]"
-                          >
-                            <span className="font-medium text-gray-900 dark:text-white truncate">
-                              {item.quantity}x {item.menuItem?.name || 'Dish'} (Br {Number(item.price).toFixed(2)})
-                            </span>
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <span className="text-gray-500 dark:text-gray-400">Move:</span>
-                              <input
-                                type="number"
-                                min={0}
-                                max={item.quantity}
-                                value={qtySelected}
-                                onChange={(e) => {
-                                  const v = Math.max(
-                                    0,
-                                    Math.min(item.quantity, parseInt(e.target.value, 10) || 0)
-                                  );
-                                  setSplitSelections((prev) => ({ ...prev, [item.id]: v }));
-                                }}
-                                className="w-14 px-2 py-1 text-center rounded border border-gray-300 dark:border-[#283044] bg-gray-50 dark:bg-[#141b2b] text-gray-900 dark:text-white"
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={
-                        splitMutation.isPending ||
-                        Object.values(splitSelections).every((q) => !q || q <= 0)
-                      }
-                      onClick={() => {
-                        const payload = Object.entries(splitSelections)
-                          .filter(([, q]) => q > 0)
-                          .map(([orderItemId, quantity]) => ({ orderItemId, quantity }));
-                        splitMutation.mutate(payload);
-                      }}
-                      className="w-full h-8 text-xs bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer"
-                    >
-                      {splitMutation.isPending ? 'Splitting Bill...' : 'Create Separate Check'}
-                    </Button>
-                  </div>
-                )}
-              </div>
+              <OrderTableTransferSplitPanel
+                open={open}
+                order={order}
+                isCashier={isCashier}
+                totalUnitsCount={totalUnitsCount}
+                onOrderMutated={onOrderMutated}
+              />
             )}
 
             {/* Split Checks Summary */}
