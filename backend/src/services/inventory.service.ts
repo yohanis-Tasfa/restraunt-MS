@@ -45,11 +45,22 @@ interface QueryParams {
   restaurantId?: string;
   category?: string;
   lowStock?: boolean;
+  expiring?: boolean;
+  expiringDays?: number;
 }
 
 export class InventoryService {
   async getAll(params: QueryParams = {}) {
-    const { page: rawPage, limit: rawLimit, search, restaurantId, category, lowStock } = params;
+    const {
+      page: rawPage,
+      limit: rawLimit,
+      search,
+      restaurantId,
+      category,
+      lowStock,
+      expiring,
+      expiringDays = 7,
+    } = params;
     const { page, limit, skip } = parsePagination(rawPage, rawLimit, 50);
 
     const where: any = {};
@@ -72,6 +83,17 @@ export class InventoryService {
 
     if (lowStock) {
       where.quantity = { lte: prisma.inventory.fields.minQuantity };
+    }
+
+    if (expiring) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const future = new Date(today);
+      future.setDate(future.getDate() + Math.max(1, expiringDays));
+      where.expiryDate = {
+        gte: today,
+        lte: future,
+      };
     }
 
     const [total, items] = await Promise.all([
@@ -311,30 +333,81 @@ export class InventoryService {
         throw new ApiError(404, 'Inventory item not found');
       }
 
-      let newQuantity = item.quantity;
-      if (data.type === 'IN' || data.type === 'ADJUSTMENT') {
-        newQuantity += data.quantity;
-      } else if (data.type === 'OUT' || data.type === 'WASTE' || data.type === 'TRANSFER') {
-        newQuantity -= data.quantity;
+      if (!Number.isFinite(data.quantity) || data.quantity < 0) {
+        throw new ApiError(400, 'Quantity must be a valid non-negative number');
       }
+      if (data.type !== 'ADJUSTMENT' && data.quantity <= 0) {
+        throw new ApiError(400, 'Quantity must be greater than 0');
+      }
+
+      let newQuantity = item.quantity;
+      let movementQty = data.quantity;
+      let movementNotes = data.notes;
+
+      if (data.type === 'IN') {
+        newQuantity = item.quantity + data.quantity;
+      } else if (data.type === 'ADJUSTMENT') {
+        // ADJUSTMENT sets the physical counted stock quantity and records the exact signed delta in notes
+        newQuantity = data.quantity;
+        const delta = Math.round((newQuantity - item.quantity) * 10000) / 10000;
+        if (delta === 0) {
+          return {
+            movement: null,
+            newQuantity: item.quantity,
+            unit: item.unit,
+            cost: item.cost,
+            expense: null,
+          };
+        }
+        movementQty = Math.abs(delta);
+        const sign = delta > 0 ? '+' : '';
+        const auditNote = `Stocktake adjustment: ${item.quantity} → ${newQuantity} ${item.unit} (${sign}${delta})`;
+        movementNotes = data.notes ? `${auditNote} — ${data.notes}` : auditNote;
+      } else if (data.type === 'OUT' || data.type === 'WASTE' || data.type === 'TRANSFER') {
+        newQuantity = item.quantity - data.quantity;
+      }
+
+      newQuantity = Math.round(newQuantity * 10000) / 10000;
 
       if (newQuantity < 0) {
         throw new ApiError(400, `Insufficient stock. Available: ${item.quantity} ${item.unit}`);
+      }
+
+      // Recompute weighted-average unit cost on manual Stock In when cost is supplied
+      let updatedCost = item.cost;
+      if (data.type === 'IN') {
+        const effectiveUnitCost =
+          data.costPerUnit && data.costPerUnit > 0
+            ? data.costPerUnit
+            : data.totalCost && data.totalCost > 0 && data.quantity > 0
+              ? data.totalCost / data.quantity
+              : 0;
+        if (effectiveUnitCost > 0) {
+          const prevQty = Math.max(0, item.quantity);
+          const totalQty = prevQty + data.quantity;
+          updatedCost =
+            totalQty > 0
+              ? Math.round(((prevQty * (item.cost || 0) + data.quantity * effectiveUnitCost) / totalQty) * 100) / 100
+              : effectiveUnitCost;
+        }
       }
 
       const movement = await tx.inventoryMovement.create({
         data: {
           inventoryId: data.inventoryId,
           type: data.type,
-          quantity: data.quantity,
-          reference: data.reference,
-          notes: data.notes,
+          quantity: movementQty,
+          reference: data.reference || (data.type === 'ADJUSTMENT' ? 'Physical Stocktake' : undefined),
+          notes: movementNotes,
         },
       });
 
       await tx.inventory.update({
         where: { id: data.inventoryId },
-        data: { quantity: newQuantity },
+        data: {
+          quantity: newQuantity,
+          ...(updatedCost !== item.cost ? { cost: updatedCost } : {}),
+        },
       });
 
       let expense = null;
@@ -345,7 +418,7 @@ export class InventoryService {
         expense = await tx.expense.create({
           data: {
             category: 'Ingredients',
-            amount: data.totalCost,
+            amount: Math.round(data.totalCost * 100) / 100,
             description: expenseDescription,
             reference: expenseReference,
             userId: data.userId,
@@ -359,6 +432,7 @@ export class InventoryService {
         movement,
         newQuantity,
         unit: item.unit,
+        cost: updatedCost,
         expense: expense
           ? {
               id: expense.id,

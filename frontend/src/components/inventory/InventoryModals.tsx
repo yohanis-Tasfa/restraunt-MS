@@ -1,11 +1,30 @@
 import { useState } from 'react';
-import type { CreateInventoryInput, InventoryItem } from '../../api/inventory';
+import { useQuery } from '@tanstack/react-query';
+import { History, ArrowDownLeft, ArrowUpRight, Trash2, SlidersHorizontal, X } from 'lucide-react';
+import inventoryApi from '../../api/inventory';
+import type { AddMovementInput, CreateInventoryInput, InventoryItem, UpdateInventoryInput } from '../../api/inventory';
+
+export const DEFAULT_INVENTORY_CATEGORIES = [
+  'Grains',
+  'Meat',
+  'Dairy',
+  'Produce',
+  'Spices',
+  'Oils',
+  'Bakery',
+  'Beverages',
+  'Packaging & Takeaway',
+  'Cleaning & Hygiene',
+  'Gas & Fuel',
+  'Disposables & Napkins',
+  'Equipment & Fixtures',
+];
 
 interface ItemModalProps {
   isOpen: boolean;
   onClose: () => void;
   item: InventoryItem | null;
-  onSubmit: (data: Omit<CreateInventoryInput, 'restaurantId'>) => void;
+  onSubmit: (data: Omit<CreateInventoryInput, 'restaurantId'> | UpdateInventoryInput) => void;
   categories: string[];
 }
 
@@ -24,17 +43,33 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
     batchNumber: item?.batchNumber || '',
   });
 
+  const isEditing = Boolean(item);
+  const categoryOptions = Array.from(
+    new Set([...DEFAULT_INVENTORY_CATEGORIES, ...categories.filter(Boolean)])
+  ).sort();
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const submitData = {
-      ...formData,
+    const baseData = {
+      name: formData.name,
+      description: formData.description || undefined,
+      sku: formData.sku || undefined,
+      category: formData.category || undefined,
+      unit: formData.unit,
+      minQuantity: formData.minQuantity,
       maxQuantity: formData.maxQuantity || undefined,
+      cost: formData.cost,
       expiryDate: formData.expiryDate || undefined,
       batchNumber: formData.batchNumber || undefined,
     };
 
-    onSubmit(submitData);
+    if (isEditing) {
+      // Omit quantity when editing so stock changes always go through Record Movement (audit log)
+      onSubmit(baseData);
+    } else {
+      onSubmit({ ...baseData, quantity: formData.quantity });
+    }
   };
 
   if (!isOpen) return null;
@@ -82,15 +117,19 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
               <input
                 type="text"
                 list="categories"
+                placeholder="e.g., Meat, Grains, Packaging..."
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                 className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
               />
               <datalist id="categories">
-                {categories.map((cat) => (
+                {categoryOptions.map((cat) => (
                   <option key={cat} value={cat} />
                 ))}
               </datalist>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
+                Food &amp; supplies decrease with use. Durable items (fridge, tables) can use Equipment &amp; Fixtures.
+              </p>
             </div>
 
             <div>
@@ -108,25 +147,39 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                 <option value="L" className="bg-white dark:bg-[#0d111a]">Liter (L)</option>
                 <option value="ml" className="bg-white dark:bg-[#0d111a]">Milliliter (ml)</option>
                 <option value="pcs" className="bg-white dark:bg-[#0d111a]">Pieces (pcs)</option>
-                <option value="box" className="bg-white dark:bg-[#0d111a]">Box</option>
-                <option value="bag" className="bg-white dark:bg-[#0d111a]">Bag</option>
-                <option value="pack" className="bg-white dark:bg-[#0d111a]">Pack</option>
+                <option value="bottle" className="bg-white dark:bg-[#0d111a]">Bottle (bottle)</option>
+                <option value="can" className="bg-white dark:bg-[#0d111a]">Can (can)</option>
+                <option value="dozen" className="bg-white dark:bg-[#0d111a]">Dozen (dozen)</option>
+                <option value="box" className="bg-white dark:bg-[#0d111a]">Box (box)</option>
+                <option value="bag" className="bg-white dark:bg-[#0d111a]">Bag (bag)</option>
+                <option value="pack" className="bg-white dark:bg-[#0d111a]">Pack (pack)</option>
               </select>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
-                Current Quantity <span className="text-red-500">*</span>
+                {isEditing ? 'Current Quantity (Locked)' : 'Opening Quantity'}{' '}
+                {!isEditing && <span className="text-red-500">*</span>}
               </label>
               <input
                 type="number"
-                required
+                required={!isEditing}
+                disabled={isEditing}
                 min="0"
                 step="0.01"
                 value={formData.quantity}
-                onChange={(e) => setFormData({ ...formData, quantity: parseFloat(e.target.value) })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
+                onChange={(e) => setFormData({ ...formData, quantity: parseFloat(e.target.value) || 0 })}
+                className={`w-full px-3 py-2 border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500 ${
+                  isEditing
+                    ? 'bg-gray-100 dark:bg-[#090d16] text-gray-500 dark:text-gray-400 cursor-not-allowed'
+                    : 'bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white'
+                }`}
               />
+              {isEditing && (
+                <p className="text-[11px] text-amber-700 dark:text-amber-400 mt-1">
+                  Use Record Movement → Stocktake Adjustment to change stock with audit history.
+                </p>
+              )}
             </div>
 
             <div>
@@ -242,45 +295,45 @@ interface MovementModalProps {
   isOpen: boolean;
   onClose: () => void;
   item: InventoryItem;
-  onSubmit: (data: {
-    inventoryId: string;
-    type: 'IN' | 'OUT' | 'ADJUSTMENT' | 'WASTE' | 'TRANSFER';
-    quantity: number;
-    reference?: string;
-    notes?: string;
-    costPerUnit?: number;
-    totalCost?: number;
-    supplier?: string;
-    paymentMethod?: string;
-  }) => void;
+  onSubmit: (data: AddMovementInput) => void;
 }
 
 export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModalProps) {
   const [formData, setFormData] = useState({
-    type: 'IN' as 'IN' | 'OUT' | 'ADJUSTMENT' | 'WASTE' | 'TRANSFER',
+    type: 'IN' as 'IN' | 'OUT' | 'ADJUSTMENT' | 'WASTE',
     quantity: 0,
     reference: '',
     notes: '',
-    costPerUnit: 0,
+    costPerUnit: item.cost || 0,
     totalCost: 0,
     supplier: '',
     paymentMethod: 'Cash',
   });
 
+  const handleTypeChange = (nextType: 'IN' | 'OUT' | 'ADJUSTMENT' | 'WASTE') => {
+    setFormData((prev) => ({
+      ...prev,
+      type: nextType,
+      quantity: nextType === 'ADJUSTMENT' ? item.quantity : 0,
+      costPerUnit: nextType === 'IN' ? prev.costPerUnit || item.cost || 0 : prev.costPerUnit,
+      totalCost: 0,
+    }));
+  };
+
   const handleQuantityChange = (quantity: number) => {
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       quantity,
-      totalCost: quantity * formData.costPerUnit,
-    });
+      totalCost: prev.type === 'IN' ? Math.round(quantity * prev.costPerUnit * 100) / 100 : 0,
+    }));
   };
 
   const handleCostPerUnitChange = (costPerUnit: number) => {
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       costPerUnit,
-      totalCost: formData.quantity * costPerUnit,
-    });
+      totalCost: Math.round(prev.quantity * costPerUnit * 100) / 100,
+    }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -297,6 +350,14 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
       paymentMethod: formData.type === 'IN' && formData.paymentMethod ? formData.paymentMethod : undefined,
     });
   };
+
+  const adjustmentDelta = Math.round((formData.quantity - item.quantity) * 10000) / 10000;
+  const previewQty =
+    formData.type === 'IN'
+      ? Math.round((item.quantity + formData.quantity) * 10000) / 10000
+      : formData.type === 'OUT' || formData.type === 'WASTE'
+      ? Math.round((item.quantity - formData.quantity) * 10000) / 10000
+      : formData.quantity;
 
   if (!isOpen) return null;
 
@@ -319,25 +380,27 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
             <select
               required
               value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
+              onChange={(e) => handleTypeChange(e.target.value as 'IN' | 'OUT' | 'ADJUSTMENT' | 'WASTE')}
               className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
             >
               <option value="IN">Stock In (Add)</option>
               <option value="OUT">Stock Out (Deduct)</option>
-              <option value="ADJUSTMENT">Adjustment</option>
-              <option value="WASTE">Waste/Spoilage</option>
-              <option value="TRANSFER">Transfer</option>
+              <option value="WASTE">Waste / Spoilage</option>
+              <option value="ADJUSTMENT">Stocktake Adjustment (Set Count)</option>
             </select>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Quantity ({item.unit}) <span className="text-red-500">*</span>
+              {formData.type === 'ADJUSTMENT'
+                ? `Actual Counted Quantity (${item.unit})`
+                : `Quantity (${item.unit})`}{' '}
+              <span className="text-red-500">*</span>
             </label>
             <input
               type="number"
               required
-              min="0.01"
+              min={formData.type === 'ADJUSTMENT' ? '0' : '0.01'}
               step="0.01"
               value={formData.quantity}
               onChange={(e) => handleQuantityChange(parseFloat(e.target.value) || 0)}
@@ -412,7 +475,6 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                   <option value="Card">Card</option>
                   <option value="CBE Birr">CBE Birr</option>
                   <option value="Telebirr">Telebirr</option>
-                  <option value="M-Pesa">M-Pesa</option>
                 </select>
               </div>
 
@@ -462,14 +524,14 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
           <div className="bg-blue-50 dark:bg-[#092233] border border-blue-200 dark:border-blue-800 rounded-lg p-3">
             <p className="text-sm text-blue-800 dark:text-blue-300">
               <strong>New quantity will be:</strong>{' '}
-              <span className="font-bold text-blue-900 dark:text-blue-200">
-                {formData.type === 'IN'
-                  ? item.quantity + formData.quantity
-                  : formData.type === 'OUT' || formData.type === 'WASTE'
-                  ? item.quantity - formData.quantity
-                  : 'Adjusted'}{' '}
-                {item.unit}
+              <span className={`font-bold ${previewQty < 0 ? 'text-red-600 dark:text-red-400' : 'text-blue-900 dark:text-blue-200'}`}>
+                {previewQty} {item.unit}
               </span>
+              {formData.type === 'ADJUSTMENT' && (
+                <span className="ml-2 text-xs text-blue-700 dark:text-blue-300">
+                  ({adjustmentDelta >= 0 ? '+' : ''}{adjustmentDelta} {item.unit})
+                </span>
+              )}
             </p>
           </div>
 
@@ -483,12 +545,138 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg cursor-pointer"
+              disabled={previewQty < 0}
+              className="flex-1 px-4 py-2 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-bold rounded-lg cursor-pointer"
             >
               Record Movement
             </button>
           </div>
         </form>
+      </div>
+    </div>
+  );
+}
+
+interface MovementHistoryModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  item: InventoryItem;
+  isDemoMode: boolean;
+}
+
+const MOVEMENT_BADGES: Record<string, { label: string; className: string; icon: any }> = {
+  IN: {
+    label: 'Stock In',
+    className: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
+    icon: ArrowDownLeft,
+  },
+  OUT: {
+    label: 'Stock Out',
+    className: 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300',
+    icon: ArrowUpRight,
+  },
+  WASTE: {
+    label: 'Waste',
+    className: 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300',
+    icon: Trash2,
+  },
+  ADJUSTMENT: {
+    label: 'Adjustment',
+    className: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
+    icon: SlidersHorizontal,
+  },
+  TRANSFER: {
+    label: 'Transfer',
+    className: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
+    icon: History,
+  },
+};
+
+export function MovementHistoryModal({ isOpen, onClose, item, isDemoMode }: MovementHistoryModalProps) {
+  const { data, isLoading } = useQuery({
+    queryKey: ['inventory-movements', item.id],
+    queryFn: () => inventoryApi.getMovements(item.id, 1, 50),
+    enabled: isOpen && !isDemoMode,
+  });
+
+  if (!isOpen) return null;
+
+  const movements = data?.movements || [];
+
+  return (
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="p-5 border-b border-gray-200 dark:border-[#283044] flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <History className="w-5 h-5 text-amber-500" />
+              Stock Movement History
+            </h2>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
+              <span className="font-semibold text-gray-900 dark:text-[#eab308]">{item.name}</span> · Current:{' '}
+              {item.quantity} {item.unit} · Unit Cost: ETB {item.cost.toFixed(2)}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-[#141b2b] cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-5">
+          {isDemoMode ? (
+            <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">
+              Movement audit logs are stored in the live database. Switch to Live DB to inspect real history.
+            </p>
+          ) : isLoading ? (
+            <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">Loading movements...</p>
+          ) : movements.length === 0 ? (
+            <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">
+              No movements recorded for this item yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-gray-200 dark:divide-[#283044]">
+              {movements.map((mv) => {
+                const badge = MOVEMENT_BADGES[mv.type] || MOVEMENT_BADGES.ADJUSTMENT;
+                const Icon = badge.icon;
+                return (
+                  <div key={mv.id} className="py-3 flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${badge.className}`}>
+                          <Icon className="w-3 h-3" />
+                          {badge.label}
+                        </span>
+                        {mv.reference && (
+                          <span className="text-xs font-mono text-gray-600 dark:text-gray-300">
+                            {mv.reference}
+                          </span>
+                        )}
+                      </div>
+                      {mv.notes && (
+                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-1 break-words">
+                          {mv.notes}
+                        </p>
+                      )}
+                      <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">
+                        {new Date(mv.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="text-sm font-bold text-gray-900 dark:text-white">
+                        {mv.type === 'OUT' || mv.type === 'WASTE' ? '-' : mv.type === 'IN' ? '+' : ''}
+                        {mv.quantity} {item.unit}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

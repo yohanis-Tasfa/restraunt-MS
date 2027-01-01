@@ -8,7 +8,7 @@ import { getParam } from '../utils/request';
 const inventoryService = new InventoryService();
 
 export const getAll = asyncHandler(async (req: Request, res: Response) => {
-  const { page, limit, search, restaurantId, category, lowStock } = req.query;
+  const { page, limit, search, restaurantId, category, lowStock, expiring, expiringDays } = req.query;
 
   const result = await inventoryService.getAll({
     page: page ? parseInt(page as string) : undefined,
@@ -17,6 +17,8 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
     restaurantId: (restaurantId as string) || req.user?.restaurantId,
     category: category as string,
     lowStock: lowStock === 'true',
+    expiring: expiring === 'true',
+    expiringDays: expiringDays ? parseInt(expiringDays as string) : undefined,
   });
 
   res.status(200).json(
@@ -78,11 +80,11 @@ export const update = asyncHandler(async (req: Request, res: Response) => {
   const id = getParam(req, 'id');
   const data = { ...req.body };
 
-  // Convert numeric strings
-  if (data.quantity) data.quantity = parseFloat(data.quantity);
-  if (data.minQuantity) data.minQuantity = parseFloat(data.minQuantity);
-  if (data.maxQuantity) data.maxQuantity = parseFloat(data.maxQuantity);
-  if (data.cost) data.cost = parseFloat(data.cost);
+  // Convert numeric strings (allow 0 explicitly)
+  if (data.quantity !== undefined && data.quantity !== '') data.quantity = parseFloat(data.quantity);
+  if (data.minQuantity !== undefined && data.minQuantity !== '') data.minQuantity = parseFloat(data.minQuantity);
+  if (data.maxQuantity !== undefined && data.maxQuantity !== '') data.maxQuantity = parseFloat(data.maxQuantity);
+  if (data.cost !== undefined && data.cost !== '') data.cost = parseFloat(data.cost);
 
   const item = await inventoryService.update(id, data);
 
@@ -114,18 +116,23 @@ export const addMovement = asyncHandler(async (req: Request, res: Response) => {
     paymentMethod
   } = req.body;
 
-  if (!type || !quantity) {
+  if (!type || quantity === undefined || quantity === null || quantity === '') {
     throw new ApiError(400, 'Type and quantity are required');
+  }
+
+  const parsedQty = parseFloat(String(quantity));
+  if (!Number.isFinite(parsedQty)) {
+    throw new ApiError(400, 'Quantity must be a valid number');
   }
 
   const result = await inventoryService.addMovement({
     inventoryId: id,
     type,
-    quantity: parseFloat(quantity),
+    quantity: parsedQty,
     reference,
     notes,
-    costPerUnit: costPerUnit ? parseFloat(costPerUnit) : undefined,
-    totalCost: totalCost ? parseFloat(totalCost) : undefined,
+    costPerUnit: costPerUnit !== undefined && costPerUnit !== '' ? parseFloat(String(costPerUnit)) : undefined,
+    totalCost: totalCost !== undefined && totalCost !== '' ? parseFloat(String(totalCost)) : undefined,
     supplier,
     paymentMethod,
     userId: req.user.id,

@@ -14,6 +14,10 @@ export interface InventoryItem {
   restaurantId?: string;
   expiryDate?: string;
   batchNumber?: string;
+  _count?: {
+    movements: number;
+    recipeItems: number;
+  };
   createdAt: string;
   updatedAt: string;
 }

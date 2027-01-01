@@ -1,15 +1,35 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, Filter, Package, AlertTriangle, Calendar, TrendingDown, Edit2, Trash2, MoreVertical, ArrowUpDown } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Filter,
+  Package,
+  AlertTriangle,
+  TrendingDown,
+  Edit2,
+  Trash2,
+  ArrowUpDown,
+  History,
+  Download,
+  ShoppingCart,
+} from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import inventoryApi from '../api/inventory';
-import type { InventoryItem, CreateInventoryInput, UpdateInventoryInput } from '../api/inventory';
-import { ItemModal, MovementModal } from '../components/inventory/InventoryModals';
+import type { AddMovementInput, InventoryItem, CreateInventoryInput, UpdateInventoryInput } from '../api/inventory';
+import {
+  ItemModal,
+  MovementModal,
+  MovementHistoryModal,
+  DEFAULT_INVENTORY_CATEGORIES,
+} from '../components/inventory/InventoryModals';
 import { useAuthStore } from '../store/authStore';
 import { useDemoModeStore } from '../store/demoModeStore';
 import { getStoredInventoryItems, saveStoredInventoryItems } from '../utils/mockPersistence';
 
 export default function InventoryPage() {
+  const navigate = useNavigate();
   const { user } = useAuthStore();
   const { isDemoMode } = useDemoModeStore();
   const queryClient = useQueryClient();
@@ -21,6 +41,7 @@ export default function InventoryPage() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isMovementModalOpen, setIsMovementModalOpen] = useState(false);
+  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null);
 
   // Persistent storage for inventory items
@@ -46,15 +67,16 @@ export default function InventoryPage() {
       search: searchTerm || undefined,
       lowStock: view === 'low-stock',
       expiring: view === 'expiring',
+      limit: 200,
     }),
-    enabled: !!user,
+    enabled: !!user && !isDemoMode,
     retry: 1,
   });
 
   const { data: categories } = useQuery({
     queryKey: ['inventory-categories'],
     queryFn: () => inventoryApi.getCategories(),
-    enabled: !!user,
+    enabled: !!user && !isDemoMode,
     retry: 1,
   });
 
@@ -94,6 +116,41 @@ export default function InventoryPage() {
     const diffDays = (new Date(i.expiryDate).getTime() - Date.now()) / (1000 * 3600 * 24);
     return diffDays <= 7 && diffDays >= 0;
   }).length, [baseItems]);
+  const totalStockValue = useMemo(
+    () => baseItems.reduce((sum, i) => sum + Math.max(0, i.quantity) * (i.cost || 0), 0),
+    [baseItems]
+  );
+  const filterCategories = useMemo(
+    () => Array.from(new Set([...(categories || []), ...DEFAULT_INVENTORY_CATEGORIES])).sort(),
+    [categories]
+  );
+
+  const handleExportCsv = () => {
+    const escapeCsv = (val: string | number | undefined) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const rows = [
+      ['Name', 'SKU', 'Category', 'Quantity', 'Min Qty', 'Unit', 'Unit Cost (ETB)', 'Stock Value (ETB)', 'Status', 'Expiry Date'],
+      ...items.map((item) => [
+        item.name,
+        item.sku || '',
+        item.category || '',
+        item.quantity,
+        item.minQuantity,
+        item.unit,
+        item.cost.toFixed(2),
+        (Math.max(0, item.quantity) * item.cost).toFixed(2),
+        item.quantity <= item.minQuantity ? 'Low Stock' : 'Normal',
+        item.expiryDate ? new Date(item.expiryDate).toLocaleDateString() : '',
+      ]),
+    ];
+    const csv = '\uFEFF' + rows.map((r) => r.map(escapeCsv).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `inventory-stocktake-${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   // Mutations: Live DB mode calls backend API directly; Demo Mode updates localStorage preview
   const createMutation = useMutation({
@@ -159,25 +216,48 @@ export default function InventoryPage() {
   });
 
   const addMovementMutation = useMutation({
-    mutationFn: async (input: { id: string; data: any }) => {
+    mutationFn: async (data: AddMovementInput) => {
       if (isDemoMode) {
-        const delta = input.data.type === 'IN' ? Number(input.data.quantity) : -Number(input.data.quantity);
-        const updated = getStoredInventoryItems().map((it) =>
-          it.id === input.id ? { ...it, quantity: Math.max(0, it.quantity + delta), updatedAt: new Date().toISOString() } : it
-        );
+        const updated = getStoredInventoryItems().map((it) => {
+          if (it.id !== data.inventoryId) return it;
+          let nextQty = it.quantity;
+          if (data.type === 'IN') nextQty = it.quantity + Number(data.quantity);
+          else if (data.type === 'ADJUSTMENT') nextQty = Number(data.quantity);
+          else nextQty = Math.max(0, it.quantity - Number(data.quantity));
+
+          let nextCost = it.cost;
+          if (data.type === 'IN' && data.costPerUnit && data.costPerUnit > 0) {
+            const prevQty = Math.max(0, it.quantity);
+            const totalQty = prevQty + Number(data.quantity);
+            nextCost =
+              totalQty > 0
+                ? Math.round(((prevQty * (it.cost || 0) + Number(data.quantity) * data.costPerUnit) / totalQty) * 100) / 100
+                : data.costPerUnit;
+          }
+          return {
+            ...it,
+            quantity: Math.round(nextQty * 10000) / 10000,
+            cost: nextCost,
+            updatedAt: new Date().toISOString(),
+          };
+        });
         saveStoredInventoryItems(updated);
         setStoredItems(updated);
         return;
       }
-      await inventoryApi.addMovement(input);
+      await inventoryApi.addMovement(data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
+      queryClient.invalidateQueries({ queryKey: ['expenses'] });
+      queryClient.invalidateQueries({ queryKey: ['expense-stats'] });
       toast.success('Stock movement recorded');
       setIsMovementModalOpen(false);
       setSelectedItem(null);
     },
-    onError: () => toast.error('Failed to record movement'),
+    onError: (err: any) =>
+      toast.error(err?.response?.data?.message || 'Failed to record movement'),
   });
 
   const handleDelete = (item: InventoryItem) => {
@@ -215,21 +295,40 @@ export default function InventoryPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Inventory Management</h1>
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-0.5 sm:mt-1">Track and manage your stock levels</p>
         </div>
-        <button
-          onClick={() => setIsAddModalOpen(true)}
-          className="flex items-center justify-center gap-2 px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg cursor-pointer shadow-sm text-xs sm:text-sm self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
-          Add Item
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <button
+            onClick={handleExportCsv}
+            disabled={items.length === 0}
+            className="flex items-center justify-center gap-2 px-3 py-2 bg-white dark:bg-[#141b2b] hover:bg-gray-50 dark:hover:bg-[#1e273b] text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-[#283044] font-semibold rounded-lg cursor-pointer text-xs sm:text-sm disabled:opacity-50"
+          >
+            <Download className="w-4 h-4" />
+            Export CSV
+          </button>
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            className="flex items-center justify-center gap-2 px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg cursor-pointer shadow-sm text-xs sm:text-sm"
+          >
+            <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
+            Add Item
+          </button>
+        </div>
       </div>
 
-      {/* Alert Cards - 2x2/3-grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4">
+      {/* Alert Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-3 sm:p-4">
           <div className="min-w-0 pr-1">
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">Total Items</p>
             <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mt-1">{baseItems.length}</p>
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-3 sm:p-4">
+          <div className="min-w-0 pr-1">
+            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">Stock Value</p>
+            <p className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 truncate">
+              Br {totalStockValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </p>
           </div>
         </div>
 
@@ -242,7 +341,7 @@ export default function InventoryPage() {
           </div>
         </div>
 
-        <div className="col-span-2 md:col-span-1 bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-3 sm:p-4">
+        <div className="bg-white dark:bg-[#0d111a] rounded-lg shadow-sm border border-gray-200 dark:border-[#283044] p-3 sm:p-4">
           <div className="min-w-0 pr-1">
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">Expiring Soon</p>
             <p className="text-xl sm:text-2xl font-bold text-yellow-600 dark:text-yellow-400 mt-1 truncate">
@@ -319,7 +418,7 @@ export default function InventoryPage() {
               className="w-full md:w-64 px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
             >
               <option value="" className="text-gray-900 dark:text-white bg-white dark:bg-[#0d111a]">All Categories</option>
-              {categories?.map((category) => (
+              {filterCategories.map((category) => (
                 <option key={category} value={category} className="text-gray-900 dark:text-white bg-white dark:bg-[#0d111a]">
                   {category}
                 </option>
@@ -395,6 +494,11 @@ export default function InventoryPage() {
                           {item.description && (
                             <div className="text-sm text-gray-500 dark:text-gray-400">{item.description}</div>
                           )}
+                          {(item._count?.recipeItems ?? 0) > 0 && (
+                            <span className="inline-block mt-1 px-2 py-0.5 text-[11px] font-medium rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+                              Used in {item._count!.recipeItems} {item._count!.recipeItems === 1 ? 'dish' : 'dishes'}
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
@@ -430,6 +534,25 @@ export default function InventoryPage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
                         <div className="flex items-center justify-end gap-2">
+                          {item.quantity <= item.minQuantity && (
+                            <button
+                              onClick={() => navigate('/admin/purchase-orders')}
+                              className="p-2 text-amber-700 dark:text-[#eab308] bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/70 rounded-lg cursor-pointer"
+                              title="Create Purchase Order"
+                            >
+                              <ShoppingCart className="w-4 h-4" />
+                            </button>
+                          )}
+                          <button
+                            onClick={() => {
+                              setSelectedItem(item);
+                              setIsHistoryModalOpen(true);
+                            }}
+                            className="p-2 text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-[#141b2b] hover:bg-gray-200 dark:hover:bg-[#1e273b] rounded-lg cursor-pointer"
+                            title="Movement History"
+                          >
+                            <History className="w-4 h-4" />
+                          </button>
                           <button
                             onClick={() => {
                               setSelectedItem(item);
@@ -480,9 +603,9 @@ export default function InventoryPage() {
           item={selectedItem}
           onSubmit={(data) => {
             if (selectedItem) {
-              updateMutation.mutate({ id: selectedItem.id, data });
+              updateMutation.mutate({ id: selectedItem.id, data: data as UpdateInventoryInput });
             } else {
-              createMutation.mutate({ ...data, restaurantId: user?.restaurant?.id });
+              createMutation.mutate({ ...(data as CreateInventoryInput), restaurantId: user?.restaurant?.id });
             }
           }}
           categories={categories || []}
@@ -499,6 +622,19 @@ export default function InventoryPage() {
           }}
           item={selectedItem}
           onSubmit={(data) => addMovementMutation.mutate(data)}
+        />
+      )}
+
+      {/* Movement History Modal */}
+      {isHistoryModalOpen && selectedItem && (
+        <MovementHistoryModal
+          isOpen={isHistoryModalOpen}
+          onClose={() => {
+            setIsHistoryModalOpen(false);
+            setSelectedItem(null);
+          }}
+          item={selectedItem}
+          isDemoMode={isDemoMode}
         />
       )}
     </div>
