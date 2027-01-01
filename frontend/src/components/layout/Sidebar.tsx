@@ -29,7 +29,6 @@ import {
   Truck,
   Banknote,
   Building2,
-  UserCheck,
   Settings,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
@@ -270,12 +269,6 @@ export default function Sidebar({
 
   // Business Section Items
   const businessItems: NavItem[] = [
-    {
-      label: "Customers",
-      icon: UserCheck,
-      path: "/admin/customers",
-      roles: ["Owner", "Manager", "Super Admin", "Admin"],
-    },
     {
       label: "Users & Staff",
       icon: Users,

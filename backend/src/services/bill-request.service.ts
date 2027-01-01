@@ -150,15 +150,6 @@ export class BillRequestService {
                 currency: true,
               },
             },
-            customer: {
-              select: {
-                id: true,
-                firstName: true,
-                lastName: true,
-                email: true,
-                phone: true,
-              },
-            },
             payments: true,
           },
         },

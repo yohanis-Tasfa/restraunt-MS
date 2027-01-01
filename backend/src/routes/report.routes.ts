@@ -8,8 +8,6 @@ import {
   getInventoryMovements,
   getLowStockReport,
   getExpiringItemsReport,
-  getCustomerSummary,
-  getTopCustomers,
   getRevenueByCategory,
   getDashboardStats,
   getExpensesSummary,
@@ -50,13 +48,6 @@ router.get('/inventory/low-stock', authorize([...reportRoles, 'Inventory Manager
 
 // GET /api/reports/inventory/expiring - Get expiring items
 router.get('/inventory/expiring', authorize([...reportRoles, 'Inventory Manager']), getExpiringItemsReport);
-
-// ============ CUSTOMER REPORTS ============
-// GET /api/reports/customers/summary - Get customer summary
-router.get('/customers/summary', authorize(reportRoles), getCustomerSummary);
-
-// GET /api/reports/customers/top - Get top customers
-router.get('/customers/top', authorize(reportRoles), getTopCustomers);
 
 // ============ REVENUE REPORTS ============
 // GET /api/reports/revenue/by-category - Get revenue by category

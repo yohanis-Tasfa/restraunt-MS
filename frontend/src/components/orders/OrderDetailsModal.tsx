@@ -209,17 +209,12 @@ export default function OrderDetailsModal({
                   </p>
                 </div>
               )}
-              {(order.customer || order.customerName) && (
+              {(order.customerName || order.customerPhone) && (
                 <div>
                   <p className="text-sm text-gray-600 dark:text-gray-400">Customer</p>
                   <p className="font-medium text-gray-900 dark:text-white">
-                    {order.customerName?.trim() ||
-                      (order.customer
-                        ? `${order.customer.firstName} ${order.customer.lastName}`.trim()
-                        : '')}
-                    {order.customerPhone || order.customer?.phone
-                      ? ` (${order.customerPhone || order.customer?.phone})`
-                      : ''}
+                    {order.customerName?.trim() || 'Guest'}
+                    {order.customerPhone ? ` (${order.customerPhone})` : ''}
                   </p>
                 </div>
               )}

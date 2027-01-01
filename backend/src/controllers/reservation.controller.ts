@@ -8,13 +8,12 @@ import { getParam } from '../utils/request';
 const reservationService = new ReservationService();
 
 export const getAll = asyncHandler(async (req: Request, res: Response) => {
-  const { page, limit, restaurantId, customerId, status, startDate, endDate } = req.query;
+  const { page, limit, restaurantId, status, startDate, endDate } = req.query;
 
   const result = await reservationService.getAll({
     page: page ? parseInt(page as string) : undefined,
     limit: limit ? parseInt(limit as string) : undefined,
     restaurantId: (restaurantId as string) || req.user?.restaurantId,
-    customerId: customerId as string,
     status: status as string,
     startDate: startDate as string,
     endDate: endDate as string,
@@ -37,7 +36,6 @@ export const getById = asyncHandler(async (req: Request, res: Response) => {
 
 export const create = asyncHandler(async (req: Request, res: Response) => {
   const {
-    customerId,
     guestName,
     guestPhone,
     guestEmail,
@@ -53,13 +51,12 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     depositTxRef,
   } = req.body;
 
-  if (!customerId || !reservationDate || !guests) {
-    throw new ApiError(400, 'CustomerId, reservationDate, and guests are required');
+  if (!guestName?.trim() || !reservationDate || !guests) {
+    throw new ApiError(400, 'guestName, reservationDate, and guests are required');
   }
 
   const reservation = await reservationService.create({
-    customerId,
-    guestName: guestName ? String(guestName).trim() : undefined,
+    guestName: String(guestName).trim(),
     guestPhone: guestPhone ? String(guestPhone).trim() : undefined,
     guestEmail: guestEmail ? String(guestEmail).trim() : undefined,
     restaurantId: restaurantId || req.user?.restaurantId,

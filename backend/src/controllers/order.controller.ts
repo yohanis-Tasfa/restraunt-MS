@@ -15,7 +15,6 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
     status,
     paymentStatus,
     type,
-    customerId,
     waiterId,
     startDate,
     endDate,
@@ -40,7 +39,6 @@ export const getAll = asyncHandler(async (req: Request, res: Response) => {
     status: status as string,
     paymentStatus: paymentStatus as string,
     type: type as string,
-    customerId: customerId as string,
     waiterId: effectiveWaiterId,
     deliveryDriverId: effectiveDeliveryDriverId,
     startDate: startDate as string,
@@ -67,7 +65,6 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
     type,
     restaurantId,
     tableId,
-    customerId,
     customerName,
     customerPhone,
     deliveryAddress,
@@ -96,7 +93,6 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
       type,
       restaurantId: restaurantId || req.user?.restaurantId,
       tableId,
-      customerId,
       customerName,
       customerPhone,
       deliveryAddress,
@@ -365,12 +361,10 @@ export const getReceipt = asyncHandler(async (req: Request, res: Response) => {
       table: order.table?.number,
     },
     customer:
-      order.customerName || order.customer
+      order.customerName || order.customerPhone
         ? {
-            name:
-              order.customerName?.trim() ||
-              `${order.customer?.firstName || ''} ${order.customer?.lastName || ''}`.trim(),
-            phone: order.customerPhone || order.customer?.phone || null,
+            name: order.customerName?.trim() || 'Guest',
+            phone: order.customerPhone || null,
           }
         : null,
     items: order.items.map((item) => ({

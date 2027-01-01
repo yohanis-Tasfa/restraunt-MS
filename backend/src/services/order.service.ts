@@ -37,7 +37,6 @@ export class OrderService {
       status,
       paymentStatus,
       type,
-      customerId,
       waiterId,
       deliveryDriverId,
       startDate,
@@ -65,10 +64,6 @@ export class OrderService {
 
     if (type) {
       where.type = type;
-    }
-
-    if (customerId) {
-      where.customerId = customerId;
     }
 
     if (deliveryDriverId) {
@@ -117,14 +112,6 @@ export class OrderService {
                   lastName: true,
                 },
               },
-            },
-          },
-          customer: {
-            select: {
-              id: true,
-              firstName: true,
-              lastName: true,
-              phone: true,
             },
           },
           createdBy: {
@@ -235,16 +222,6 @@ export class OrderService {
             capacity: true,
           },
         },
-        customer: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            email: true,
-            phone: true,
-            address: true,
-          },
-        },
         createdBy: {
           select: {
             id: true,
@@ -323,7 +300,6 @@ export class OrderService {
     const [
       restaurant,
       table,
-      customer,
       { subtotal, orderItems },
       lastOrderToday,
       kitchenMode,
@@ -353,12 +329,6 @@ export class OrderService {
         ? prisma.table.findUnique({
             where: { id: data.tableId },
             select: { id: true, restaurantId: true },
-          })
-        : Promise.resolve(null),
-      data.customerId
-        ? prisma.customer.findUnique({
-            where: { id: data.customerId },
-            select: { id: true },
           })
         : Promise.resolve(null),
       this.resolveVerifiedOrderItems(data.items),
@@ -413,10 +383,6 @@ export class OrderService {
       }
     }
 
-    if (data.customerId && !customer) {
-      throw new ApiError(404, 'Customer not found');
-    }
-
     const manualDiscount = data.discount && data.discount > 0 ? data.discount : 0;
     const deliveryFee =
       data.type === 'DELIVERY' && data.deliveryFee && data.deliveryFee > 0 ? data.deliveryFee : 0;
@@ -451,7 +417,6 @@ export class OrderService {
       status: (isPaperKot ? 'PREPARING' : 'PENDING') as 'PREPARING' | 'PENDING',
       restaurantId: restaurant.id,
       tableId: data.tableId,
-      customerId: data.customerId,
       customerName: data.customerName,
       customerPhone: data.customerPhone,
       deliveryAddress: data.deliveryAddress,

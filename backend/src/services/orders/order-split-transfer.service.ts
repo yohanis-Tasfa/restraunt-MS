@@ -177,7 +177,6 @@ export class OrderSplitTransferService {
           status: parent.status,
           restaurantId: parent.restaurantId,
           tableId: parent.tableId,
-          customerId: parent.customerId,
           customerName: parent.customerName,
           customerPhone: parent.customerPhone,
           createdById: parent.createdById || actorUserId || null,

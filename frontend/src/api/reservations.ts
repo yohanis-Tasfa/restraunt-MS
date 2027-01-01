@@ -21,17 +21,9 @@ export interface Reservation {
   id: string;
   confirmationCode?: string;
   source?: 'STAFF' | 'ONLINE' | string;
-  customerId: string;
   guestName?: string | null;
   guestPhone?: string | null;
   guestEmail?: string | null;
-  customer: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    email?: string;
-    phone?: string;
-  };
   restaurantId: string;
   restaurant?: any;
   tableId?: string;
@@ -65,8 +57,7 @@ export interface Reservation {
 }
 
 export interface CreateReservationData {
-  customerId: string;
-  guestName?: string;
+  guestName: string;
   guestPhone?: string;
   guestEmail?: string;
   restaurantId?: string;
@@ -82,29 +73,27 @@ export interface CreateReservationData {
 }
 
 export function getReservationGuestName(
-  reservation: Pick<Reservation, 'guestName' | 'customer'>
+  reservation: Pick<Reservation, 'guestName'>
 ): string {
-  if (reservation.guestName?.trim()) return reservation.guestName.trim();
-  return `${reservation.customer?.firstName || ''} ${reservation.customer?.lastName || ''}`.trim();
+  return reservation.guestName?.trim() || 'Guest';
 }
 
 export function getReservationGuestPhone(
-  reservation: Pick<Reservation, 'guestPhone' | 'customer'>
+  reservation: Pick<Reservation, 'guestPhone'>
 ): string {
-  return reservation.guestPhone?.trim() || reservation.customer?.phone || '';
+  return reservation.guestPhone?.trim() || '';
 }
 
 export function getReservationGuestEmail(
-  reservation: Pick<Reservation, 'guestEmail' | 'customer'>
+  reservation: Pick<Reservation, 'guestEmail'>
 ): string {
-  return reservation.guestEmail?.trim() || reservation.customer?.email || '';
+  return reservation.guestEmail?.trim() || '';
 }
 
 export const reservationsApi = {
   // Get all reservations
   getReservations: async (filters?: {
     restaurantId?: string;
-    customerId?: string;
     status?: ReservationStatus;
     startDate?: string;
     endDate?: string;
@@ -113,7 +102,6 @@ export const reservationsApi = {
   }): Promise<{ data: Reservation[]; pagination: any }> => {
     const params = new URLSearchParams();
     if (filters?.restaurantId) params.append('restaurantId', filters.restaurantId);
-    if (filters?.customerId) params.append('customerId', filters.customerId);
     if (filters?.status) params.append('status', filters.status);
     if (filters?.startDate) params.append('startDate', filters.startDate);
     if (filters?.endDate) params.append('endDate', filters.endDate);

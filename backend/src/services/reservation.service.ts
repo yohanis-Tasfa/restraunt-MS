@@ -15,8 +15,7 @@ import {
 } from './reservations/reservation-public.service';
 
 interface CreateReservationData {
-  customerId: string;
-  guestName?: string;
+  guestName: string;
   guestPhone?: string;
   guestEmail?: string;
   restaurantId?: string;
@@ -31,13 +30,12 @@ interface CreateReservationData {
   depositTxRef?: string;
 }
 
-interface UpdateReservationData extends Partial<Omit<CreateReservationData, 'customerId' | 'restaurantId'>> {}
+interface UpdateReservationData extends Partial<Omit<CreateReservationData, 'restaurantId'>> {}
 
 interface QueryParams {
   page?: number;
   limit?: number;
   restaurantId?: string;
-  customerId?: string;
   status?: string;
   startDate?: string;
   endDate?: string;
@@ -205,17 +203,13 @@ export class ReservationService {
   }
 
   async getAll(params: QueryParams = {}) {
-    const { page: rawPage, limit: rawLimit, restaurantId, customerId, status, startDate, endDate } = params;
+    const { page: rawPage, limit: rawLimit, restaurantId, status, startDate, endDate } = params;
     const { page, limit, skip } = parsePagination(rawPage, rawLimit, 20);
 
     const where: any = {};
 
     if (restaurantId) {
       where.restaurantId = restaurantId;
-    }
-
-    if (customerId) {
-      where.customerId = customerId;
     }
 
     if (status) {
@@ -234,15 +228,6 @@ export class ReservationService {
         skip,
         take: limit,
         include: {
-          customer: {
-            select: {
-              id: true,
-              firstName: true,
-              lastName: true,
-              email: true,
-              phone: true,
-            },
-          },
           restaurant: {
             select: {
               id: true,
@@ -282,16 +267,6 @@ export class ReservationService {
     const reservation = await prisma.reservation.findUnique({
       where: { id },
       include: {
-        customer: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            email: true,
-            phone: true,
-            address: true,
-          },
-        },
         restaurant: {
           select: {
             id: true,
@@ -331,13 +306,8 @@ export class ReservationService {
   }
 
   async create(data: CreateReservationData) {
-    // Validate customer
-    const customer = await prisma.customer.findUnique({
-      where: { id: data.customerId },
-    });
-
-    if (!customer) {
-      throw new ApiError(404, 'Customer not found');
+    if (!data.guestName?.trim()) {
+      throw new ApiError(400, 'Guest name is required');
     }
 
     // Resolve restaurant
@@ -400,12 +370,9 @@ export class ReservationService {
       data: {
         confirmationCode,
         source: 'STAFF',
-        customerId: data.customerId,
-        guestName:
-          data.guestName?.trim() ||
-          `${customer.firstName} ${customer.lastName}`.trim(),
-        guestPhone: data.guestPhone?.trim() || customer.phone || null,
-        guestEmail: data.guestEmail?.trim() || customer.email || null,
+        guestName: data.guestName.trim(),
+        guestPhone: data.guestPhone?.trim() || null,
+        guestEmail: data.guestEmail?.trim() || null,
         restaurantId: restaurant.id,
         tableId: tableIds[0] || null, // Keep first table for backward compatibility
         reservationDate: resDate,
@@ -424,14 +391,6 @@ export class ReservationService {
         },
       },
       include: {
-        customer: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            phone: true,
-          },
-        },
         restaurant: {
           select: {
             id: true,
@@ -548,14 +507,6 @@ export class ReservationService {
         reservationDate: data.reservationDate ? new Date(data.reservationDate) : undefined,
       },
       include: {
-        customer: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            phone: true,
-          },
-        },
         restaurant: {
           select: {
             id: true,
@@ -741,14 +692,6 @@ export class ReservationService {
         status: { in: ['PENDING', 'CONFIRMED'] },
       },
       include: {
-        customer: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            phone: true,
-          },
-        },
         table: {
           select: {
             id: true,
@@ -830,7 +773,6 @@ export class ReservationService {
       where: { id },
       include: {
         reservationTables: { select: { tableId: true } },
-        customer: { select: { id: true, firstName: true, lastName: true, phone: true } },
         restaurant: { select: { id: true, name: true, phone: true } },
       },
     });
@@ -890,7 +832,6 @@ export class ReservationService {
               : reservation.notes,
           },
           include: {
-            customer: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
             restaurant: { select: { id: true, name: true, phone: true } },
             table: { select: { id: true, number: true, capacity: true } },
             reservationTables: {
@@ -915,7 +856,6 @@ export class ReservationService {
           notes: `${reservation.notes ? `${reservation.notes}\n` : ''}Deposit rejected${reason ? `: ${reason}` : ''}`.trim(),
         },
         include: {
-          customer: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
           restaurant: { select: { id: true, name: true, phone: true } },
           table: { select: { id: true, number: true, capacity: true } },
           reservationTables: {
@@ -962,7 +902,7 @@ export class ReservationService {
         throw new ApiError(400, 'Order has no remaining balance to credit deposit against');
       }
 
-      return { ...applied, orderId: order.id, customerId: order.customerId };
+      return { ...applied, orderId: order.id };
     });
 
     return result;

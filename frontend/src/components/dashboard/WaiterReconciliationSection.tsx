@@ -328,10 +328,9 @@ export function WaiterReconciliationSection({
                                   : `Table ${order.table.number}`
                                 : 'Walk-in'}
                             </span>
-                            {(order.customerName?.trim() || order.customer?.firstName) && (
+                            {order.customerName?.trim() && (
                               <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium mt-1 truncate max-w-[120px]">
-                                {order.customerName?.trim() ||
-                                  `${order.customer?.firstName || ''} ${order.customer?.lastName || ''}`.trim()}
+                                {order.customerName.trim()}
                               </span>
                             )}
                           </div>

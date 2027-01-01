@@ -358,11 +358,7 @@ export default function CashierDashboardPage() {
         id: o.orderNumber || o.id,
         orderNumber: o.orderNumber,
         tableNumber: o.table?.number ? `Table ${o.table.number}` : o.type,
-        customerName:
-          o.customerName ||
-          (o.customer
-            ? `${o.customer.firstName || ""} ${o.customer.lastName || ""}`.trim()
-            : "Walk-in Guest"),
+        customerName: o.customerName?.trim() || "Walk-in Guest",
         waiterName: o.createdBy
           ? `${o.createdBy.firstName || ""} ${o.createdBy.lastName || ""}`.trim()
           : "Staff",

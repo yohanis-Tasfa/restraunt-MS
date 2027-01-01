@@ -344,7 +344,7 @@ export default function DashboardPage() {
       id: o.id,
       orderNumber: o.orderNumber,
       type: (o.type || 'DINE_IN') as any,
-      customer: o.customer ? `${o.customer.firstName || ''} ${o.customer.lastName || ''}`.trim() : 'Guest Customer',
+      customer: o.customerName?.trim() || 'Guest Customer',
       table: o.table?.number ? `T-${o.table.number}` : undefined,
       waiter: o.table?.assignedWaiter
         ? `${o.table.assignedWaiter.firstName || ''} ${o.table.assignedWaiter.lastName || ''}`.trim()

@@ -93,22 +93,6 @@ export class OnlineOrderService {
 
     const order = await prisma.$transaction(async (tx) => {
       const cleanPhone = data.customerPhone.trim();
-      let customer = await tx.customer.findUnique({
-        where: { phone: cleanPhone },
-      });
-
-      if (!customer) {
-        const parts = data.customerName.trim().split(/\s+/);
-        customer = await tx.customer.create({
-          data: {
-            firstName: parts[0] || 'Online',
-            lastName: parts.slice(1).join(' ') || 'Guest',
-            phone: cleanPhone,
-            address: data.deliveryAddress?.trim() || null,
-            restaurantId: restaurant.id,
-          },
-        });
-      }
 
       const { tax, vat, serviceCharge, total } = calculateCharges(
         subtotal,
@@ -127,7 +111,6 @@ export class OnlineOrderService {
           type: data.type,
           status: 'AWAITING_VERIFICATION',
           restaurantId: restaurant.id,
-          customerId: customer.id,
           customerName: data.customerName.trim(),
           customerPhone: cleanPhone,
           deliveryAddress: data.deliveryAddress?.trim() || null,

@@ -235,8 +235,6 @@ export default function OrdersPage() {
     const matchesSearch =
       order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.table?.number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.customer?.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.customer?.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.customerPhone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.trackingToken?.toLowerCase().includes(searchTerm.toLowerCase()) ||

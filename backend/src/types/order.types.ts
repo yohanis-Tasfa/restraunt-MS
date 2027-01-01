@@ -2,7 +2,6 @@ export interface CreateOrderData {
   type: 'DINE_IN' | 'TAKEAWAY' | 'DELIVERY' | 'ONLINE';
   restaurantId?: string;
   tableId?: string;
-  customerId?: string;
   customerName?: string;
   customerPhone?: string;
   deliveryAddress?: string;
@@ -53,7 +52,6 @@ export interface OrderItemInput {
 export interface UpdateOrderData {
   type?: 'DINE_IN' | 'TAKEAWAY' | 'DELIVERY' | 'ONLINE';
   tableId?: string;
-  customerId?: string;
   notes?: string;
   specialInstructions?: string;
   discount?: number;
@@ -77,7 +75,6 @@ export interface OrderQueryParams {
   status?: string;
   paymentStatus?: string;
   type?: string;
-  customerId?: string;
   waiterId?: string;
   deliveryDriverId?: string;
   startDate?: string;

@@ -131,7 +131,6 @@ model Restaurant {
   inventory       Inventory[]
   reservations    Reservation[]
   menuCategories  MenuCategory[]
-  customers       Customer[]
   suppliers       Supplier[]
   
   @@map("restaurants")
@@ -291,8 +290,6 @@ model Order {
   restaurant      Restaurant   @relation(fields: [restaurantId], references: [id])
   tableId         String?
   table           Table?       @relation(fields: [tableId], references: [id])
-  customerId      String?
-  customer        Customer?    @relation(fields: [customerId], references: [id])
   createdById     String?
   createdBy       User?        @relation("OrderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   parentOrderId   String?
@@ -342,7 +339,6 @@ model Order {
   
   @@index([restaurantId])
   @@index([tableId])
-  @@index([customerId])
   @@index([createdById])
   @@index([deliveryDriverId])
   @@index([parentOrderId])
@@ -627,37 +623,6 @@ model PurchaseOrderItem {
 }
 
 // ============================================
-// CUSTOMER MANAGEMENT
-// ============================================
-
-model Customer {
-  id            String    @id @default(uuid())
-  firstName     String
-  lastName      String
-  email         String?   @unique
-  phone         String?   @unique
-  address       String?
-  city          String?
-  restaurantId  String
-  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  loyaltyPoints Int       @default(0)
-  totalOrders   Int       @default(0)
-  totalSpent    Float     @default(0)
-  birthday      DateTime?
-  notes         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  
-  orders        Order[]
-  reservations  Reservation[]
-  
-  @@index([restaurantId])
-  @@index([email])
-  @@index([phone])
-  @@map("customers")
-}
-
-// ============================================
 // RESERVATION MANAGEMENT
 // ============================================
 
@@ -665,11 +630,9 @@ model Reservation {
   id               String           @id @default(uuid())
   confirmationCode String?          @unique
   source           String           @default("STAFF")
-  customerId       String
-  customer        Customer         @relation(fields: [customerId], references: [id])
-  guestName       String?          // Per-booking name snapshot (allows shared phone numbers without overwriting Customer)
-  guestPhone      String?          // Per-booking phone snapshot
-  guestEmail      String?          // Per-booking email snapshot
+  guestName       String?          // Booking guest name
+  guestPhone      String?          // Booking guest phone
+  guestEmail      String?          // Booking guest email
   restaurantId    String
   restaurant      Restaurant       @relation(fields: [restaurantId], references: [id])
   tableId         String?
@@ -693,7 +656,6 @@ model Reservation {
   // Many-to-many relationship with tables
   reservationTables ReservationTable[]
   
-  @@index([customerId])
   @@index([restaurantId])
   @@index([reservationDate])
   @@index([depositStatus])

@@ -38,20 +38,6 @@ export class ReportService {
     return where;
   }
 
-  private buildCustomerWhere(params: ReportParams) {
-    const where: any = {};
-    if (params.restaurantId) {
-      where.restaurantId = params.restaurantId;
-    }
-    return where;
-  }
-
-  private getCustomerSegment(totalOrders: number, totalSpent: number): 'vip' | 'regular' | 'new' {
-    if (totalOrders >= 10 || totalSpent >= 5000) return 'vip';
-    if (totalOrders >= 3 || totalSpent >= 1000) return 'regular';
-    return 'new';
-  }
-
   // ============ SALES REPORTS ============
 
   async getSalesSummary(params: ReportParams) {
@@ -392,115 +378,6 @@ export class ReportService {
     };
   }
 
-  // ============ CUSTOMER REPORTS ============
-
-  async getCustomerSummary(params: ReportParams) {
-    const { startDate, endDate } = this.getDateRange(params);
-    const where = this.buildCustomerWhere(params);
-
-    const [totalCustomers, newCustomers, activeCustomers, allCustomers] = await Promise.all([
-      prisma.customer.count({ where }),
-      prisma.customer.count({
-        where: {
-          ...where,
-          createdAt: {
-            gte: startDate,
-            lte: endDate,
-          },
-        },
-      }),
-      prisma.customer.count({
-        where: {
-          ...where,
-          orders: {
-            some: {
-              createdAt: {
-                gte: startDate,
-                lte: endDate,
-              },
-            },
-          },
-        },
-      }),
-      prisma.customer.findMany({
-        where,
-        select: {
-          totalOrders: true,
-          totalSpent: true,
-        },
-      }),
-    ]);
-
-    const segmentCounts = allCustomers.reduce((acc, c) => {
-      const segment = this.getCustomerSegment(c.totalOrders, c.totalSpent);
-      acc[segment] = (acc[segment] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-
-    const segmentStats = Object.entries(segmentCounts).map(([segment, count]) => ({
-      segment,
-      count,
-    }));
-
-    return {
-      period: { startDate, endDate },
-      totalCustomers,
-      newCustomers,
-      activeCustomers,
-      segmentStats,
-    };
-  }
-
-  async getTopCustomers(params: ReportParams, limit: number = 10) {
-    const { startDate, endDate } = this.getDateRange(params);
-    const where = this.buildCustomerWhere(params);
-
-    const customers = await prisma.customer.findMany({
-      where,
-      include: {
-        orders: {
-          where: {
-            ...(params.restaurantId ? { restaurantId: params.restaurantId } : {}),
-            createdAt: {
-              gte: startDate,
-              lte: endDate,
-            },
-            status: {
-              notIn: EXCLUDED_REVENUE_STATUSES,
-            },
-            paymentStatus: 'PAID',
-          },
-        },
-      },
-    });
-
-    const customerStats = customers
-      .map((customer) => {
-        const totalSpent = customer.orders.reduce((sum, order) => sum + (order.total || 0), 0);
-        const orderCount = customer.orders.length;
-
-        return {
-          id: customer.id,
-          name: `${customer.firstName} ${customer.lastName}`,
-          email: customer.email,
-          phone: customer.phone,
-          segment: this.getCustomerSegment(customer.totalOrders || orderCount, customer.totalSpent || totalSpent),
-          loyaltyPoints: customer.loyaltyPoints,
-          totalSpent,
-          orderCount,
-          averageOrderValue: orderCount > 0 ? totalSpent / orderCount : 0,
-        };
-      })
-      .filter((c) => c.orderCount > 0)
-      .sort((a, b) => b.totalSpent - a.totalSpent)
-      .slice(0, limit);
-
-    return {
-      period: { startDate, endDate },
-      customers: customerStats,
-    };
-  }
-
   // ============ REVENUE REPORTS ============
 
   async getRevenueByCategory(params: ReportParams) {
@@ -567,25 +444,17 @@ export class ReportService {
     const [
       salesSummary,
       inventorySummary,
-      customerSummary,
       recentOrders,
       lowStockAlert,
       topSellingItems,
     ] = await Promise.all([
       this.getSalesSummary(params),
       this.getInventorySummary(params),
-      this.getCustomerSummary(params),
       prisma.order.findMany({
         where,
         take: 5,
         orderBy: { createdAt: 'desc' },
         include: {
-          customer: {
-            select: {
-              firstName: true,
-              lastName: true,
-            },
-          },
           restaurant: {
             select: {
               name: true,
@@ -601,7 +470,6 @@ export class ReportService {
       period: { startDate, endDate },
       sales: salesSummary.summary,
       inventory: inventorySummary,
-      customers: customerSummary,
       recentOrders,
       alerts: {
         lowStock: lowStockAlert.count,

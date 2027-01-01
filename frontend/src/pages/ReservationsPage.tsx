@@ -8,7 +8,6 @@ import {
   type Reservation,
   type CreateReservationData,
 } from '../api/reservations';
-import { customersApi, type CreateCustomerData } from '../api/customers';
 import { ordersApi, OrderType } from '../api/orders';
 import { tablesApi, type Table } from '../api/tables';
 import { useAuthStore } from '../store/authStore';
@@ -305,40 +304,10 @@ export default function ReservationsPage() {
 
     try {
       const normalizedPhone = formData.customerPhone.trim();
-      const normalizedEmail = formData.customerEmail.trim().toLowerCase();
       const enteredGuestName = `${formData.customerFirstName.trim()} ${formData.customerLastName.trim()}`.trim();
 
-      // Step 1: Check if customer already exists by phone or email (without overwriting their profile)
-      let customer;
-      try {
-        const existingCustomers = await customersApi.getCustomers(user?.restaurant?.id);
-        customer = existingCustomers.data.find(
-          (c) =>
-            c.restaurantId === user?.restaurant?.id &&
-            (c.phone === normalizedPhone ||
-              (normalizedEmail && c.email?.toLowerCase() === normalizedEmail))
-        );
-      } catch (error) {
-        console.log('Error searching for customer:', error);
-      }
-
-      // Step 2: Create customer if not found
-      if (!customer) {
-        const customerData: CreateCustomerData = {
-          firstName: formData.customerFirstName.trim(),
-          lastName: formData.customerLastName.trim(),
-          phone: normalizedPhone,
-          email: formData.customerEmail.trim() || undefined,
-          restaurantId: user?.restaurant?.id || '',
-        };
-
-        customer = await customersApi.createCustomer(customerData);
-      }
-
-      // Step 3: Create reservation with customer ID + exact booking contact snapshot
       const numericDeposit = parseFloat(formData.depositAmount || '0');
       const reservationData: CreateReservationData = {
-        customerId: customer.id,
         guestName: enteredGuestName,
         guestPhone: normalizedPhone,
         guestEmail: formData.customerEmail.trim() || undefined,

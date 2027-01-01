@@ -167,16 +167,6 @@ export class TableService {
             status: { in: ['PENDING', 'CONFIRMED'] },
             reservationDate: { gte: new Date() },
           },
-          include: {
-            customer: {
-              select: {
-                id: true,
-                firstName: true,
-                lastName: true,
-                phone: true,
-              },
-            },
-          },
           orderBy: { reservationDate: 'asc' },
         },
       },

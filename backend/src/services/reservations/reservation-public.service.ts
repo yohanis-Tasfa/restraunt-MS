@@ -202,70 +202,35 @@ export class ReservationPublicService {
     const cleanEmail = data.customerEmail?.trim() || undefined;
     const confirmationCode = `RES-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
-    const reservation = await prisma.$transaction(async (tx) => {
-      let customer = await tx.customer.findUnique({
-        where: { phone: cleanPhone },
-      });
-
-      if (!customer && cleanEmail) {
-        customer = await tx.customer.findUnique({
-          where: { email: cleanEmail },
-        });
-      }
-
-      if (!customer) {
-        const parts = data.customerName.trim().split(/\s+/);
-        customer = await tx.customer.create({
-          data: {
-            firstName: parts[0] || 'Guest',
-            lastName: parts.slice(1).join(' ') || 'Reservation',
-            phone: cleanPhone,
-            email: cleanEmail,
-            restaurantId: restaurant.id,
-          },
-        });
-      }
-
-      return tx.reservation.create({
-        data: {
-          confirmationCode,
-          source: 'ONLINE',
-          customerId: customer.id,
-          guestName: data.customerName.trim(),
-          guestPhone: cleanPhone,
-          guestEmail: cleanEmail || null,
-          restaurantId: restaurant.id,
-          reservationDate: resDate,
-          graceExpiresAt,
-          guests,
-          notes: data.notes?.trim() || null,
-          status: 'PENDING',
-          depositAmount: policy.depositAmount,
-          depositStatus: 'PENDING_VERIFICATION',
-          depositMethod: resolvedMethod,
-          depositProofUrl: cleanProof,
-          depositTxRef: cleanTxRef,
-        },
-        include: {
-          customer: {
-            select: {
-              id: true,
-              firstName: true,
-              lastName: true,
-              phone: true,
-              email: true,
-            },
-          },
-          restaurant: {
-            select: {
-              id: true,
-              name: true,
-              address: true,
-              phone: true,
-            },
+    const reservation = await prisma.reservation.create({
+      data: {
+        confirmationCode,
+        source: 'ONLINE',
+        guestName: data.customerName.trim(),
+        guestPhone: cleanPhone,
+        guestEmail: cleanEmail || null,
+        restaurantId: restaurant.id,
+        reservationDate: resDate,
+        graceExpiresAt,
+        guests,
+        notes: data.notes?.trim() || null,
+        status: 'PENDING',
+        depositAmount: policy.depositAmount,
+        depositStatus: 'PENDING_VERIFICATION',
+        depositMethod: resolvedMethod,
+        depositProofUrl: cleanProof,
+        depositTxRef: cleanTxRef,
+      },
+      include: {
+        restaurant: {
+          select: {
+            id: true,
+            name: true,
+            address: true,
+            phone: true,
           },
         },
-      });
+      },
     });
 
     websocketService.emitReservationCreated(reservation, restaurant.id);
@@ -291,9 +256,6 @@ export class ReservationPublicService {
     const reservation = await prisma.reservation.findFirst({
       where: { confirmationCode: cleanCode },
       include: {
-        customer: {
-          select: { firstName: true, lastName: true, phone: true, email: true },
-        },
         restaurant: {
           select: { name: true, address: true, phone: true },
         },
@@ -324,11 +286,9 @@ export class ReservationPublicService {
       guestName: reservation.guestName || null,
       guestPhone: reservation.guestPhone || null,
       guestEmail: reservation.guestEmail || null,
-      customerName:
-        reservation.guestName?.trim() ||
-        `${reservation.customer.firstName} ${reservation.customer.lastName}`.trim(),
-      customerPhone: reservation.guestPhone || reservation.customer.phone || null,
-      customerEmail: reservation.guestEmail || reservation.customer.email || null,
+      customerName: reservation.guestName?.trim() || 'Guest',
+      customerPhone: reservation.guestPhone || null,
+      customerEmail: reservation.guestEmail || null,
       restaurant: reservation.restaurant,
       tableNumber: reservation.table?.number || null,
     };

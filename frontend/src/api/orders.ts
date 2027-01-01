@@ -53,8 +53,6 @@ export interface Order {
   restaurant?: any;
   tableId?: string;
   table?: any;
-  customerId?: string;
-  customer?: any;
   customerName?: string;
   customerPhone?: string;
   deliveryAddress?: string;
@@ -105,7 +103,6 @@ export interface CreateOrderData {
   type: OrderType;
   restaurantId?: string;
   tableId?: string;
-  customerId?: string;
   customerName?: string;
   customerPhone?: string;
   deliveryAddress?: string;

@@ -101,35 +101,6 @@ export const getExpiringItemsReport = asyncHandler(async (req: Request, res: Res
   res.json(new ApiResponse(200, report, 'Expiring items report retrieved successfully'));
 });
 
-// ============ CUSTOMER REPORTS ============
-
-export const getCustomerSummary = asyncHandler(async (req: Request, res: Response) => {
-  const { restaurantId, startDate, endDate } = req.query;
-
-  const params = {
-    restaurantId: (restaurantId as string) || req.user?.restaurantId,
-    startDate: startDate as string,
-    endDate: endDate as string,
-  };
-
-  const report = await reportService.getCustomerSummary(params);
-  res.json(new ApiResponse(200, report, 'Customer summary retrieved successfully'));
-});
-
-export const getTopCustomers = asyncHandler(async (req: Request, res: Response) => {
-  const { restaurantId, startDate, endDate, limit } = req.query;
-
-  const params = {
-    restaurantId: (restaurantId as string) || req.user?.restaurantId,
-    startDate: startDate as string,
-    endDate: endDate as string,
-  };
-
-  const limitNum = limit ? parseInt(limit as string) : 10;
-  const report = await reportService.getTopCustomers(params, limitNum);
-  res.json(new ApiResponse(200, report, 'Top customers retrieved successfully'));
-});
-
 // ============ REVENUE REPORTS ============
 
 export const getRevenueByCategory = asyncHandler(async (req: Request, res: Response) => {
