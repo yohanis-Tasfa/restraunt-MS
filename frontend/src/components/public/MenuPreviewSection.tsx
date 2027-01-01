@@ -6,8 +6,6 @@ import {
   Flame,
   Search,
   X,
-  Filter,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Utensils,
@@ -33,6 +31,10 @@ const generateId = () => {
 const formatPrice = (price?: number | string | null) => {
   return `${Number(price ?? 0).toFixed(2)} ETB`;
 };
+
+function getShortCategoryLabel(name: string): string {
+  return name.replace(/\s*\([^)]*\)\s*/g, "").trim() || name;
+}
 
 const ITEMS_PER_SLIDE = 8; // 2 rows x 4 columns on desktop
 const LANDING_CART_STORAGE_KEY = "rms_landing_cart";
@@ -434,94 +436,123 @@ export default function MenuPreviewSection() {
             />
           </div>
 
-          {/* Single Compact Control Row: Search + Category Select + Fasting/Spicy */}
-          <div className="mb-5 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-2.5">
-            {/* Minimized Search Input */}
-            <div className="relative w-full sm:w-52 md:w-60">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/45" />
-              <input
-                type="text"
-                placeholder="Search dishes..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Search menu items"
-                className="w-full pl-9 pr-8 py-2 bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content placeholder:text-base-content/45 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-base-content/50 hover:text-base-content rounded-full cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+          {/* Controls: Compact Search + Dietary Chips, then Horizontal Category Pills */}
+          <div className="mb-5 space-y-3.5">
+            {/* Search + Fasting/Spicy */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+              <div className="relative w-full sm:w-56 md:w-64">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/45" />
+                <input
+                  type="text"
+                  placeholder="Search dishes..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Search menu items"
+                  className="w-full pl-9 pr-8 py-2 bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content placeholder:text-base-content/45 rounded-full focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-base-content/50 hover:text-base-content rounded-full cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {(hasFastingItems || hasSpicyItems) && (
+                <div className="flex items-center justify-center gap-2 flex-shrink-0">
+                  {hasFastingItems && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDietaryFilter((prev) =>
+                          prev === "fasting" ? "all" : "fasting",
+                        )
+                      }
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                        dietaryFilter === "fasting"
+                          ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                          : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/80 hover:border-emerald-500/60"
+                      }`}
+                    >
+                      <Leaf className="w-3.5 h-3.5" />
+                      <span>Fasting</span>
+                    </button>
+                  )}
+                  {hasSpicyItems && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDietaryFilter((prev) =>
+                          prev === "spicy" ? "all" : "spicy",
+                        )
+                      }
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                        dietaryFilter === "spicy"
+                          ? "bg-red-600 text-white border-red-600 shadow-sm"
+                          : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/80 hover:border-red-500/60"
+                      }`}
+                    >
+                      <Flame className="w-3.5 h-3.5" />
+                      <span>Spicy</span>
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 
-            {/* Category Dropdown Select */}
-            <div className="relative w-full sm:w-52 flex-shrink-0">
-              <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-700 dark:text-[#eab308] pointer-events-none" />
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                aria-label="Filter dishes by category"
-                className="w-full appearance-none pl-9 pr-8 py-2 bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content font-medium rounded-xl focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm cursor-pointer"
+            {/* Compact Horizontal Category Pills (text-only, single row on desktop) */}
+            {dropdownCategories.length > 0 && (
+              <div
+                role="tablist"
+                aria-label="Menu categories"
+                className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 md:flex-wrap md:justify-center snap-x"
               >
-                <option value="all">
-                  All Categories ({allItems.length})
-                </option>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedCategory === "all"}
+                  onClick={() => setSelectedCategory("all")}
+                  className={`flex-shrink-0 snap-start px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                    selectedCategory === "all"
+                      ? "bg-gradient-to-r from-[#facc15] via-[#eab308] to-[#f59e0b] text-[#1a1203] border-[#eab308] font-bold shadow-[0_2px_10px_rgba(234,179,8,0.28)]"
+                      : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/85 hover:border-[#eab308]/60 hover:text-base-content"
+                  }`}
+                >
+                  All
+                  <span className="ml-1 text-[10px] opacity-65">
+                    {allItems.length}
+                  </span>
+                </button>
+
                 {dropdownCategories.map((category) => {
+                  const isActive = selectedCategory === category.id;
                   const count = categoryCounts.get(category.id) ?? 0;
+                  const label = getShortCategoryLabel(category.name);
                   return (
-                    <option key={category.id} value={category.id}>
-                      {category.name} ({count})
-                    </option>
+                    <button
+                      key={category.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      title={category.name}
+                      onClick={() => setSelectedCategory(category.id)}
+                      className={`flex-shrink-0 snap-start px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                        isActive
+                          ? "bg-gradient-to-r from-[#facc15] via-[#eab308] to-[#f59e0b] text-[#1a1203] border-[#eab308] font-bold shadow-[0_2px_10px_rgba(234,179,8,0.28)]"
+                          : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/85 hover:border-[#eab308]/60 hover:text-base-content"
+                      }`}
+                    >
+                      {label}
+                      <span className="ml-1 text-[10px] opacity-65">
+                        {count}
+                      </span>
+                    </button>
                   );
                 })}
-              </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50 pointer-events-none" />
-            </div>
-
-            {/* Fasting & Spicy Chips beside Category Select */}
-            {(hasFastingItems || hasSpicyItems) && (
-              <div className="flex items-center justify-center gap-2 flex-shrink-0">
-                {hasFastingItems && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDietaryFilter((prev) =>
-                        prev === "fasting" ? "all" : "fasting",
-                      )
-                    }
-                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                      dietaryFilter === "fasting"
-                        ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                        : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/80 hover:border-emerald-500/60"
-                    }`}
-                  >
-                    <Leaf className="w-3.5 h-3.5" />
-                    <span>Fasting</span>
-                  </button>
-                )}
-                {hasSpicyItems && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDietaryFilter((prev) =>
-                        prev === "spicy" ? "all" : "spicy",
-                      )
-                    }
-                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                      dietaryFilter === "spicy"
-                        ? "bg-red-600 text-white border-red-600 shadow-sm"
-                        : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/80 hover:border-red-500/60"
-                    }`}
-                  >
-                    <Flame className="w-3.5 h-3.5" />
-                    <span>Spicy</span>
-                  </button>
-                )}
               </div>
             )}
           </div>
