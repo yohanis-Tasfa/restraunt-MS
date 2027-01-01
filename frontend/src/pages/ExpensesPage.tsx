@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import { Cell, PieChart, Pie, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { getStoredExpenses, saveStoredExpenses } from '../utils/mockPersistence';
 import { useDemoModeStore } from '../store/demoModeStore';
+import { formatCurrency } from '../utils/format';
 
 const CATEGORY_COLORS: Record<string, string> = {
   Ingredients: '#f97316', // orange
@@ -36,83 +37,6 @@ const PAYMENT_METHODS = [
   'Card',
   'CBE Birr',
   'Telebirr',
-  'M-Pesa'
-];
-
-// Authentic fallback expenses reflecting automated PO receipts, payroll, and facility costs
-const MOCK_EXPENSES: Expense[] = [
-  {
-    id: 'exp-1',
-    category: 'Ingredients',
-    amount: 32500.0,
-    description: 'Auto-recorded: PO #PO-2026-0042 received from Addis Agri-Wholesale (Teff Flour & Berbere)',
-    reference: 'PO-2026-0042',
-    date: new Date(Date.now() - 40 * 3600 * 1000).toISOString(),
-    status: 'APPROVED',
-    createdAt: new Date(Date.now() - 40 * 3600 * 1000).toISOString(),
-    updatedAt: new Date(Date.now() - 40 * 3600 * 1000).toISOString(),
-    user: { id: 'usr-1', firstName: 'Solomon', lastName: 'Kassa', email: 'manager@rms.com' },
-  },
-  {
-    id: 'exp-2',
-    category: 'Ingredients',
-    amount: 14200.0,
-    description: 'Auto-recorded: PO #PO-2026-0045 received from Ambo Beverage (Mineral Water & Beers)',
-    reference: 'PO-2026-0045',
-    date: new Date(Date.now() - 90 * 3600 * 1000).toISOString(),
-    status: 'APPROVED',
-    createdAt: new Date(Date.now() - 90 * 3600 * 1000).toISOString(),
-    updatedAt: new Date(Date.now() - 90 * 3600 * 1000).toISOString(),
-    user: { id: 'usr-1', firstName: 'Solomon', lastName: 'Kassa', email: 'manager@rms.com' },
-  },
-  {
-    id: 'exp-3',
-    category: 'Payroll',
-    amount: 12500.0,
-    description: 'Salary Payout: Sara Wolde (Head Waiter - October 2026)',
-    reference: 'PAY-10492',
-    date: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString(),
-    status: 'APPROVED',
-    createdAt: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString(),
-    updatedAt: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString(),
-    user: { id: 'usr-1', firstName: 'Solomon', lastName: 'Kassa', email: 'manager@rms.com' },
-  },
-  {
-    id: 'exp-4',
-    category: 'Payroll',
-    amount: 14000.0,
-    description: 'Salary Payout: Yonas Kebede (Lead Line Cook - October 2026)',
-    reference: 'PAY-10493',
-    date: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString(),
-    status: 'APPROVED',
-    createdAt: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString(),
-    updatedAt: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString(),
-    user: { id: 'usr-1', firstName: 'Solomon', lastName: 'Kassa', email: 'manager@rms.com' },
-  },
-  {
-    id: 'exp-5',
-    category: 'Rent',
-    amount: 45000.0,
-    description: 'Monthly Premises Lease - Bole Building',
-    reference: 'LEASE-OCT-26',
-    date: new Date(Date.now() - 12 * 24 * 3600 * 1000).toISOString(),
-    status: 'APPROVED',
-    createdAt: new Date(Date.now() - 12 * 24 * 3600 * 1000).toISOString(),
-    updatedAt: new Date(Date.now() - 12 * 24 * 3600 * 1000).toISOString(),
-    user: { id: 'usr-1', firstName: 'Solomon', lastName: 'Kassa', email: 'manager@rms.com' },
-  },
-  {
-    id: 'exp-6',
-    category: 'Utilities',
-    amount: 6850.0,
-    description: 'Commercial Electricity & Water Utility Bill (EEU / AAWSA)',
-    reference: 'UTIL-AA-991',
-    date: new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString(),
-    status: 'APPROVED',
-    createdAt: new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString(),
-    updatedAt: new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString(),
-    user: { id: 'usr-1', firstName: 'Solomon', lastName: 'Kassa', email: 'manager@rms.com' },
-  },
 ];
 
 export default function ExpensesPage() {
@@ -237,10 +161,6 @@ export default function ExpensesPage() {
     const matchesCategory = categoryFilter === 'All' || expense.category === categoryFilter;
     return matchesSearch && matchesCategory;
   });
-
-  const formatCurrency = (amount: number) => {
-    return `Br ${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {

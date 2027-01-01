@@ -13,6 +13,7 @@ import {
   PieChart as PieChartIcon,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { downloadCsv } from '../utils/format';
 import {
   OverviewTab,
   SalesTab,
@@ -64,10 +65,6 @@ export default function ReportsPage() {
     };
   }, [dateRange, customStartDate, customEndDate]);
 
-  const formatCurrency = (amount: number) => {
-    return `Br ${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
-
   const formatNumber = (num: number) => {
     return num.toLocaleString('en-US');
   };
@@ -82,7 +79,6 @@ export default function ReportsPage() {
   const handleExportCsv = async () => {
     setIsExporting(true);
     try {
-      const escapeCsv = (val: string | number) => `"${String(val ?? '').replace(/"/g, '""')}"`;
       const rows: string[][] = [];
 
       if (activeTab === 'overview') {
@@ -167,16 +163,7 @@ export default function ReportsPage() {
         rows.push(['Profit', 'Margin (%)', String((pl?.profit?.margin || 0).toFixed(2))]);
       }
 
-      const csv = '\uFEFF' + rows.map((r) => r.map(escapeCsv).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `rms-${activeTab}-report-${dateParams.startDate}-to-${dateParams.endDate}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      downloadCsv(`rms-${activeTab}-report-${dateParams.startDate}-to-${dateParams.endDate}.csv`, rows);
       toast.success(`Exported ${activeTab} CSV report`);
     } catch (err) {
       console.error('Export report error:', err);

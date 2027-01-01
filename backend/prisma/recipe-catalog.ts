@@ -26,28 +26,7 @@ export interface RecipeLine {
   unit: string;
 }
 
-export const UNIT_FACTORS: Record<string, { family: string; factor: number }> = {
-  mg: { family: 'mass', factor: 0.001 },
-  g: { family: 'mass', factor: 1 },
-  kg: { family: 'mass', factor: 1000 },
-  ml: { family: 'volume', factor: 1 },
-  l: { family: 'volume', factor: 1000 },
-  pc: { family: 'count', factor: 1 },
-  pcs: { family: 'count', factor: 1 },
-  bottle: { family: 'count', factor: 1 },
-  can: { family: 'count', factor: 1 },
-  dozen: { family: 'count', factor: 12 },
-};
-
-export function convertUnit(qty: number, fromUnit: string, toUnit: string): number {
-  const fromKey = fromUnit.trim().toLowerCase();
-  const toKey = toUnit.trim().toLowerCase();
-  if (fromKey === toKey) return qty;
-  const from = UNIT_FACTORS[fromKey];
-  const to = UNIT_FACTORS[toKey];
-  if (!from || !to || from.family !== to.family) return qty;
-  return Math.round(((qty * from.factor) / to.factor) * 10000) / 10000;
-}
+export { convertUnitQuantity as convertUnit } from '../src/utils/units';
 
 export const SUPPLIERS: SupplierSpec[] = [
   {

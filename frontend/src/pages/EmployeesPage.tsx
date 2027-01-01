@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { formatCurrency } from '../utils/format';
 import {
   Users,
   UserPlus,
@@ -295,13 +296,6 @@ export default function EmployeesPage({ defaultTab }: EmployeesPageProps) {
       taxNumber: employee.taxNumber || '',
     });
     setShowEditModal(true);
-  };
-
-  const formatCurrency = (amount: number) => {
-    return `Br ${(amount || 0).toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
   };
 
   const formatDate = (date: string) => {

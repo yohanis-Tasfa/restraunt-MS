@@ -1,6 +1,6 @@
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
-import { convertUnitQuantity } from './inventory/order-inventory.service';
+import { convertUnitQuantity, round2 } from '../utils/units';
 
 interface AddRecipeItemData {
   menuItemId: string;
@@ -46,12 +46,12 @@ export class RecipeService {
     });
 
     // Calculate total cost (convert recipe units like g/ml into inventory units like kg/L)
-    const totalCost = Math.round(
+    const totalCost = round2(
       recipeItems.reduce((sum, item) => {
         const invQty = convertUnitQuantity(item.quantity, item.unit, item.inventory.unit);
         return sum + (item.inventory.cost || 0) * invQty;
-      }, 0) * 100
-    ) / 100;
+      }, 0)
+    );
 
     return {
       menuItemId,
@@ -242,7 +242,7 @@ export class RecipeService {
 
     // Calculate costs for each menu item (with unit conversion)
     const itemsWithCosts = menuItems.map(item => {
-      const totalCost = Math.round(
+      const totalCost = round2(
         item.recipeItems.reduce((sum, recipeItem) => {
           const invQty = convertUnitQuantity(
             recipeItem.quantity,
@@ -250,8 +250,8 @@ export class RecipeService {
             recipeItem.inventory.unit
           );
           return sum + (recipeItem.inventory.cost || 0) * invQty;
-        }, 0) * 100
-      ) / 100;
+        }, 0)
+      );
 
       return {
         id: item.id,

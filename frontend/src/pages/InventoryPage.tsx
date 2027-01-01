@@ -27,6 +27,7 @@ import {
 import { useAuthStore } from '../store/authStore';
 import { useDemoModeStore } from '../store/demoModeStore';
 import { getStoredInventoryItems, saveStoredInventoryItems } from '../utils/mockPersistence';
+import { downloadCsv, formatCurrency, round2, round4 } from '../utils/format';
 
 export default function InventoryPage() {
   const navigate = useNavigate();
@@ -126,7 +127,6 @@ export default function InventoryPage() {
   );
 
   const handleExportCsv = () => {
-    const escapeCsv = (val: string | number | undefined) => `"${String(val ?? '').replace(/"/g, '""')}"`;
     const rows = [
       ['Name', 'SKU', 'Category', 'Quantity', 'Min Qty', 'Unit', 'Unit Cost (ETB)', 'Stock Value (ETB)', 'Status', 'Expiry Date'],
       ...items.map((item) => [
@@ -142,14 +142,7 @@ export default function InventoryPage() {
         item.expiryDate ? new Date(item.expiryDate).toLocaleDateString() : '',
       ]),
     ];
-    const csv = '\uFEFF' + rows.map((r) => r.map(escapeCsv).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `inventory-stocktake-${new Date().toISOString().split('T')[0]}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(`inventory-stocktake-${new Date().toISOString().split('T')[0]}.csv`, rows);
   };
 
   // Mutations: Live DB mode calls backend API directly; Demo Mode updates localStorage preview
@@ -227,11 +220,11 @@ export default function InventoryPage() {
 
           let nextCost = it.cost;
           if (data.type === 'IN' && data.costPerUnit && data.costPerUnit > 0) {
-            nextCost = Math.round(data.costPerUnit * 100) / 100;
+            nextCost = round2(data.costPerUnit);
           }
           return {
             ...it,
-            quantity: Math.round(nextQty * 10000) / 10000,
+            quantity: round4(nextQty),
             cost: nextCost,
             ...(data.type === 'IN' && data.expiryDate ? { expiryDate: data.expiryDate } : {}),
             updatedAt: new Date().toISOString(),
@@ -323,7 +316,7 @@ export default function InventoryPage() {
           <div className="min-w-0 pr-1">
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">Stock Value</p>
             <p className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 truncate">
-              Br {totalStockValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              {formatCurrency(totalStockValue)}
             </p>
           </div>
         </div>
@@ -521,11 +514,11 @@ export default function InventoryPage() {
                       <td className="px-4 py-3 whitespace-nowrap">
                         <div className="leading-tight">
                           <div className="text-xs font-bold text-gray-900 dark:text-[#eab308]">
-                            Br {item.cost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            {formatCurrency(item.cost)}
                             <span className="text-[10px] font-normal text-gray-500 dark:text-gray-400">/{item.unit}</span>
                           </div>
                           <div className="text-[11px] text-gray-500 dark:text-gray-400 font-medium mt-0.5">
-                            Total: Br {totalItemValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            Total: {formatCurrency(totalItemValue)}
                           </div>
                         </div>
                       </td>

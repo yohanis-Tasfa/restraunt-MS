@@ -3,6 +3,7 @@ import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination';
 import { buildDateRangeFilter } from '../utils/dateRange';
+import { round2 } from '../utils/units';
 
 interface CreatePurchaseOrderData {
   supplierId: string;
@@ -382,7 +383,7 @@ export class PurchaseOrderService {
           quantity: { increment: receivedQty },
         };
         if (orderItem.price > 0) {
-          updateData.cost = Math.round(orderItem.price * 100) / 100;
+          updateData.cost = round2(orderItem.price);
         }
         if (receivedItem.expiryDate) {
           const parsedExpiry = new Date(receivedItem.expiryDate);
@@ -424,7 +425,7 @@ export class PurchaseOrderService {
         await tx.expense.create({
           data: {
             category: 'Ingredients',
-            amount: Math.round(actualReceivedTotal * 100) / 100,
+            amount: round2(actualReceivedTotal),
             description: `Auto-recorded: PO #${order.orderNumber} received from ${order.supplier?.name || 'Supplier'}`,
             reference: order.orderNumber,
             date: new Date(),

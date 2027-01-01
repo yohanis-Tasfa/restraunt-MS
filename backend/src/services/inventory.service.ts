@@ -1,6 +1,7 @@
 import { ApiError } from '../utils/ApiError';
 import prisma from '../config/database';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination';
+import { round2, round4 } from '../utils/units';
 import {
   deductInventoryForOrder as deductOrderStock,
   restoreInventoryForOrder as restoreOrderStock,
@@ -350,7 +351,7 @@ export class InventoryService {
       } else if (data.type === 'ADJUSTMENT') {
         // ADJUSTMENT sets the physical counted stock quantity and records the exact signed delta in notes
         newQuantity = data.quantity;
-        const delta = Math.round((newQuantity - item.quantity) * 10000) / 10000;
+        const delta = round4(newQuantity - item.quantity);
         if (delta === 0) {
           return {
             movement: null,
@@ -368,7 +369,7 @@ export class InventoryService {
         newQuantity = item.quantity - data.quantity;
       }
 
-      newQuantity = Math.round(newQuantity * 10000) / 10000;
+      newQuantity = round4(newQuantity);
 
       if (newQuantity < 0) {
         throw new ApiError(400, `Insufficient stock. Available: ${item.quantity} ${item.unit}`);
@@ -384,7 +385,7 @@ export class InventoryService {
               ? data.totalCost / data.quantity
               : 0;
         if (effectiveUnitCost > 0) {
-          updatedCost = Math.round(effectiveUnitCost * 100) / 100;
+          updatedCost = round2(effectiveUnitCost);
         }
       }
 
@@ -417,7 +418,7 @@ export class InventoryService {
         expense = await tx.expense.create({
           data: {
             category: 'Ingredients',
-            amount: Math.round(data.totalCost * 100) / 100,
+            amount: round2(data.totalCost),
             description: expenseDescription,
             reference: expenseReference,
             userId: data.userId,

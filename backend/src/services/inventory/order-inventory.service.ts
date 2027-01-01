@@ -1,6 +1,9 @@
 import prisma from '../../config/database';
 import { ApiError } from '../../utils/ApiError';
+import { convertUnitQuantity } from '../../utils/units';
 import { SettingService, SettingKeys } from '../setting.service';
+
+export { convertUnitQuantity };
 
 const settingService = new SettingService();
 
@@ -12,46 +15,6 @@ type AddMovementFn = (data: {
   reference?: string;
   notes?: string;
 }) => Promise<any>;
-
-const UNIT_ALIASES: Record<string, { family: string; factor: number }> = {
-  mg: { family: 'mass', factor: 0.001 },
-  g: { family: 'mass', factor: 1 },
-  gram: { family: 'mass', factor: 1 },
-  grams: { family: 'mass', factor: 1 },
-  kg: { family: 'mass', factor: 1000 },
-  kilogram: { family: 'mass', factor: 1000 },
-  kilograms: { family: 'mass', factor: 1000 },
-  ml: { family: 'volume', factor: 1 },
-  milliliter: { family: 'volume', factor: 1 },
-  milliliters: { family: 'volume', factor: 1 },
-  l: { family: 'volume', factor: 1000 },
-  liter: { family: 'volume', factor: 1000 },
-  liters: { family: 'volume', factor: 1000 },
-  litre: { family: 'volume', factor: 1000 },
-  litres: { family: 'volume', factor: 1000 },
-  pc: { family: 'count', factor: 1 },
-  pcs: { family: 'count', factor: 1 },
-  piece: { family: 'count', factor: 1 },
-  pieces: { family: 'count', factor: 1 },
-  dozen: { family: 'count', factor: 12 },
-  doz: { family: 'count', factor: 12 },
-};
-
-/**
- * Converts a recipe quantity (e.g. 200 g) into the inventory item's unit (e.g. 0.2 kg).
- * Falls back to the raw quantity if units match or belong to unknown/different families.
- */
-export function convertUnitQuantity(quantity: number, fromUnit?: string, toUnit?: string): number {
-  const fromKey = String(fromUnit || '').trim().toLowerCase();
-  const toKey = String(toUnit || '').trim().toLowerCase();
-  if (!fromKey || !toKey || fromKey === toKey) return quantity;
-
-  const from = UNIT_ALIASES[fromKey];
-  const to = UNIT_ALIASES[toKey];
-  if (!from || !to || from.family !== to.family) return quantity;
-
-  return Math.round(((quantity * from.factor) / to.factor) * 10000) / 10000;
-}
 
 export async function deductInventoryForOrder(
   orderId: string,
