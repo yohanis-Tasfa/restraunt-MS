@@ -13,7 +13,7 @@ export function HeroInfoBar({ onScrollToMenu }: HeroInfoBarProps) {
   const { hoursRange, fullLocation, isOpen } = usePublicRestaurantConfig();
 
   return (
-    <div className="relative z-20 w-full bg-[#140c05]/95 border-t border-[#eab308]/20 backdrop-blur-md">
+    <div className="relative z-20 w-full bg-[#140c05]/95 border-t border-brand/20 backdrop-blur-md">
       <div className="w-full max-w-[95%] xl:max-w-[1650px] 2xl:max-w-[1750px] mx-auto px-4 sm:px-8 lg:px-12 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-white/85">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
           <span className="inline-flex items-center gap-2">
@@ -29,12 +29,12 @@ export function HeroInfoBar({ onScrollToMenu }: HeroInfoBarProps) {
           </span>
           <span className="hidden sm:inline text-white/25">|</span>
           <span className="inline-flex items-center gap-2">
-            <Clock className="w-3.5 h-3.5 text-[#eab308] shrink-0" />
+            <Clock className="w-3.5 h-3.5 text-brand shrink-0" />
             <span>Daily: {hoursRange}</span>
           </span>
           <span className="hidden sm:inline text-white/25">|</span>
           <span className="inline-flex items-center gap-2">
-            <MapPin className="w-3.5 h-3.5 text-[#eab308] shrink-0" />
+            <MapPin className="w-3.5 h-3.5 text-brand shrink-0" />
             <span>{fullLocation}</span>
           </span>
           <span className="hidden md:inline text-white/25">|</span>
@@ -46,7 +46,7 @@ export function HeroInfoBar({ onScrollToMenu }: HeroInfoBarProps) {
         <button
           type="button"
           onClick={onScrollToMenu}
-          className="inline-flex items-center gap-1.5 font-bold uppercase tracking-[0.18em] text-[11px] text-[#eab308] hover:text-[#fde68a] transition-colors cursor-pointer ml-auto"
+          className="inline-flex items-center gap-1.5 font-bold uppercase tracking-[0.18em] text-[11px] text-brand hover:text-[#fde68a] transition-colors cursor-pointer ml-auto"
         >
           <span>Scroll</span>
           <ArrowDown className="w-3.5 h-3.5 animate-bounce" />

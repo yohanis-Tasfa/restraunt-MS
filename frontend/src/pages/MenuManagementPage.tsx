@@ -485,7 +485,7 @@ export default function MenuManagementPage() {
   };
 
   return (
-    <div className="p-6 bg-gray-50 dark:bg-[#0d111a] text-gray-900 dark:text-gray-100 min-h-screen">
+    <div className="p-6 bg-gray-50 dark:bg-surface text-gray-900 dark:text-gray-100 min-h-screen">
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -533,7 +533,7 @@ export default function MenuManagementPage() {
           Loading menu items...
         </div>
       ) : isCategoriesError ? (
-        <div className="text-center py-12 bg-white dark:bg-[#0d111a] rounded-lg border border-gray-200 dark:border-[#283044]">
+        <div className="text-center py-12 bg-white dark:bg-surface rounded-lg border border-gray-200 dark:border-line">
           <p className="text-gray-700 dark:text-gray-300 mb-3">
             Failed to load menu categories.
           </p>
@@ -545,7 +545,7 @@ export default function MenuManagementPage() {
           </button>
         </div>
       ) : categories.length === 0 ? (
-        <div className="text-center py-12 bg-white dark:bg-[#0d111a] rounded-lg border border-gray-200 dark:border-[#283044]">
+        <div className="text-center py-12 bg-white dark:bg-surface rounded-lg border border-gray-200 dark:border-line">
           <p className="text-gray-600 dark:text-gray-300 mb-4">
             No categories found
           </p>
@@ -561,7 +561,7 @@ export default function MenuManagementPage() {
           </button>
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="text-center py-12 bg-white dark:bg-[#0d111a] rounded-lg border border-gray-200 dark:border-[#283044]">
+        <div className="text-center py-12 bg-white dark:bg-surface rounded-lg border border-gray-200 dark:border-line">
           <p className="text-gray-600 dark:text-gray-300">
             No menu items found
           </p>

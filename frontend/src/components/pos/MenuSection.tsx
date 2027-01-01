@@ -100,7 +100,7 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#141b2b] flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-surface-raised flex items-center justify-center mx-auto mb-4">
             <Plus className="w-8 h-8 text-gray-400 dark:text-gray-500" />
           </div>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
@@ -119,7 +119,7 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
       {items.map((item) => (
         <Card
           key={item.id}
-          className="group hover:shadow-lg dark:hover:shadow-[0_8px_20px_rgba(234,179,8,0.15)] border-gray-200 dark:border-[#283044] dark:bg-[#0d111a] transition-all overflow-hidden flex flex-col rounded-xl sm:rounded-2xl"
+          className="group hover:shadow-lg dark:hover:shadow-[0_8px_20px_rgba(234,179,8,0.15)] border-gray-200 dark:border-line dark:bg-surface transition-all overflow-hidden flex flex-col rounded-xl sm:rounded-2xl"
         >
           {/* Item Image */}
           <div className="aspect-[4/3] bg-gradient-to-br from-gray-100 to-gray-200 dark:from-black/40 dark:to-black/80 relative overflow-hidden">
@@ -145,7 +145,7 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
           </div>
 
           {/* Item Details */}
-          <div className="p-2.5 sm:p-3.5 flex flex-col flex-1 bg-white dark:bg-[#0d111a]">
+          <div className="p-2.5 sm:p-3.5 flex flex-col flex-1 bg-white dark:bg-surface">
             <h3
               className="font-bold text-xs sm:text-sm md:text-base text-gray-900 dark:text-white mb-1 line-clamp-1"
               title={item.name}
@@ -160,7 +160,7 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
             )}
 
             <div className="flex items-center justify-between mb-2 sm:mb-3 mt-auto pt-1">
-              <span className="text-xs sm:text-base font-extrabold text-amber-600 dark:text-[#eab308]">
+              <span className="text-xs sm:text-base font-extrabold text-amber-600 dark:text-brand">
                 {item.price.toFixed(2)} ብር
               </span>
 
@@ -174,7 +174,7 @@ export default function MenuSection({ items, isLoading }: MenuSectionProps) {
 
             <Button
               size="sm"
-              className="w-full h-7 sm:h-8 text-xs bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold shadow-xs cursor-pointer active:scale-95"
+              className="w-full h-7 sm:h-8 text-xs bg-brand hover:bg-brand-hover text-brand-ink font-bold shadow-xs cursor-pointer active:scale-95"
               onClick={() => handleAddToCart(item)}
               disabled={!item.isAvailable}
             >

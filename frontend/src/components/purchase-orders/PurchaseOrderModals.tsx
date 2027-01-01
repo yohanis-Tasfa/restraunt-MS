@@ -44,7 +44,7 @@ export function ApprovePurchaseOrderModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#0d111a] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-[#283044] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white dark:bg-surface rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-line overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div className="p-4 bg-blue-700 dark:bg-blue-800 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CheckCircle className="w-5 h-5 text-blue-200" />
@@ -64,7 +64,7 @@ export function ApprovePurchaseOrderModal({
               <span className="font-bold text-blue-950 dark:text-blue-200 text-sm">
                 PO #{order.orderNumber}
               </span>
-              <span className="font-mono font-black text-blue-900 dark:text-[#eab308] text-base">
+              <span className="font-mono font-black text-blue-900 dark:text-brand text-base">
                 Br {order.total.toLocaleString()}
               </span>
             </div>
@@ -82,13 +82,13 @@ export function ApprovePurchaseOrderModal({
             <span className="font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 text-[10px]">
               Items to be Approved:
             </span>
-            <div className="mt-1 bg-gray-50 dark:bg-[#141b2b] rounded-lg p-2.5 border border-gray-200 dark:border-[#283044] space-y-1.5 max-h-40 overflow-y-auto">
+            <div className="mt-1 bg-gray-50 dark:bg-surface-raised rounded-lg p-2.5 border border-gray-200 dark:border-line space-y-1.5 max-h-40 overflow-y-auto">
               {order.items?.map((item) => (
                 <div key={item.id} className="flex justify-between items-center">
                   <span className="font-medium text-gray-800 dark:text-gray-200">
                     {item.inventory?.name} ({item.quantity} {item.inventory?.unit})
                   </span>
-                  <span className="font-mono font-bold text-gray-900 dark:text-[#eab308]">
+                  <span className="font-mono font-bold text-gray-900 dark:text-brand">
                     Br {item.subtotal.toLocaleString()}
                   </span>
                 </div>
@@ -97,11 +97,11 @@ export function ApprovePurchaseOrderModal({
           </div>
         </div>
 
-        <div className="p-4 bg-gray-50 dark:bg-[#0d111a] border-t border-gray-200 dark:border-[#283044] flex items-center justify-end gap-2">
+        <div className="p-4 bg-gray-50 dark:bg-surface border-t border-gray-200 dark:border-line flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#141b2b] rounded-lg transition-colors cursor-pointer"
+            className="px-3.5 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-surface-raised rounded-lg transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -143,7 +143,7 @@ export function ReceivePurchaseOrderModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#0d111a] rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 dark:border-[#283044] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white dark:bg-surface rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 dark:border-line overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div className="p-4 bg-amber-700 dark:bg-amber-800 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <PackageCheck className="w-5 h-5 text-amber-200" />
@@ -158,12 +158,12 @@ export function ReceivePurchaseOrderModal({
         </div>
 
         <div className="p-5 space-y-4 text-xs">
-          <div className="bg-amber-50 dark:bg-[#141b2b] border border-amber-200 dark:border-amber-900/50 rounded-xl p-4 space-y-1.5">
+          <div className="bg-amber-50 dark:bg-surface-raised border border-amber-200 dark:border-amber-900/50 rounded-xl p-4 space-y-1.5">
             <div className="flex justify-between items-center">
               <span className="font-bold text-amber-950 dark:text-amber-200 text-sm">
                 PO #{order.orderNumber}
               </span>
-              <span className="font-mono font-black text-amber-900 dark:text-[#eab308] text-base">
+              <span className="font-mono font-black text-amber-900 dark:text-brand text-base">
                 Br {order.total.toLocaleString()}
               </span>
             </div>
@@ -177,9 +177,9 @@ export function ReceivePurchaseOrderModal({
             <span className="font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 text-[10px]">
               Delivered Items to Stock:
             </span>
-            <div className="bg-gray-50 dark:bg-[#141b2b] rounded-lg p-3 border border-gray-200 dark:border-[#283044] space-y-3 max-h-60 overflow-y-auto">
+            <div className="bg-gray-50 dark:bg-surface-raised rounded-lg p-3 border border-gray-200 dark:border-line space-y-3 max-h-60 overflow-y-auto">
               {order.items?.map((item) => (
-                <div key={item.id} className="space-y-1.5 pb-2.5 last:pb-0 border-b last:border-b-0 border-gray-200/70 dark:border-[#283044]">
+                <div key={item.id} className="space-y-1.5 pb-2.5 last:pb-0 border-b last:border-b-0 border-gray-200/70 dark:border-line">
                   <div className="flex justify-between items-center text-xs">
                     <div>
                       <span className="font-semibold text-gray-800 dark:text-gray-200">
@@ -189,7 +189,7 @@ export function ReceivePurchaseOrderModal({
                         {item.quantity} {item.inventory?.unit} @ Br {item.price}
                       </div>
                     </div>
-                    <span className="font-mono font-bold text-gray-900 dark:text-[#eab308]">
+                    <span className="font-mono font-bold text-gray-900 dark:text-brand">
                       Br {item.subtotal.toLocaleString()}
                     </span>
                   </div>
@@ -203,7 +203,7 @@ export function ReceivePurchaseOrderModal({
                       onChange={(e) =>
                         setExpiryDates((prev) => ({ ...prev, [item.id]: e.target.value }))
                       }
-                      className="px-2 py-1 text-[11px] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-md focus:ring-1 focus:ring-amber-500"
+                      className="px-2 py-1 text-[11px] bg-white dark:bg-surface text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-md focus:ring-1 focus:ring-amber-500"
                     />
                   </div>
                 </div>
@@ -215,11 +215,11 @@ export function ReceivePurchaseOrderModal({
           </div>
         </div>
 
-        <div className="p-4 bg-gray-50 dark:bg-[#0d111a] border-t border-gray-200 dark:border-[#283044] flex items-center justify-end gap-2">
+        <div className="p-4 bg-gray-50 dark:bg-surface border-t border-gray-200 dark:border-line flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#141b2b] rounded-lg transition-colors cursor-pointer"
+            className="px-3.5 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-surface-raised rounded-lg transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -285,7 +285,7 @@ export function CreatePurchaseOrderModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#0d111a] rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-200 dark:border-[#283044] overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+      <div className="bg-white dark:bg-surface rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-200 dark:border-line overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
         <div className="p-4 bg-gray-900 dark:bg-black/80 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <ShoppingCart className="w-5 h-5 text-amber-400" />
@@ -309,7 +309,7 @@ export function CreatePurchaseOrderModal({
                 value={newPoSupplierId}
                 onChange={(e) => setNewPoSupplierId(e.target.value)}
                 required
-                className="w-full px-3 py-2 text-xs border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white font-medium"
+                className="w-full px-3 py-2 text-xs border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-amber-500 bg-white dark:bg-surface-raised text-gray-900 dark:text-white font-medium"
               >
                 <option value="">-- Choose Supplier --</option>
                 {suppliers.map((s) => (
@@ -328,7 +328,7 @@ export function CreatePurchaseOrderModal({
                 type="date"
                 value={newPoExpectedDate}
                 onChange={(e) => setNewPoExpectedDate(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-amber-500 bg-white dark:bg-surface-raised text-gray-900 dark:text-white"
               />
             </div>
           </div>
@@ -341,7 +341,7 @@ export function CreatePurchaseOrderModal({
               <button
                 type="button"
                 onClick={onAddItemRow}
-                className="px-2.5 py-1 bg-amber-50 dark:bg-[#141b2b] hover:bg-amber-100 dark:hover:bg-[#1e273b] text-amber-700 dark:text-[#eab308] border border-amber-300 dark:border-[#283044] rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                className="px-2.5 py-1 bg-amber-50 dark:bg-surface-raised hover:bg-amber-100 dark:hover:bg-surface-hover text-amber-700 dark:text-brand border border-amber-300 dark:border-line rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Item</span>
@@ -352,7 +352,7 @@ export function CreatePurchaseOrderModal({
               {formItems.map((item, idx) => (
                 <div
                   key={item.id}
-                  className="p-3 rounded-xl border border-gray-200 dark:border-[#283044] bg-gray-50/70 dark:bg-[#141b2b] space-y-2 hover:border-gray-300 dark:hover:border-[#283044] transition-colors"
+                  className="p-3 rounded-xl border border-gray-200 dark:border-line bg-gray-50/70 dark:bg-surface-raised space-y-2 hover:border-gray-300 dark:hover:border-line transition-colors"
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500 w-5">
@@ -364,7 +364,7 @@ export function CreatePurchaseOrderModal({
                         <select
                           value={item.inventoryId}
                           onChange={(e) => onIngredientChange(item.id, e.target.value)}
-                          className="w-full px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#283044] rounded-lg bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white font-medium focus:ring-2 focus:ring-amber-500"
+                          className="w-full px-2.5 py-1.5 text-xs border border-gray-300 dark:border-line rounded-lg bg-white dark:bg-surface text-gray-900 dark:text-white font-medium focus:ring-2 focus:ring-amber-500"
                         >
                           <optgroup label="Standard Ingredients">
                             {availableIngredients.map((ing) => (
@@ -382,7 +382,7 @@ export function CreatePurchaseOrderModal({
                             placeholder="Enter ingredient name..."
                             value={item.name}
                             onChange={(e) => onFieldChange(item.id, 'name', e.target.value)}
-                            className="w-full px-2.5 py-1.5 text-xs border border-gray-300 dark:border-[#283044] rounded-lg bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white font-medium focus:ring-2 focus:ring-amber-500"
+                            className="w-full px-2.5 py-1.5 text-xs border border-gray-300 dark:border-line rounded-lg bg-white dark:bg-surface text-gray-900 dark:text-white font-medium focus:ring-2 focus:ring-amber-500"
                             autoFocus
                           />
                           <button
@@ -427,7 +427,7 @@ export function CreatePurchaseOrderModal({
                             Math.max(0, parseFloat(e.target.value) || 0)
                           )
                         }
-                        className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-[#283044] rounded-lg bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white font-mono font-bold text-right"
+                        className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-line rounded-lg bg-white dark:bg-surface text-gray-900 dark:text-white font-mono font-bold text-right"
                       />
                     </div>
 
@@ -438,7 +438,7 @@ export function CreatePurchaseOrderModal({
                       <select
                         value={item.unit}
                         onChange={(e) => onFieldChange(item.id, 'unit', e.target.value)}
-                        className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-[#283044] rounded-lg bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white font-medium"
+                        className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-line rounded-lg bg-white dark:bg-surface text-gray-900 dark:text-white font-medium"
                       >
                         <option value="kg">kg</option>
                         <option value="L">L</option>
@@ -465,7 +465,7 @@ export function CreatePurchaseOrderModal({
                             Math.max(0, parseFloat(e.target.value) || 0)
                           )
                         }
-                        className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-[#283044] rounded-lg bg-white dark:bg-[#0d111a] text-gray-900 dark:text-[#eab308] font-mono font-bold text-right"
+                        className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-line rounded-lg bg-white dark:bg-surface text-gray-900 dark:text-brand font-mono font-bold text-right"
                       />
                     </div>
 
@@ -473,7 +473,7 @@ export function CreatePurchaseOrderModal({
                       <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 mb-0.5">
                         Subtotal
                       </label>
-                      <div className="px-2 py-1.5 bg-gray-100 dark:bg-[#141b2b] rounded-lg text-xs font-mono font-black text-gray-900 dark:text-[#eab308] text-right truncate">
+                      <div className="px-2 py-1.5 bg-gray-100 dark:bg-surface-raised rounded-lg text-xs font-mono font-black text-gray-900 dark:text-brand text-right truncate">
                         Br {((item.quantity || 0) * (item.price || 0)).toLocaleString()}
                       </div>
                     </div>
@@ -492,15 +492,15 @@ export function CreatePurchaseOrderModal({
               placeholder="e.g. Urgent restocking for holiday weekend"
               value={newPoNotes}
               onChange={(e) => setNewPoNotes(e.target.value)}
-              className="w-full px-3 py-2 text-xs border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 text-xs border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-white dark:bg-surface-raised text-gray-900 dark:text-white"
             />
           </div>
 
-          <div className="p-3 bg-amber-50 dark:bg-[#141b2b] rounded-xl border border-amber-200 dark:border-amber-900/50 flex justify-between items-center">
+          <div className="p-3 bg-amber-50 dark:bg-surface-raised rounded-xl border border-amber-200 dark:border-amber-900/50 flex justify-between items-center">
             <span className="font-bold text-amber-950 dark:text-amber-200">
               Estimated Order Total:
             </span>
-            <span className="text-base font-black text-amber-950 dark:text-[#eab308] font-mono">
+            <span className="text-base font-black text-amber-950 dark:text-brand font-mono">
               Br{' '}
               {estimatedTotal.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
@@ -510,11 +510,11 @@ export function CreatePurchaseOrderModal({
           </div>
         </div>
 
-        <div className="p-4 bg-gray-50 dark:bg-[#0d111a] border-t border-gray-200 dark:border-[#283044] flex flex-wrap items-center justify-end gap-2 shrink-0">
+        <div className="p-4 bg-gray-50 dark:bg-surface border-t border-gray-200 dark:border-line flex flex-wrap items-center justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#141b2b] rounded-lg cursor-pointer"
+            className="px-3.5 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-surface-raised rounded-lg cursor-pointer"
           >
             Cancel
           </button>

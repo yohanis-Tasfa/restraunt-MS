@@ -72,7 +72,7 @@ export function getGraceTimerInfo(reservation: Reservation, nowMs: number) {
 export function getDepositBadgeClass(status?: ReservationDepositStatus) {
   switch (status) {
     case 'PAID':
-      return 'bg-emerald-100 text-emerald-800 dark:bg-[#1e273b] dark:text-emerald-400 border border-amber-200 dark:border-[#283044]';
+      return 'bg-emerald-100 text-emerald-800 dark:bg-surface-hover dark:text-emerald-400 border border-amber-200 dark:border-line';
     case 'PENDING_VERIFICATION':
       return 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300 dark:border-amber-700';
     case 'APPLIED':
@@ -80,6 +80,6 @@ export function getDepositBadgeClass(status?: ReservationDepositStatus) {
     case 'FORFEITED':
       return 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800';
     default:
-      return 'bg-gray-100 text-gray-700 dark:bg-[#141b2b] dark:text-gray-400 border border-gray-200 dark:border-[#283044]';
+      return 'bg-gray-100 text-gray-700 dark:bg-surface-raised dark:text-gray-400 border border-gray-200 dark:border-line';
   }
 }

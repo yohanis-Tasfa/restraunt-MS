@@ -38,7 +38,7 @@ export function BillRequestDetailsModal({
 }: BillRequestDetailsModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0d111a] border dark:border-[#283044]">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-white dark:bg-surface border dark:border-line">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">Bill Request Details</DialogTitle>
           <DialogDescription className="text-gray-500 dark:text-gray-400">
@@ -92,7 +92,7 @@ export function BillRequestDetailsModal({
             </div>
 
             {/* Order Details */}
-            <div className="border-t border-gray-200 dark:border-[#283044] pt-4">
+            <div className="border-t border-gray-200 dark:border-line pt-4">
               <h3 className="font-semibold mb-3 text-gray-900 dark:text-white">Order Information</h3>
               <div className="grid grid-cols-2 gap-4 mb-4">
                 <div>
@@ -115,7 +115,7 @@ export function BillRequestDetailsModal({
                 {(request.order.items || []).map((item: any) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between p-3 bg-gray-50 dark:bg-[#141b2b] border dark:border-[#283044] rounded-lg"
+                    className="flex items-center justify-between p-3 bg-gray-50 dark:bg-surface-raised border dark:border-line rounded-lg"
                   >
                     <div className="flex-1">
                       <p className="font-medium text-gray-900 dark:text-white">
@@ -126,7 +126,7 @@ export function BillRequestDetailsModal({
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-bold text-gray-900 dark:text-[#eab308]">
+                      <p className="font-bold text-gray-900 dark:text-brand">
                         Br {(item.subtotal || 0).toFixed(2)}
                       </p>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -138,7 +138,7 @@ export function BillRequestDetailsModal({
               </div>
 
               {/* Order Totals */}
-              <div className="border-t border-gray-200 dark:border-[#283044] pt-3 space-y-2">
+              <div className="border-t border-gray-200 dark:border-line pt-3 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600 dark:text-gray-400">Subtotal</span>
                   <span className="font-medium text-gray-900 dark:text-white">
@@ -167,7 +167,7 @@ export function BillRequestDetailsModal({
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-200 dark:border-[#283044] text-gray-900 dark:text-[#eab308]">
+                <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-200 dark:border-line text-gray-900 dark:text-brand">
                   <span className="text-gray-900 dark:text-white">Total</span>
                   <span>Br {request.order.total?.toFixed(2)}</span>
                 </div>
@@ -176,14 +176,14 @@ export function BillRequestDetailsModal({
 
             {/* Notes */}
             {request.notes && !/^[0-9a-f-]{36}$/i.test(request.notes.trim()) && (
-              <div className="border-t border-gray-200 dark:border-[#283044] pt-4">
+              <div className="border-t border-gray-200 dark:border-line pt-4">
                 <h3 className="font-semibold mb-2 text-gray-900 dark:text-white">Notes</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">{request.notes}</p>
               </div>
             )}
 
             {/* Actions */}
-            <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-[#283044]">
+            <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-line">
               {request.status === BillRequestStatus.PENDING && (
                 <>
                   <Button

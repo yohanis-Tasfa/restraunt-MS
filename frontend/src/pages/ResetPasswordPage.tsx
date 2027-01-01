@@ -51,12 +51,12 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-[#0d111a] dark:via-[#0d111a] dark:to-[#0d111a] px-4 py-8 sm:px-6 lg:px-8">
+    <div className="min-h-screen relative flex items-center justify-center bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-surface dark:via-surface dark:to-surface px-4 py-8 sm:px-6 lg:px-8">
       <div className="fixed top-4 right-4 z-20">
         <ThemeToggle variant="pill" size="sm" />
       </div>
       <div className="w-full max-w-md">
-        <div className="bg-white dark:bg-[#0d111a] rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100 dark:border-[#283044]">
+        <div className="bg-white dark:bg-surface rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100 dark:border-line">
           {/* Header */}
           <div className="text-center mb-6">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 text-white mb-3 shadow-md shadow-amber-600/20">
@@ -115,7 +115,7 @@ export default function ResetPasswordPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     placeholder="Enter at least 6 characters"
-                    className="w-full pl-3.5 pr-10 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-white bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition font-mono"
+                    className="w-full pl-3.5 pr-10 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-white bg-white dark:bg-surface-raised border border-gray-300 dark:border-line rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition font-mono"
                   />
                   <button
                     type="button"
@@ -137,7 +137,7 @@ export default function ResetPasswordPage() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
                   placeholder="Repeat your new password"
-                  className="w-full px-3.5 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-white bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition font-mono"
+                  className="w-full px-3.5 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-white bg-white dark:bg-surface-raised border border-gray-300 dark:border-line rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition font-mono"
                 />
               </div>
 
@@ -155,7 +155,7 @@ export default function ResetPasswordPage() {
               <div className="text-center pt-2">
                 <Link
                   to="/admin/login"
-                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-amber-700 dark:text-gray-400 dark:hover:text-[#eab308] font-medium"
+                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-amber-700 dark:text-gray-400 dark:hover:text-brand font-medium"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
                 </Link>

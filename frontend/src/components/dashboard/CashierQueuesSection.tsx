@@ -30,12 +30,12 @@ export function CashierQueuesSection({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div className="lg:col-span-8 space-y-4">
-        <Card className="border-gray-200 dark:border-[#283044] shadow-xs overflow-hidden">
-          <CardHeader className="bg-gray-50/70 dark:bg-[#121622] border-b border-gray-100 dark:border-[#283044] pb-3 pt-4 px-5">
+        <Card className="border-gray-200 dark:border-line shadow-xs overflow-hidden">
+          <CardHeader className="bg-gray-50/70 dark:bg-surface-subtle border-b border-gray-100 dark:border-line pb-3 pt-4 px-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <CardTitle className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                  <Receipt className="w-4 h-4 text-amber-600 dark:text-[#eab308]" />
+                  <Receipt className="w-4 h-4 text-amber-600 dark:text-brand" />
                   Cashier Floor Service Hub
                 </CardTitle>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
@@ -43,13 +43,13 @@ export function CashierQueuesSection({
                 </p>
               </div>
 
-              <div className="flex items-center gap-1 bg-gray-200/80 dark:bg-[#141b2b] border border-transparent dark:border-[#283044] p-1 rounded-lg self-start sm:self-auto">
+              <div className="flex items-center gap-1 bg-gray-200/80 dark:bg-surface-raised border border-transparent dark:border-line p-1 rounded-lg self-start sm:self-auto">
                 <button
                   type="button"
                   onClick={() => setActiveQueueTab('bill_requests')}
                   className={`px-3 py-1 text-xs font-bold rounded-md transition-all flex items-center gap-1.5 ${
                     activeQueueTab === 'bill_requests'
-                      ? 'bg-white dark:bg-[#1e273b] text-gray-900 dark:text-[#eab308] shadow-xs'
+                      ? 'bg-white dark:bg-surface-hover text-gray-900 dark:text-brand shadow-xs'
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
@@ -58,7 +58,7 @@ export function CashierQueuesSection({
                     className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                       activeQueueTab === 'bill_requests'
                         ? 'bg-red-600 text-white'
-                        : 'bg-gray-300 dark:bg-[#283044] text-gray-700 dark:text-gray-300'
+                        : 'bg-gray-300 dark:bg-line text-gray-700 dark:text-gray-300'
                     }`}
                   >
                     {billRequests.length}
@@ -70,12 +70,12 @@ export function CashierQueuesSection({
                   onClick={() => setActiveQueueTab('waiter_handovers')}
                   className={`px-3 py-1 text-xs font-bold rounded-md transition-all flex items-center gap-1.5 ${
                     activeQueueTab === 'waiter_handovers'
-                      ? 'bg-white dark:bg-[#1e273b] text-gray-900 dark:text-[#eab308] shadow-xs'
+                      ? 'bg-white dark:bg-surface-hover text-gray-900 dark:text-brand shadow-xs'
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
                   <span>Waiter Cash Handovers</span>
-                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-[#eab308]">
+                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-brand">
                     {waiterHandovers.filter((w) => w.status === 'PENDING').length} pending
                   </span>
                 </button>
@@ -86,8 +86,8 @@ export function CashierQueuesSection({
           <CardContent className="p-0">
             {activeQueueTab === 'bill_requests' && (
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200 dark:divide-[#283044] text-left">
-                  <thead className="bg-gray-50 dark:bg-[#121622] border-b border-gray-200 dark:border-[#283044]">
+                <table className="min-w-full divide-y divide-gray-200 dark:divide-line text-left">
+                  <thead className="bg-gray-50 dark:bg-surface-subtle border-b border-gray-200 dark:border-line">
                     <tr>
                       <th className="px-4 py-3 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
                         Table
@@ -109,7 +109,7 @@ export function CashierQueuesSection({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-[#283044] bg-white dark:bg-[#0d111a]">
+                  <tbody className="divide-y divide-gray-100 dark:divide-line bg-white dark:bg-surface">
                     {billRequests.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="px-4 py-8 text-center text-xs text-gray-500 dark:text-gray-400">
@@ -118,7 +118,7 @@ export function CashierQueuesSection({
                       </tr>
                     ) : (
                       billRequests.map((request: any) => (
-                        <tr key={request.id} className="hover:bg-gray-50/80 dark:hover:bg-[#1e273b]/30 transition-colors">
+                        <tr key={request.id} className="hover:bg-gray-50/80 dark:hover:bg-surface-hover/30 transition-colors">
                           <td className="px-4 py-3.5 whitespace-nowrap">
                             <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                               Table {request.tableNumber}
@@ -139,7 +139,7 @@ export function CashierQueuesSection({
                               {request.items.map((item: any, idx: number) => (
                                 <span
                                   key={idx}
-                                  className="bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-gray-200 px-2 py-0.5 rounded text-xs font-medium border border-gray-200/60 dark:border-[#283044] whitespace-nowrap"
+                                  className="bg-gray-100 dark:bg-surface-raised text-gray-700 dark:text-gray-200 px-2 py-0.5 rounded text-xs font-medium border border-gray-200/60 dark:border-line whitespace-nowrap"
                                 >
                                   <span className="font-bold text-gray-900 dark:text-white mr-1">
                                     {item.quantity}x
@@ -183,8 +183,8 @@ export function CashierQueuesSection({
 
             {activeQueueTab === 'waiter_handovers' && (
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200 dark:divide-[#283044] text-left">
-                  <thead className="bg-gray-50 dark:bg-[#121622] border-b border-gray-200 dark:border-[#283044]">
+                <table className="min-w-full divide-y divide-gray-200 dark:divide-line text-left">
+                  <thead className="bg-gray-50 dark:bg-surface-subtle border-b border-gray-200 dark:border-line">
                     <tr>
                       <th className="px-4 py-3 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
                         Floor Waiter
@@ -206,7 +206,7 @@ export function CashierQueuesSection({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-[#283044] bg-white dark:bg-[#0d111a]">
+                  <tbody className="divide-y divide-gray-100 dark:divide-line bg-white dark:bg-surface">
                     {waiterHandovers.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="px-4 py-8 text-center text-xs text-gray-500 dark:text-gray-400">
@@ -215,10 +215,10 @@ export function CashierQueuesSection({
                       </tr>
                     ) : (
                       waiterHandovers.map((wh: any) => (
-                        <tr key={wh.id} className="hover:bg-gray-50/80 dark:hover:bg-[#1e273b]/30 transition-colors">
+                        <tr key={wh.id} className="hover:bg-gray-50/80 dark:hover:bg-surface-hover/30 transition-colors">
                           <td className="px-4 py-3.5 whitespace-nowrap">
                             <div className="flex items-center gap-2">
-                              <div className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-[#eab308] flex items-center justify-center font-bold text-xs">
+                              <div className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-brand flex items-center justify-center font-bold text-xs">
                                 {wh.waiterName.charAt(0)}
                               </div>
                               <span className="font-bold text-xs text-gray-900 dark:text-white">
@@ -236,7 +236,7 @@ export function CashierQueuesSection({
                           </td>
 
                           <td className="px-4 py-3.5 whitespace-nowrap text-right">
-                            <span className="text-sm font-extrabold text-amber-700 dark:text-[#eab308]">
+                            <span className="text-sm font-extrabold text-amber-700 dark:text-brand">
                               Br {wh.totalCashCollected.toFixed(2)}
                             </span>
                           </td>
@@ -280,8 +280,8 @@ export function CashierQueuesSection({
       </div>
 
       <div className="lg:col-span-4 space-y-4">
-        <Card className="border-gray-200 dark:border-[#283044] shadow-xs overflow-hidden">
-          <CardHeader className="bg-gray-50/70 dark:bg-[#121622] border-b border-gray-100 dark:border-[#283044] pb-3 pt-4 px-5">
+        <Card className="border-gray-200 dark:border-line shadow-xs overflow-hidden">
+          <CardHeader className="bg-gray-50/70 dark:bg-surface-subtle border-b border-gray-100 dark:border-line pb-3 pt-4 px-5">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -303,7 +303,7 @@ export function CashierQueuesSection({
                       r="40"
                       fill="none"
                       stroke="currentColor"
-                      className="text-gray-200 dark:text-[#283044]"
+                      className="text-gray-200 dark:text-line"
                       strokeWidth="18"
                     />
                   )}
@@ -356,7 +356,7 @@ export function CashierQueuesSection({
               </div>
             </div>
 
-            <div className="space-y-3 pt-3 border-t border-gray-100 dark:border-[#283044]">
+            <div className="space-y-3 pt-3 border-t border-gray-100 dark:border-line">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="w-3 h-3 rounded-full bg-[#00A3E0] shrink-0" />

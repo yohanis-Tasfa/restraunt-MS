@@ -106,7 +106,7 @@ export default function OrderDetailsModal({
     !['COMPLETED', 'CANCELLED', 'REFUNDED', 'AWAITING_VERIFICATION'].includes(order!.status);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] text-gray-900 dark:text-gray-100 p-4 sm:p-6 rounded-2xl shadow-2xl">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-surface border border-gray-200 dark:border-line text-gray-900 dark:text-gray-100 p-4 sm:p-6 rounded-2xl shadow-2xl">
         <DialogHeader>
           <DialogTitle>Order Details</DialogTitle>
           <DialogDescription>
@@ -178,10 +178,10 @@ export default function OrderDetailsModal({
                         )}`);
 
                   return (
-                    <div className="col-span-2 p-3 rounded-xl bg-amber-50/70 dark:bg-[#141b2b] border border-amber-200 dark:border-[#283044] space-y-2.5">
+                    <div className="col-span-2 p-3 rounded-xl bg-amber-50/70 dark:bg-surface-raised border border-amber-200 dark:border-line space-y-2.5">
                       <div className="flex items-start justify-between gap-2 flex-wrap">
                         <div className="space-y-0.5">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-[#eab308] flex items-center gap-1.5">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-brand flex items-center gap-1.5">
                             <MapPin className="w-3.5 h-3.5" />
                             Delivery Destination
                           </p>
@@ -203,7 +203,7 @@ export default function OrderDetailsModal({
                             href={navUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold text-xs transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand hover:bg-brand-hover text-brand-ink font-bold text-xs transition-colors"
                           >
                             <Navigation className="w-3.5 h-3.5" />
                             {hasCoords || order.deliveryMapUrl
@@ -217,7 +217,7 @@ export default function OrderDetailsModal({
                               toast.success('Delivery map link copied for rider');
                             }}
                             title="Copy map link to send to delivery driver"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-300 dark:border-line bg-white dark:bg-surface text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-surface-raised cursor-pointer"
                           >
                             <Copy className="w-3.5 h-3.5" />
                             Copy Link
@@ -225,9 +225,9 @@ export default function OrderDetailsModal({
                         </div>
                       </div>
 
-                      <div className="pt-2 border-t border-amber-200/80 dark:border-[#283044] flex items-center justify-between gap-2 flex-wrap text-xs">
+                      <div className="pt-2 border-t border-amber-200/80 dark:border-line flex items-center justify-between gap-2 flex-wrap text-xs">
                         <div className="flex items-center gap-1.5 text-gray-700 dark:text-gray-300">
-                          <Truck className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
+                          <Truck className="w-3.5 h-3.5 text-amber-600 dark:text-brand" />
                           <span>
                             Rider:{' '}
                             <strong className="text-gray-900 dark:text-white">
@@ -248,7 +248,7 @@ export default function OrderDetailsModal({
                         </div>
 
                         {order.customerConfirmedAt ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-[#eab308] font-bold text-[11px]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-brand font-bold text-[11px]">
                             <UserCheck className="w-3.5 h-3.5" />
                             Customer Confirmed Receipt
                           </span>
@@ -270,7 +270,7 @@ export default function OrderDetailsModal({
                 <div
                   className={`col-span-2 p-3.5 rounded-xl border space-y-2 ${
                     order.deliveryIssueResolved
-                      ? 'bg-gray-50 dark:bg-[#141b2b] border-gray-200 dark:border-[#283044]'
+                      ? 'bg-gray-50 dark:bg-surface-raised border-gray-200 dark:border-line'
                       : 'bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800'
                   }`}
                 >
@@ -279,7 +279,7 @@ export default function OrderDetailsModal({
                       <p
                         className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${
                           order.deliveryIssueResolved
-                            ? 'text-amber-700 dark:text-[#eab308]'
+                            ? 'text-amber-700 dark:text-brand'
                             : 'text-rose-700 dark:text-rose-300'
                         }`}
                       >
@@ -326,7 +326,7 @@ export default function OrderDetailsModal({
               {order.trackingToken && (
                 <div>
                   <p className="text-sm text-gray-600 dark:text-gray-400">Tracking Code</p>
-                  <p className="font-mono font-bold text-amber-700 dark:text-[#eab308]">
+                  <p className="font-mono font-bold text-amber-700 dark:text-brand">
                     {order.trackingToken}
                   </p>
                 </div>
@@ -377,7 +377,7 @@ export default function OrderDetailsModal({
                 {(order.items || []).map((item: any) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between p-3 bg-gray-50 dark:bg-[#141b2b] border border-gray-100 dark:border-[#283044] rounded-lg"
+                    className="flex items-center justify-between p-3 bg-gray-50 dark:bg-surface-raised border border-gray-100 dark:border-line rounded-lg"
                   >
                     <div className="flex-1">
                       <p className="font-medium text-gray-900 dark:text-white">
@@ -385,7 +385,7 @@ export default function OrderDetailsModal({
                         {item.variantName ? ` (${item.variantName})` : ''}
                       </p>
                       {Array.isArray(item.addons) && item.addons.length > 0 && (
-                        <p className="text-xs text-amber-700 dark:text-[#eab308]">
+                        <p className="text-xs text-amber-700 dark:text-brand">
                           + {item.addons.map((a: any) => (typeof a === 'string' ? a : a.name)).join(', ')}
                         </p>
                       )}
@@ -408,7 +408,7 @@ export default function OrderDetailsModal({
             </div>
 
             {/* Totals */}
-            <div className="border-t border-gray-200 dark:border-[#283044] pt-4 space-y-2">
+            <div className="border-t border-gray-200 dark:border-line pt-4 space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600 dark:text-gray-400">Subtotal</span>
                 <span className="font-medium text-gray-900 dark:text-white">
@@ -453,9 +453,9 @@ export default function OrderDetailsModal({
                   <span className="font-medium">-Br {order.discount.toFixed(2)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-200 dark:border-[#283044]">
+              <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-200 dark:border-line">
                 <span className="text-gray-900 dark:text-white">Total</span>
-                <span className="font-extrabold text-amber-800 dark:text-[#eab308]">
+                <span className="font-extrabold text-amber-800 dark:text-brand">
                   Br {order.total.toFixed(2)}
                 </span>
               </div>
@@ -475,7 +475,7 @@ export default function OrderDetailsModal({
             )}
 
             {/* Actions */}
-            <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-[#283044] flex-wrap">
+            <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-line flex-wrap">
               {(() => {
                 const isUnpaid = order.paymentStatus === 'UNPAID';
 
@@ -527,7 +527,7 @@ export default function OrderDetailsModal({
                             onOpenChange(false);
                             onPrintKot(order);
                           }}
-                          className="gap-1.5 dark:border-[#283044] dark:text-gray-200 cursor-pointer"
+                          className="gap-1.5 dark:border-line dark:text-gray-200 cursor-pointer"
                         >
                           <Printer className="w-4 h-4" />
                           Print KOT
@@ -561,8 +561,8 @@ export default function OrderDetailsModal({
                     )}
 
                     {billReady && (
-                      <div className="w-full mb-2 p-3 bg-green-50 dark:bg-emerald-950/30 border border-green-200 dark:border-[#283044] rounded-lg">
-                        <p className="text-sm text-green-800 dark:text-[#eab308] font-medium">
+                      <div className="w-full mb-2 p-3 bg-green-50 dark:bg-emerald-950/30 border border-green-200 dark:border-line rounded-lg">
+                        <p className="text-sm text-green-800 dark:text-brand font-medium">
                           Bill is ready! You can now collect payment from customer
                         </p>
                       </div>
@@ -648,7 +648,7 @@ export default function OrderDetailsModal({
                     onOpenChange(false);
                     onPrintKot(order);
                   }}
-                  className="gap-1.5 dark:border-[#283044] dark:text-gray-200 cursor-pointer"
+                  className="gap-1.5 dark:border-line dark:text-gray-200 cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />
                   Print KOT

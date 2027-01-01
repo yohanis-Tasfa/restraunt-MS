@@ -29,7 +29,7 @@ export function ThemeToggle({
       className={cn(
         'inline-flex items-center justify-center rounded-xl border cursor-pointer select-none',
         'bg-white/90 hover:bg-gray-100 text-gray-700 border-gray-200 shadow-2xs',
-        'dark:bg-[#141b2b] dark:hover:bg-[#2a2216] dark:text-amber-100 dark:border-[#283044]',
+        'dark:bg-surface-raised dark:hover:bg-[#2a2216] dark:text-amber-100 dark:border-line',
         variant === 'pill'
           ? size === 'sm'
             ? 'h-8 px-2.5 gap-1.5 text-xs font-semibold'

@@ -22,10 +22,10 @@ export function CheckoutOrderSummary({
   total,
 }: CheckoutOrderSummaryProps) {
   return (
-    <div className="bg-gray-50 dark:bg-[#141b2b] rounded-xl p-4 border border-gray-200/80 dark:border-[#283044] space-y-3">
-      <div className="flex items-center justify-between border-b border-gray-200/80 dark:border-[#283044] pb-2">
+    <div className="bg-gray-50 dark:bg-surface-raised rounded-xl p-4 border border-gray-200/80 dark:border-line space-y-3">
+      <div className="flex items-center justify-between border-b border-gray-200/80 dark:border-line pb-2">
         <h3 className="font-bold text-sm text-gray-900 dark:text-white flex items-center gap-1.5">
-          <Utensils className="w-4 h-4 text-amber-600 dark:text-[#eab308]" />
+          <Utensils className="w-4 h-4 text-amber-600 dark:text-brand" />
           Ordered Meals ({items.reduce((sum, item) => sum + item.quantity, 0)})
         </h3>
         <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
@@ -34,12 +34,12 @@ export function CheckoutOrderSummary({
       </div>
 
       {/* List of meals being ordered */}
-      <div className="max-h-44 overflow-y-auto space-y-2 pr-1 divide-y divide-gray-100 dark:divide-[#283044]">
+      <div className="max-h-44 overflow-y-auto space-y-2 pr-1 divide-y divide-gray-100 dark:divide-line">
         {items.map((item) => (
           <div key={item.id} className="pt-2 first:pt-0 flex items-start justify-between text-xs">
             <div className="flex-1 pr-2">
               <div className="font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
-                <span className="w-5 h-5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-[#eab308] text-[11px] font-bold flex items-center justify-center shrink-0">
+                <span className="w-5 h-5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-brand text-[11px] font-bold flex items-center justify-center shrink-0">
                   {item.quantity}x
                 </span>
                 <span>{item.menuItem?.name || 'Dish'}</span>
@@ -56,7 +56,7 @@ export function CheckoutOrderSummary({
               )}
             </div>
             <div className="text-right shrink-0">
-              <span className="font-bold text-gray-900 dark:text-[#eab308]">
+              <span className="font-bold text-gray-900 dark:text-brand">
                 {item.subtotal.toFixed(2)} ብር
               </span>
               <p className="text-[10px] text-gray-400 dark:text-gray-500">
@@ -68,7 +68,7 @@ export function CheckoutOrderSummary({
       </div>
 
       {/* Pricing breakdown */}
-      <div className="border-t border-gray-200/80 dark:border-[#283044] pt-2.5 space-y-1.5 text-xs">
+      <div className="border-t border-gray-200/80 dark:border-line pt-2.5 space-y-1.5 text-xs">
         <div className="flex justify-between">
           <span className="text-gray-500 dark:text-gray-400">Subtotal</span>
           <span className="font-medium text-gray-900 dark:text-white">
@@ -107,9 +107,9 @@ export function CheckoutOrderSummary({
             <span className="font-medium">-{parsedDiscount.toFixed(2)} ብር</span>
           </div>
         )}
-        <div className="flex justify-between text-base font-extrabold border-t border-gray-200/90 dark:border-[#283044] pt-2 text-gray-900 dark:text-white">
+        <div className="flex justify-between text-base font-extrabold border-t border-gray-200/90 dark:border-line pt-2 text-gray-900 dark:text-white">
           <span>Total Payable</span>
-          <span className="text-amber-700 dark:text-[#eab308]">{total.toFixed(2)} ብር</span>
+          <span className="text-amber-700 dark:text-brand">{total.toFixed(2)} ብር</span>
         </div>
       </div>
     </div>

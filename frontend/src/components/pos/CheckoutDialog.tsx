@@ -340,8 +340,8 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                   onClick={() => setOrderType(type)}
                   className={`px-4 py-2 rounded-lg border-2 text-sm font-medium transition-colors cursor-pointer ${
                     orderType === type
-                      ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b] text-amber-700 dark:text-[#eab308]'
-                      : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-[#283044]'
+                      ? 'border-amber-600 dark:border-brand bg-amber-50 dark:bg-surface-hover text-amber-700 dark:text-brand'
+                      : 'border-gray-200 dark:border-line bg-white dark:bg-surface-raised text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-line'
                   }`}
                 >
                   {type.replace('_', ' ')}
@@ -355,14 +355,14 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
             <div>
               <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">Table</label>
               <Select value={selectedTable} onValueChange={setSelectedTable}>
-                <SelectTrigger className="dark:bg-[#141b2b] dark:border-[#283044] dark:text-gray-100">
+                <SelectTrigger className="dark:bg-surface-raised dark:border-line dark:text-gray-100">
                   <SelectValue placeholder="Select a table" />
                 </SelectTrigger>
-                <SelectContent className="dark:bg-[#0d111a] dark:border-[#283044]">
+                <SelectContent className="dark:bg-surface dark:border-line">
                   {visibleTables.map((table: any) => {
                     const isMine = table.assignedWaiterId === user?.id;
                     return (
-                      <SelectItem key={table.id} value={table.id} className="dark:text-gray-200 dark:focus:bg-[#1e273b] dark:focus:text-[#eab308]">
+                      <SelectItem key={table.id} value={table.id} className="dark:text-gray-200 dark:focus:bg-surface-hover dark:focus:text-brand">
                         Table {table.number} ({table.capacity} seats) {isMine ? '• [My Table]' : '• [Unassigned]'}
                       </SelectItem>
                     );
@@ -374,7 +374,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
 
           {/* Takeaway / Delivery Details */}
           {orderType !== OrderType.DINE_IN && (
-            <div className="space-y-3 p-3 rounded-lg bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044]">
+            <div className="space-y-3 p-3 rounded-lg bg-gray-50 dark:bg-surface-raised border border-gray-200 dark:border-line">
               <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                 {orderType === OrderType.DELIVERY ? 'Delivery Details' : 'Pickup Details (Optional)'}
               </p>
@@ -388,7 +388,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Full name"
-                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
+                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-line bg-white dark:bg-surface text-gray-900 dark:text-white"
                   />
                 </div>
                 <div>
@@ -400,7 +400,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="09..."
-                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
+                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-line bg-white dark:bg-surface text-gray-900 dark:text-white"
                   />
                 </div>
               </div>
@@ -415,7 +415,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                       value={deliveryAddress}
                       onChange={(e) => setDeliveryAddress(e.target.value)}
                       placeholder="Sub-city, street, house/building..."
-                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
+                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-line bg-white dark:bg-surface text-gray-900 dark:text-white"
                     />
                   </div>
                   <div>
@@ -428,7 +428,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                       step="1"
                       value={deliveryFeeInput}
                       onChange={(e) => setDeliveryFeeInput(e.target.value)}
-                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
+                      className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-line bg-white dark:bg-surface text-gray-900 dark:text-white"
                     />
                   </div>
                 </div>
@@ -443,7 +443,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                     value={pickupTime}
                     onChange={(e) => setPickupTime(e.target.value)}
                     placeholder="e.g., 20 mins or 6:30 PM"
-                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
+                    className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-line bg-white dark:bg-surface text-gray-900 dark:text-white"
                   />
                 </div>
               )}
@@ -463,7 +463,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                 value={discountInput}
                 onChange={(e) => setDiscountInput(e.target.value)}
                 placeholder="0.00"
-                className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
+                className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-line bg-white dark:bg-surface-raised text-gray-900 dark:text-white"
               />
             </div>
             <div>
@@ -475,7 +475,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                 value={orderNotes}
                 onChange={(e) => setOrderNotes(e.target.value)}
                 placeholder="Optional note..."
-                className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
+                className="w-full px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-line bg-white dark:bg-surface-raised text-gray-900 dark:text-white"
               />
             </div>
           </div>
@@ -492,8 +492,8 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                   onClick={() => setDineInPaymentTiming('POST_PAID')}
                   className={`px-3 py-2 rounded-lg border-2 text-xs font-semibold transition-colors cursor-pointer ${
                     dineInPaymentTiming === 'POST_PAID'
-                      ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b] text-amber-800 dark:text-[#eab308]'
-                      : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-700 dark:text-gray-300'
+                      ? 'border-amber-600 dark:border-brand bg-amber-50 dark:bg-surface-hover text-amber-800 dark:text-brand'
+                      : 'border-gray-200 dark:border-line bg-white dark:bg-surface-raised text-gray-700 dark:text-gray-300'
                   }`}
                 >
                   Pay Later (After Dining)
@@ -503,8 +503,8 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
                   onClick={() => setDineInPaymentTiming('PRE_PAID')}
                   className={`px-3 py-2 rounded-lg border-2 text-xs font-semibold transition-colors cursor-pointer ${
                     dineInPaymentTiming === 'PRE_PAID'
-                      ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b] text-amber-800 dark:text-[#eab308]'
-                      : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] text-gray-700 dark:text-gray-300'
+                      ? 'border-amber-600 dark:border-brand bg-amber-50 dark:bg-surface-hover text-amber-800 dark:text-brand'
+                      : 'border-gray-200 dark:border-line bg-white dark:bg-surface-raised text-gray-700 dark:text-gray-300'
                   }`}
                 >
                   Pay Now (Counter Pre-Paid)
@@ -563,11 +563,11 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
 
           {/* Actions */}
           <div className="flex gap-2 pt-2">
-            <Button variant="outline" className="flex-1 dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b] cursor-pointer" onClick={handleClose}>
+            <Button variant="outline" className="flex-1 dark:border-line dark:text-gray-200 dark:hover:bg-surface-hover cursor-pointer" onClick={handleClose}>
               Cancel
             </Button>
             <Button
-              className="flex-1 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold shadow-md cursor-pointer"
+              className="flex-1 bg-brand hover:bg-brand-hover text-brand-ink font-bold shadow-md cursor-pointer"
               onClick={handlePlaceOrder}
               disabled={createOrderMutation.isPending || isUploadingProof}
             >

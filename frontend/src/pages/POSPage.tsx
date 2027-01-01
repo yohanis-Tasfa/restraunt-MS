@@ -229,9 +229,9 @@ export default function POSPage() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50 dark:bg-[#0d111a] text-gray-900 dark:text-gray-100">
+    <div className="h-screen flex flex-col bg-gray-50 dark:bg-surface text-gray-900 dark:text-gray-100">
       {/* Header */}
-      <header className="bg-white dark:bg-[#0d111a] border-b border-gray-200 dark:border-[#283044] px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm shrink-0">
+      <header className="bg-white dark:bg-surface border-b border-gray-200 dark:border-line px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <div>
@@ -250,12 +250,12 @@ export default function POSPage() {
               onClick={() => setIsMobileCartOpen(true)}
               variant="outline"
               size="sm"
-              className="lg:hidden relative border-gray-200 dark:border-[#283044] dark:bg-[#141b2b] text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1e273b] h-8 sm:h-9 px-2.5"
+              className="lg:hidden relative border-gray-200 dark:border-line dark:bg-surface-raised text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-surface-hover h-8 sm:h-9 px-2.5"
             >
-              <ShoppingCart className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
+              <ShoppingCart className="w-4 h-4 text-amber-700 dark:text-brand" />
               <span className="ml-1 text-xs font-semibold">Cart</span>
               {getItemCount() > 0 && (
-                <Badge className="ml-1.5 bg-[#eab308] text-[#1a1203] font-black h-4 px-1.5 text-[10px]">
+                <Badge className="ml-1.5 bg-brand text-brand-ink font-black h-4 px-1.5 text-[10px]">
                   {getItemCount()}
                 </Badge>
               )}
@@ -266,8 +266,8 @@ export default function POSPage() {
 
             <ThemeToggle size="sm" />
 
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-gray-50 dark:bg-[#141b2b] border border-transparent dark:border-[#283044] rounded-lg">
-              <User className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-gray-50 dark:bg-surface-raised border border-transparent dark:border-line rounded-lg">
+              <User className="w-4 h-4 text-amber-700 dark:text-brand" />
               <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-200 max-w-[120px] truncate">
                 {user?.firstName} {user?.lastName}
               </span>
@@ -276,7 +276,7 @@ export default function POSPage() {
               variant="outline"
               size="sm"
               onClick={handleLogout}
-              className="dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b] cursor-pointer h-8 sm:h-9 px-2.5 sm:px-3 text-xs sm:text-sm"
+              className="dark:border-line dark:text-gray-200 dark:hover:bg-surface-hover cursor-pointer h-8 sm:h-9 px-2.5 sm:px-3 text-xs sm:text-sm"
             >
               <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
               <span className="hidden xs:inline">Logout</span>
@@ -288,14 +288,14 @@ export default function POSPage() {
       {/* Main Content - Two Column Layout */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* Left Side - Menu */}
-        <div className="flex-1 flex flex-col overflow-hidden bg-gray-50 dark:bg-[#0d111a]">
+        <div className="flex-1 flex flex-col overflow-hidden bg-gray-50 dark:bg-surface">
           {/* Category Tabs */}
-          <div className="bg-white dark:bg-[#0d111a] border-b border-gray-200 dark:border-[#283044] px-2.5 sm:px-4 py-2 sm:py-3 shrink-0">
+          <div className="bg-white dark:bg-surface border-b border-gray-200 dark:border-line px-2.5 sm:px-4 py-2 sm:py-3 shrink-0">
             <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-              <TabsList className="w-full justify-start overflow-x-auto no-scrollbar bg-gray-100 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] p-1 flex-nowrap">
+              <TabsList className="w-full justify-start overflow-x-auto no-scrollbar bg-gray-100 dark:bg-surface-raised border border-gray-200 dark:border-line p-1 flex-nowrap">
                 <TabsTrigger
                   value="all"
-                  className="whitespace-nowrap text-xs sm:text-sm px-2.5 sm:px-3 py-1 dark:data-[state=active]:bg-[#1e273b] dark:data-[state=active]:text-[#eab308] dark:text-gray-300"
+                  className="whitespace-nowrap text-xs sm:text-sm px-2.5 sm:px-3 py-1 dark:data-[state=active]:bg-surface-hover dark:data-[state=active]:text-brand dark:text-gray-300"
                 >
                   All Items
                 </TabsTrigger>
@@ -303,7 +303,7 @@ export default function POSPage() {
                   <TabsTrigger
                     key={category.id}
                     value={category.id}
-                    className="whitespace-nowrap text-xs sm:text-sm px-2.5 sm:px-3 py-1 dark:data-[state=active]:bg-[#1e273b] dark:data-[state=active]:text-[#eab308] dark:text-gray-300"
+                    className="whitespace-nowrap text-xs sm:text-sm px-2.5 sm:px-3 py-1 dark:data-[state=active]:bg-surface-hover dark:data-[state=active]:text-brand dark:text-gray-300"
                   >
                     {category.name}
                   </TabsTrigger>
@@ -313,7 +313,7 @@ export default function POSPage() {
           </div>
 
           {/* Menu Items Grid */}
-          <div className="flex-1 overflow-y-auto p-2.5 sm:p-4 bg-gray-50 dark:bg-[#0d111a] pb-24 lg:pb-4">
+          <div className="flex-1 overflow-y-auto p-2.5 sm:p-4 bg-gray-50 dark:bg-surface pb-24 lg:pb-4">
             <MenuSection
               items={menuItems}
               isLoading={itemsLoading || categoriesLoading}
@@ -322,7 +322,7 @@ export default function POSPage() {
         </div>
 
         {/* Right Side - Cart (Desktop) */}
-        <div className="hidden lg:flex w-80 xl:w-96 bg-white dark:bg-[#0d111a] border-l border-gray-200 dark:border-[#283044] flex-col shadow-lg shrink-0">
+        <div className="hidden lg:flex w-80 xl:w-96 bg-white dark:bg-surface border-l border-gray-200 dark:border-line flex-col shadow-lg shrink-0">
           <CartSection onCheckout={handleCheckout} />
         </div>
 
@@ -332,10 +332,10 @@ export default function POSPage() {
             <button
               type="button"
               onClick={() => setIsMobileCartOpen(true)}
-              className="w-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-black py-3 px-4 rounded-xl shadow-[0_8px_25px_rgba(234,179,8,0.45)] flex items-center justify-between transition-transform active:scale-98 cursor-pointer"
+              className="w-full bg-brand hover:bg-brand-hover text-brand-ink font-black py-3 px-4 rounded-xl shadow-[0_8px_25px_rgba(234,179,8,0.45)] flex items-center justify-between transition-transform active:scale-98 cursor-pointer"
             >
               <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-[#1a1203] text-[#eab308] flex items-center justify-center text-xs font-black">
+                <span className="w-6 h-6 rounded-full bg-brand-ink text-brand flex items-center justify-center text-xs font-black">
                   {getItemCount()}
                 </span>
                 <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wide">
@@ -353,7 +353,7 @@ export default function POSPage() {
 
       {/* Mobile Cart Dialog */}
       <Dialog open={isMobileCartOpen} onOpenChange={setIsMobileCartOpen}>
-        <DialogContent className="sm:max-w-md max-h-[85vh] h-[80vh] p-0 overflow-hidden flex flex-col bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+        <DialogContent className="sm:max-w-md max-h-[85vh] h-[80vh] p-0 overflow-hidden flex flex-col bg-white dark:bg-surface border-gray-200 dark:border-line">
           <div className="flex-1 overflow-hidden">
             <CartSection
               onCheckout={() => {

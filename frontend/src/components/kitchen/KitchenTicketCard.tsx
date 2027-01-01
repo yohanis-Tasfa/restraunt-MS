@@ -92,10 +92,10 @@ export function KitchenTicketCard({
 
   return (
     <Card
-      className={`bg-white dark:bg-[#0d111a] border-2 rounded-xl p-3.5 shadow-sm transition-all hover:shadow-md ${urgency.borderClass}`}
+      className={`bg-white dark:bg-surface border-2 rounded-xl p-3.5 shadow-sm transition-all hover:shadow-md ${urgency.borderClass}`}
     >
       {/* Ticket Header */}
-      <div className="flex items-start justify-between pb-2.5 mb-2.5 border-b border-gray-100 dark:border-[#283044]">
+      <div className="flex items-start justify-between pb-2.5 mb-2.5 border-b border-gray-100 dark:border-line">
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center px-2.5 py-1 rounded-md text-sm font-extrabold bg-amber-500 text-white shadow-2xs">
@@ -147,14 +147,14 @@ export function KitchenTicketCard({
               className={`p-2 rounded-lg border text-xs cursor-pointer transition-all flex items-start justify-between ${
                 isChecked
                   ? 'bg-emerald-50/80 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/40 text-gray-400 dark:text-gray-500 line-through'
-                  : 'bg-gray-50/80 dark:bg-[#141b2b] border-gray-200/80 dark:border-[#283044] text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-[#141b2b]'
+                  : 'bg-gray-50/80 dark:bg-surface-raised border-gray-200/80 dark:border-line text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-surface-raised'
               }`}
               title="Click to check off item"
             >
               <div className="flex items-start gap-2 flex-1">
                 <span
                   className={`inline-block w-5 h-5 rounded-md text-center text-xs font-black leading-5 shrink-0 ${
-                    isChecked ? 'bg-emerald-600 text-white' : 'bg-gray-900 dark:bg-[#283044] text-white'
+                    isChecked ? 'bg-emerald-600 text-white' : 'bg-gray-900 dark:bg-line text-white'
                   }`}
                 >
                   {item.quantity}
@@ -177,7 +177,7 @@ export function KitchenTicketCard({
                     )}
                   </div>
                   {Array.isArray(item.addons) && item.addons.length > 0 && (
-                    <p className="text-[11px] text-amber-700 dark:text-[#eab308] font-medium mt-0.5">
+                    <p className="text-[11px] text-amber-700 dark:text-brand font-medium mt-0.5">
                       +{' '}
                       {item.addons
                         .map((a: any) => (typeof a === 'string' ? a : a.name))
@@ -195,7 +195,7 @@ export function KitchenTicketCard({
                 {isChecked ? (
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 ) : (
-                  <div className="w-4 h-4 rounded border border-gray-300 dark:border-[#283044]" />
+                  <div className="w-4 h-4 rounded border border-gray-300 dark:border-line" />
                 )}
               </div>
             </div>
@@ -204,7 +204,7 @@ export function KitchenTicketCard({
       </div>
 
       {/* Ticket Action Buttons Based on Status */}
-      <div className="pt-2 border-t border-gray-100 dark:border-[#283044] flex items-center gap-2">
+      <div className="pt-2 border-t border-gray-100 dark:border-line flex items-center gap-2">
         {status === OrderStatus.PENDING && (
           <Button
             className="w-full h-9 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-2xs gap-1.5 cursor-pointer"

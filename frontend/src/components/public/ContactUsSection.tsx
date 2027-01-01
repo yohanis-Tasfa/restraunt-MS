@@ -58,21 +58,21 @@ export default function ContactUsSection() {
     >
       {/* Decorative Background */}
       <div className="absolute inset-0 pointer-events-none opacity-20">
-        <div className="absolute top-20 left-20 w-96 h-96 bg-[#eab308]/12 rounded-full blur-[140px]" />
-        <div className="absolute bottom-20 right-20 w-72 h-72 bg-[#eab308]/12 rounded-full blur-[140px]" />
+        <div className="absolute top-20 left-20 w-96 h-96 bg-brand/12 rounded-full blur-[140px]" />
+        <div className="absolute bottom-20 right-20 w-72 h-72 bg-brand/12 rounded-full blur-[140px]" />
       </div>
 
       <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 backdrop-blur-sm border border-[#eab308]/35 bg-[#eab308]/10 rounded-full mb-3">
-            <span className="font-bold text-xs uppercase tracking-[0.2em] text-amber-700 dark:text-[#eab308]">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 backdrop-blur-sm border border-brand/35 bg-brand/10 rounded-full mb-3">
+            <span className="font-bold text-xs uppercase tracking-[0.2em] text-amber-700 dark:text-brand">
               Contact & Location
             </span>
           </div>
           <h2 className="text-3xl md:text-5xl font-serif font-black mb-3 tracking-tight text-base-content drop-shadow-sm dark:drop-shadow-2xl">
             Get in{" "}
-            <span className="text-amber-700 dark:text-[#eab308] drop-shadow-[0_0_25px_rgba(234,179,8,0.3)]">
+            <span className="text-amber-700 dark:text-brand drop-shadow-[0_0_25px_rgba(234,179,8,0.3)]">
               Touch
             </span>
           </h2>
@@ -85,8 +85,8 @@ export default function ContactUsSection() {
         {/* 4 Info Cards (2x2 compact grid on mobile, 4-across on desktop) */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6 sm:mb-8">
           {/* Phone */}
-          <div className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-2 sm:gap-3.5 shadow-sm hover:shadow-md min-w-0">
-            <div className="p-1.5 sm:p-2.5 bg-amber-500/15 rounded-lg sm:rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
+          <div className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-100 border border-base-300 dark:border-line hover:border-brand/50 transition flex items-center gap-2 sm:gap-3.5 shadow-sm hover:shadow-md min-w-0">
+            <div className="p-1.5 sm:p-2.5 bg-amber-500/15 rounded-lg sm:rounded-xl border border-amber-500/30 text-amber-700 dark:text-brand flex-shrink-0">
               <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
@@ -95,7 +95,7 @@ export default function ContactUsSection() {
               </div>
               <a
                 href={phoneHref}
-                className="text-[11px] sm:text-sm font-semibold text-base-content hover:text-amber-700 dark:hover:text-[#eab308] transition truncate block"
+                className="text-[11px] sm:text-sm font-semibold text-base-content hover:text-amber-700 dark:hover:text-brand transition truncate block"
               >
                 {phone}
               </a>
@@ -103,8 +103,8 @@ export default function ContactUsSection() {
           </div>
 
           {/* Email */}
-          <div className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-2 sm:gap-3.5 shadow-sm hover:shadow-md min-w-0">
-            <div className="p-1.5 sm:p-2.5 bg-amber-500/15 rounded-lg sm:rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
+          <div className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-100 border border-base-300 dark:border-line hover:border-brand/50 transition flex items-center gap-2 sm:gap-3.5 shadow-sm hover:shadow-md min-w-0">
+            <div className="p-1.5 sm:p-2.5 bg-amber-500/15 rounded-lg sm:rounded-xl border border-amber-500/30 text-amber-700 dark:text-brand flex-shrink-0">
               <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
@@ -115,7 +115,7 @@ export default function ContactUsSection() {
                 <a
                   href={`mailto:${email}`}
                   title={email}
-                  className="text-[11px] sm:text-sm font-semibold text-base-content hover:text-amber-700 dark:hover:text-[#eab308] transition truncate block"
+                  className="text-[11px] sm:text-sm font-semibold text-base-content hover:text-amber-700 dark:hover:text-brand transition truncate block"
                 >
                   {email}
                 </a>
@@ -128,8 +128,8 @@ export default function ContactUsSection() {
           </div>
 
           {/* Location */}
-          <div className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-2 sm:gap-3.5 shadow-sm hover:shadow-md min-w-0">
-            <div className="p-1.5 sm:p-2.5 bg-amber-500/15 rounded-lg sm:rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
+          <div className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-100 border border-base-300 dark:border-line hover:border-brand/50 transition flex items-center gap-2 sm:gap-3.5 shadow-sm hover:shadow-md min-w-0">
+            <div className="p-1.5 sm:p-2.5 bg-amber-500/15 rounded-lg sm:rounded-xl border border-amber-500/30 text-amber-700 dark:text-brand flex-shrink-0">
               <MapPin className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
@@ -143,8 +143,8 @@ export default function ContactUsSection() {
           </div>
 
           {/* Opening Hours */}
-          <div className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-2 sm:gap-3.5 shadow-sm hover:shadow-md min-w-0">
-            <div className="p-1.5 sm:p-2.5 bg-amber-500/15 rounded-lg sm:rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
+          <div className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-100 border border-base-300 dark:border-line hover:border-brand/50 transition flex items-center gap-2 sm:gap-3.5 shadow-sm hover:shadow-md min-w-0">
+            <div className="p-1.5 sm:p-2.5 bg-amber-500/15 rounded-lg sm:rounded-xl border border-amber-500/30 text-amber-700 dark:text-brand flex-shrink-0">
               <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
@@ -161,7 +161,7 @@ export default function ContactUsSection() {
         {/* 2-Column Side-by-Side: Form on Left, Integrated Map on Right */}
         <div className="grid lg:grid-cols-12 gap-8 items-stretch">
           {/* Contact Form - 6 cols */}
-          <div className="lg:col-span-6 rounded-3xl p-6 sm:p-8 bg-base-100 border border-base-300 dark:border-[#283044] shadow-lg dark:shadow-2xl flex flex-col justify-between">
+          <div className="lg:col-span-6 rounded-3xl p-6 sm:p-8 bg-base-100 border border-base-300 dark:border-line shadow-lg dark:shadow-2xl flex flex-col justify-between">
             <div>
               <h3 className="text-xl sm:text-2xl font-bold mb-1.5 text-base-content">
                 Send us a Message
@@ -187,7 +187,7 @@ export default function ContactUsSection() {
                       value={formData.name}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#0d111a] border border-base-300 dark:border-[#283044] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#eab308]/30 focus:border-[#eab308] transition text-sm"
+                      className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-surface border border-base-300 dark:border-line rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition text-sm"
                       placeholder="Your name"
                     />
                   </div>
@@ -206,7 +206,7 @@ export default function ContactUsSection() {
                       value={formData.email}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#0d111a] border border-base-300 dark:border-[#283044] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#eab308]/30 focus:border-[#eab308] transition text-sm"
+                      className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-surface border border-base-300 dark:border-line rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition text-sm"
                       placeholder="your.email@example.com"
                     />
                   </div>
@@ -225,7 +225,7 @@ export default function ContactUsSection() {
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#0d111a] border border-base-300 dark:border-[#283044] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#eab308]/30 focus:border-[#eab308] transition text-sm"
+                    className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-surface border border-base-300 dark:border-line rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition text-sm"
                     placeholder="+251 9XX XXX XXX"
                   />
                 </div>
@@ -244,7 +244,7 @@ export default function ContactUsSection() {
                     onChange={handleChange}
                     required
                     rows={4}
-                    className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-[#0d111a] border border-base-300 dark:border-[#283044] rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#eab308]/30 focus:border-[#eab308] transition resize-none text-sm"
+                    className="w-full px-4 py-2.5 bg-base-200/60 dark:bg-surface border border-base-300 dark:border-line rounded-xl text-base-content placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition resize-none text-sm"
                     placeholder="Tell us how we can assist you..."
                   />
                 </div>
@@ -252,16 +252,16 @@ export default function ContactUsSection() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 px-6 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-xl shadow-md hover:shadow-lg shadow-[#eab308]/25 transition duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 text-sm"
+                  className="w-full py-3 px-6 bg-brand hover:bg-brand-hover text-brand-ink font-bold rounded-xl shadow-md hover:shadow-lg shadow-brand/25 transition duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 text-sm"
                 >
                   {isSubmitting ? (
                     <>
-                      <div className="w-4 h-4 border-2 border-[#1a1203] border-t-transparent rounded-full animate-spin" />
+                      <div className="w-4 h-4 border-2 border-brand-ink border-t-transparent rounded-full animate-spin" />
                       <span>Sending...</span>
                     </>
                   ) : (
                     <>
-                      <Send className="w-4 h-4 text-[#1a1203]" />
+                      <Send className="w-4 h-4 text-brand-ink" />
                       <span>Send Message</span>
                     </>
                   )}
@@ -271,7 +271,7 @@ export default function ContactUsSection() {
           </div>
 
           {/* Integrated Interactive Map - 6 cols, matching height */}
-          <div className="lg:col-span-6 rounded-3xl overflow-hidden bg-base-100 border border-base-300 dark:border-[#283044] shadow-lg dark:shadow-2xl flex flex-col relative min-h-[420px]">
+          <div className="lg:col-span-6 rounded-3xl overflow-hidden bg-base-100 border border-base-300 dark:border-line shadow-lg dark:shadow-2xl flex flex-col relative min-h-[420px]">
             <div className="relative flex-1 w-full h-full min-h-[340px]">
               <iframe
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3940.7283682323223!2d38.78410537478007!3d8.997123291062934!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b8502fe44f345%3A0x209cbe597069517f!2sEdna%20Mall!5e0!3m2!1sen!2set!4v1791090507035!5m2!1sen!2set"
@@ -287,7 +287,7 @@ export default function ContactUsSection() {
             </div>
 
             {/* Map footer strip with quick direction link */}
-            <div className="p-4 bg-base-200 dark:bg-[#0d111a] border-t border-base-300 dark:border-[#283044] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div className="p-4 bg-base-200 dark:bg-surface border-t border-base-300 dark:border-line flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2">
                 <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="font-semibold text-base-content">
@@ -301,7 +301,7 @@ export default function ContactUsSection() {
                 href="https://www.google.com/maps/dir//Bole+Road,+Addis+Ababa,+Ethiopia"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eab308]/15 text-amber-700 dark:text-[#eab308] border border-[#eab308]/35 hover:bg-[#eab308] hover:text-[#1a1203] font-bold text-xs transition duration-200"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand/15 text-amber-700 dark:text-brand border border-brand/35 hover:bg-brand hover:text-brand-ink font-bold text-xs transition duration-200"
               >
                 <Navigation className="w-3.5 h-3.5" />
                 <span>Get Directions</span>

@@ -35,7 +35,7 @@ export function ManagerOperationsRow({
 }: ManagerOperationsRowProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <Card className="border-gray-200 dark:border-[#283044] shadow-2xs">
+      <Card className="border-gray-200 dark:border-line shadow-2xs">
         <CardHeader className="pb-2">
           <CardTitle className="text-base font-bold text-gray-900 dark:text-white">
             {salesTrendData.title}
@@ -51,10 +51,10 @@ export function ManagerOperationsRow({
             </div>
             <div className="ml-9 h-full relative pb-2">
               <svg className="w-full h-full" viewBox="0 0 280 140" preserveAspectRatio="none">
-                <line x1="0" y1="0" x2="280" y2="0" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" />
-                <line x1="0" y1="46" x2="280" y2="46" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" />
-                <line x1="0" y1="92" x2="280" y2="92" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" />
-                <line x1="0" y1="138" x2="280" y2="138" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" />
+                <line x1="0" y1="0" x2="280" y2="0" stroke="currentColor" className="text-gray-100 dark:text-line" strokeWidth="1" />
+                <line x1="0" y1="46" x2="280" y2="46" stroke="currentColor" className="text-gray-100 dark:text-line" strokeWidth="1" />
+                <line x1="0" y1="92" x2="280" y2="92" stroke="currentColor" className="text-gray-100 dark:text-line" strokeWidth="1" />
+                <line x1="0" y1="138" x2="280" y2="138" stroke="currentColor" className="text-gray-100 dark:text-line" strokeWidth="1" />
                 <polyline
                   points={salesTrendData.polyline}
                   fill="none"
@@ -93,7 +93,7 @@ export function ManagerOperationsRow({
         </CardContent>
       </Card>
 
-      <Card className="border-gray-200 dark:border-[#283044] shadow-2xs">
+      <Card className="border-gray-200 dark:border-line shadow-2xs">
         <CardHeader className="pb-2">
           <CardTitle className="text-base font-bold text-gray-900 dark:text-white">
             Peak hours
@@ -110,7 +110,7 @@ export function ManagerOperationsRow({
                   className={`w-full rounded-t transition-all cursor-pointer ${
                     item.isRush
                       ? 'bg-orange-500 hover:bg-orange-600'
-                      : 'bg-gray-200 dark:bg-[#283044] hover:bg-gray-300 dark:hover:bg-[#283044]'
+                      : 'bg-gray-200 dark:bg-line hover:bg-gray-300 dark:hover:bg-line'
                   }`}
                   style={{ height: `${Math.max(8, (item.orders / maxPeakOrders) * 155)}px` }}
                 >
@@ -132,7 +132,7 @@ export function ManagerOperationsRow({
         </CardContent>
       </Card>
 
-      <Card className="border-gray-200 dark:border-[#283044] shadow-2xs">
+      <Card className="border-gray-200 dark:border-line shadow-2xs">
         <CardHeader className="pb-2">
           <CardTitle className="text-base font-bold text-gray-900 dark:text-white">
             Operations
@@ -150,7 +150,7 @@ export function ManagerOperationsRow({
                 {operationsMetrics.staffActive} / {operationsMetrics.staffTotal} Active
               </span>
             </div>
-            <div className="w-full h-1.5 bg-gray-100 dark:bg-[#283044] rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-gray-100 dark:bg-line rounded-full overflow-hidden">
               <div
                 className="h-full bg-purple-600 rounded-full"
                 style={{ width: `${operationsMetrics.staffPct}%` }}
@@ -168,7 +168,7 @@ export function ManagerOperationsRow({
                 {operationsMetrics.kitchenTickets} Active Tickets
               </span>
             </div>
-            <div className="w-full h-1.5 bg-gray-100 dark:bg-[#283044] rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-gray-100 dark:bg-line rounded-full overflow-hidden">
               <div
                 className="h-full bg-amber-500 rounded-full"
                 style={{ width: `${operationsMetrics.kitchenPct}%` }}
@@ -193,7 +193,7 @@ export function ManagerOperationsRow({
             variant="outline"
             size="sm"
             onClick={onManageStaff}
-            className="w-full text-xs font-semibold text-gray-700 dark:text-gray-200 dark:border-[#283044] dark:hover:bg-[#1e273b] mt-2 gap-1.5 cursor-pointer"
+            className="w-full text-xs font-semibold text-gray-700 dark:text-gray-200 dark:border-line dark:hover:bg-surface-hover mt-2 gap-1.5 cursor-pointer"
           >
             <UsersIcon className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400" />
             <span>Manage Staff Directory</span>

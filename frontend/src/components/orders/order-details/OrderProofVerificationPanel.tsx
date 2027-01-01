@@ -45,7 +45,7 @@ export function OrderProofVerificationPanel({
         </Badge>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-white/80 dark:bg-[#141b2b] p-2.5 rounded-lg border border-amber-200/70 dark:border-[#283044]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-white/80 dark:bg-surface-raised p-2.5 rounded-lg border border-amber-200/70 dark:border-line">
         <div>
           <span className="text-gray-500 dark:text-gray-400">Customer:</span>{' '}
           <strong className="text-gray-900 dark:text-white">
@@ -71,13 +71,13 @@ export function OrderProofVerificationPanel({
               href={proofUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-[#eab308] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-brand hover:underline"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               Open Full Image
             </a>
           </div>
-          <div className="rounded-lg overflow-hidden border border-amber-200 dark:border-amber-800 bg-white dark:bg-[#141b2b]">
+          <div className="rounded-lg overflow-hidden border border-amber-200 dark:border-amber-800 bg-white dark:bg-surface-raised">
             <img
               src={proofUrl}
               alt="Customer payment proof"
@@ -120,7 +120,7 @@ export function OrderProofVerificationPanel({
             placeholder="Reason for rejecting payment proof (optional)"
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
-            className="w-full px-3 py-2 text-xs rounded-lg border border-rose-300 dark:border-rose-800 bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
+            className="w-full px-3 py-2 text-xs rounded-lg border border-rose-300 dark:border-rose-800 bg-white dark:bg-surface text-gray-900 dark:text-white"
           />
           <div className="flex gap-2">
             <Button

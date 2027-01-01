@@ -51,8 +51,8 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#0d111a] rounded-2xl shadow-xl border border-gray-200 dark:border-[#283044] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="shrink-0 p-6 border-b border-gray-200 dark:border-[#283044]">
+      <div className="bg-white dark:bg-surface rounded-2xl shadow-xl border border-gray-200 dark:border-line max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="shrink-0 p-6 border-b border-gray-200 dark:border-line">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">
             {item ? 'Edit Item' : 'Add New Item'}
           </h2>
@@ -70,7 +70,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-orange-500"
                 />
               </div>
 
@@ -82,7 +82,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                   type="text"
                   value={formData.sku}
                   onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-orange-500"
                 />
               </div>
 
@@ -96,7 +96,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                   placeholder="e.g., Meat, Grains, Packaging..."
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-orange-500"
                 />
                 <datalist id="categories">
                   {categoryOptions.map((cat) => (
@@ -116,10 +116,10 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                   required
                   value={formData.unit}
                   onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-orange-500"
                 >
                   {INVENTORY_UNITS.map((u) => (
-                    <option key={u.value} value={u.value} className="bg-white dark:bg-[#0d111a]">
+                    <option key={u.value} value={u.value} className="bg-white dark:bg-surface">
                       {u.label}
                     </option>
                   ))}
@@ -139,10 +139,10 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                   step="0.01"
                   value={formData.quantity}
                   onChange={(e) => setFormData({ ...formData, quantity: parseFloat(e.target.value) || 0 })}
-                  className={`w-full px-3 py-2 border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500 ${
+                  className={`w-full px-3 py-2 border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-orange-500 ${
                     isEditing
                       ? 'bg-gray-100 dark:bg-[#090d16] text-gray-500 dark:text-gray-400 cursor-not-allowed'
-                      : 'bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white'
+                      : 'bg-white dark:bg-surface-raised text-gray-900 dark:text-white'
                   }`}
                 />
                 {isEditing && (
@@ -163,7 +163,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                   step="0.01"
                   value={formData.minQuantity}
                   onChange={(e) => setFormData({ ...formData, minQuantity: parseFloat(e.target.value) })}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-orange-500"
                 />
               </div>
 
@@ -182,7 +182,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                       maxQuantity: e.target.value ? parseFloat(e.target.value) : undefined,
                     })
                   }
-                  className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-orange-500"
                 />
               </div>
 
@@ -197,7 +197,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                   step="0.01"
                   value={formData.cost}
                   onChange={(e) => setFormData({ ...formData, cost: parseFloat(e.target.value) })}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-orange-500"
                 />
               </div>
 
@@ -209,7 +209,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                   type="date"
                   value={formData.expiryDate}
                   onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-orange-500"
                 />
               </div>
 
@@ -221,7 +221,7 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                   type="text"
                   value={formData.batchNumber}
                   onChange={(e) => setFormData({ ...formData, batchNumber: e.target.value })}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-orange-500"
                 />
               </div>
             </div>
@@ -234,16 +234,16 @@ export function ItemModal({ isOpen, onClose, item, onSubmit, categories }: ItemM
                 rows={3}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-orange-500"
               />
             </div>
           </div>
 
-          <div className="shrink-0 flex gap-3 px-6 py-4 border-t border-gray-200 dark:border-[#283044] bg-white dark:bg-[#0d111a]">
+          <div className="shrink-0 flex gap-3 px-6 py-4 border-t border-gray-200 dark:border-line bg-white dark:bg-surface">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer"
+              className="flex-1 px-4 py-2 border border-gray-300 dark:border-line text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-surface-raised cursor-pointer"
             >
               Cancel
             </button>

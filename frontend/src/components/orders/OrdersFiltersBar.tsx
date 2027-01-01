@@ -60,10 +60,10 @@ export function OrdersFiltersBar({
           </span>
           <div className="flex-1">
             <Select value={combinedFilter} onValueChange={onCombinedFilterChange}>
-              <SelectTrigger className="w-full h-10 text-xs font-semibold bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] text-gray-900 dark:text-gray-100 shadow-xs">
+              <SelectTrigger className="w-full h-10 text-xs font-semibold bg-white dark:bg-surface-raised border-gray-200 dark:border-line text-gray-900 dark:text-gray-100 shadow-xs">
                 <SelectValue placeholder="Filter orders..." />
               </SelectTrigger>
-              <SelectContent className="bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+              <SelectContent className="bg-white dark:bg-surface border-gray-200 dark:border-line">
                 <SelectItem value="all" className="text-xs font-medium">
                   All Orders ({stats.total})
                 </SelectItem>
@@ -130,7 +130,7 @@ export function OrdersFiltersBar({
             className={`shrink-0 whitespace-nowrap ${
               statusFilter === 'all' && paymentFilter === 'all'
                 ? 'bg-amber-600 hover:bg-amber-700 text-white font-semibold'
-                : 'bg-white dark:bg-[#141b2b] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#283044] hover:bg-gray-50 dark:hover:bg-[#1e273b]'
+                : 'bg-white dark:bg-surface-raised text-gray-900 dark:text-gray-300 border-gray-300 dark:border-line hover:bg-gray-50 dark:hover:bg-surface-hover'
             }`}
           >
             All Orders ({stats.total})
@@ -147,7 +147,7 @@ export function OrdersFiltersBar({
               className={`shrink-0 whitespace-nowrap ${
                 statusFilter === 'bill_requested'
                   ? 'bg-blue-600 hover:bg-blue-700 text-white font-semibold'
-                  : 'bg-white dark:bg-[#141b2b] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#283044] hover:bg-gray-50 dark:hover:bg-[#1e273b]'
+                  : 'bg-white dark:bg-surface-raised text-gray-900 dark:text-gray-300 border-gray-300 dark:border-line hover:bg-gray-50 dark:hover:bg-surface-hover'
               }`}
             >
               <FileText className="w-4 h-4 mr-1.5" />
@@ -205,7 +205,7 @@ export function OrdersFiltersBar({
                 className={`shrink-0 whitespace-nowrap ${
                   statusFilter === 'pending'
                     ? 'bg-yellow-600 hover:bg-yellow-700 text-white'
-                    : 'bg-white dark:bg-[#141b2b] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#283044] hover:bg-gray-50 dark:hover:bg-[#1e273b]'
+                    : 'bg-white dark:bg-surface-raised text-gray-900 dark:text-gray-300 border-gray-300 dark:border-line hover:bg-gray-50 dark:hover:bg-surface-hover'
                 }`}
               >
                 Pending ({stats.pending})
@@ -220,7 +220,7 @@ export function OrdersFiltersBar({
                 className={`shrink-0 whitespace-nowrap ${
                   statusFilter === 'ready'
                     ? 'bg-orange-600 hover:bg-orange-700 text-white'
-                    : 'bg-white dark:bg-[#141b2b] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#283044] hover:bg-gray-50 dark:hover:bg-[#1e273b]'
+                    : 'bg-white dark:bg-surface-raised text-gray-900 dark:text-gray-300 border-gray-300 dark:border-line hover:bg-gray-50 dark:hover:bg-surface-hover'
                 }`}
               >
                 Ready ({stats.ready})
@@ -238,7 +238,7 @@ export function OrdersFiltersBar({
             className={`shrink-0 whitespace-nowrap ${
               paymentFilter === 'unpaid'
                 ? 'bg-red-600 hover:bg-red-700 text-white font-semibold'
-                : 'bg-white dark:bg-[#141b2b] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#283044] hover:bg-gray-50 dark:hover:bg-[#1e273b]'
+                : 'bg-white dark:bg-surface-raised text-gray-900 dark:text-gray-300 border-gray-300 dark:border-line hover:bg-gray-50 dark:hover:bg-surface-hover'
             }`}
           >
             <CreditCard className="w-4 h-4 mr-1.5" />
@@ -254,7 +254,7 @@ export function OrdersFiltersBar({
             className={`shrink-0 whitespace-nowrap ${
               paymentFilter === 'paid'
                 ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-semibold'
-                : 'bg-white dark:bg-[#141b2b] text-gray-900 dark:text-gray-300 border-gray-300 dark:border-[#283044] hover:bg-gray-50 dark:hover:bg-[#1e273b]'
+                : 'bg-white dark:bg-surface-raised text-gray-900 dark:text-gray-300 border-gray-300 dark:border-line hover:bg-gray-50 dark:hover:bg-surface-hover'
             }`}
           >
             <CheckCircle className="w-4 h-4 mr-1.5 text-emerald-400" />

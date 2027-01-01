@@ -38,8 +38,8 @@ export function ResetPasswordModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#0d111a] rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-[#283044] p-6 space-y-5">
-        <div className="flex items-center justify-between border-b border-gray-100 dark:border-[#283044] pb-3">
+      <div className="bg-white dark:bg-surface rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-line p-6 space-y-5">
+        <div className="flex items-center justify-between border-b border-gray-100 dark:border-line pb-3">
           <div className="flex items-center gap-2.5 text-amber-600 dark:text-amber-400">
             <Key className="w-5 h-5" />
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">Reset Credentials</h3>
@@ -71,7 +71,7 @@ export function ResetPasswordModal({
               <button
                 type="button"
                 onClick={() => setNewPassword(generateRandomPassword())}
-                className="text-[11px] text-amber-600 dark:text-[#eab308] hover:underline font-medium flex items-center gap-1 cursor-pointer"
+                className="text-[11px] text-amber-600 dark:text-brand hover:underline font-medium flex items-center gap-1 cursor-pointer"
               >
                 <Sparkles className="w-3 h-3" /> Generate New
               </button>
@@ -82,7 +82,7 @@ export function ResetPasswordModal({
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full pl-3 pr-10 py-2.5 text-sm bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none font-mono"
+                className="w-full pl-3 pr-10 py-2.5 text-sm bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-xl focus:ring-2 focus:ring-amber-500 outline-none font-mono"
               />
               <button
                 type="button"
@@ -94,7 +94,7 @@ export function ResetPasswordModal({
             </div>
           </div>
 
-          <div className="p-3.5 bg-gray-50 dark:bg-[#141b2b] rounded-xl border border-gray-200 dark:border-[#283044] text-xs space-y-1 font-mono">
+          <div className="p-3.5 bg-gray-50 dark:bg-surface-raised rounded-xl border border-gray-200 dark:border-line text-xs space-y-1 font-mono">
             <div className="text-gray-500 dark:text-gray-400 text-[10px] uppercase font-sans font-bold">
               Shareable Credentials:
             </div>
@@ -102,7 +102,7 @@ export function ResetPasswordModal({
             <div className="text-gray-800 dark:text-gray-200 font-semibold">
               Username: {user.username}
             </div>
-            <div className="text-amber-700 dark:text-[#eab308] font-bold">
+            <div className="text-amber-700 dark:text-brand font-bold">
               Password: {newPassword}
             </div>
           </div>
@@ -130,10 +130,10 @@ export function ResetPasswordModal({
             <button
               type="button"
               onClick={onCopyCredentials}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#141b2b] rounded-xl text-xs font-semibold transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 dark:border-line text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-surface-raised rounded-xl text-xs font-semibold transition cursor-pointer"
             >
               {copiedSuccess ? (
-                <Check className="w-4 h-4 text-amber-600 dark:text-[#eab308]" />
+                <Check className="w-4 h-4 text-amber-600 dark:text-brand" />
               ) : (
                 <Copy className="w-4 h-4" />
               )}
@@ -144,7 +144,7 @@ export function ResetPasswordModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3.5 py-2 text-gray-600 dark:text-gray-300 text-xs font-semibold hover:bg-gray-100 dark:hover:bg-[#141b2b] rounded-xl cursor-pointer"
+                className="px-3.5 py-2 text-gray-600 dark:text-gray-300 text-xs font-semibold hover:bg-gray-100 dark:hover:bg-surface-raised rounded-xl cursor-pointer"
               >
                 Close
               </button>

@@ -425,14 +425,14 @@ export default function MenuPreviewSection() {
           <div className="flex items-center justify-center gap-3 sm:gap-4 mb-5 sm:mb-6">
             <span
               aria-hidden="true"
-              className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-[#eab308]/75"
+              className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-brand/75"
             />
-            <h2 className="inline-flex items-center px-4 py-1 rounded-full border border-[#eab308]/55 bg-[#eab308]/10 font-bold text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-[#facc15]">
+            <h2 className="inline-flex items-center px-4 py-1 rounded-full border border-brand/55 bg-brand/10 font-bold text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-[#facc15]">
               Menu &amp; Ordering
             </h2>
             <span
               aria-hidden="true"
-              className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-[#eab308]/75"
+              className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-brand/75"
             />
           </div>
 
@@ -448,7 +448,7 @@ export default function MenuPreviewSection() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label="Search menu items"
-                  className="w-full pl-9 pr-8 py-2 bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] focus:border-[#eab308] text-base-content placeholder:text-base-content/45 rounded-full focus:outline-none focus:ring-2 focus:ring-[#eab308]/25 transition shadow-sm text-sm"
+                  className="w-full pl-9 pr-8 py-2 bg-base-100 dark:bg-surface-raised border border-base-300 dark:border-line focus:border-brand text-base-content placeholder:text-base-content/45 rounded-full focus:outline-none focus:ring-2 focus:ring-brand/25 transition shadow-sm text-sm"
                 />
                 {searchQuery && (
                   <button
@@ -475,7 +475,7 @@ export default function MenuPreviewSection() {
                       className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
                         dietaryFilter === "fasting"
                           ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                          : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/80 hover:border-emerald-500/60"
+                          : "bg-base-100 dark:bg-surface-raised border-base-300 dark:border-line text-base-content/80 hover:border-emerald-500/60"
                       }`}
                     >
                       <Leaf className="w-3.5 h-3.5" />
@@ -493,7 +493,7 @@ export default function MenuPreviewSection() {
                       className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
                         dietaryFilter === "spicy"
                           ? "bg-red-600 text-white border-red-600 shadow-sm"
-                          : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/80 hover:border-red-500/60"
+                          : "bg-base-100 dark:bg-surface-raised border-base-300 dark:border-line text-base-content/80 hover:border-red-500/60"
                       }`}
                     >
                       <Flame className="w-3.5 h-3.5" />
@@ -518,8 +518,8 @@ export default function MenuPreviewSection() {
                   onClick={() => setSelectedCategory("all")}
                   className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-semibold border transition-all duration-200 cursor-pointer whitespace-nowrap ${
                     selectedCategory === "all"
-                      ? "bg-gradient-to-r from-[#facc15] via-[#eab308] to-[#f59e0b] text-[#1a1203] border-[#eab308] font-bold shadow-[0_2px_10px_rgba(234,179,8,0.28)]"
-                      : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/85 hover:border-[#eab308]/60 hover:text-base-content"
+                      ? "bg-gradient-to-r from-[#facc15] via-brand to-[#f59e0b] text-brand-ink border-brand font-bold shadow-[0_2px_10px_rgba(234,179,8,0.28)]"
+                      : "bg-base-100 dark:bg-surface-raised border-base-300 dark:border-line text-base-content/85 hover:border-brand/60 hover:text-base-content"
                   }`}
                 >
                   All
@@ -542,8 +542,8 @@ export default function MenuPreviewSection() {
                       onClick={() => setSelectedCategory(category.id)}
                       className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-semibold border transition-all duration-200 cursor-pointer whitespace-nowrap ${
                         isActive
-                          ? "bg-gradient-to-r from-[#facc15] via-[#eab308] to-[#f59e0b] text-[#1a1203] border-[#eab308] font-bold shadow-[0_2px_10px_rgba(234,179,8,0.28)]"
-                          : "bg-base-100 dark:bg-[#141b2b] border-base-300 dark:border-[#283044] text-base-content/85 hover:border-[#eab308]/60 hover:text-base-content"
+                          ? "bg-gradient-to-r from-[#facc15] via-brand to-[#f59e0b] text-brand-ink border-brand font-bold shadow-[0_2px_10px_rgba(234,179,8,0.28)]"
+                          : "bg-base-100 dark:bg-surface-raised border-base-300 dark:border-line text-base-content/85 hover:border-brand/60 hover:text-base-content"
                       }`}
                     >
                       {label}
@@ -563,15 +563,15 @@ export default function MenuPreviewSection() {
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
                 <div
                   key={i}
-                  className="rounded-2xl overflow-hidden bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] animate-pulse"
+                  className="rounded-2xl overflow-hidden bg-base-100 dark:bg-surface-raised border border-base-300 dark:border-line animate-pulse"
                 >
-                  <div className="aspect-[4/3] w-full bg-base-300/60 dark:bg-[#1e273b]" />
+                  <div className="aspect-[4/3] w-full bg-base-300/60 dark:bg-surface-hover" />
                   <div className="p-3 sm:p-4 space-y-2.5">
-                    <div className="h-4 rounded bg-base-300/70 dark:bg-[#1e273b] w-3/4" />
-                    <div className="h-3 rounded bg-base-300/50 dark:bg-[#1e273b] w-full" />
+                    <div className="h-4 rounded bg-base-300/70 dark:bg-surface-hover w-3/4" />
+                    <div className="h-3 rounded bg-base-300/50 dark:bg-surface-hover w-full" />
                     <div className="flex items-center justify-between pt-2">
-                      <div className="h-4 rounded bg-base-300/70 dark:bg-[#1e273b] w-20" />
-                      <div className="h-8 rounded-lg bg-base-300/70 dark:bg-[#1e273b] w-16" />
+                      <div className="h-4 rounded bg-base-300/70 dark:bg-surface-hover w-20" />
+                      <div className="h-8 rounded-lg bg-base-300/70 dark:bg-surface-hover w-16" />
                     </div>
                   </div>
                 </div>
@@ -579,7 +579,7 @@ export default function MenuPreviewSection() {
             </div>
           ) : isMenuError && allItems.length === 0 ? (
             <div className="text-center py-12 space-y-3">
-              <Utensils className="w-12 h-12 mx-auto text-amber-600/60 dark:text-[#eab308]/60" />
+              <Utensils className="w-12 h-12 mx-auto text-amber-600/60 dark:text-brand/60" />
               <p className="text-base font-medium text-base-content/80">
                 Unable to load menu items right now.
               </p>
@@ -589,7 +589,7 @@ export default function MenuPreviewSection() {
               <button
                 type="button"
                 onClick={() => refetchMenuItems()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold text-xs shadow-sm transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-brand-ink font-bold text-xs shadow-sm transition-all cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Retry Loading Menu</span>
@@ -607,7 +607,7 @@ export default function MenuPreviewSection() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-base-100 dark:bg-[#141b2b] border border-[#eab308]/50 text-amber-700 dark:text-[#eab308] hover:bg-[#eab308] hover:text-[#1a1203] text-xs font-bold transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-base-100 dark:bg-surface-raised border border-brand/50 text-amber-700 dark:text-brand hover:bg-brand hover:text-brand-ink text-xs font-bold transition cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Reset Filters</span>
@@ -623,7 +623,7 @@ export default function MenuPreviewSection() {
                   onClick={() => handleArrowScroll("left")}
                   disabled={!canScrollLeft}
                   aria-label="Previous slide"
-                  className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#141b2b]/95 border border-base-300 dark:border-[#283044] text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
+                  className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-surface-raised/95 border border-base-300 dark:border-line text-base-content hover:text-brand-ink hover:bg-brand hover:border-brand shadow-lg transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -636,7 +636,7 @@ export default function MenuPreviewSection() {
                   onClick={() => handleArrowScroll("right")}
                   disabled={!canScrollRight}
                   aria-label="Next slide"
-                  className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-[#141b2b]/95 border border-base-300 dark:border-[#283044] text-base-content hover:text-[#1a1203] hover:bg-[#eab308] hover:border-[#eab308] shadow-lg transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
+                  className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100/95 dark:bg-surface-raised/95 border border-base-300 dark:border-line text-base-content hover:text-brand-ink hover:bg-brand hover:border-brand shadow-lg transition-all duration-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none hover:scale-105 active:scale-95"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -690,8 +690,8 @@ export default function MenuPreviewSection() {
                         aria-label={`Go to slide ${index + 1}`}
                         className={`transition-all duration-300 cursor-pointer ${
                           currentSlide === index
-                            ? "w-7 h-2 rounded-full bg-[#eab308] shadow-[0_0_10px_rgba(234,179,8,0.65)]"
-                            : "w-2 h-2 rounded-full bg-base-300 dark:bg-white/25 hover:bg-[#eab308]/60"
+                            ? "w-7 h-2 rounded-full bg-brand shadow-[0_0_10px_rgba(234,179,8,0.65)]"
+                            : "w-2 h-2 rounded-full bg-base-300 dark:bg-white/25 hover:bg-brand/60"
                         }`}
                       />
                     ))}
@@ -702,7 +702,7 @@ export default function MenuPreviewSection() {
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.96 }}
                     onClick={handleViewMoreSlide}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-base-100 dark:bg-[#141b2b] hover:bg-[#eab308] text-base-content hover:text-[#1a1203] border border-base-300 dark:border-[#283044] hover:border-[#eab308] font-bold text-sm transition-colors cursor-pointer shadow-sm"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-base-100 dark:bg-surface-raised hover:bg-brand text-base-content hover:text-brand-ink border border-base-300 dark:border-line hover:border-brand font-bold text-sm transition-colors cursor-pointer shadow-sm"
                   >
                     {currentSlide < totalSlides - 1 ? (
                       <>

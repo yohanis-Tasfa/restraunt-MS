@@ -464,15 +464,15 @@ export default function TablesPage() {
     return (
       <div className="p-4 sm:p-6 max-w-[1600px] mx-auto">
         <div className="animate-pulse space-y-4">
-          <div className="h-9 bg-gray-200 dark:bg-[#141b2b] rounded-lg w-40" />
+          <div className="h-9 bg-gray-200 dark:bg-surface-raised rounded-lg w-40" />
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-18 bg-gray-200 dark:bg-[#141b2b] rounded-xl" />
+              <div key={i} className="h-18 bg-gray-200 dark:bg-surface-raised rounded-xl" />
             ))}
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
             {[...Array(10)].map((_, i) => (
-              <div key={i} className="h-36 bg-gray-200 dark:bg-[#141b2b] rounded-xl" />
+              <div key={i} className="h-36 bg-gray-200 dark:bg-surface-raised rounded-xl" />
             ))}
           </div>
         </div>
@@ -493,7 +493,7 @@ export default function TablesPage() {
             variant="outline"
             size="sm"
             onClick={() => refetch()}
-            className="h-9 px-3 text-xs border-gray-200 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#141b2b] gap-1.5 cursor-pointer"
+            className="h-9 px-3 text-xs border-gray-200 dark:border-line bg-white dark:bg-surface text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-surface-raised gap-1.5 cursor-pointer"
             title="Refresh tables"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -504,7 +504,7 @@ export default function TablesPage() {
             <Button
               size="sm"
               onClick={() => navigate('/admin/pos')}
-              className="h-9 px-3.5 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-semibold text-xs gap-1.5 cursor-pointer"
+              className="h-9 px-3.5 bg-amber-600 hover:bg-amber-700 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-brand-ink font-semibold text-xs gap-1.5 cursor-pointer"
             >
               <ShoppingCart className="w-3.5 h-3.5" />
               Open POS
@@ -515,7 +515,7 @@ export default function TablesPage() {
             <Button
               size="sm"
               onClick={() => setIsCreateModalOpen(true)}
-              className="h-9 px-3.5 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-semibold text-xs gap-1.5 cursor-pointer"
+              className="h-9 px-3.5 bg-amber-600 hover:bg-amber-700 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-brand-ink font-semibold text-xs gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Table
@@ -526,28 +526,28 @@ export default function TablesPage() {
 
       {/* Compact Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="px-4 py-3 rounded-xl bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044]">
+        <div className="px-4 py-3 rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-line">
           <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total</p>
           <p className="text-2xl font-bold text-gray-900 dark:text-white leading-tight mt-0.5">{stats.total}</p>
         </div>
 
-        <div className="px-4 py-3 rounded-xl bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044]">
+        <div className="px-4 py-3 rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-line">
           <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Available</p>
           <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 leading-tight mt-0.5">{stats.available}</p>
         </div>
 
-        <div className="px-4 py-3 rounded-xl bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044]">
+        <div className="px-4 py-3 rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-line">
           <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Occupied</p>
           <p className="text-2xl font-bold text-rose-600 dark:text-rose-400 leading-tight mt-0.5">{stats.occupied}</p>
         </div>
 
-        <div className="px-4 py-3 rounded-xl bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044]">
+        <div className="px-4 py-3 rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-line">
           <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
             {isWaiter ? 'My Assigned' : 'Unassigned'}
           </p>
           <p
             className={`text-2xl font-bold leading-tight mt-0.5 ${
-              isWaiter ? 'text-blue-600 dark:text-blue-400' : 'text-amber-600 dark:text-[#eab308]'
+              isWaiter ? 'text-blue-600 dark:text-blue-400' : 'text-amber-600 dark:text-brand'
             }`}
           >
             {isWaiter ? stats.myTables : stats.unassigned}
@@ -561,8 +561,8 @@ export default function TablesPage() {
           onClick={() => setActiveFilter('all')}
           className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
             activeFilter === 'all'
-              ? 'bg-gray-900 dark:bg-[#1e273b] text-white dark:text-[#eab308]'
-              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
+              ? 'bg-gray-900 dark:bg-surface-hover text-white dark:text-brand'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-surface-raised'
           }`}
         >
           All <span className="opacity-70 ml-0.5">{stats.total}</span>
@@ -586,7 +586,7 @@ export default function TablesPage() {
           className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
             activeFilter === 'available'
               ? 'bg-emerald-600 text-white'
-              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-surface-raised'
           }`}
         >
           Available <span className="opacity-70 ml-0.5">{stats.available}</span>
@@ -597,7 +597,7 @@ export default function TablesPage() {
           className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
             activeFilter === 'occupied'
               ? 'bg-rose-600 text-white'
-              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-surface-raised'
           }`}
         >
           Occupied <span className="opacity-70 ml-0.5">{stats.occupied}</span>
@@ -608,8 +608,8 @@ export default function TablesPage() {
             onClick={() => setActiveFilter('unassigned')}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
               activeFilter === 'unassigned'
-                ? 'bg-amber-600 dark:bg-[#eab308] text-white dark:text-[#1a1203]'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#141b2b]'
+                ? 'bg-amber-600 dark:bg-brand text-white dark:text-brand-ink'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-surface-raised'
             }`}
           >
             Unassigned <span className="opacity-70 ml-0.5">{stats.unassigned}</span>
@@ -619,8 +619,8 @@ export default function TablesPage() {
 
       {/* Tables Grid */}
       {filteredTables.length === 0 ? (
-        <Card className="p-12 text-center bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl">
-          <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-[#141b2b] flex items-center justify-center mx-auto mb-3">
+        <Card className="p-12 text-center bg-white dark:bg-surface border border-gray-200 dark:border-line rounded-xl">
+          <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-surface-raised flex items-center justify-center mx-auto mb-3">
             <Users className="w-6 h-6 text-gray-400 dark:text-gray-500" />
           </div>
           <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">No tables found</h3>
@@ -637,7 +637,7 @@ export default function TablesPage() {
             <Button
               size="sm"
               onClick={() => setIsCreateModalOpen(true)}
-              className="bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] cursor-pointer"
+              className="bg-amber-600 hover:bg-amber-700 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-brand-ink cursor-pointer"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               Add First Table

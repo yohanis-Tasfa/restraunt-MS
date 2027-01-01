@@ -214,7 +214,7 @@ export default function ProfilePage() {
       </div>
 
       {/* Profile Header Card */}
-      <div className="bg-white dark:bg-[#0d111a] rounded-xl shadow-md border border-gray-100 dark:border-[#283044] p-6 mb-6">
+      <div className="bg-white dark:bg-surface rounded-xl shadow-md border border-gray-100 dark:border-line p-6 mb-6">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
           {/* Profile Picture */}
           <div className="flex flex-col items-center">
@@ -223,16 +223,16 @@ export default function ProfilePage() {
                 <img
                   src={previewUrl}
                   alt="Profile"
-                  className="w-24 h-24 rounded-full object-cover border-4 border-amber-100 dark:border-[#283044]"
+                  className="w-24 h-24 rounded-full object-cover border-4 border-amber-100 dark:border-line"
                 />
               ) : (
-                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white text-2xl font-bold border-4 border-amber-100 dark:border-[#283044]">
+                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white text-2xl font-bold border-4 border-amber-100 dark:border-line">
                   {getInitials(profile.firstName, profile.lastName)}
                 </div>
               )}
               <label
                 htmlFor="profile-picture"
-                className="absolute bottom-0 right-0 bg-amber-600 dark:bg-[#eab308] text-white dark:text-[#1a1203] p-2 rounded-full cursor-pointer hover:bg-amber-700 dark:hover:bg-[#ca8a04] transition-colors shadow-md"
+                className="absolute bottom-0 right-0 bg-amber-600 dark:bg-brand text-white dark:text-brand-ink p-2 rounded-full cursor-pointer hover:bg-amber-700 dark:hover:bg-brand-hover transition-colors shadow-md"
               >
                 <Camera className="w-4 h-4" />
                 <input
@@ -248,7 +248,7 @@ export default function ProfilePage() {
               <button
                 onClick={handleUploadProfilePicture}
                 disabled={saving}
-                className="mt-2 px-3 py-1 text-xs bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-bold rounded cursor-pointer disabled:opacity-50"
+                className="mt-2 px-3 py-1 text-xs bg-amber-600 hover:bg-amber-700 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-brand-ink font-bold rounded cursor-pointer disabled:opacity-50"
               >
                 {saving ? 'Uploading...' : 'Upload'}
               </button>
@@ -260,7 +260,7 @@ export default function ProfilePage() {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
               {profile.firstName} {profile.lastName}
             </h2>
-            <p className="text-amber-600 dark:text-[#eab308] font-semibold">{profile.role.name}</p>
+            <p className="text-amber-600 dark:text-brand font-semibold">{profile.role.name}</p>
             {profile.employee && (
               <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
                 {profile.employee.position} &bull; {profile.employee.department}
@@ -268,18 +268,18 @@ export default function ProfilePage() {
             )}
             <div className="flex flex-wrap justify-center sm:justify-start gap-4 mt-4">
               <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                <Mail className="w-4 h-4 text-amber-600 dark:text-[#eab308]" />
+                <Mail className="w-4 h-4 text-amber-600 dark:text-brand" />
                 {profile.email}
               </div>
               {profile.phone && (
                 <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                  <Phone className="w-4 h-4 text-amber-600 dark:text-[#eab308]" />
+                  <Phone className="w-4 h-4 text-amber-600 dark:text-brand" />
                   {profile.phone}
                 </div>
               )}
               {profile.restaurant && (
                 <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                  <Building2 className="w-4 h-4 text-amber-600 dark:text-[#eab308]" />
+                  <Building2 className="w-4 h-4 text-amber-600 dark:text-brand" />
                   {profile.restaurant.name}
                 </div>
               )}
@@ -287,13 +287,13 @@ export default function ProfilePage() {
           </div>
 
           {/* Statistics */}
-          <div className="flex gap-6 border-t sm:border-t-0 sm:border-l border-gray-200 dark:border-[#283044] pt-4 sm:pt-0 sm:pl-6">
+          <div className="flex gap-6 border-t sm:border-t-0 sm:border-l border-gray-200 dark:border-line pt-4 sm:pt-0 sm:pl-6">
             <div className="text-center">
-              <div className="text-2xl font-extrabold text-amber-600 dark:text-[#eab308]">{profile.statistics.totalOrders}</div>
+              <div className="text-2xl font-extrabold text-amber-600 dark:text-brand">{profile.statistics.totalOrders}</div>
               <div className="text-xs text-gray-600 dark:text-gray-400 font-medium">Orders</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-extrabold text-amber-600 dark:text-[#eab308]">
+              <div className="text-2xl font-extrabold text-amber-600 dark:text-brand">
                 {profile.statistics.totalExpenses}
               </div>
               <div className="text-xs text-gray-600 dark:text-gray-400 font-medium">Expenses</div>
@@ -303,14 +303,14 @@ export default function ProfilePage() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white dark:bg-[#0d111a] rounded-xl shadow-md border border-gray-100 dark:border-[#283044] overflow-hidden">
-        <div className="border-b border-gray-200 dark:border-[#283044] bg-gray-50/50 dark:bg-[#141b2b]">
+      <div className="bg-white dark:bg-surface rounded-xl shadow-md border border-gray-100 dark:border-line overflow-hidden">
+        <div className="border-b border-gray-200 dark:border-line bg-gray-50/50 dark:bg-surface-raised">
           <div className="flex">
             <button
               onClick={() => setActiveTab('personal')}
               className={`px-6 py-3.5 font-medium text-sm border-b-2 transition-colors cursor-pointer ${
                 activeTab === 'personal'
-                  ? 'border-amber-600 dark:border-[#eab308] text-amber-600 dark:text-[#eab308] bg-white dark:bg-[#0d111a]'
+                  ? 'border-amber-600 dark:border-brand text-amber-600 dark:text-brand bg-white dark:bg-surface'
                   : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
@@ -323,7 +323,7 @@ export default function ProfilePage() {
               onClick={() => setActiveTab('security')}
               className={`px-6 py-3.5 font-medium text-sm border-b-2 transition-colors cursor-pointer ${
                 activeTab === 'security'
-                  ? 'border-amber-600 dark:border-[#eab308] text-amber-600 dark:text-[#eab308] bg-white dark:bg-[#0d111a]'
+                  ? 'border-amber-600 dark:border-brand text-amber-600 dark:text-brand bg-white dark:bg-surface'
                   : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
@@ -336,7 +336,7 @@ export default function ProfilePage() {
               onClick={() => setActiveTab('activity')}
               className={`px-6 py-3.5 font-medium text-sm border-b-2 transition-colors cursor-pointer ${
                 activeTab === 'activity'
-                  ? 'border-amber-600 dark:border-[#eab308] text-amber-600 dark:text-[#eab308] bg-white dark:bg-[#0d111a]'
+                  ? 'border-amber-600 dark:border-brand text-amber-600 dark:text-brand bg-white dark:bg-surface'
                   : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
@@ -365,7 +365,7 @@ export default function ProfilePage() {
                       onChange={(e) =>
                         setPersonalInfo({ ...personalInfo, firstName: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-line dark:bg-surface-raised dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -379,7 +379,7 @@ export default function ProfilePage() {
                       onChange={(e) =>
                         setPersonalInfo({ ...personalInfo, lastName: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-line dark:bg-surface-raised dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -393,7 +393,7 @@ export default function ProfilePage() {
                       onChange={(e) =>
                         setPersonalInfo({ ...personalInfo, email: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-line dark:bg-surface-raised dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -404,7 +404,7 @@ export default function ProfilePage() {
                       onChange={(e) =>
                         setPersonalInfo({ ...personalInfo, phone: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-line dark:bg-surface-raised dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -415,7 +415,7 @@ export default function ProfilePage() {
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
                       Employment Information
                     </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 bg-gray-50 dark:bg-[#141b2b] border dark:border-[#283044] p-4 rounded-xl">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 bg-gray-50 dark:bg-surface-raised border dark:border-line p-4 rounded-xl">
                       <div>
                         <label className="text-xs text-gray-500 dark:text-gray-400">Employee Code</label>
                         <p className="font-semibold text-gray-900 dark:text-white">{profile.employee.employeeCode}</p>
@@ -445,8 +445,8 @@ export default function ProfilePage() {
                         <span
                           className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                             profile.employee.status === 'ACTIVE'
-                              ? 'bg-amber-100 text-green-800 dark:bg-[#141b2b] dark:text-emerald-400 dark:border dark:border-[#283044]'
-                              : 'bg-gray-100 text-gray-800 dark:bg-[#141b2b] dark:text-gray-400'
+                              ? 'bg-amber-100 text-green-800 dark:bg-surface-raised dark:text-emerald-400 dark:border dark:border-line'
+                              : 'bg-gray-100 text-gray-800 dark:bg-surface-raised dark:text-gray-400'
                           }`}
                         >
                           {profile.employee.status}
@@ -456,11 +456,11 @@ export default function ProfilePage() {
                   </div>
                 )}
 
-                <div className="flex justify-end pt-4 border-t border-gray-200 dark:border-[#283044]">
+                <div className="flex justify-end pt-4 border-t border-gray-200 dark:border-line">
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-bold rounded-lg disabled:opacity-50 flex items-center gap-2 cursor-pointer shadow-sm transition-colors"
+                    className="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-brand-ink font-bold rounded-lg disabled:opacity-50 flex items-center gap-2 cursor-pointer shadow-sm transition-colors"
                   >
                     <Save className="w-4 h-4" />
                     {saving ? 'Saving...' : 'Save Changes'}
@@ -487,7 +487,7 @@ export default function ProfilePage() {
                       onChange={(e) =>
                         setPasswordForm({ ...passwordForm, currentPassword: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-line dark:bg-surface-raised dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -501,7 +501,7 @@ export default function ProfilePage() {
                       onChange={(e) =>
                         setPasswordForm({ ...passwordForm, newPassword: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-line dark:bg-surface-raised dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                     />
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                       Must be at least 6 characters long
@@ -518,7 +518,7 @@ export default function ProfilePage() {
                       onChange={(e) =>
                         setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-line dark:bg-surface-raised dark:text-white rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -527,7 +527,7 @@ export default function ProfilePage() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-bold rounded-lg disabled:opacity-50 flex items-center gap-2 cursor-pointer shadow-sm transition-colors"
+                    className="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-brand-ink font-bold rounded-lg disabled:opacity-50 flex items-center gap-2 cursor-pointer shadow-sm transition-colors"
                   >
                     <Lock className="w-4 h-4" />
                     {saving ? 'Changing...' : 'Change Password'}
@@ -536,7 +536,7 @@ export default function ProfilePage() {
               </form>
 
               {/* Account Info */}
-              <div className="mt-8 pt-8 border-t border-gray-200 dark:border-[#283044]">
+              <div className="mt-8 pt-8 border-t border-gray-200 dark:border-line">
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Account Information</h3>
                 <div className="space-y-3 text-sm">
                   <div className="flex items-center justify-between">
@@ -558,7 +558,7 @@ export default function ProfilePage() {
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                         profile.isActive
-                          ? 'bg-amber-100 text-green-800 dark:bg-[#141b2b] dark:text-emerald-400 dark:border dark:border-[#283044]'
+                          ? 'bg-amber-100 text-green-800 dark:bg-surface-raised dark:text-emerald-400 dark:border dark:border-line'
                           : 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-400'
                       }`}
                     >
@@ -584,10 +584,10 @@ export default function ProfilePage() {
                   {activities.map((activity) => (
                     <div
                       key={activity.id}
-                      className="flex items-start gap-4 p-4 bg-gray-50 dark:bg-[#141b2b] border border-gray-100 dark:border-[#283044] rounded-xl"
+                      className="flex items-start gap-4 p-4 bg-gray-50 dark:bg-surface-raised border border-gray-100 dark:border-line rounded-xl"
                     >
-                      <div className="flex-shrink-0 w-10 h-10 bg-amber-100 dark:bg-[#141b2b] rounded-full flex items-center justify-center">
-                        <Activity className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
+                      <div className="flex-shrink-0 w-10 h-10 bg-amber-100 dark:bg-surface-raised rounded-full flex items-center justify-center">
+                        <Activity className="w-5 h-5 text-amber-600 dark:text-brand" />
                       </div>
                       <div className="flex-1">
                         <div className="flex items-start justify-between">

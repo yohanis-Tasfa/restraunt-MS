@@ -376,7 +376,7 @@ export default function Sidebar({
                 </>
               )}
               {isCollapsed && item.badge !== undefined && item.badge > 0 && (
-                <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-[#0d111a]" />
+                <span className="absolute right-1.5 top-1.5 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white dark:ring-surface" />
               )}
             </button>
           );
@@ -398,7 +398,7 @@ export default function Sidebar({
       {/* Sidebar */}
       <div
         className={cn(
-          "fixed lg:static inset-y-0 left-0 z-50 bg-white dark:bg-[#0d111a] border-r border-gray-200 dark:border-[#283044] flex flex-col h-screen transition-[width,transform] duration-300 ease-in-out",
+          "fixed lg:static inset-y-0 left-0 z-50 bg-white dark:bg-surface border-r border-gray-200 dark:border-line flex flex-col h-screen transition-[width,transform] duration-300 ease-in-out",
           // Mobile: slide in/out
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
           // Desktop/Tablet: collapse to icon-only
@@ -408,7 +408,7 @@ export default function Sidebar({
         {/* Logo - Horizontal layout with text on right */}
         <div
           className={cn(
-            "p-3 border-b border-gray-200 dark:border-[#283044] flex items-center",
+            "p-3 border-b border-gray-200 dark:border-line flex items-center",
             isCollapsed ? "lg:justify-center" : "justify-between",
           )}
         >
@@ -502,7 +502,7 @@ export default function Sidebar({
         </div>
 
         {/* User Section */}
-        <div className="p-4 border-t border-gray-200 dark:border-[#283044]">
+        <div className="p-4 border-t border-gray-200 dark:border-line">
           <button
             onClick={() => handleNavigate("/admin/profile")}
             className={cn(

@@ -56,7 +56,7 @@ export function MenuStatsAndToolbar({
     <>
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white dark:bg-[#0d111a] rounded-lg p-4 border border-gray-200 dark:border-[#283044]">
+        <div className="bg-white dark:bg-surface rounded-lg p-4 border border-gray-200 dark:border-line">
           <div className="text-2xl font-bold text-gray-900 dark:text-white">
             {totalItems}
           </div>
@@ -67,7 +67,7 @@ export function MenuStatsAndToolbar({
             Total items
           </div>
         </div>
-        <div className="bg-white dark:bg-[#0d111a] rounded-lg p-4 border border-gray-200 dark:border-[#283044]">
+        <div className="bg-white dark:bg-surface rounded-lg p-4 border border-gray-200 dark:border-line">
           <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
             {activeItems}
           </div>
@@ -75,7 +75,7 @@ export function MenuStatsAndToolbar({
             Active
           </div>
         </div>
-        <div className="bg-white dark:bg-[#0d111a] rounded-lg p-4 border border-gray-200 dark:border-[#283044]">
+        <div className="bg-white dark:bg-surface rounded-lg p-4 border border-gray-200 dark:border-line">
           <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
             {lowStockInventoryCount}
           </div>
@@ -86,7 +86,7 @@ export function MenuStatsAndToolbar({
             {isDemoMode ? "Sample inventory alert" : "From live inventory"}
           </div>
         </div>
-        <div className="bg-white dark:bg-[#0d111a] rounded-lg p-4 border border-gray-200 dark:border-[#283044]">
+        <div className="bg-white dark:bg-surface rounded-lg p-4 border border-gray-200 dark:border-line">
           <div className="text-2xl font-bold text-red-600 dark:text-red-400">
             {outOfStockItems}
           </div>
@@ -97,7 +97,7 @@ export function MenuStatsAndToolbar({
       </div>
 
       {/* Search and Category Filters */}
-      <div className="bg-white dark:bg-[#0d111a] rounded-lg border border-gray-200 dark:border-[#283044] p-4 mb-6">
+      <div className="bg-white dark:bg-surface rounded-lg border border-gray-200 dark:border-line p-4 mb-6">
         <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
           {/* Search */}
           <div className="relative flex-1 max-w-md">
@@ -107,7 +107,7 @@ export function MenuStatsAndToolbar({
               placeholder="Search dish..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
+              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
             />
           </div>
 
@@ -116,11 +116,11 @@ export function MenuStatsAndToolbar({
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:border-transparent appearance-none bg-white dark:bg-[#141b2b] pr-8"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-line rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:border-transparent appearance-none bg-white dark:bg-surface-raised pr-8"
             >
               <option
                 value="all"
-                className="text-gray-900 dark:text-white bg-white dark:bg-[#0d111a]"
+                className="text-gray-900 dark:text-white bg-white dark:bg-surface"
               >
                 All Categories ({totalItems})
               </option>
@@ -128,7 +128,7 @@ export function MenuStatsAndToolbar({
                 <option
                   key={cat.id}
                   value={cat.id}
-                  className="text-gray-900 dark:text-white bg-white dark:bg-[#0d111a]"
+                  className="text-gray-900 dark:text-white bg-white dark:bg-surface"
                 >
                   {cat.name} ({categoryCounts.get(cat.id) || 0})
                 </option>
@@ -156,20 +156,20 @@ export function MenuStatsAndToolbar({
             {isBulkMode ? (
               <button
                 onClick={onExitBulkMode}
-                className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-lg hover:bg-gray-50 dark:hover:bg-[#1e273b] font-medium cursor-pointer"
+                className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-surface-raised border border-gray-300 dark:border-line rounded-lg hover:bg-gray-50 dark:hover:bg-surface-hover font-medium cursor-pointer"
               >
                 Cancel
               </button>
             ) : (
               <button
                 onClick={onEnterBulkMode}
-                className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-lg hover:bg-gray-50 dark:hover:bg-[#1e273b] font-medium cursor-pointer"
+                className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-surface-raised border border-gray-300 dark:border-line rounded-lg hover:bg-gray-50 dark:hover:bg-surface-hover font-medium cursor-pointer"
               >
                 Select
               </button>
             )}
             <label
-              className={`flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-lg hover:bg-gray-50 dark:hover:bg-[#1e273b] cursor-pointer font-medium ${isImporting ? "opacity-50 cursor-not-allowed" : ""}`}
+              className={`flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-surface-raised border border-gray-300 dark:border-line rounded-lg hover:bg-gray-50 dark:hover:bg-surface-hover cursor-pointer font-medium ${isImporting ? "opacity-50 cursor-not-allowed" : ""}`}
             >
               <Upload className="w-4 h-4" />
               <span className="hidden sm:inline">

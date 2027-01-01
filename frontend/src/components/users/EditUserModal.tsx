@@ -27,10 +27,10 @@ export function EditUserModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#0d111a] rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-gray-100 dark:border-[#283044]">
-        <div className="px-6 py-4 flex items-center justify-between border-b border-gray-200 dark:border-[#283044] shrink-0">
+      <div className="bg-white dark:bg-surface rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-gray-100 dark:border-line">
+        <div className="px-6 py-4 flex items-center justify-between border-b border-gray-200 dark:border-line shrink-0">
           <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <Edit2 className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
+            <Edit2 className="w-5 h-5 text-amber-600 dark:text-brand" />
             Edit User Details
           </h3>
           <button
@@ -53,7 +53,7 @@ export function EditUserModal({
                   required
                   value={editFormData.firstName}
                   onChange={(e) => setEditFormData({ ...editFormData, firstName: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
+                  className="w-full px-3 py-2 text-sm bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
                 />
               </div>
               <div>
@@ -65,7 +65,7 @@ export function EditUserModal({
                   required
                   value={editFormData.lastName}
                   onChange={(e) => setEditFormData({ ...editFormData, lastName: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
+                  className="w-full px-3 py-2 text-sm bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
                 />
               </div>
             </div>
@@ -79,7 +79,7 @@ export function EditUserModal({
                 required
                 value={editFormData.email}
                 onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
               />
             </div>
 
@@ -92,7 +92,7 @@ export function EditUserModal({
                   type="text"
                   value={editFormData.username}
                   onChange={(e) => setEditFormData({ ...editFormData, username: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none font-mono"
+                  className="w-full px-3 py-2 text-sm bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-xl focus:ring-2 focus:ring-amber-500 outline-none font-mono"
                 />
               </div>
               <div>
@@ -103,7 +103,7 @@ export function EditUserModal({
                   type="tel"
                   value={editFormData.phone}
                   onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
+                  className="w-full px-3 py-2 text-sm bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
                 />
               </div>
             </div>
@@ -117,7 +117,7 @@ export function EditUserModal({
                   required
                   value={editFormData.roleId}
                   onChange={(e) => setEditFormData({ ...editFormData, roleId: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#283044] rounded-xl focus:ring-2 focus:ring-amber-500 outline-none bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-line rounded-xl focus:ring-2 focus:ring-amber-500 outline-none bg-white dark:bg-surface-raised text-gray-900 dark:text-white"
                 >
                   {roles.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -128,7 +128,7 @@ export function EditUserModal({
               </div>
             </div>
 
-            <div className="p-3.5 bg-gray-50 dark:bg-[#141b2b] rounded-xl border border-gray-200 dark:border-[#283044] space-y-2.5">
+            <div className="p-3.5 bg-gray-50 dark:bg-surface-raised rounded-xl border border-gray-200 dark:border-line space-y-2.5">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
                   <span>Payout & Bank Account (For Payroll Disbursal)</span>
@@ -143,7 +143,7 @@ export function EditUserModal({
                         bankAccountNumber: editFormData.phone,
                       })
                     }
-                    className="text-[11px] text-amber-700 dark:text-[#eab308] hover:underline font-medium flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] text-amber-700 dark:text-brand hover:underline font-medium flex items-center gap-1 cursor-pointer"
                   >
                     Use Phone for Telebirr
                   </button>
@@ -160,7 +160,7 @@ export function EditUserModal({
                     onChange={(e) =>
                       setEditFormData({ ...editFormData, bankProvider: e.target.value })
                     }
-                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-surface text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg outline-none focus:ring-2 focus:ring-amber-500"
                   >
                     <option value="Telebirr">Telebirr Mobile Money</option>
                     <option value="Commercial Bank of Ethiopia (CBE)">
@@ -184,13 +184,13 @@ export function EditUserModal({
                     onChange={(e) =>
                       setEditFormData({ ...editFormData, bankAccountNumber: e.target.value })
                     }
-                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg outline-none focus:ring-2 focus:ring-amber-500 font-mono"
+                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-surface text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg outline-none focus:ring-2 focus:ring-amber-500 font-mono"
                     placeholder="e.g. 0912345678 or 100012345678"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 pt-1 border-t border-gray-200 dark:border-[#283044]">
+              <div className="grid grid-cols-2 gap-2.5 pt-1 border-t border-gray-200 dark:border-line">
                 <div>
                   <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">
                     Staff Code
@@ -201,7 +201,7 @@ export function EditUserModal({
                     onChange={(e) =>
                       setEditFormData({ ...editFormData, employeeCode: e.target.value })
                     }
-                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg outline-none font-mono"
+                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-surface text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg outline-none font-mono"
                     placeholder="EMP-101"
                   />
                 </div>
@@ -215,7 +215,7 @@ export function EditUserModal({
                     onChange={(e) =>
                       setEditFormData({ ...editFormData, salary: Number(e.target.value) })
                     }
-                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#0d111a] text-gray-900 dark:text-[#eab308] border border-gray-300 dark:border-[#283044] rounded-lg outline-none font-semibold"
+                    className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-surface text-gray-900 dark:text-brand border border-gray-300 dark:border-line rounded-lg outline-none font-semibold"
                     placeholder="10000"
                   />
                 </div>
@@ -223,11 +223,11 @@ export function EditUserModal({
             </div>
           </div>
 
-          <div className="px-6 py-3.5 border-t border-gray-200 dark:border-[#283044] flex justify-end gap-2 shrink-0 bg-white dark:bg-[#0d111a]">
+          <div className="px-6 py-3.5 border-t border-gray-200 dark:border-line flex justify-end gap-2 shrink-0 bg-white dark:bg-surface">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer"
+              className="px-4 py-2 border border-gray-300 dark:border-line text-gray-700 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-gray-50 dark:hover:bg-surface-raised cursor-pointer"
             >
               Cancel
             </button>

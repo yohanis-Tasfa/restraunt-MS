@@ -57,8 +57,8 @@ export function TableCard({
 
   return (
     <div
-      className={`relative flex flex-col justify-between gap-3 rounded-xl bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] border-l-[3px] ${statusMeta.accent} p-3.5 transition-colors hover:bg-gray-50/60 dark:hover:bg-[#141b2b]/80 ${
-        isAssignedToMe ? 'ring-1 ring-amber-500/40 dark:ring-[#eab308]/40' : ''
+      className={`relative flex flex-col justify-between gap-3 rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-line border-l-[3px] ${statusMeta.accent} p-3.5 transition-colors hover:bg-gray-50/60 dark:hover:bg-surface-raised/80 ${
+        isAssignedToMe ? 'ring-1 ring-amber-500/40 dark:ring-brand/40' : ''
       }`}
     >
       {/* Row 1: Title, Status Pill & Overflow Menu */}
@@ -86,7 +86,7 @@ export function TableCard({
             <button
               onClick={() => onOpenQR(table)}
               title="QR Code & PIN"
-              className="p-1 rounded-md text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1e273b] transition-colors cursor-pointer"
+              className="p-1 rounded-md text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-surface-hover transition-colors cursor-pointer"
             >
               <QrCode className="w-4 h-4" />
             </button>
@@ -97,8 +97,8 @@ export function TableCard({
                 aria-label="Table options"
                 className={`p-1 rounded-md transition-colors cursor-pointer ${
                   isMenuOpen
-                    ? 'bg-gray-100 dark:bg-[#1e273b] text-gray-900 dark:text-white'
-                    : 'text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1e273b]'
+                    ? 'bg-gray-100 dark:bg-surface-hover text-gray-900 dark:text-white'
+                    : 'text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-surface-hover'
                 }`}
               >
                 <MoreVertical className="w-4 h-4" />
@@ -107,13 +107,13 @@ export function TableCard({
               {isMenuOpen && (
                 <>
                   <div className="fixed inset-0 z-20" onClick={onCloseMenu} />
-                  <div className="absolute right-0 top-8 z-30 w-44 rounded-xl bg-white dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] shadow-lg py-1">
+                  <div className="absolute right-0 top-8 z-30 w-44 rounded-xl bg-white dark:bg-surface-raised border border-gray-200 dark:border-line shadow-lg py-1">
                     <button
                       onClick={() => {
                         onCloseMenu();
                         onOpenEdit(table);
                       }}
-                      className="w-full px-3 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#1e273b] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
+                      className="w-full px-3 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-surface-hover flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
                     >
                       <Edit className="w-3.5 h-3.5 text-blue-500" />
                       Edit Table
@@ -123,9 +123,9 @@ export function TableCard({
                         onCloseMenu();
                         onOpenQR(table);
                       }}
-                      className="w-full px-3 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#1e273b] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
+                      className="w-full px-3 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-surface-hover flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
                     >
-                      <QrCode className="w-3.5 h-3.5 text-amber-500 dark:text-[#eab308]" />
+                      <QrCode className="w-3.5 h-3.5 text-amber-500 dark:text-brand" />
                       QR Code & PIN
                     </button>
                     <button
@@ -133,7 +133,7 @@ export function TableCard({
                         onCloseMenu();
                         onOpenWaiter(table);
                       }}
-                      className="w-full px-3 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#1e273b] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
+                      className="w-full px-3 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-surface-hover flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
                     >
                       <UserCheck className="w-3.5 h-3.5 text-emerald-500" />
                       {table.assignedWaiter ? 'Change Waiter' : 'Assign Waiter'}
@@ -144,13 +144,13 @@ export function TableCard({
                           onCloseMenu();
                           onUnassignWaiter(table.id);
                         }}
-                        className="w-full px-3 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-[#1e273b] flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
+                        className="w-full px-3 py-2 text-left text-xs font-medium hover:bg-gray-50 dark:hover:bg-surface-hover flex items-center gap-2 text-gray-700 dark:text-gray-200 cursor-pointer"
                       >
                         <UserMinus className="w-3.5 h-3.5 text-gray-400" />
                         Unassign Waiter
                       </button>
                     )}
-                    <div className="my-1 border-t border-gray-100 dark:border-[#283044]" />
+                    <div className="my-1 border-t border-gray-100 dark:border-line" />
                     <button
                       onClick={() => {
                         onCloseMenu();
@@ -182,7 +182,7 @@ export function TableCard({
               <button
                 onClick={() => onOpenQR(table)}
                 title="QR active — click to view"
-                className="text-amber-600 dark:text-[#eab308] hover:opacity-80 cursor-pointer"
+                className="text-amber-600 dark:text-brand hover:opacity-80 cursor-pointer"
               >
                 <QrCode className="w-3.5 h-3.5" />
               </button>
@@ -191,7 +191,7 @@ export function TableCard({
               <button
                 onClick={() => onOpenQR(table)}
                 title="Click to view QR & rotate PIN"
-                className="font-mono text-[11px] text-gray-500 dark:text-gray-400 hover:text-amber-600 dark:hover:text-[#eab308] transition-colors cursor-pointer"
+                className="font-mono text-[11px] text-gray-500 dark:text-gray-400 hover:text-amber-600 dark:hover:text-brand transition-colors cursor-pointer"
               >
                 PIN {table.tablePin}
               </button>
@@ -203,13 +203,13 @@ export function TableCard({
           {isManager ? (
             <button
               onClick={() => onOpenWaiter(table)}
-              className="inline-flex items-center gap-1 text-xs truncate hover:text-amber-600 dark:hover:text-[#eab308] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs truncate hover:text-amber-600 dark:hover:text-brand transition-colors cursor-pointer"
               title={table.assignedWaiter ? 'Change waiter' : 'Assign waiter'}
             >
               <UserCheck
                 className={`w-3.5 h-3.5 shrink-0 ${
                   table.assignedWaiter
-                    ? 'text-amber-600 dark:text-[#eab308]'
+                    ? 'text-amber-600 dark:text-brand'
                     : 'text-gray-400 dark:text-gray-500'
                 }`}
               />
@@ -229,13 +229,13 @@ export function TableCard({
             <span className="inline-flex items-center gap-1 truncate">
               <UserCheck
                 className={`w-3.5 h-3.5 shrink-0 ${
-                  table.assignedWaiter ? 'text-amber-600 dark:text-[#eab308]' : 'text-gray-400'
+                  table.assignedWaiter ? 'text-amber-600 dark:text-brand' : 'text-gray-400'
                 }`}
               />
               <span
                 className={
                   table.assignedWaiter
-                    ? 'font-medium text-amber-700 dark:text-[#eab308]'
+                    ? 'font-medium text-amber-700 dark:text-brand'
                     : 'text-gray-400 dark:text-gray-500'
                 }
               >
@@ -247,12 +247,12 @@ export function TableCard({
       </div>
 
       {/* Row 3: Uniform Single-Row Actions */}
-      <div className="mt-auto pt-2.5 border-t border-gray-100 dark:border-[#1e273b] flex items-center gap-2">
+      <div className="mt-auto pt-2.5 border-t border-gray-100 dark:border-surface-hover flex items-center gap-2">
         {table.status === TableStatus.AVAILABLE && (
           <>
             <Button
               size="sm"
-              className="flex-1 h-8 px-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] gap-1 cursor-pointer"
+              className="flex-1 h-8 px-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-brand-ink gap-1 cursor-pointer"
               onClick={() => onOrderClick(table.number)}
             >
               <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
@@ -262,7 +262,7 @@ export function TableCard({
               size="sm"
               variant="outline"
               disabled={isUpdatingThis}
-              className="h-8 px-2.5 text-xs font-medium border-gray-200 dark:border-[#283044] bg-transparent text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1e273b] cursor-pointer"
+              className="h-8 px-2.5 text-xs font-medium border-gray-200 dark:border-line bg-transparent text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-surface-hover cursor-pointer"
               onClick={() => onUpdateStatus(table.id, TableStatus.OCCUPIED)}
             >
               Seat
@@ -274,7 +274,7 @@ export function TableCard({
           <>
             <Button
               size="sm"
-              className="flex-1 h-8 px-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] gap-1 cursor-pointer"
+              className="flex-1 h-8 px-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-brand-ink gap-1 cursor-pointer"
               onClick={() => onOrderClick(table.number)}
             >
               <ShoppingCart className="w-3.5 h-3.5 shrink-0" />

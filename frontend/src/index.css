@@ -12,6 +12,16 @@
     --base-300: 235 227 210; /* #ebe3d2 */
     --base-content: 23 20 15; /* #17140f */
     --ring: 217 119 6; /* #d97706 */
+
+    /* Semantic UI & brand tokens (shared across always-dark & dark: utilities) */
+    --surface: 13 17 26; /* #0d111a */
+    --surface-raised: 20 27 43; /* #141b2b */
+    --surface-subtle: 18 22 34; /* #121622 */
+    --surface-hover: 30 39 59; /* #1e273b */
+    --line: 40 48 68; /* #283044 */
+    --brand: 234 179 8; /* #eab308 */
+    --brand-hover: 202 138 4; /* #ca8a04 */
+    --brand-ink: 26 18 3; /* #1a1203 */
   }
 
   .dark,

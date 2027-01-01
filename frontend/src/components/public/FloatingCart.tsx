@@ -64,7 +64,7 @@ export default function FloatingCart({
       {/* Floating Cart Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-[#eab308] to-[#ca8a04] text-[#1a1203] font-extrabold p-3.5 sm:p-4 rounded-full shadow-2xl hover:shadow-[#eab308]/40 transition-all duration-300 hover:scale-105 flex items-center gap-3 cursor-pointer"
+        className="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-brand to-brand-hover text-brand-ink font-extrabold p-3.5 sm:p-4 rounded-full shadow-2xl hover:shadow-brand/40 transition-all duration-300 hover:scale-105 flex items-center gap-3 cursor-pointer"
       >
         <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6" />
         {totalItems > 0 && (
@@ -83,14 +83,14 @@ export default function FloatingCart({
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
 
-          <div className="relative w-full md:w-96 h-full md:h-auto md:max-h-[90vh] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white border-l border-gray-200 dark:border-[#283044] md:rounded-tl-2xl md:rounded-bl-2xl shadow-2xl flex flex-col">
-            <div className="p-4 border-b border-gray-200 dark:border-[#283044] flex items-center justify-between">
+          <div className="relative w-full md:w-96 h-full md:h-auto md:max-h-[90vh] bg-white dark:bg-surface text-gray-900 dark:text-white border-l border-gray-200 dark:border-line md:rounded-tl-2xl md:rounded-bl-2xl shadow-2xl flex flex-col">
+            <div className="p-4 border-b border-gray-200 dark:border-line flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white">
                   Your Order
                 </h2>
                 {tableNumber ? (
-                  <p className="text-xs text-amber-700 dark:text-[#eab308] font-semibold">
+                  <p className="text-xs text-amber-700 dark:text-brand font-semibold">
                     Table {tableNumber}
                   </p>
                 ) : (
@@ -111,7 +111,7 @@ export default function FloatingCart({
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-gray-50 dark:bg-[#141b2b] rounded-xl p-3 border border-gray-200 dark:border-[#283044]"
+                  className="bg-gray-50 dark:bg-surface-raised rounded-xl p-3 border border-gray-200 dark:border-line"
                 >
                   <div className="flex gap-3">
                     {item.image ? (
@@ -121,8 +121,8 @@ export default function FloatingCart({
                         className="w-16 h-16 rounded-lg object-cover"
                       />
                     ) : (
-                      <div className="w-16 h-16 rounded-lg bg-gray-100 dark:bg-[#0d111a] flex items-center justify-center">
-                        <Utensils className="w-6 h-6 text-amber-600/60 dark:text-[#eab308]/60" />
+                      <div className="w-16 h-16 rounded-lg bg-gray-100 dark:bg-surface flex items-center justify-center">
+                        <Utensils className="w-6 h-6 text-amber-600/60 dark:text-brand/60" />
                       </div>
                     )}
 
@@ -131,7 +131,7 @@ export default function FloatingCart({
                         {item.name}
                       </h3>
                       {item.variant && (
-                        <p className="text-xs text-amber-700 dark:text-[#eab308]">
+                        <p className="text-xs text-amber-700 dark:text-brand">
                           {item.variant.name}
                         </p>
                       )}
@@ -147,7 +147,7 @@ export default function FloatingCart({
                       )}
 
                       <div className="flex items-center justify-between mt-2">
-                        <div className="flex items-center gap-1 bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-lg p-1">
+                        <div className="flex items-center gap-1 bg-white dark:bg-surface border border-gray-200 dark:border-line rounded-lg p-1">
                           <button
                             onClick={() =>
                               onUpdateQuantity(item.id, item.quantity - 1)
@@ -168,7 +168,7 @@ export default function FloatingCart({
                             <Plus className="w-3 h-3 text-gray-700 dark:text-white" />
                           </button>
                         </div>
-                        <span className="text-sm font-bold text-amber-700 dark:text-[#eab308]">
+                        <span className="text-sm font-bold text-amber-700 dark:text-brand">
                           {formatPrice(item.subtotal)}
                         </span>
                       </div>
@@ -185,12 +185,12 @@ export default function FloatingCart({
               ))}
             </div>
 
-            <div className="p-4 border-t border-gray-200 dark:border-[#283044] bg-gray-50 dark:bg-[#121622] space-y-3">
+            <div className="p-4 border-t border-gray-200 dark:border-line bg-gray-50 dark:bg-surface-subtle space-y-3">
               <div className="flex items-center justify-between text-base font-bold">
                 <span className="text-gray-600 dark:text-white/80">
                   Items Subtotal
                 </span>
-                <span className="text-amber-700 dark:text-[#eab308] text-lg">
+                <span className="text-amber-700 dark:text-brand text-lg">
                   {formatPrice(totalPrice)}
                 </span>
               </div>
@@ -200,7 +200,7 @@ export default function FloatingCart({
                   setIsOpen(false);
                   onCallWaiter();
                 }}
-                className="w-full py-3 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-extrabold rounded-xl shadow-[0_0_20px_rgba(234,179,8,0.3)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 bg-brand hover:bg-brand-hover text-brand-ink font-extrabold rounded-xl shadow-[0_0_20px_rgba(234,179,8,0.3)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>{actionLabel || "Proceed to Order"}</span>
                 <ArrowRight className="w-4 h-4" />

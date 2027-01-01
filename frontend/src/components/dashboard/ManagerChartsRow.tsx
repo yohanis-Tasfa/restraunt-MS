@@ -81,7 +81,7 @@ export function ManagerChartsRow({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <Card className="lg:col-span-2 border-gray-200 dark:border-[#283044] shadow-2xs">
+      <Card className="lg:col-span-2 border-gray-200 dark:border-line shadow-2xs">
         <CardHeader className="pb-2">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
@@ -142,11 +142,11 @@ export function ManagerChartsRow({
                     </linearGradient>
                   </defs>
 
-                  <line x1="0" y1="0" x2="600" y2="0" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                  <line x1="0" y1="50" x2="600" y2="50" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                  <line x1="0" y1="100" x2="600" y2="100" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                  <line x1="0" y1="150" x2="600" y2="150" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                  <line x1="0" y1="200" x2="600" y2="200" stroke="currentColor" className="text-gray-100 dark:text-[#283044]" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                  <line x1="0" y1="0" x2="600" y2="0" stroke="currentColor" className="text-gray-100 dark:text-line" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                  <line x1="0" y1="50" x2="600" y2="50" stroke="currentColor" className="text-gray-100 dark:text-line" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                  <line x1="0" y1="100" x2="600" y2="100" stroke="currentColor" className="text-gray-100 dark:text-line" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                  <line x1="0" y1="150" x2="600" y2="150" stroke="currentColor" className="text-gray-100 dark:text-line" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                  <line x1="0" y1="200" x2="600" y2="200" stroke="currentColor" className="text-gray-100 dark:text-line" strokeWidth="1" vectorEffect="non-scaling-stroke" />
 
                   <polygon points={currentStats.revPoly} fill="url(#revenueGrad)" />
                   <polygon points={currentStats.expPoly} fill="url(#expenseGrad)" />
@@ -237,7 +237,7 @@ export function ManagerChartsRow({
                           : 'translate(-50%, -100%)',
                     }}
                   >
-                    <div className="my-2 bg-white dark:bg-[#0b0f17] text-gray-900 dark:text-white border border-gray-200 dark:border-[#283044] rounded-lg shadow-xl px-3 py-2 whitespace-nowrap text-xs">
+                    <div className="my-2 bg-white dark:bg-[#0b0f17] text-gray-900 dark:text-white border border-gray-200 dark:border-line rounded-lg shadow-xl px-3 py-2 whitespace-nowrap text-xs">
                       <p className="font-bold text-gray-700 dark:text-gray-200 mb-1">
                         {activePoint.label}
                       </p>
@@ -249,7 +249,7 @@ export function ManagerChartsRow({
                         <span>Expenses</span>
                         <span className="font-mono">Br {activePoint.expense.toLocaleString()}</span>
                       </p>
-                      <p className="text-gray-600 dark:text-gray-300 text-[11px] font-medium border-t border-gray-100 dark:border-[#283044] mt-1.5 pt-1 flex items-center justify-between gap-4">
+                      <p className="text-gray-600 dark:text-gray-300 text-[11px] font-medium border-t border-gray-100 dark:border-line mt-1.5 pt-1 flex items-center justify-between gap-4">
                         <span>Net</span>
                         <span className="font-mono font-bold">
                           Br {(activePoint.revenue - activePoint.expense).toLocaleString()}
@@ -268,7 +268,7 @@ export function ManagerChartsRow({
                   key={idx}
                   className={
                     hoveredIndex === idx
-                      ? 'text-gray-900 dark:text-[#eab308] font-bold transition-colors'
+                      ? 'text-gray-900 dark:text-brand font-bold transition-colors'
                       : 'transition-colors'
                   }
                 >
@@ -280,7 +280,7 @@ export function ManagerChartsRow({
         </CardContent>
       </Card>
 
-      <Card className="border-gray-200 dark:border-[#283044] shadow-2xs">
+      <Card className="border-gray-200 dark:border-line shadow-2xs">
         <CardHeader className="pb-2">
           <CardTitle className="text-lg font-bold text-gray-900 dark:text-white">
             Popular dishes
@@ -300,7 +300,7 @@ export function ManagerChartsRow({
                     r="40"
                     fill="none"
                     stroke="currentColor"
-                    className="text-gray-200 dark:text-[#283044]"
+                    className="text-gray-200 dark:text-line"
                     strokeWidth="15"
                   />
                 )}
@@ -344,7 +344,7 @@ export function ManagerChartsRow({
               dynamicPopularDishes.map((food, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between text-xs sm:text-sm py-1.5 border-b border-gray-100 dark:border-[#283044] last:border-0"
+                  className="flex items-center justify-between text-xs sm:text-sm py-1.5 border-b border-gray-100 dark:border-line last:border-0"
                 >
                   <div className="flex items-center gap-2.5">
                     <div className={`w-3 h-3 rounded-full ${food.color}`} />

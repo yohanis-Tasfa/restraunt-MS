@@ -86,10 +86,10 @@ export default function KitchenTicketSlip({
 
   return (
     <div
-      className={`print-slip print-slip-kot bg-white dark:bg-[#141b2b] border border-gray-300 dark:border-[#283044] rounded-lg p-4 sm:p-5 font-mono text-gray-900 dark:text-gray-100 space-y-3 ${className}`}
+      className={`print-slip print-slip-kot bg-white dark:bg-surface-raised border border-gray-300 dark:border-line rounded-lg p-4 sm:p-5 font-mono text-gray-900 dark:text-gray-100 space-y-3 ${className}`}
     >
       {/* Ticket Title & Restaurant Metadata */}
-      <div className="text-center border-b-2 border-dashed border-gray-800 dark:border-[#283044] pb-2.5 space-y-0.5">
+      <div className="text-center border-b-2 border-dashed border-gray-800 dark:border-line pb-2.5 space-y-0.5">
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gray-600 dark:text-amber-300">
           {resolvedHeader}
         </p>
@@ -107,7 +107,7 @@ export default function KitchenTicketSlip({
       </div>
 
       {/* Prominent Table / Channel & Short Ticket Number */}
-      <div className="flex items-center justify-between border-b-2 border-dashed border-gray-800 dark:border-[#283044] pb-2.5 gap-2">
+      <div className="flex items-center justify-between border-b-2 border-dashed border-gray-800 dark:border-line pb-2.5 gap-2">
         <div>
           <p className="text-xl font-black tracking-tight text-gray-900 dark:text-white leading-none">
             {headerPrimaryLabel}
@@ -118,7 +118,7 @@ export default function KitchenTicketSlip({
           </p>
         </div>
         <div className="text-right">
-          <p className="text-lg font-black text-gray-900 dark:text-[#eab308] leading-none">
+          <p className="text-lg font-black text-gray-900 dark:text-brand leading-none">
             #{shortTicket}
           </p>
           <p className="text-[10px] font-bold uppercase tracking-wider mt-1 text-gray-700 dark:text-gray-300">
@@ -130,7 +130,7 @@ export default function KitchenTicketSlip({
       </div>
 
       {/* Server / Guest Row */}
-      <div className="flex items-center justify-between text-[11px] text-gray-700 dark:text-gray-300 border-b border-dashed border-gray-400 dark:border-[#283044] pb-2">
+      <div className="flex items-center justify-between text-[11px] text-gray-700 dark:text-gray-300 border-b border-dashed border-gray-400 dark:border-line pb-2">
         <span>
           <strong>Server:</strong> {serverName}
         </span>
@@ -142,13 +142,13 @@ export default function KitchenTicketSlip({
       </div>
 
       {/* Column Header */}
-      <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 border-b border-gray-300 dark:border-[#283044] pb-1">
+      <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 border-b border-gray-300 dark:border-line pb-1">
         <span>Qty &amp; Dish</span>
         <span>Done</span>
       </div>
 
       {/* Kitchen Line Items */}
-      <div className="divide-y divide-dotted divide-gray-300 dark:divide-[#283044]">
+      <div className="divide-y divide-dotted divide-gray-300 dark:divide-line">
         {items.map((item: any, idx: number) => {
           const dishName = item.menuItem?.name || item.name || 'Dish';
           const variantName = item.variantName || item.variant?.name;
@@ -195,7 +195,7 @@ export default function KitchenTicketSlip({
       )}
 
       {/* Totals & Rail Cut Line */}
-      <div className="border-t-2 border-dashed border-gray-800 dark:border-[#283044] pt-2 space-y-1.5">
+      <div className="border-t-2 border-dashed border-gray-800 dark:border-line pt-2 space-y-1.5">
         <div className="flex items-center justify-between text-xs font-extrabold text-gray-900 dark:text-white">
           <span>TOTAL ITEMS:</span>
           <span>

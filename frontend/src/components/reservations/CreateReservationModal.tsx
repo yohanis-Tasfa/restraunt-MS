@@ -44,7 +44,7 @@ export function CreateReservationModal({
 }: CreateReservationModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-surface border-gray-200 dark:border-line">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">New Reservation</DialogTitle>
           <DialogDescription className="text-gray-500 dark:text-gray-400">
@@ -269,7 +269,7 @@ export function CreateReservationModal({
             <Label htmlFor="notes">Special Notes</Label>
             <textarea
               id="notes"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-line dark:bg-surface-raised dark:text-white rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500"
               rows={2}
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
@@ -277,7 +277,7 @@ export function CreateReservationModal({
             />
           </div>
 
-          <div className="p-3 rounded-lg bg-amber-50/60 dark:bg-[#141b2b] border border-amber-200 dark:border-[#283044] space-y-2">
+          <div className="p-3 rounded-lg bg-amber-50/60 dark:bg-surface-raised border border-amber-200 dark:border-line space-y-2">
             <p className="text-xs font-bold text-gray-800 dark:text-gray-200">
               Pre-Paid Phone/Walk-in Deposit (Optional)
             </p>
@@ -299,7 +299,7 @@ export function CreateReservationModal({
                   id="depositMethod"
                   value={formData.depositMethod}
                   onChange={(e) => setFormData({ ...formData, depositMethod: e.target.value })}
-                  className="w-full h-10 px-2.5 rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-sm dark:text-white"
+                  className="w-full h-10 px-2.5 rounded-md border border-gray-300 dark:border-line bg-white dark:bg-surface text-sm dark:text-white"
                 >
                   <option value="TELEBIRR">Telebirr</option>
                   <option value="CBE_BIRR">CBE Birr</option>

@@ -278,7 +278,7 @@ export default function GallerySection() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="text-center max-w-2xl mx-auto mb-8 sm:mb-10"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full border border-[#eab308]/55 bg-[#eab308]/10 mb-3.5">
+            <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full border border-brand/55 bg-brand/10 mb-3.5">
               <Camera className="w-3.5 h-3.5 text-amber-700 dark:text-[#facc15]" />
               <span className="font-bold text-[11px] uppercase tracking-[0.2em] text-amber-700 dark:text-[#facc15]">
                 Our Gallery
@@ -304,7 +304,7 @@ export default function GallerySection() {
               <svg
                 aria-hidden="true"
                 viewBox="0 0 180 12"
-                className="w-36 sm:w-44 h-3 text-[#eab308]"
+                className="w-36 sm:w-44 h-3 text-brand"
                 fill="none"
               >
                 <defs>
@@ -345,7 +345,7 @@ export default function GallerySection() {
               type="button"
               onClick={goPrev}
               aria-label="Previous gallery photo"
-              className="absolute left-0 sm:left-2 lg:left-4 z-40 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-base-100/95 dark:bg-[#0d111a]/90 border border-[#eab308]/60 hover:bg-[#eab308] text-amber-700 dark:text-[#facc15] hover:text-[#1a1203] shadow-lg flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute left-0 sm:left-2 lg:left-4 z-40 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-base-100/95 dark:bg-surface/90 border border-brand/60 hover:bg-brand text-amber-700 dark:text-[#facc15] hover:text-brand-ink shadow-lg flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
@@ -355,7 +355,7 @@ export default function GallerySection() {
               type="button"
               onClick={goNext}
               aria-label="Next gallery photo"
-              className="absolute right-0 sm:right-2 lg:right-4 z-40 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-base-100/95 dark:bg-[#0d111a]/90 border border-[#eab308]/60 hover:bg-[#eab308] text-amber-700 dark:text-[#facc15] hover:text-[#1a1203] shadow-lg flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute right-0 sm:right-2 lg:right-4 z-40 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-base-100/95 dark:bg-surface/90 border border-brand/60 hover:bg-brand text-amber-700 dark:text-[#facc15] hover:text-brand-ink shadow-lg flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
@@ -423,10 +423,10 @@ export default function GallerySection() {
                     }`}
                   >
                     <div
-                      className={`group relative w-full h-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#0d111a] transition-shadow duration-300 ${
+                      className={`group relative w-full h-full rounded-2xl sm:rounded-3xl overflow-hidden bg-surface transition-shadow duration-300 ${
                         isCenter
                           ? "border-2 border-[#facc15] shadow-[0_0_34px_rgba(234,179,8,0.42),0_24px_48px_rgba(0,0,0,0.65)]"
-                          : "border border-[#eab308]/40 dark:border-[#fde68a]/35 shadow-[0_18px_36px_rgba(0,0,0,0.5)] hover:border-[#eab308]/80"
+                          : "border border-brand/40 dark:border-[#fde68a]/35 shadow-[0_18px_36px_rgba(0,0,0,0.5)] hover:border-brand/80"
                       }`}
                     >
                       <button
@@ -464,8 +464,8 @@ export default function GallerySection() {
                           <span
                             className={`flex-shrink-0 rounded-full flex items-center justify-center shadow-md ${
                               isCenter
-                                ? "w-8 h-8 sm:w-10 sm:h-10 bg-white text-[#1a1203]"
-                                : "w-7 h-7 sm:w-8 sm:h-8 bg-white/90 text-[#1a1203]"
+                                ? "w-8 h-8 sm:w-10 sm:h-10 bg-white text-brand-ink"
+                                : "w-7 h-7 sm:w-8 sm:h-8 bg-white/90 text-brand-ink"
                             }`}
                           >
                             <Icon
@@ -493,7 +493,7 @@ export default function GallerySection() {
                           type="button"
                           onClick={goNext}
                           aria-label="Next gallery photo"
-                          className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 md:bottom-5 md:right-5 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/70 border border-[#eab308]/75 text-white hover:bg-[#eab308] hover:text-[#1a1203] flex items-center justify-center transition-colors cursor-pointer"
+                          className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 md:bottom-5 md:right-5 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/70 border border-brand/75 text-white hover:bg-brand hover:text-brand-ink flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <ChevronRight className="w-4 h-4" />
                         </button>
@@ -515,20 +515,20 @@ export default function GallerySection() {
           >
             <span
               aria-hidden="true"
-              className="hidden sm:block h-px w-24 md:w-40 bg-gradient-to-r from-transparent to-[#eab308]/65"
+              className="hidden sm:block h-px w-24 md:w-40 bg-gradient-to-r from-transparent to-brand/65"
             />
             <button
               type="button"
               onClick={() => setIsGridOpen(true)}
-              className="group inline-flex items-center gap-2.5 px-6 sm:px-7 py-2.5 sm:py-3 rounded-full bg-base-100 dark:bg-[#0d111a] border border-[#eab308]/75 hover:bg-[#eab308] text-base-content hover:text-[#1a1203] font-bold text-xs sm:text-sm shadow-[0_0_24px_rgba(234,179,8,0.22)] transition-colors cursor-pointer"
+              className="group inline-flex items-center gap-2.5 px-6 sm:px-7 py-2.5 sm:py-3 rounded-full bg-base-100 dark:bg-surface border border-brand/75 hover:bg-brand text-base-content hover:text-brand-ink font-bold text-xs sm:text-sm shadow-[0_0_24px_rgba(234,179,8,0.22)] transition-colors cursor-pointer"
             >
-              <Images className="w-4 h-4 text-amber-700 dark:text-[#facc15] group-hover:text-[#1a1203] transition-colors" />
+              <Images className="w-4 h-4 text-amber-700 dark:text-[#facc15] group-hover:text-brand-ink transition-colors" />
               <span>View All Photos</span>
               <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </button>
             <span
               aria-hidden="true"
-              className="hidden sm:block h-px w-24 md:w-40 bg-gradient-to-l from-transparent to-[#eab308]/65"
+              className="hidden sm:block h-px w-24 md:w-40 bg-gradient-to-l from-transparent to-brand/65"
             />
           </motion.div>
         </div>
@@ -553,7 +553,7 @@ export default function GallerySection() {
                 exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.95, y: 12 }}
                 transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-5xl max-h-[88vh] overflow-y-auto rounded-3xl bg-base-100 dark:bg-[#0d111a] border border-[#eab308]/35 p-5 sm:p-7 shadow-2xl"
+                className="relative w-full max-w-5xl max-h-[88vh] overflow-y-auto rounded-3xl bg-base-100 dark:bg-surface border border-brand/35 p-5 sm:p-7 shadow-2xl"
               >
                 <div className="flex items-center justify-between gap-4 mb-5">
                   <div>
@@ -568,7 +568,7 @@ export default function GallerySection() {
                     type="button"
                     onClick={() => setIsGridOpen(false)}
                     aria-label="Close all photos"
-                    className="w-9 h-9 rounded-full bg-base-200 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] hover:bg-[#eab308] hover:text-[#1a1203] flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-9 h-9 rounded-full bg-base-200 dark:bg-surface-raised border border-base-300 dark:border-line hover:bg-brand hover:text-brand-ink flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -585,7 +585,7 @@ export default function GallerySection() {
                           setActiveIndex(index);
                           setLightboxIndex(index);
                         }}
-                        className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-base-300 dark:border-[#283044] hover:border-[#eab308]/75 text-left cursor-pointer"
+                        className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-base-300 dark:border-line hover:border-brand/75 text-left cursor-pointer"
                       >
                         <img
                           src={photo.src}
@@ -596,7 +596,7 @@ export default function GallerySection() {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                         <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center gap-2">
-                          <span className="w-6 h-6 rounded-full bg-white text-[#1a1203] flex items-center justify-center flex-shrink-0">
+                          <span className="w-6 h-6 rounded-full bg-white text-brand-ink flex items-center justify-center flex-shrink-0">
                             <Icon className="w-3.5 h-3.5" />
                           </span>
                           <span className="text-xs sm:text-sm font-semibold text-white truncate">
@@ -630,7 +630,7 @@ export default function GallerySection() {
                 type="button"
                 onClick={() => setLightboxIndex(null)}
                 aria-label="Close gallery viewer"
-                className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 rounded-full bg-white/10 hover:bg-[#eab308] text-white hover:text-[#1a1203] border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 rounded-full bg-white/10 hover:bg-brand text-white hover:text-brand-ink border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -644,7 +644,7 @@ export default function GallerySection() {
                   );
                 }}
                 aria-label="Previous photo"
-                className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-[#eab308] text-white hover:text-[#1a1203] border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-brand text-white hover:text-brand-ink border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -657,7 +657,7 @@ export default function GallerySection() {
                   );
                 }}
                 aria-label="Next photo"
-                className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-[#eab308] text-white hover:text-[#1a1203] border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-brand text-white hover:text-brand-ink border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -674,7 +674,7 @@ export default function GallerySection() {
                 <img
                   src={lightboxPhoto.src}
                   alt={lightboxPhoto.title}
-                  className="max-h-[75vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl border border-[#eab308]/35"
+                  className="max-h-[75vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl border border-brand/35"
                 />
                 <div className="text-center">
                   <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#facc15]">

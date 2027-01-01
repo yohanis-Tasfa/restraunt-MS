@@ -47,9 +47,9 @@ export function CheckoutSuccessView({
         open={open && !showKotPrintModal && !showReceiptPrintModal}
         onOpenChange={onClose}
       >
-        <DialogContent className="sm:max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+        <DialogContent className="sm:max-w-md bg-white dark:bg-surface border-gray-200 dark:border-line">
           <div className="text-center py-6">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-[#141b2b] flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-surface-raised flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
             </div>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
@@ -58,9 +58,9 @@ export function CheckoutSuccessView({
             <p className="text-gray-600 dark:text-gray-400 mb-4">Order #{orderNumber}</p>
 
             {isPrePaidOrSettled ? (
-              <div className="bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-4 mb-6 space-y-2">
+              <div className="bg-gray-50 dark:bg-surface-raised border border-gray-200 dark:border-line rounded-xl p-4 mb-6 space-y-2">
                 <p className="text-sm text-gray-600 dark:text-gray-400">Total Amount</p>
-                <p className="text-3xl font-extrabold text-amber-600 dark:text-[#eab308]">
+                <p className="text-3xl font-extrabold text-amber-600 dark:text-brand">
                   {displayOrderTotal.toFixed(2)} ብር
                 </p>
                 <div>
@@ -69,7 +69,7 @@ export function CheckoutSuccessView({
                   </Badge>
                 </div>
                 {paymentMethod === 'CASH' && settledCashSummary && (
-                  <div className="pt-2 border-t border-gray-200 dark:border-[#283044] flex justify-center gap-4 text-xs text-gray-600 dark:text-gray-300">
+                  <div className="pt-2 border-t border-gray-200 dark:border-line flex justify-center gap-4 text-xs text-gray-600 dark:text-gray-300">
                     <span>
                       Cash: <strong>{settledCashSummary.received.toFixed(2)} ብር</strong>
                     </span>
@@ -113,7 +113,7 @@ export function CheckoutSuccessView({
             <div className="flex flex-wrap gap-2">
               <Button
                 variant="outline"
-                className="flex-1 min-w-[130px] dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
+                className="flex-1 min-w-[130px] dark:border-line dark:text-gray-300 dark:hover:bg-surface-raised cursor-pointer"
                 onClick={() => setShowKotPrintModal(true)}
               >
                 <Printer className="w-4 h-4 mr-1.5" />
@@ -122,7 +122,7 @@ export function CheckoutSuccessView({
               {isPrePaidOrSettled && (
                 <Button
                   variant="outline"
-                  className="flex-1 min-w-[130px] dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
+                  className="flex-1 min-w-[130px] dark:border-line dark:text-gray-300 dark:hover:bg-surface-raised cursor-pointer"
                   onClick={() => setShowReceiptPrintModal(true)}
                 >
                   <Receipt className="w-4 h-4 mr-1.5" />

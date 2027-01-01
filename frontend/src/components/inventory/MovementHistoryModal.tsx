@@ -52,22 +52,22 @@ export function MovementHistoryModal({ isOpen, onClose, item, isDemoMode }: Move
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-        <div className="shrink-0 p-5 border-b border-gray-200 dark:border-[#283044] flex items-start justify-between gap-3">
+      <div className="bg-white dark:bg-surface border border-gray-200 dark:border-line rounded-xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="shrink-0 p-5 border-b border-gray-200 dark:border-line flex items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
               <History className="w-5 h-5 text-amber-500" />
               Stock Movement History
             </h2>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
-              <span className="font-semibold text-gray-900 dark:text-[#eab308]">{item.name}</span> · Current:{' '}
+              <span className="font-semibold text-gray-900 dark:text-brand">{item.name}</span> · Current:{' '}
               {item.quantity} {item.unit} · Unit Cost: {formatCurrency(item.cost)}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-[#141b2b] cursor-pointer"
+            className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-surface-raised cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -85,7 +85,7 @@ export function MovementHistoryModal({ isOpen, onClose, item, isDemoMode }: Move
               No movements recorded for this item yet.
             </p>
           ) : (
-            <div className="divide-y divide-gray-200 dark:divide-[#283044]">
+            <div className="divide-y divide-gray-200 dark:divide-line">
               {movements.map((mv) => {
                 const badge = MOVEMENT_BADGES[mv.type] || MOVEMENT_BADGES.ADJUSTMENT;
                 const Icon = badge.icon;

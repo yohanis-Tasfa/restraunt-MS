@@ -40,11 +40,11 @@ export function CustomerCartDrawer({
 }: CustomerCartDrawerProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[85vh] p-0 bg-white text-gray-900 border border-gray-200 dark:bg-[#0d111a] dark:text-white dark:border-[#283044] overflow-hidden flex flex-col">
-        <DialogHeader className="p-4 border-b border-gray-200 dark:border-[#283044]">
+      <DialogContent className="sm:max-w-md max-h-[85vh] p-0 bg-white text-gray-900 border border-gray-200 dark:bg-surface dark:text-white dark:border-line overflow-hidden flex flex-col">
+        <DialogHeader className="p-4 border-b border-gray-200 dark:border-line">
           <DialogTitle className="flex items-center justify-between text-lg font-bold text-gray-900 dark:text-white">
             <span className="flex items-center gap-2">
-              <ShoppingCart className="w-5 h-5 text-amber-700 dark:text-[#eab308]" />
+              <ShoppingCart className="w-5 h-5 text-amber-700 dark:text-brand" />
               Your Cart • Table {tableNumber}
             </span>
             <button
@@ -70,14 +70,14 @@ export function CustomerCartDrawer({
               {cart.map((ci) => (
                 <div
                   key={ci.id}
-                  className="p-3 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] flex items-center justify-between gap-3"
+                  className="p-3 rounded-xl bg-gray-50 dark:bg-surface-raised border border-gray-200 dark:border-line flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">
                       {ci.menuItem.name}
                     </p>
                     {ci.variant && (
-                      <p className="text-[11px] text-amber-700 dark:text-[#eab308]">
+                      <p className="text-[11px] text-amber-700 dark:text-brand">
                         Size/Type: {ci.variant.name}
                       </p>
                     )}
@@ -91,7 +91,7 @@ export function CustomerCartDrawer({
                         Note: {ci.notes}
                       </p>
                     )}
-                    <p className="text-xs font-extrabold text-amber-700 dark:text-[#eab308] mt-0.5">
+                    <p className="text-xs font-extrabold text-amber-700 dark:text-brand mt-0.5">
                       {Number(ci.subtotal ?? 0).toFixed(2)} ETB
                     </p>
                   </div>
@@ -99,14 +99,14 @@ export function CustomerCartDrawer({
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <button
                       onClick={() => onUpdateQuantity(ci.id, -1)}
-                      className="w-7 h-7 rounded-lg bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-white dark:bg-surface border border-gray-200 dark:border-line flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
                     <span className="text-xs font-bold w-4 text-center">{ci.quantity}</span>
                     <button
                       onClick={() => onUpdateQuantity(ci.id, 1)}
-                      className="w-7 h-7 rounded-lg bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-white dark:bg-surface border border-gray-200 dark:border-line flex items-center justify-center text-gray-700 dark:text-white cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -124,10 +124,10 @@ export function CustomerCartDrawer({
         </div>
 
         {cart.length > 0 && (
-          <div className="p-4 border-t border-gray-200 dark:border-[#283044] bg-gray-50 dark:bg-[#121622] space-y-3">
+          <div className="p-4 border-t border-gray-200 dark:border-line bg-gray-50 dark:bg-surface-subtle space-y-3">
             <div className="flex justify-between items-center text-sm font-bold">
               <span className="text-gray-600 dark:text-white/80">Total Amount</span>
-              <span className="text-xl font-extrabold text-amber-700 dark:text-[#eab308]">
+              <span className="text-xl font-extrabold text-amber-700 dark:text-brand">
                 {Number(cartTotal || 0).toFixed(2)} ETB
               </span>
             </div>
@@ -135,7 +135,7 @@ export function CustomerCartDrawer({
             <Button
               onClick={onSubmitOrder}
               disabled={isCallingOrder || orderReadyCooldown > 0}
-              className="w-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold py-3.5 rounded-xl shadow-[0_0_20px_rgba(234,179,8,0.4)] text-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full bg-brand hover:bg-brand-hover text-brand-ink font-bold py-3.5 rounded-xl shadow-[0_0_20px_rgba(234,179,8,0.4)] text-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isCallingOrder ? (
                 <>

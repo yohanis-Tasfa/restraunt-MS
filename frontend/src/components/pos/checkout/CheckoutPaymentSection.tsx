@@ -75,13 +75,13 @@ export function CheckoutPaymentSection({
                 onClick={() => setPaymentMethod(pm.id)}
                 className={`flex flex-col items-center justify-center gap-1.5 px-2 py-2.5 rounded-lg border-2 transition-colors cursor-pointer ${
                   active
-                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b]'
-                    : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] hover:border-gray-300 dark:hover:border-[#283044]'
+                    ? 'border-amber-600 dark:border-brand bg-amber-50 dark:bg-surface-hover'
+                    : 'border-gray-200 dark:border-line bg-white dark:bg-surface-raised hover:border-gray-300 dark:hover:border-line'
                 }`}
               >
                 <Icon
                   className={`w-5 h-5 ${
-                    active ? 'text-amber-600 dark:text-[#eab308]' : 'text-gray-700 dark:text-gray-400'
+                    active ? 'text-amber-600 dark:text-brand' : 'text-gray-700 dark:text-gray-400'
                   }`}
                 />
                 <span
@@ -99,7 +99,7 @@ export function CheckoutPaymentSection({
 
       {/* Cash Received & Live Change Box */}
       {paymentMethod === 'CASH' && (
-        <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] space-y-2.5">
+        <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-surface-raised border border-gray-200 dark:border-line space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="pos-cash-received"
@@ -110,7 +110,7 @@ export function CheckoutPaymentSection({
             <button
               type="button"
               onClick={() => setCashReceivedInput(total.toFixed(2))}
-              className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 dark:bg-[#1e273b] dark:hover:bg-[#283044] text-amber-800 dark:text-[#eab308] border border-amber-300 dark:border-[#283044] cursor-pointer transition-colors"
+              className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 dark:bg-surface-hover dark:hover:bg-line text-amber-800 dark:text-brand border border-amber-300 dark:border-line cursor-pointer transition-colors"
             >
               Exact ({total.toFixed(2)})
             </button>
@@ -124,7 +124,7 @@ export function CheckoutPaymentSection({
             value={cashReceivedInput}
             onChange={(e) => setCashReceivedInput(e.target.value)}
             placeholder={`Enter cash received (min ${total.toFixed(2)})`}
-            className="w-full px-3 py-2 text-sm font-bold rounded-lg border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="w-full px-3 py-2 text-sm font-bold rounded-lg border border-gray-300 dark:border-line bg-white dark:bg-surface text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
 
           <div className="flex flex-wrap gap-1.5">
@@ -137,7 +137,7 @@ export function CheckoutPaymentSection({
                   key={preset}
                   type="button"
                   onClick={() => setCashReceivedInput(String(preset))}
-                  className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] hover:border-amber-500 dark:hover:border-[#eab308] text-gray-700 dark:text-gray-300 cursor-pointer"
+                  className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white dark:bg-surface border border-gray-200 dark:border-line hover:border-amber-500 dark:hover:border-brand text-gray-700 dark:text-gray-300 cursor-pointer"
                 >
                   {preset} ብር
                 </button>
@@ -170,7 +170,7 @@ export function CheckoutPaymentSection({
 
       {/* Digital Transfer / Card Screenshot Proof & Reference */}
       {paymentMethod !== 'CASH' && (
-        <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] space-y-3">
+        <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-surface-raised border border-gray-200 dark:border-line space-y-3">
           <div>
             <label className="text-xs font-bold uppercase tracking-wide text-gray-700 dark:text-gray-300 block mb-1.5">
               {isDigitalTransfer
@@ -182,7 +182,7 @@ export function CheckoutPaymentSection({
                 <img
                   src={proofImagePreview}
                   alt="Payment proof screenshot"
-                  className="w-full h-36 object-cover rounded-lg border border-gray-200 dark:border-[#283044]"
+                  className="w-full h-36 object-cover rounded-lg border border-gray-200 dark:border-line"
                 />
                 <button
                   type="button"
@@ -194,8 +194,8 @@ export function CheckoutPaymentSection({
                 </button>
               </div>
             ) : (
-              <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 dark:border-[#283044] bg-white/70 dark:bg-[#0d111a]/70 rounded-lg cursor-pointer hover:border-amber-500 dark:hover:border-[#eab308] transition-colors">
-                <Camera className="w-6 h-6 text-amber-600 dark:text-[#eab308] mb-1" />
+              <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 dark:border-line bg-white/70 dark:bg-surface/70 rounded-lg cursor-pointer hover:border-amber-500 dark:hover:border-brand transition-colors">
+                <Camera className="w-6 h-6 text-amber-600 dark:text-brand mb-1" />
                 <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
                   Click to upload transfer / payment screenshot
                 </span>
@@ -227,7 +227,7 @@ export function CheckoutPaymentSection({
                   ? 'e.g., Telebirr / CBE ref number...'
                   : 'e.g., POS terminal auth code...'
               }
-              className="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
+              className="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-line bg-white dark:bg-surface text-gray-900 dark:text-white"
             />
           </div>
         </div>

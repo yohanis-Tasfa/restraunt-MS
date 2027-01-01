@@ -322,9 +322,9 @@ export default function CustomerMenuPage() {
   // Loading state
   if (isLoadingSession) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-base-100 text-base-content dark:bg-[#0d111a] dark:text-white">
+      <div className="min-h-screen flex items-center justify-center bg-base-100 text-base-content dark:bg-surface dark:text-white">
         <div className="text-center space-y-3">
-          <Loader2 className="w-12 h-12 animate-spin text-amber-700 dark:text-[#eab308] mx-auto" />
+          <Loader2 className="w-12 h-12 animate-spin text-amber-700 dark:text-brand mx-auto" />
           <p className="text-sm font-medium text-gray-600 dark:text-white/80">
             Connecting to Table...
           </p>
@@ -336,8 +336,8 @@ export default function CustomerMenuPage() {
   // Error state
   if (sessionError && !session) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-base-100 text-base-content dark:bg-[#0d111a] dark:text-white p-4">
-        <div className="p-8 max-w-md w-full text-center bg-white dark:bg-[#0d111a] border border-red-200 dark:border-red-500/40 rounded-3xl shadow-2xl space-y-4">
+      <div className="min-h-screen flex items-center justify-center bg-base-100 text-base-content dark:bg-surface dark:text-white p-4">
+        <div className="p-8 max-w-md w-full text-center bg-white dark:bg-surface border border-red-200 dark:border-red-500/40 rounded-3xl shadow-2xl space-y-4">
           <AlertCircle className="w-16 h-16 text-red-500 dark:text-red-400 mx-auto" />
           <h2 className="text-2xl font-bold font-serif text-gray-900 dark:text-white">
             Unable to Load Table
@@ -350,13 +350,13 @@ export default function CustomerMenuPage() {
           <div className="pt-2 flex flex-col gap-2">
             <Button
               onClick={() => refetchSession()}
-              className="bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-xl"
+              className="bg-brand hover:bg-brand-hover text-brand-ink font-bold rounded-xl"
             >
               Retry
             </Button>
             <Link
               to="/"
-              className="text-xs text-amber-700 dark:text-[#eab308] hover:underline pt-2"
+              className="text-xs text-amber-700 dark:text-brand hover:underline pt-2"
             >
               Browse Public Menu Instead
             </Link>
@@ -371,9 +371,9 @@ export default function CustomerMenuPage() {
   }
 
   return (
-    <div className="min-h-screen bg-base-100 text-base-content dark:bg-[#0d111a] dark:text-white pb-24 selection:bg-[#eab308] selection:text-black">
+    <div className="min-h-screen bg-base-100 text-base-content dark:bg-surface dark:text-white pb-24 selection:bg-brand selection:text-black">
       {/* Sticky Table Header */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#0d111a]/95 backdrop-blur-sm border-b border-gray-200 dark:border-[#283044] shadow-sm dark:shadow-lg">
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-surface/95 backdrop-blur-sm border-b border-gray-200 dark:border-line shadow-sm dark:shadow-lg">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
@@ -384,14 +384,14 @@ export default function CustomerMenuPage() {
               <span className="font-serif italic font-black text-base sm:text-lg text-gray-900 dark:text-white">
                 Yoni
               </span>
-              <span className="text-[8px] sm:text-[9px] uppercase font-bold text-amber-700 dark:text-[#eab308] tracking-wider">
+              <span className="text-[8px] sm:text-[9px] uppercase font-bold text-amber-700 dark:text-brand tracking-wider">
                 Restaurant
               </span>
             </Link>
             <span className="h-5 sm:h-6 w-px bg-gray-300 dark:bg-white/20 flex-shrink-0" />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="text-xs sm:text-base font-extrabold text-amber-700 dark:text-[#eab308] truncate">
+                <span className="text-xs sm:text-base font-extrabold text-amber-700 dark:text-brand truncate">
                   {/^t\d/i.test(session.table.number.trim())
                     ? session.table.number.trim()
                     : `Table ${session.table.number}`}
@@ -411,23 +411,23 @@ export default function CustomerMenuPage() {
           <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
             <ThemeToggle
               size="sm"
-              className="border border-gray-200 dark:border-[#283044]"
+              className="border border-gray-200 dark:border-line"
             />
 
             {/* Direct Button to Restaurant Landing Page */}
             <Link
               to="/"
-              className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-[#141b2b] dark:hover:bg-[#1e273b] border border-gray-200 dark:border-[#283044] hover:border-amber-500/60 dark:hover:border-[#eab308]/60 text-gray-800 dark:text-white hover:text-amber-700 dark:hover:text-[#eab308] text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+              className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-surface-raised dark:hover:bg-surface-hover border border-gray-200 dark:border-line hover:border-amber-500/60 dark:hover:border-brand/60 text-gray-800 dark:text-white hover:text-amber-700 dark:hover:text-brand text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
               title="Visit Restaurant Landing Page, Story & About"
             >
-              <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-700 dark:text-[#eab308]" />
+              <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-700 dark:text-brand" />
               <span className="hidden sm:inline">Restaurant Home</span>
             </Link>
 
             {/* Call Waiter General Button */}
             <button
               onClick={() => setIsCallWaiterOpen(true)}
-              className="p-2 sm:p-2.5 rounded-xl bg-gray-100 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] hover:border-amber-500 dark:hover:border-[#eab308] text-amber-700 dark:text-[#eab308] transition-colors cursor-pointer"
+              className="p-2 sm:p-2.5 rounded-xl bg-gray-100 dark:bg-surface-raised border border-gray-200 dark:border-line hover:border-amber-500 dark:hover:border-brand text-amber-700 dark:text-brand transition-colors cursor-pointer"
               title="Call Waiter"
             >
               <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -436,14 +436,14 @@ export default function CustomerMenuPage() {
             {/* Cart Button */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-all cursor-pointer"
+              className="relative px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-brand hover:bg-brand-hover text-brand-ink font-bold text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-all cursor-pointer"
             >
               <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>
                 {cartTotal > 0 ? `${Number(cartTotal || 0).toFixed(0)} ETB` : "Cart"}
               </span>
               {cartItemCount > 0 && (
-                <span className="bg-[#1a1203] text-[#eab308] text-[10px] font-extrabold rounded-full w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center">
+                <span className="bg-brand-ink text-brand text-[10px] font-extrabold rounded-full w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center">
                   {cartItemCount}
                 </span>
               )}
@@ -460,7 +460,7 @@ export default function CustomerMenuPage() {
               placeholder="Search dishes, ingredients..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 sm:pl-10 pr-3.5 py-1.5 sm:py-2 bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] focus:border-amber-500 dark:focus:border-[#eab308] text-gray-900 dark:text-white text-xs sm:text-sm rounded-xl focus:outline-none focus:ring-1 focus:ring-amber-500 dark:focus:ring-[#eab308]"
+              className="w-full pl-9 sm:pl-10 pr-3.5 py-1.5 sm:py-2 bg-gray-50 dark:bg-surface-raised border border-gray-200 dark:border-line focus:border-amber-500 dark:focus:border-brand text-gray-900 dark:text-white text-xs sm:text-sm rounded-xl focus:outline-none focus:ring-1 focus:ring-amber-500 dark:focus:ring-brand"
             />
           </div>
         </div>
@@ -471,8 +471,8 @@ export default function CustomerMenuPage() {
             onClick={() => setSelectedCategory("all")}
             className={`px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
               selectedCategory === "all"
-                ? "bg-[#eab308] text-[#1a1203] shadow-[0_0_12px_rgba(234,179,8,0.4)]"
-                : "bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-white/80 border border-gray-200 dark:border-[#283044] hover:border-gray-400 dark:hover:border-white/30"
+                ? "bg-brand text-brand-ink shadow-[0_0_12px_rgba(234,179,8,0.4)]"
+                : "bg-gray-100 dark:bg-surface-raised text-gray-700 dark:text-white/80 border border-gray-200 dark:border-line hover:border-gray-400 dark:hover:border-white/30"
             }`}
           >
             All Dishes
@@ -483,8 +483,8 @@ export default function CustomerMenuPage() {
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 selectedCategory === cat.id
-                  ? "bg-[#eab308] text-[#1a1203] shadow-[0_0_12px_rgba(234,179,8,0.4)]"
-                  : "bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-white/80 border border-gray-200 dark:border-[#283044] hover:border-gray-400 dark:hover:border-white/30"
+                  ? "bg-brand text-brand-ink shadow-[0_0_12px_rgba(234,179,8,0.4)]"
+                  : "bg-gray-100 dark:bg-surface-raised text-gray-700 dark:text-white/80 border border-gray-200 dark:border-line hover:border-gray-400 dark:hover:border-white/30"
               }`}
             >
               {cat.name}
@@ -507,10 +507,10 @@ export default function CustomerMenuPage() {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="w-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-black py-3 px-4 rounded-xl shadow-[0_8px_25px_rgba(234,179,8,0.45)] flex items-center justify-between transition-transform active:scale-98 cursor-pointer"
+              className="w-full bg-brand hover:bg-brand-hover text-brand-ink font-black py-3 px-4 rounded-xl shadow-[0_8px_25px_rgba(234,179,8,0.45)] flex items-center justify-between transition-transform active:scale-98 cursor-pointer"
             >
               <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-[#1a1203] text-[#eab308] flex items-center justify-center text-xs font-black">
+                <span className="w-6 h-6 rounded-full bg-brand-ink text-brand flex items-center justify-center text-xs font-black">
                   {cartItemCount}
                 </span>
                 <span className="text-xs font-extrabold uppercase tracking-wide">
@@ -526,8 +526,8 @@ export default function CustomerMenuPage() {
         )}
 
         {/* Restaurant Heritage & Story Section link */}
-        <div className="mt-14 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-50 via-white to-amber-100/60 dark:from-[#0d111a] dark:via-[#141b2b] dark:to-[#121622] border border-amber-200 dark:border-[#283044] text-center space-y-3 shadow-lg dark:shadow-2xl">
-          <p className="text-[11px] uppercase tracking-widest font-extrabold text-amber-700 dark:text-[#eab308]">
+        <div className="mt-14 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-50 via-white to-amber-100/60 dark:from-surface dark:via-surface-raised dark:to-surface-subtle border border-amber-200 dark:border-line text-center space-y-3 shadow-lg dark:shadow-2xl">
+          <p className="text-[11px] uppercase tracking-widest font-extrabold text-amber-700 dark:text-brand">
             Authentic Ethiopian Fine Dining
           </p>
           <h3 className="text-xl sm:text-2xl font-serif font-black text-gray-900 dark:text-white italic">
@@ -540,7 +540,7 @@ export default function CustomerMenuPage() {
           <div className="pt-2">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-extrabold text-xs sm:text-sm transition-all shadow-[0_4px_20px_rgba(234,179,8,0.3)] hover:scale-105 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-brand-ink font-extrabold text-xs sm:text-sm transition-all shadow-[0_4px_20px_rgba(234,179,8,0.3)] hover:scale-105 active:scale-95 cursor-pointer"
             >
               <Home className="w-4 h-4" />
               <span>Explore Restaurant Home & Story</span>

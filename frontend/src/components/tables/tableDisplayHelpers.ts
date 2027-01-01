@@ -37,7 +37,7 @@ export function getTableStatusMeta(status: TableStatus) {
       return {
         label: status.replace('_', ' '),
         accent: 'border-l-gray-400',
-        pill: 'bg-gray-100 text-gray-700 dark:bg-[#1e273b] dark:text-gray-300',
+        pill: 'bg-gray-100 text-gray-700 dark:bg-surface-hover dark:text-gray-300',
       };
   }
 }

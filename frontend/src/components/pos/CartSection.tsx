@@ -32,12 +32,12 @@ export default function CartSection({
   const total = getTotal(orderType);
 
   return (
-    <div className="flex flex-col h-full bg-white dark:bg-[#0d111a]">
+    <div className="flex flex-col h-full bg-white dark:bg-surface">
       {/* Cart Header */}
-      <div className="p-4 border-b border-gray-200 dark:border-[#283044] bg-white dark:bg-[#0d111a]">
+      <div className="p-4 border-b border-gray-200 dark:border-line bg-white dark:bg-surface">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShoppingCart className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
+            <ShoppingCart className="w-5 h-5 text-amber-600 dark:text-brand" />
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">
               Current Order
             </h2>
@@ -45,7 +45,7 @@ export default function CartSection({
           {itemCount > 0 && (
             <Badge
               variant="default"
-              className="bg-amber-600 text-white dark:bg-[#eab308] dark:text-[#1a1203] font-bold"
+              className="bg-amber-600 text-white dark:bg-brand dark:text-brand-ink font-bold"
             >
               {itemCount} {itemCount === 1 ? "item" : "items"}
             </Badge>
@@ -54,10 +54,10 @@ export default function CartSection({
       </div>
 
       {/* Cart Items */}
-      <div className="flex-1 overflow-y-auto p-4 bg-white dark:bg-[#0d111a]">
+      <div className="flex-1 overflow-y-auto p-4 bg-white dark:bg-surface">
         {items.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
-            <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-[#141b2b] flex items-center justify-center mb-4 text-gray-400 dark:text-gray-500">
+            <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-surface-raised flex items-center justify-center mb-4 text-gray-400 dark:text-gray-500">
               <ShoppingCart className="w-8 h-8" />
             </div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-1">
@@ -72,7 +72,7 @@ export default function CartSection({
             {items.map((item) => (
               <div
                 key={item.id}
-                className="bg-gray-50 dark:bg-[#141b2b] rounded-xl p-3 border border-gray-200 dark:border-[#283044]"
+                className="bg-gray-50 dark:bg-surface-raised rounded-xl p-3 border border-gray-200 dark:border-line"
               >
                 {/* Item Header */}
                 <div className="flex items-start justify-between mb-2">
@@ -111,7 +111,7 @@ export default function CartSection({
                     <Button
                       size="icon"
                       variant="outline"
-                      className="h-7 w-7 dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b] cursor-pointer"
+                      className="h-7 w-7 dark:border-line dark:text-gray-200 dark:hover:bg-surface-hover cursor-pointer"
                       onClick={() => updateQuantity(item.id, item.quantity - 1)}
                     >
                       <Minus className="w-3 h-3" />
@@ -122,13 +122,13 @@ export default function CartSection({
                     <Button
                       size="icon"
                       variant="outline"
-                      className="h-7 w-7 dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b] cursor-pointer"
+                      className="h-7 w-7 dark:border-line dark:text-gray-200 dark:hover:bg-surface-hover cursor-pointer"
                       onClick={() => updateQuantity(item.id, item.quantity + 1)}
                     >
                       <Plus className="w-3 h-3" />
                     </Button>
                   </div>
-                  <span className="text-sm font-bold text-gray-900 dark:text-[#eab308]">
+                  <span className="text-sm font-bold text-gray-900 dark:text-brand">
                     {item.subtotal.toFixed(2)} ብር
                   </span>
                 </div>
@@ -140,7 +140,7 @@ export default function CartSection({
 
       {/* Cart Summary */}
       {items.length > 0 && (
-        <div className="border-t border-gray-200 dark:border-[#283044] p-4 space-y-2.5 bg-gray-50/50 dark:bg-[#121622]">
+        <div className="border-t border-gray-200 dark:border-line p-4 space-y-2.5 bg-gray-50/50 dark:bg-surface-subtle">
           {/* Subtotal */}
           <div className="flex items-center justify-between text-sm">
             <span className="text-gray-600 dark:text-gray-400">Subtotal</span>
@@ -172,18 +172,18 @@ export default function CartSection({
           )}
 
           {/* Total */}
-          <div className="flex items-center justify-between text-lg border-t border-gray-200 dark:border-[#283044] pt-3">
+          <div className="flex items-center justify-between text-lg border-t border-gray-200 dark:border-line pt-3">
             <span className="font-bold text-gray-900 dark:text-white">
               Est. Total
             </span>
-            <span className="font-bold text-amber-600 dark:text-[#eab308]">
+            <span className="font-bold text-amber-600 dark:text-brand">
               {total.toFixed(2)} ብር
             </span>
           </div>
 
           {/* Checkout Button */}
           <Button
-            className="w-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold shadow-md cursor-pointer"
+            className="w-full bg-brand hover:bg-brand-hover text-brand-ink font-bold shadow-md cursor-pointer"
             size="lg"
             onClick={onCheckout}
           >

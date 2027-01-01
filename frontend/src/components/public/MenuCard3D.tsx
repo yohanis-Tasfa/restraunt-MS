@@ -87,10 +87,10 @@ const MenuCard3D = memo(function MenuCard3D({
       animate={shouldReduceMotion ? undefined : revealState}
       whileHover={shouldReduceMotion ? undefined : { y: -3 }}
       onClick={() => onOpen(item)}
-      className="group relative h-full rounded-2xl overflow-hidden bg-base-100 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] hover:border-base-content/20 dark:hover:border-white/25 transition-colors duration-200 shadow-sm hover:shadow-lg dark:shadow-none flex flex-col cursor-pointer"
+      className="group relative h-full rounded-2xl overflow-hidden bg-base-100 dark:bg-surface-raised border border-base-300 dark:border-line hover:border-base-content/20 dark:hover:border-white/25 transition-colors duration-200 shadow-sm hover:shadow-lg dark:shadow-none flex flex-col cursor-pointer"
     >
       {/* Image Wrapper */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-base-300/40 dark:bg-[#0d111a]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-base-300/40 dark:bg-surface">
         {item.image ? (
           <img
             src={item.image}
@@ -101,7 +101,7 @@ const MenuCard3D = memo(function MenuCard3D({
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-[#eab308]/15 to-base-300/60 dark:to-[#1e273b] flex items-center justify-center text-base-content/35">
+          <div className="w-full h-full bg-gradient-to-br from-brand/15 to-base-300/60 dark:to-surface-hover flex items-center justify-center text-base-content/35">
             <Utensils className="w-9 h-9" />
           </div>
         )}
@@ -153,7 +153,7 @@ const MenuCard3D = memo(function MenuCard3D({
 
         {/* Price & Add Button */}
         <div className="mt-auto pt-2 flex items-center justify-between gap-2">
-          <span className="text-xs sm:text-sm md:text-base font-extrabold text-amber-700 dark:text-[#eab308] whitespace-nowrap">
+          <span className="text-xs sm:text-sm md:text-base font-extrabold text-amber-700 dark:text-brand whitespace-nowrap">
             {formatPrice(item.price)}
           </span>
           <motion.button
@@ -164,7 +164,7 @@ const MenuCard3D = memo(function MenuCard3D({
               onOpen(item);
             }}
             aria-label={`Add ${item.name} to order`}
-            className="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold text-xs rounded-xl transition-colors cursor-pointer shadow-sm flex-shrink-0"
+            className="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-brand hover:bg-brand-hover text-brand-ink font-bold text-xs rounded-xl transition-colors cursor-pointer shadow-sm flex-shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add</span>

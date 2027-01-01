@@ -95,7 +95,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden antialiased bg-[#0d111a] text-white selection:bg-[#eab308] selection:text-black">
+    <div className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden antialiased bg-surface text-white selection:bg-brand selection:text-black">
       {/* ================= BACKGROUND RESTAURANT IMAGE & COMPOSITE OVERLAYS ================= */}
       <img
         src={restaurantBanner}
@@ -104,7 +104,7 @@ export default function LoginPage() {
       />
 
       {/* Gradient & atmospheric tint */}
-      <div className="fixed inset-0 bg-gradient-to-r from-black/70 via-black/65 to-amber-950/60 dark:from-black/65 dark:via-black/80 dark:to-[#0d111a]/95 pointer-events-none" />
+      <div className="fixed inset-0 bg-gradient-to-r from-black/70 via-black/65 to-amber-950/60 dark:from-black/65 dark:via-black/80 dark:to-surface/95 pointer-events-none" />
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(234,179,8,0.14),transparent_60%)] pointer-events-none" />
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(234,179,8,0.16),transparent_50%)] pointer-events-none" />
 
@@ -151,7 +151,7 @@ export default function LoginPage() {
         <ThemeToggle
           variant="pill"
           size="sm"
-          className="bg-white/90 hover:bg-white text-gray-900 border border-gray-200 shadow-lg dark:bg-[#141b2b]/90 dark:hover:bg-[#1e273b] dark:text-white dark:border-white/20"
+          className="bg-white/90 hover:bg-white text-gray-900 border border-gray-200 shadow-lg dark:bg-surface-raised/90 dark:hover:bg-surface-hover dark:text-white dark:border-white/20"
         />
         {/* Back to Website Pill Button */}
         <Link
@@ -168,14 +168,14 @@ export default function LoginPage() {
         {/* LEFT COLUMN: HERO TYPOGRAPHY & BRAND PROMISE */}
         <div className="lg:col-span-7 flex flex-col justify-center space-y-4 sm:space-y-5 text-left">
           {/* Cursive "Welcome Back!" */}
-          <p className="font-serif italic text-3xl sm:text-4xl lg:text-5xl text-[#eab308] font-semibold tracking-wide drop-shadow-[0_0_15px_rgba(234,179,8,0.4)]">
+          <p className="font-serif italic text-3xl sm:text-4xl lg:text-5xl text-brand font-semibold tracking-wide drop-shadow-[0_0_15px_rgba(234,179,8,0.4)]">
             Welcome Back!
           </p>
 
           {/* Main title */}
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight drop-shadow-md">
             Yoni{" "}
-            <span className="text-[#eab308] drop-shadow-[0_0_25px_rgba(234,179,8,0.5)]">
+            <span className="text-brand drop-shadow-[0_0_25px_rgba(234,179,8,0.5)]">
               Restaurant
             </span>
           </h1>
@@ -185,7 +185,7 @@ export default function LoginPage() {
             <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-wide">
               Good Food. Great Service. Always.
             </h2>
-            <div className="w-20 sm:w-24 h-1 bg-[#eab308] rounded-full mt-2.5 shadow-[0_0_12px_#eab308]" />
+            <div className="w-20 sm:w-24 h-1 bg-brand rounded-full mt-2.5 shadow-[0_0_12px_#eab308]" />
           </div>
 
           {/* Description */}
@@ -196,13 +196,13 @@ export default function LoginPage() {
 
         {/* RIGHT COLUMN: STAFF LOGIN CARD */}
         <div className="lg:col-span-5 flex justify-center lg:justify-end">
-          <div className="relative w-full max-w-[430px] rounded-[32px] sm:rounded-[36px] bg-white/95 dark:bg-[#0d111a]/95 text-gray-900 dark:text-white backdrop-blur-md border-2 border-amber-500/60 dark:border-[#eab308]/70 shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_0_40px_rgba(234,179,8,0.22),inset_0_0_20px_rgba(234,179,8,0.06)] p-7 sm:p-9 space-y-5 animate-in fade-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-[430px] rounded-[32px] sm:rounded-[36px] bg-white/95 dark:bg-surface/95 text-gray-900 dark:text-white backdrop-blur-md border-2 border-amber-500/60 dark:border-brand/70 shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_0_40px_rgba(234,179,8,0.22),inset_0_0_20px_rgba(234,179,8,0.06)] p-7 sm:p-9 space-y-5 animate-in fade-in zoom-in-95 duration-200">
             {/* Ambient inner gold top corner highlights */}
-            <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#eab308]/15 rounded-full blur-2xl pointer-events-none" />
+            <div className="absolute -top-10 -right-10 w-32 h-32 bg-brand/15 rounded-full blur-2xl pointer-events-none" />
 
             {/* Chef Avatar Badge with glowing gold ring */}
             <div className="text-center">
-              <div className="relative w-20 h-20 rounded-full mx-auto bg-amber-50 dark:bg-[#121622] border-2 border-amber-600 dark:border-[#eab308] shadow-[0_0_20px_rgba(234,179,8,0.3)] dark:shadow-[0_0_25px_#eab308,inset_0_0_15px_rgba(234,179,8,0.35)] flex items-center justify-center">
+              <div className="relative w-20 h-20 rounded-full mx-auto bg-amber-50 dark:bg-surface-subtle border-2 border-amber-600 dark:border-brand shadow-[0_0_20px_rgba(234,179,8,0.3)] dark:shadow-[0_0_25px_#eab308,inset_0_0_15px_rgba(234,179,8,0.35)] flex items-center justify-center">
                 {/* Custom Chef Line-Art SVG matching the reference design */}
                 <svg
                   viewBox="0 0 64 64"
@@ -258,7 +258,7 @@ export default function LoginPage() {
               {/* Title: Staff Login */}
               <h3 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mt-3.5 tracking-tight">
                 Staff{" "}
-                <span className="text-amber-700 dark:text-[#eab308] dark:drop-shadow-[0_0_12px_rgba(234,179,8,0.45)]">
+                <span className="text-amber-700 dark:text-brand dark:drop-shadow-[0_0_12px_rgba(234,179,8,0.45)]">
                   Login
                 </span>
               </h3>
@@ -281,7 +281,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Username or Staff Email"
-                  className="w-full pl-12 pr-4 py-3.5 text-sm sm:text-base bg-gray-50 dark:bg-[#141b2b]/85 border border-gray-200 dark:border-[#283044] focus:border-amber-500 dark:focus:border-[#eab308] rounded-2xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:focus:ring-[#eab308]/30 transition shadow-inner"
+                  className="w-full pl-12 pr-4 py-3.5 text-sm sm:text-base bg-gray-50 dark:bg-surface-raised/85 border border-gray-200 dark:border-line focus:border-amber-500 dark:focus:border-brand rounded-2xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:focus:ring-brand/30 transition shadow-inner"
                 />
               </div>
 
@@ -297,7 +297,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full pl-12 pr-12 py-3.5 text-sm sm:text-base bg-gray-50 dark:bg-[#141b2b]/85 border border-gray-200 dark:border-[#283044] focus:border-amber-500 dark:focus:border-[#eab308] rounded-2xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:focus:ring-[#eab308]/30 transition shadow-inner font-mono"
+                  className="w-full pl-12 pr-12 py-3.5 text-sm sm:text-base bg-gray-50 dark:bg-surface-raised/85 border border-gray-200 dark:border-line focus:border-amber-500 dark:focus:border-brand rounded-2xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:focus:ring-brand/30 transition shadow-inner font-mono"
                 />
                 <button
                   type="button"
@@ -319,7 +319,7 @@ export default function LoginPage() {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded border-gray-300 dark:border-stone-700 bg-white dark:bg-[#141b2b] text-[#eab308] focus:ring-[#eab308]/40 cursor-pointer"
+                    className="w-4 h-4 rounded border-gray-300 dark:border-stone-700 bg-white dark:bg-surface-raised text-brand focus:ring-brand/40 cursor-pointer"
                   />
                   <span>Remember me</span>
                 </label>
@@ -330,7 +330,7 @@ export default function LoginPage() {
                     setForgotSent(false);
                     setShowForgotModal(true);
                   }}
-                  className="text-xs sm:text-sm font-semibold text-amber-700 hover:text-amber-800 dark:text-[#eab308] dark:hover:text-[#fde68a] transition cursor-pointer"
+                  className="text-xs sm:text-sm font-semibold text-amber-700 hover:text-amber-800 dark:text-brand dark:hover:text-[#fde68a] transition cursor-pointer"
                 >
                   Forgot Password?
                 </button>
@@ -340,11 +340,11 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loginMutation.isPending}
-                className="w-full py-3.5 px-4 bg-[#eab308] hover:bg-[#ca8a04] active:scale-[0.99] text-[#1a1203] font-bold text-base rounded-2xl shadow-[0_0_30px_rgba(234,179,8,0.45)] hover:shadow-[0_0_40px_rgba(234,179,8,0.65)] transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer mt-1"
+                className="w-full py-3.5 px-4 bg-brand hover:bg-brand-hover active:scale-[0.99] text-brand-ink font-bold text-base rounded-2xl shadow-[0_0_30px_rgba(234,179,8,0.45)] hover:shadow-[0_0_40px_rgba(234,179,8,0.65)] transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer mt-1"
               >
                 {loginMutation.isPending ? (
                   <>
-                    <Loader2 className="w-5 h-5 animate-spin text-[#1a1203]" />
+                    <Loader2 className="w-5 h-5 animate-spin text-brand-ink" />
                     <span>Logging in...</span>
                   </>
                 ) : (
@@ -367,11 +367,11 @@ export default function LoginPage() {
       {/* ================= MODAL: STANDARD FORGOT PASSWORD ================= */}
       {showForgotModal && (
         <div className="fixed inset-0 z-50 bg-black/75 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="relative bg-white dark:bg-[#0d111a] rounded-3xl max-w-md w-full shadow-2xl border-2 border-amber-500/50 dark:border-[#eab308]/60 p-6 sm:p-7 space-y-4 text-gray-900 dark:text-white animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
-            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#eab308] to-transparent shadow-[0_0_10px_#eab308]" />
+          <div className="relative bg-white dark:bg-surface rounded-3xl max-w-md w-full shadow-2xl border-2 border-amber-500/50 dark:border-brand/60 p-6 sm:p-7 space-y-4 text-gray-900 dark:text-white animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-brand to-transparent shadow-[0_0_10px_#eab308]" />
 
-            <div className="flex items-center justify-between border-b border-gray-200 dark:border-[#283044] pb-3.5">
-              <div className="flex items-center gap-2.5 text-amber-700 dark:text-[#eab308]">
+            <div className="flex items-center justify-between border-b border-gray-200 dark:border-line pb-3.5">
+              <div className="flex items-center gap-2.5 text-amber-700 dark:text-brand">
                 <KeyRound className="w-5 h-5" />
                 <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
                   Forgot Your Password?
@@ -391,7 +391,7 @@ export default function LoginPage() {
 
             {forgotSent ? (
               <div className="text-center py-4 space-y-3">
-                <div className="w-12 h-12 rounded-full bg-amber-50 dark:bg-[#eab308]/20 text-amber-700 dark:text-[#eab308] mx-auto flex items-center justify-center border border-amber-200 dark:border-[#eab308]/40 shadow-[0_0_20px_rgba(234,179,8,0.2)]">
+                <div className="w-12 h-12 rounded-full bg-amber-50 dark:bg-brand/20 text-amber-700 dark:text-brand mx-auto flex items-center justify-center border border-amber-200 dark:border-brand/40 shadow-[0_0_20px_rgba(234,179,8,0.2)]">
                   <CheckCircle2 className="w-7 h-7" />
                 </div>
                 <h4 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white">
@@ -411,7 +411,7 @@ export default function LoginPage() {
                     setShowForgotModal(false);
                     setForgotSent(false);
                   }}
-                  className="mt-2 w-full py-3 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] text-xs sm:text-sm font-bold rounded-2xl cursor-pointer transition shadow-lg shadow-[#eab308]/30"
+                  className="mt-2 w-full py-3 bg-brand hover:bg-brand-hover text-brand-ink text-xs sm:text-sm font-bold rounded-2xl cursor-pointer transition shadow-lg shadow-brand/30"
                 >
                   Got It, Back to Sign In
                 </button>
@@ -428,7 +428,7 @@ export default function LoginPage() {
                     value={forgotIdentifier}
                     onChange={(e) => setForgotIdentifier(e.target.value)}
                     placeholder="e.g. yohanistesfa457@gmail.com or jo"
-                    className="w-full px-4 py-3 text-sm text-gray-900 dark:text-white bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] focus:border-amber-500 dark:focus:border-[#eab308] rounded-2xl focus:ring-2 focus:ring-amber-500/20 dark:focus:ring-[#eab308]/30 outline-none placeholder-gray-400 transition"
+                    className="w-full px-4 py-3 text-sm text-gray-900 dark:text-white bg-gray-50 dark:bg-surface-raised border border-gray-200 dark:border-line focus:border-amber-500 dark:focus:border-brand rounded-2xl focus:ring-2 focus:ring-amber-500/20 dark:focus:ring-brand/30 outline-none placeholder-gray-400 transition"
                   />
                 </div>
 
@@ -443,16 +443,16 @@ export default function LoginPage() {
                   <button
                     type="submit"
                     disabled={forgotLoading}
-                    className="px-5 py-2.5 text-xs sm:text-sm font-bold bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] rounded-2xl shadow-lg shadow-[#eab308]/30 transition disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+                    className="px-5 py-2.5 text-xs sm:text-sm font-bold bg-brand hover:bg-brand-hover text-brand-ink rounded-2xl shadow-lg shadow-brand/30 transition disabled:opacity-50 flex items-center gap-2 cursor-pointer"
                   >
                     {forgotLoading ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin text-[#1a1203]" />
+                        <Loader2 className="w-4 h-4 animate-spin text-brand-ink" />
                         <span>Sending Link...</span>
                       </>
                     ) : (
                       <>
-                        <Mail className="w-4 h-4 text-[#1a1203]" />
+                        <Mail className="w-4 h-4 text-brand-ink" />
                         <span>Send Reset Link</span>
                       </>
                     )}

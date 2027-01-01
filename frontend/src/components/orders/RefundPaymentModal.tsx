@@ -48,7 +48,7 @@ export default function RefundPaymentModal({
 
   return (
     <Dialog open={!!order} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+      <DialogContent className="sm:max-w-md bg-white dark:bg-surface border-gray-200 dark:border-line">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-gray-900 dark:text-white">
             <RotateCcw className="w-5 h-5 text-rose-600 dark:text-rose-400" />
@@ -81,7 +81,7 @@ export default function RefundPaymentModal({
                         if (p) setAmount(String(p.amount));
                       }}
                     >
-                      <SelectTrigger className="dark:bg-[#141b2b] dark:border-[#283044]">
+                      <SelectTrigger className="dark:bg-surface-raised dark:border-line">
                         <SelectValue placeholder="Select payment" />
                       </SelectTrigger>
                       <SelectContent>
@@ -107,7 +107,7 @@ export default function RefundPaymentModal({
                     min="0.01"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="dark:bg-[#141b2b] dark:border-[#283044]"
+                    className="dark:bg-surface-raised dark:border-line"
                   />
                 </div>
 
@@ -119,7 +119,7 @@ export default function RefundPaymentModal({
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     placeholder="e.g., Duplicate charge, wrong item, cancelled after pay"
-                    className="dark:bg-[#141b2b] dark:border-[#283044]"
+                    className="dark:bg-surface-raised dark:border-line"
                   />
                 </div>
               </>

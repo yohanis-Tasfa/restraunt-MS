@@ -264,14 +264,14 @@ export default function LiveOrderStatusTracker({
         <button
           type="button"
           onClick={() => setIsDismissed(false)}
-          className="px-4 py-2.5 rounded-full bg-white/95 hover:bg-gray-50 dark:bg-[#0d111a]/95 dark:hover:bg-[#141b2b] border border-amber-500/60 dark:border-[#eab308]/60 shadow-2xl text-gray-900 dark:text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
+          className="px-4 py-2.5 rounded-full bg-white/95 hover:bg-gray-50 dark:bg-surface/95 dark:hover:bg-surface-raised border border-amber-500/60 dark:border-brand/60 shadow-2xl text-gray-900 dark:text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
         >
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-500 dark:bg-[#eab308] animate-pulse" />
+          <span className="w-2.5 h-2.5 rounded-full bg-amber-500 dark:bg-brand animate-pulse" />
           <span>
             Active Order #{String(order.orderNumber || "").slice(-4)} (
             {steps[currentStep]?.label || "Active"})
           </span>
-          <ChevronUp className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308]" />
+          <ChevronUp className="w-3.5 h-3.5 text-amber-700 dark:text-brand" />
         </button>
       </div>
     );
@@ -279,7 +279,7 @@ export default function LiveOrderStatusTracker({
 
   return (
     <div className="fixed bottom-4 inset-x-3 sm:inset-x-auto sm:right-6 sm:w-[480px] z-40 transition-all duration-300">
-      <div className="bg-white/95 dark:bg-[#0d111a]/95 backdrop-blur-sm border border-amber-500/45 dark:border-[#eab308]/45 rounded-2xl shadow-2xl shadow-black/20 dark:shadow-black/80 overflow-hidden text-gray-900 dark:text-white transition-all">
+      <div className="bg-white/95 dark:bg-surface/95 backdrop-blur-sm border border-amber-500/45 dark:border-brand/45 rounded-2xl shadow-2xl shadow-black/20 dark:shadow-black/80 overflow-hidden text-gray-900 dark:text-white transition-all">
         {/* Header Bar */}
         <div
           onClick={() => setIsExpanded(!isExpanded)}
@@ -287,20 +287,20 @@ export default function LiveOrderStatusTracker({
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="relative flex-shrink-0">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-[#eab308]/20 border border-amber-300 dark:border-[#eab308]/60 flex items-center justify-center text-amber-700 dark:text-[#eab308]">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-brand/20 border border-amber-300 dark:border-brand/60 flex items-center justify-center text-amber-700 dark:text-brand">
                 {currentStep === 0 ? (
                   <Clock className="w-5 h-5 text-amber-500 dark:text-amber-400 animate-pulse" />
                 ) : currentStep === 1 ? (
-                  <ChefHat className="w-5 h-5 animate-pulse text-amber-700 dark:text-[#eab308]" />
+                  <ChefHat className="w-5 h-5 animate-pulse text-amber-700 dark:text-brand" />
                 ) : currentStep === 2 ? (
-                  <CheckCircle className="w-5 h-5 text-amber-700 dark:text-[#eab308]" />
+                  <CheckCircle className="w-5 h-5 text-amber-700 dark:text-brand" />
                 ) : currentStep === 3 ? (
-                  <UtensilsCrossed className="w-5 h-5 text-amber-700 dark:text-[#eab308]" />
+                  <UtensilsCrossed className="w-5 h-5 text-amber-700 dark:text-brand" />
                 ) : (
-                  <Receipt className="w-5 h-5 text-amber-700 dark:text-[#eab308]" />
+                  <Receipt className="w-5 h-5 text-amber-700 dark:text-brand" />
                 )}
               </div>
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-amber-500 dark:bg-[#eab308] rounded-full ring-2 ring-white dark:ring-[#0d111a] animate-ping" />
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-amber-500 dark:bg-brand rounded-full ring-2 ring-white dark:ring-surface animate-ping" />
             </div>
 
             <div className="min-w-0">
@@ -315,7 +315,7 @@ export default function LiveOrderStatusTracker({
                       ? "bg-red-500/20 text-red-600 dark:text-red-300 border border-red-400/50"
                       : isPreKitchen
                         ? "bg-amber-400 text-amber-950"
-                        : "bg-[#eab308] text-[#1a1203]",
+                        : "bg-brand text-brand-ink",
                   )}
                 >
                   {activeCancelRequest
@@ -325,7 +325,7 @@ export default function LiveOrderStatusTracker({
               </div>
               <p className="text-xs text-gray-500 dark:text-white/70 truncate">
                 Order #{order.orderNumber} &bull;{" "}
-                <span className="text-amber-700 dark:text-[#eab308] font-semibold">
+                <span className="text-amber-700 dark:text-brand font-semibold">
                   {formatPrice(order.total)}
                 </span>
               </p>
@@ -339,7 +339,7 @@ export default function LiveOrderStatusTracker({
                 e.stopPropagation();
                 onRequestBill();
               }}
-              className="px-3 py-1.5 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-extrabold text-xs rounded-xl shadow-sm hover:shadow-[0_0_12px_rgba(234,179,8,0.4)] transition-all flex items-center gap-1 cursor-pointer"
+              className="px-3 py-1.5 bg-brand hover:bg-brand-hover text-brand-ink font-extrabold text-xs rounded-xl shadow-sm hover:shadow-[0_0_12px_rgba(234,179,8,0.4)] transition-all flex items-center gap-1 cursor-pointer"
             >
               <Receipt className="w-3.5 h-3.5" />
               <span>Bill</span>
@@ -375,7 +375,7 @@ export default function LiveOrderStatusTracker({
         </div>
 
         {/* 5-Step Status Stepper */}
-        <div className="px-3 pb-3 pt-1 border-t border-gray-200 dark:border-[#283044]">
+        <div className="px-3 pb-3 pt-1 border-t border-gray-200 dark:border-line">
           <div className="grid grid-cols-5 gap-1 relative">
             {steps.map((st, idx) => {
               const isPast = idx < currentStep;
@@ -391,12 +391,12 @@ export default function LiveOrderStatusTracker({
                     className={cn(
                       "w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all mb-1",
                       isPast
-                        ? "bg-[#eab308] text-[#1a1203] shadow-[0_0_8px_#eab308]"
+                        ? "bg-brand text-brand-ink shadow-[0_0_8px_#eab308]"
                         : isCurrent
                           ? isPreKitchen
                             ? "bg-amber-400/20 border-2 border-amber-500 text-amber-600 dark:border-amber-400 dark:text-amber-400 ring-2 ring-amber-400/30 animate-pulse"
-                            : "bg-amber-500/15 border-2 border-amber-600 text-amber-700 dark:bg-[#eab308]/20 dark:border-[#eab308] dark:text-[#eab308] ring-2 ring-amber-500/30 dark:ring-[#eab308]/30 animate-pulse"
-                          : "bg-gray-100 text-gray-400 border border-gray-200 dark:bg-[#141b2b] dark:text-white/40 dark:border-[#283044]",
+                            : "bg-amber-500/15 border-2 border-amber-600 text-amber-700 dark:bg-brand/20 dark:border-brand dark:text-brand ring-2 ring-amber-500/30 dark:ring-brand/30 animate-pulse"
+                          : "bg-gray-100 text-gray-400 border border-gray-200 dark:bg-surface-raised dark:text-white/40 dark:border-line",
                     )}
                   >
                     <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -407,7 +407,7 @@ export default function LiveOrderStatusTracker({
                       isCurrent
                         ? isPreKitchen
                           ? "text-amber-600 dark:text-amber-400"
-                          : "text-amber-700 dark:text-[#eab308]"
+                          : "text-amber-700 dark:text-brand"
                         : isPast
                           ? "text-gray-900 dark:text-white"
                           : "text-gray-400 dark:text-white/40",
@@ -423,10 +423,10 @@ export default function LiveOrderStatusTracker({
 
         {/* Expanded Drawer Details */}
         {isExpanded && (
-          <div className="p-4 border-t border-gray-200 dark:border-[#283044] bg-gray-50 dark:bg-[#121622] space-y-3.5 animate-in slide-in-from-bottom-2 duration-200">
+          <div className="p-4 border-t border-gray-200 dark:border-line bg-gray-50 dark:bg-surface-subtle space-y-3.5 animate-in slide-in-from-bottom-2 duration-200">
             {/* Status Description Box */}
-            <div className="p-2.5 rounded-xl bg-white dark:bg-[#141b2b]/80 border border-gray-200 dark:border-[#283044] flex items-center gap-2.5">
-              <Sparkles className="w-4 h-4 text-amber-700 dark:text-[#eab308] flex-shrink-0" />
+            <div className="p-2.5 rounded-xl bg-white dark:bg-surface-raised/80 border border-gray-200 dark:border-line flex items-center gap-2.5">
+              <Sparkles className="w-4 h-4 text-amber-700 dark:text-brand flex-shrink-0" />
               <div className="text-xs text-gray-700 dark:text-white/90">
                 <p className="font-semibold text-gray-900 dark:text-white">
                   {steps[currentStep].desc}
@@ -452,10 +452,10 @@ export default function LiveOrderStatusTracker({
                 {order.items.map((item, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between text-xs py-1.5 border-b border-gray-200 dark:border-[#283044]/60 last:border-0"
+                    className="flex items-center justify-between text-xs py-1.5 border-b border-gray-200 dark:border-line/60 last:border-0"
                   >
                     <div className="flex items-start gap-2 min-w-0">
-                      <span className="font-bold text-amber-700 dark:text-[#eab308] text-xs mt-0.5">
+                      <span className="font-bold text-amber-700 dark:text-brand text-xs mt-0.5">
                         {item.quantity}x
                       </span>
                       <div className="min-w-0">
@@ -509,25 +509,25 @@ export default function LiveOrderStatusTracker({
             {/* Recently Reviewed Cancel Notice */}
             {!activeCancelRequest &&
               order.cancelRequest?.status === "COMPLETED" && (
-                <div className="p-2.5 rounded-xl bg-white dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] text-[11px] text-gray-700 dark:text-white/80">
+                <div className="p-2.5 rounded-xl bg-white dark:bg-surface-raised border border-gray-200 dark:border-line text-[11px] text-gray-700 dark:text-white/80">
                   Waiter reviewed your cancellation request:{" "}
                   {order.cancelRequest.notes || "Order kept active."}
                 </div>
               )}
 
             {/* Action Buttons & Waiter-Verified Cancellation Flow */}
-            <div className="pt-2 border-t border-gray-200 dark:border-[#283044] space-y-2.5">
+            <div className="pt-2 border-t border-gray-200 dark:border-line space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={handleCallWaiterAssistance}
                   disabled={isCallingAssistance || assistanceCooldown > 0}
-                  className="flex-1 min-w-[110px] py-2.5 px-3 bg-white hover:bg-gray-100 dark:bg-[#141b2b] dark:hover:bg-[#1e273b] border border-gray-200 dark:border-[#283044] text-gray-800 dark:text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="flex-1 min-w-[110px] py-2.5 px-3 bg-white hover:bg-gray-100 dark:bg-surface-raised dark:hover:bg-surface-hover border border-gray-200 dark:border-line text-gray-800 dark:text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                 >
                   {isCallingAssistance ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <Bell className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308]" />
+                    <Bell className="w-3.5 h-3.5 text-amber-700 dark:text-brand" />
                   )}
                   <span>
                     {assistanceCooldown > 0
@@ -552,7 +552,7 @@ export default function LiveOrderStatusTracker({
                 <button
                   type="button"
                   onClick={onRequestBill}
-                  className="flex-1 min-w-[120px] py-2.5 px-3 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-xl text-xs shadow-[0_0_15px_rgba(234,179,8,0.25)] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 min-w-[120px] py-2.5 px-3 bg-brand hover:bg-brand-hover text-brand-ink font-bold rounded-xl text-xs shadow-[0_0_15px_rgba(234,179,8,0.25)] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Receipt className="w-3.5 h-3.5" />
                   <span>Request Bill & Pay</span>
@@ -560,7 +560,7 @@ export default function LiveOrderStatusTracker({
               </div>
 
               {showCancelForm && !activeCancelRequest && (
-                <div className="p-3 rounded-xl bg-white dark:bg-[#0d111a] border border-red-200 dark:border-red-500/35 space-y-2.5">
+                <div className="p-3 rounded-xl bg-white dark:bg-surface border border-red-200 dark:border-red-500/35 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-bold text-gray-900 dark:text-white">
                       Call Waiter to Cancel Order #{order.orderNumber}
@@ -591,7 +591,7 @@ export default function LiveOrderStatusTracker({
                           "px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer",
                           selectedReason === reason && !customReason.trim()
                             ? "bg-red-50 border-red-400 text-red-700 dark:bg-red-500/25 dark:border-red-400 dark:text-white"
-                            : "bg-gray-50 border-gray-200 text-gray-700 hover:text-gray-900 dark:bg-[#141b2b] dark:border-[#283044] dark:text-white/75 dark:hover:text-white",
+                            : "bg-gray-50 border-gray-200 text-gray-700 hover:text-gray-900 dark:bg-surface-raised dark:border-line dark:text-white/75 dark:hover:text-white",
                         )}
                       >
                         {reason}
@@ -603,7 +603,7 @@ export default function LiveOrderStatusTracker({
                     value={customReason}
                     onChange={(e) => setCustomReason(e.target.value)}
                     placeholder="Or type a specific note for your waiter..."
-                    className="w-full px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-[#121622] border border-gray-200 dark:border-[#283044] text-xs text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/40 focus:outline-none focus:border-red-400"
+                    className="w-full px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-surface-subtle border border-gray-200 dark:border-line text-xs text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/40 focus:outline-none focus:border-red-400"
                   />
                   <button
                     type="button"
@@ -633,7 +633,7 @@ export default function LiveOrderStatusTracker({
                   </>
                 ) : order.status === "PREPARING" ? (
                   <>
-                    <ChefHat className="w-3 h-3 text-amber-700 dark:text-[#eab308] flex-shrink-0" />
+                    <ChefHat className="w-3 h-3 text-amber-700 dark:text-brand flex-shrink-0" />
                     <span>Kitchen is actively preparing your meal.</span>
                   </>
                 ) : order.status === "SERVED" ? (

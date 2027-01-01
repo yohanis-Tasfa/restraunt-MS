@@ -77,11 +77,11 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] rounded-xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-        <div className="shrink-0 p-6 border-b border-gray-200 dark:border-[#283044]">
+      <div className="bg-white dark:bg-surface border border-gray-200 dark:border-line rounded-xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="shrink-0 p-6 border-b border-gray-200 dark:border-line">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Record Stock Movement</h2>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            Item: <span className="font-semibold text-gray-900 dark:text-[#eab308]">{item.name}</span> (Current:{' '}
+            Item: <span className="font-semibold text-gray-900 dark:text-brand">{item.name}</span> (Current:{' '}
             {item.quantity} {item.unit})
           </p>
         </div>
@@ -96,7 +96,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                 required
                 value={formData.type}
                 onChange={(e) => handleTypeChange(e.target.value as 'IN' | 'OUT' | 'ADJUSTMENT' | 'WASTE')}
-                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-brand"
               >
                 <option value="IN">Stock In (Add)</option>
                 <option value="OUT">Stock Out (Deduct)</option>
@@ -119,12 +119,12 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                 step="0.01"
                 value={formData.quantity}
                 onChange={(e) => handleQuantityChange(parseFloat(e.target.value) || 0)}
-                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-brand"
               />
             </div>
 
             {formData.type === 'IN' && (
-              <div className="border-t border-gray-200 dark:border-[#283044] pt-4 mt-2 space-y-3">
+              <div className="border-t border-gray-200 dark:border-line pt-4 mt-2 space-y-3">
                 <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                   Payment Details
                 </h3>
@@ -140,7 +140,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                       step="0.01"
                       value={formData.costPerUnit}
                       onChange={(e) => handleCostPerUnitChange(parseFloat(e.target.value) || 0)}
-                      className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                      className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-brand"
                       placeholder="0.00"
                     />
                   </div>
@@ -157,7 +157,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                       onChange={(e) =>
                         setFormData({ ...formData, totalCost: parseFloat(e.target.value) || 0 })
                       }
-                      className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                      className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-brand"
                       placeholder="0.00"
                     />
                   </div>
@@ -171,7 +171,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                     type="text"
                     value={formData.supplier}
                     onChange={(e) => setFormData({ ...formData, supplier: e.target.value })}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                    className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-brand"
                     placeholder="e.g., ABC Market"
                   />
                 </div>
@@ -183,7 +183,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                   <select
                     value={formData.paymentMethod}
                     onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                    className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-brand"
                   >
                     {INVENTORY_PAYMENT_METHODS.map((method) => (
                       <option key={method} value={method}>
@@ -201,7 +201,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                     type="date"
                     value={formData.expiryDate}
                     onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                    className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-brand"
                   />
                   <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
                     Updates this item&apos;s expiry date when filled; leave blank to keep existing date.
@@ -209,10 +209,10 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                 </div>
 
                 {formData.totalCost > 0 && (
-                  <div className="bg-amber-50 dark:bg-[#141b2b] border border-amber-200 dark:border-[#eab308]/30 rounded-lg p-3">
+                  <div className="bg-amber-50 dark:bg-surface-raised border border-amber-200 dark:border-brand/30 rounded-lg p-3">
                     <p className="text-sm text-amber-800 dark:text-amber-300">
                       <strong>Expense will be auto-created:</strong>{' '}
-                      <span className="font-bold text-amber-900 dark:text-[#eab308]">
+                      <span className="font-bold text-amber-900 dark:text-brand">
                         {formData.totalCost.toLocaleString()} ETB
                       </span>
                       <br />
@@ -234,7 +234,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                 placeholder="e.g., Invoice #123, Supplier Delivery"
                 value={formData.reference}
                 onChange={(e) => setFormData({ ...formData, reference: e.target.value })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-brand"
               />
             </div>
 
@@ -247,7 +247,7 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
                 placeholder="Additional details..."
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-[#eab308]"
+                className="w-full px-3 py-2 bg-white dark:bg-surface-raised text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-brand"
               />
             </div>
 
@@ -266,11 +266,11 @@ export function MovementModal({ isOpen, onClose, item, onSubmit }: MovementModal
             </div>
           </div>
 
-          <div className="shrink-0 flex gap-3 px-6 py-4 bg-white dark:bg-[#0d111a] border-t border-gray-200 dark:border-[#283044]">
+          <div className="shrink-0 flex gap-3 px-6 py-4 bg-white dark:bg-surface border-t border-gray-200 dark:border-line">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer"
+              className="flex-1 px-4 py-2 border border-gray-300 dark:border-line text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-surface-raised cursor-pointer"
             >
               Cancel
             </button>

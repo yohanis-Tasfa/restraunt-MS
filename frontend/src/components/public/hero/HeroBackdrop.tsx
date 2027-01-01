@@ -66,7 +66,7 @@ export function HeroBackdrop() {
       </svg>
 
       {/* Subtle warm ambient gold glow behind the right showcase */}
-      <div className="hidden lg:block absolute right-12 top-1/4 w-96 h-96 bg-[#eab308]/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="hidden lg:block absolute right-12 top-1/4 w-96 h-96 bg-brand/10 rounded-full blur-[120px] pointer-events-none" />
     </div>
   );
 }

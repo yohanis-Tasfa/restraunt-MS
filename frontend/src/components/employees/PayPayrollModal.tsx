@@ -50,10 +50,10 @@ export function PayPayrollModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in">
-      <div className="bg-white dark:bg-[#0d111a] rounded-xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200 dark:border-[#283044] overflow-hidden">
-        <div className="shrink-0 px-6 py-4 border-b border-gray-200 dark:border-[#283044] flex items-center justify-between bg-amber-50/50 dark:bg-[#141b2b]">
+      <div className="bg-white dark:bg-surface rounded-xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200 dark:border-line overflow-hidden">
+        <div className="shrink-0 px-6 py-4 border-b border-gray-200 dark:border-line flex items-center justify-between bg-amber-50/50 dark:bg-surface-raised">
           <div className="flex items-center gap-2 text-gray-900 dark:text-white font-semibold text-lg">
-            <Banknote className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
+            <Banknote className="w-5 h-5 text-amber-600 dark:text-brand" />
             Disburse Payroll &amp; Attach Transfer Proof
           </div>
           <button
@@ -103,7 +103,7 @@ export function PayPayrollModal({
                   required
                   value={paymentChannel}
                   onChange={(e) => setPaymentChannel(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] rounded-lg text-sm focus:ring-2 focus:ring-amber-500 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-line rounded-lg text-sm focus:ring-2 focus:ring-amber-500 bg-white dark:bg-surface-raised text-gray-900 dark:text-white"
                 >
                   <option value="Telebirr Mobile Transfer">Telebirr Mobile Transfer</option>
                   <option value="CBE Birr Mobile Transfer">CBE Birr Mobile Transfer</option>
@@ -126,19 +126,19 @@ export function PayPayrollModal({
                   value={transactionRef}
                   onChange={(e) => setTransactionRef(e.target.value)}
                   placeholder="e.g. TB-892182 or CBE-10938"
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] rounded-lg text-sm focus:ring-2 focus:ring-amber-500 font-mono bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-line rounded-lg text-sm focus:ring-2 focus:ring-amber-500 font-mono bg-white dark:bg-surface-raised text-gray-900 dark:text-white"
                 />
               </div>
             </div>
 
-            <div className="bg-amber-50/60 dark:bg-[#141b2b] border border-amber-200 dark:border-amber-900/40 rounded-xl p-3.5 space-y-2">
+            <div className="bg-amber-50/60 dark:bg-surface-raised border border-amber-200 dark:border-amber-900/40 rounded-xl p-3.5 space-y-2">
               <div className="flex items-center justify-between">
                 <label className="block text-xs font-bold text-gray-800 dark:text-gray-200 uppercase flex items-center gap-1.5">
                   <span>Destination Bank / Mobile Account *</span>
                 </label>
                 {autoFilledFromProfile ? (
-                  <span className="text-[11px] bg-amber-100 dark:bg-emerald-950/60 text-amber-800 dark:text-[#eab308] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
+                  <span className="text-[11px] bg-amber-100 dark:bg-emerald-950/60 text-amber-800 dark:text-brand font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 dark:text-brand" />
                     Auto-filled from Profile
                   </span>
                 ) : (
@@ -157,7 +157,7 @@ export function PayPayrollModal({
                   setAutoFilledFromProfile(false);
                 }}
                 placeholder="e.g. Telebirr: 0912345678 or CBE: 100012345678"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] rounded-lg text-sm focus:ring-2 focus:ring-amber-500 font-mono bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-line rounded-lg text-sm focus:ring-2 focus:ring-amber-500 font-mono bg-white dark:bg-surface-raised text-gray-900 dark:text-white"
               />
 
               <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
@@ -172,7 +172,7 @@ export function PayPayrollModal({
                     );
                     setAutoFilledFromProfile(false);
                   }}
-                  className="text-[11px] px-2 py-0.5 bg-white dark:bg-[#141b2b] hover:bg-amber-50 dark:hover:bg-[#1e273b] text-gray-700 dark:text-gray-200 hover:text-amber-700 dark:hover:text-[#eab308] rounded border border-gray-200 dark:border-[#283044] transition cursor-pointer"
+                  className="text-[11px] px-2 py-0.5 bg-white dark:bg-surface-raised hover:bg-amber-50 dark:hover:bg-surface-hover text-gray-700 dark:text-gray-200 hover:text-amber-700 dark:hover:text-brand rounded border border-gray-200 dark:border-line transition cursor-pointer"
                 >
                   Telebirr
                 </button>
@@ -185,7 +185,7 @@ export function PayPayrollModal({
                     );
                     setAutoFilledFromProfile(false);
                   }}
-                  className="text-[11px] px-2 py-0.5 bg-white dark:bg-[#141b2b] hover:bg-amber-50 dark:hover:bg-[#1e273b] text-gray-700 dark:text-gray-200 hover:text-amber-700 dark:hover:text-[#eab308] rounded border border-gray-200 dark:border-[#283044] transition cursor-pointer"
+                  className="text-[11px] px-2 py-0.5 bg-white dark:bg-surface-raised hover:bg-amber-50 dark:hover:bg-surface-hover text-gray-700 dark:text-gray-200 hover:text-amber-700 dark:hover:text-brand rounded border border-gray-200 dark:border-line transition cursor-pointer"
                 >
                   CBE Direct
                 </button>
@@ -198,7 +198,7 @@ export function PayPayrollModal({
                     );
                     setAutoFilledFromProfile(false);
                   }}
-                  className="text-[11px] px-2 py-0.5 bg-white dark:bg-[#141b2b] hover:bg-amber-50 dark:hover:bg-[#1e273b] text-gray-700 dark:text-gray-200 hover:text-amber-700 dark:hover:text-[#eab308] rounded border border-gray-200 dark:border-[#283044] transition cursor-pointer"
+                  className="text-[11px] px-2 py-0.5 bg-white dark:bg-surface-raised hover:bg-amber-50 dark:hover:bg-surface-hover text-gray-700 dark:text-gray-200 hover:text-amber-700 dark:hover:text-brand rounded border border-gray-200 dark:border-line transition cursor-pointer"
                 >
                   Awash
                 </button>
@@ -209,7 +209,7 @@ export function PayPayrollModal({
                     setDestinationAccount('Cash in Hand (Physical Disbursal)');
                     setAutoFilledFromProfile(false);
                   }}
-                  className="text-[11px] px-2 py-0.5 bg-white dark:bg-[#141b2b] hover:bg-amber-50 dark:hover:bg-[#1e273b] text-gray-700 dark:text-gray-200 hover:text-amber-700 dark:hover:text-[#eab308] rounded border border-gray-200 dark:border-[#283044] transition cursor-pointer"
+                  className="text-[11px] px-2 py-0.5 bg-white dark:bg-surface-raised hover:bg-amber-50 dark:hover:bg-surface-hover text-gray-700 dark:text-gray-200 hover:text-amber-700 dark:hover:text-brand rounded border border-gray-200 dark:border-line transition cursor-pointer"
                 >
                   Cash
                 </button>
@@ -225,7 +225,7 @@ export function PayPayrollModal({
                   <button
                     type="button"
                     onClick={onGenerateSampleScreenshot}
-                    className="text-xs text-amber-700 dark:text-[#eab308] hover:underline font-semibold cursor-pointer"
+                    className="text-xs text-amber-700 dark:text-brand hover:underline font-semibold cursor-pointer"
                   >
                     Use Verified Transfer Voucher
                   </button>
@@ -233,8 +233,8 @@ export function PayPayrollModal({
               </div>
 
               {receiptImage ? (
-                <div className="border border-amber-300 dark:border-[#283044] bg-amber-50/40 dark:bg-[#141b2b] rounded-xl p-3 flex flex-col items-center">
-                  <div className="relative max-h-56 overflow-hidden rounded-lg border border-gray-200 dark:border-[#283044] shadow-sm bg-white dark:bg-black/40">
+                <div className="border border-amber-300 dark:border-line bg-amber-50/40 dark:bg-surface-raised rounded-xl p-3 flex flex-col items-center">
+                  <div className="relative max-h-56 overflow-hidden rounded-lg border border-gray-200 dark:border-line shadow-sm bg-white dark:bg-black/40">
                     <img
                       src={receiptImage}
                       alt="Transfer Screenshot Preview"
@@ -242,8 +242,8 @@ export function PayPayrollModal({
                     />
                   </div>
                   <div className="flex items-center gap-3 mt-2.5">
-                    <span className="text-xs text-amber-800 dark:text-[#eab308] font-medium flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 dark:text-[#eab308]" />
+                    <span className="text-xs text-amber-800 dark:text-brand font-medium flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 dark:text-brand" />
                       Transfer Screenshot Attached
                     </span>
                     <button
@@ -256,7 +256,7 @@ export function PayPayrollModal({
                   </div>
                 </div>
               ) : (
-                <label className="border-2 border-dashed border-gray-300 dark:border-[#283044] hover:border-amber-500 bg-gray-50 dark:bg-[#141b2b] hover:bg-amber-50/20 dark:hover:bg-[#1e273b]/20 rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer transition-colors">
+                <label className="border-2 border-dashed border-gray-300 dark:border-line hover:border-amber-500 bg-gray-50 dark:bg-surface-raised hover:bg-amber-50/20 dark:hover:bg-surface-hover/20 rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer transition-colors">
                   <Camera className="w-8 h-8 text-gray-400 dark:text-gray-500 mb-2" />
                   <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                     Click to upload transfer screenshot
@@ -283,16 +283,16 @@ export function PayPayrollModal({
                 value={paymentNotes}
                 onChange={(e) => setPaymentNotes(e.target.value)}
                 placeholder="e.g. October 2026 salary paid via Telebirr"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-[#283044] rounded-lg text-sm focus:ring-2 focus:ring-amber-500 bg-white dark:bg-[#141b2b] text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-line rounded-lg text-sm focus:ring-2 focus:ring-amber-500 bg-white dark:bg-surface-raised text-gray-900 dark:text-white"
               />
             </div>
           </div>
 
-          <div className="shrink-0 flex justify-end gap-3 px-6 py-3.5 border-t border-gray-200 dark:border-[#283044] bg-white dark:bg-[#0d111a]">
+          <div className="shrink-0 flex justify-end gap-3 px-6 py-3.5 border-t border-gray-200 dark:border-line bg-white dark:bg-surface">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-[#141b2b] text-sm font-medium cursor-pointer"
+              className="px-4 py-2 border border-gray-300 dark:border-line text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-surface-raised text-sm font-medium cursor-pointer"
             >
               Cancel
             </button>

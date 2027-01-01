@@ -20,21 +20,21 @@ export default function Footer() {
   const brandSecondary = nameParts.slice(1).join(" ") || "Restaurant";
 
   return (
-    <footer className="bg-base-200 text-base-content dark:bg-[#0d111a] dark:text-white relative overflow-hidden">
+    <footer className="bg-base-200 text-base-content dark:bg-surface dark:text-white relative overflow-hidden">
       <div className="w-full px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 pt-7 sm:pt-9 pb-6 sm:pb-7 relative z-10">
         {/* Main 4-Column Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8 pb-6 border-b border-base-300 dark:border-[#283044]">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8 pb-6 border-b border-base-300 dark:border-line">
           {/* Column 1: Brand Story (4 cols) */}
           <div className="lg:col-span-4 xl:col-span-4 space-y-2.5">
             <Link to="/" className="inline-flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 dark:bg-[#eab308]/15 border border-amber-500/30 dark:border-[#eab308]/50 flex items-center justify-center text-amber-700 dark:text-[#eab308] dark:shadow-[0_0_15px_rgba(234,179,8,0.25)]">
-                <ChefHat className="w-5 h-5 text-amber-700 dark:text-[#eab308]" />
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 dark:bg-brand/15 border border-amber-500/30 dark:border-brand/50 flex items-center justify-center text-amber-700 dark:text-brand dark:shadow-[0_0_15px_rgba(234,179,8,0.25)]">
+                <ChefHat className="w-5 h-5 text-amber-700 dark:text-brand" />
               </div>
               <div className="flex flex-col leading-tight">
                 <span className="font-serif italic font-black text-xl sm:text-2xl text-slate-900 dark:text-white tracking-wide">
                   {brandPrimary}
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-[#eab308] dark:drop-shadow-[0_0_6px_rgba(234,179,8,0.45)]">
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-brand dark:drop-shadow-[0_0_6px_rgba(234,179,8,0.45)]">
                   {brandSecondary}
                 </span>
               </div>
@@ -50,7 +50,7 @@ export default function Footer() {
             <div className="pt-0.5 flex flex-wrap items-center gap-2">
               <a
                 href={phoneHref}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-slate-700 hover:bg-amber-600 hover:text-white hover:border-amber-600 dark:bg-[#141b2b] dark:border-[#283044] dark:text-white dark:hover:text-[#1a1203] dark:hover:bg-[#eab308] dark:hover:border-[#eab308] text-xs font-semibold shadow-2xs transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-slate-700 hover:bg-amber-600 hover:text-white hover:border-amber-600 dark:bg-surface-raised dark:border-line dark:text-white dark:hover:text-brand-ink dark:hover:bg-brand dark:hover:border-brand text-xs font-semibold shadow-2xs transition-colors"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>Call Us</span>
@@ -59,7 +59,7 @@ export default function Footer() {
                 href="https://www.google.com/maps/dir//Bole+Road,+Addis+Ababa,+Ethiopia"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-slate-700 hover:bg-amber-600 hover:text-white hover:border-amber-600 dark:bg-[#141b2b] dark:border-[#283044] dark:text-white dark:hover:text-[#1a1203] dark:hover:bg-[#eab308] dark:hover:border-[#eab308] text-xs font-semibold shadow-2xs transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-slate-700 hover:bg-amber-600 hover:text-white hover:border-amber-600 dark:bg-surface-raised dark:border-line dark:text-white dark:hover:text-brand-ink dark:hover:bg-brand dark:hover:border-brand text-xs font-semibold shadow-2xs transition-colors"
               >
                 <MapPin className="w-3.5 h-3.5" />
                 <span>Directions</span>
@@ -69,16 +69,16 @@ export default function Footer() {
 
           {/* Column 2: Quick Links (2 cols) */}
           <div className="lg:col-span-2 space-y-2">
-            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-wide relative inline-block pb-1 after:w-6 after:h-0.5 after:bg-amber-600 dark:after:bg-[#eab308] after:absolute after:bottom-0 after:left-0">
+            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-wide relative inline-block pb-1 after:w-6 after:h-0.5 after:bg-amber-600 dark:after:bg-brand after:absolute after:bottom-0 after:left-0">
               Navigation
             </h4>
             <ul className="space-y-1.5 text-xs sm:text-sm pt-0.5">
               <li>
                 <Link
                   to="/?section=home"
-                  className="text-slate-600 dark:text-white/80 hover:text-amber-700 dark:hover:text-[#eab308] flex items-center gap-1.5 group"
+                  className="text-slate-600 dark:text-white/80 hover:text-amber-700 dark:hover:text-brand flex items-center gap-1.5 group"
                 >
-                  <span className="text-amber-700 dark:text-[#eab308] opacity-0 group-hover:opacity-100">
+                  <span className="text-amber-700 dark:text-brand opacity-0 group-hover:opacity-100">
                     &rsaquo;
                   </span>
                   <span>Home</span>
@@ -87,9 +87,9 @@ export default function Footer() {
               <li>
                 <Link
                   to="/?section=menu"
-                  className="text-slate-600 dark:text-white/80 hover:text-amber-700 dark:hover:text-[#eab308] flex items-center gap-1.5 group"
+                  className="text-slate-600 dark:text-white/80 hover:text-amber-700 dark:hover:text-brand flex items-center gap-1.5 group"
                 >
-                  <span className="text-amber-700 dark:text-[#eab308] opacity-0 group-hover:opacity-100">
+                  <span className="text-amber-700 dark:text-brand opacity-0 group-hover:opacity-100">
                     &rsaquo;
                   </span>
                   <span>Menu & Ordering</span>
@@ -98,9 +98,9 @@ export default function Footer() {
               <li>
                 <Link
                   to="/track"
-                  className="text-slate-600 dark:text-white/80 hover:text-amber-700 dark:hover:text-[#eab308] flex items-center gap-1.5 group"
+                  className="text-slate-600 dark:text-white/80 hover:text-amber-700 dark:hover:text-brand flex items-center gap-1.5 group"
                 >
-                  <span className="text-amber-700 dark:text-[#eab308] opacity-0 group-hover:opacity-100">
+                  <span className="text-amber-700 dark:text-brand opacity-0 group-hover:opacity-100">
                     &rsaquo;
                   </span>
                   <span>Track Order</span>
@@ -109,9 +109,9 @@ export default function Footer() {
               <li>
                 <Link
                   to="/?section=about"
-                  className="text-slate-600 dark:text-white/80 hover:text-amber-700 dark:hover:text-[#eab308] flex items-center gap-1.5 group"
+                  className="text-slate-600 dark:text-white/80 hover:text-amber-700 dark:hover:text-brand flex items-center gap-1.5 group"
                 >
-                  <span className="text-amber-700 dark:text-[#eab308] opacity-0 group-hover:opacity-100">
+                  <span className="text-amber-700 dark:text-brand opacity-0 group-hover:opacity-100">
                     &rsaquo;
                   </span>
                   <span>About Us</span>
@@ -120,9 +120,9 @@ export default function Footer() {
               <li>
                 <Link
                   to="/?section=contact"
-                  className="text-slate-600 dark:text-white/80 hover:text-amber-700 dark:hover:text-[#eab308] flex items-center gap-1.5 group"
+                  className="text-slate-600 dark:text-white/80 hover:text-amber-700 dark:hover:text-brand flex items-center gap-1.5 group"
                 >
-                  <span className="text-amber-700 dark:text-[#eab308] opacity-0 group-hover:opacity-100">
+                  <span className="text-amber-700 dark:text-brand opacity-0 group-hover:opacity-100">
                     &rsaquo;
                   </span>
                   <span>Contact & Location</span>
@@ -131,7 +131,7 @@ export default function Footer() {
               <li className="pt-1">
                 <Link
                   to="/admin/login"
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-600 hover:text-white dark:bg-[#eab308]/15 dark:border-[#eab308]/40 dark:text-[#eab308] dark:hover:bg-[#eab308] dark:hover:text-[#1a1203] font-bold text-xs shadow-2xs"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-600 hover:text-white dark:bg-brand/15 dark:border-brand/40 dark:text-brand dark:hover:bg-brand dark:hover:text-brand-ink font-bold text-xs shadow-2xs"
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>Staff Portal</span>
@@ -143,12 +143,12 @@ export default function Footer() {
 
           {/* Column 3: Contact Details (3 cols) */}
           <div className="lg:col-span-3 space-y-2">
-            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-wide relative inline-block pb-1 after:w-6 after:h-0.5 after:bg-amber-600 dark:after:bg-[#eab308] after:absolute after:bottom-0 after:left-0">
+            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-wide relative inline-block pb-1 after:w-6 after:h-0.5 after:bg-amber-600 dark:after:bg-brand after:absolute after:bottom-0 after:left-0">
               Visit & Inquiries
             </h4>
             <ul className="space-y-2 pt-0.5">
               <li className="flex items-start gap-2.5">
-                <div className="p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:bg-[#eab308]/15 dark:border-[#eab308]/30 dark:text-[#eab308] flex-shrink-0 mt-0.5">
+                <div className="p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:bg-brand/15 dark:border-brand/30 dark:text-brand flex-shrink-0 mt-0.5">
                   <MapPin className="w-3.5 h-3.5" />
                 </div>
                 <div>
@@ -162,13 +162,13 @@ export default function Footer() {
               </li>
 
               <li className="flex items-start gap-2.5">
-                <div className="p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:bg-[#eab308]/15 dark:border-[#eab308]/30 dark:text-[#eab308] flex-shrink-0 mt-0.5">
+                <div className="p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:bg-brand/15 dark:border-brand/30 dark:text-brand flex-shrink-0 mt-0.5">
                   <Phone className="w-3.5 h-3.5" />
                 </div>
                 <div>
                   <a
                     href={phoneHref}
-                    className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white hover:text-amber-700 dark:hover:text-[#eab308] leading-tight block"
+                    className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white hover:text-amber-700 dark:hover:text-brand leading-tight block"
                   >
                     {phone}
                   </a>
@@ -180,13 +180,13 @@ export default function Footer() {
 
               {email && (
                 <li className="flex items-start gap-2.5">
-                  <div className="p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:bg-[#eab308]/15 dark:border-[#eab308]/30 dark:text-[#eab308] flex-shrink-0 mt-0.5">
+                  <div className="p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:bg-brand/15 dark:border-brand/30 dark:text-brand flex-shrink-0 mt-0.5">
                     <Mail className="w-3.5 h-3.5" />
                   </div>
                   <div>
                     <a
                       href={`mailto:${email}`}
-                      className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white hover:text-amber-700 dark:hover:text-[#eab308] leading-tight block truncate max-w-[220px]"
+                      className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white hover:text-amber-700 dark:hover:text-brand leading-tight block truncate max-w-[220px]"
                     >
                       {email}
                     </a>
@@ -201,12 +201,12 @@ export default function Footer() {
 
           {/* Column 4: Opening Hours & Service (3 cols) */}
           <div className="lg:col-span-3 space-y-2">
-            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-wide relative inline-block pb-1 after:w-6 after:h-0.5 after:bg-amber-600 dark:after:bg-[#eab308] after:absolute after:bottom-0 after:left-0">
+            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-wide relative inline-block pb-1 after:w-6 after:h-0.5 after:bg-amber-600 dark:after:bg-brand after:absolute after:bottom-0 after:left-0">
               Opening Hours
             </h4>
-            <div className="p-3 sm:p-3.5 rounded-xl bg-white border border-gray-200 dark:bg-[#141b2b] dark:border-[#283044] space-y-2 mt-0.5 shadow-sm">
+            <div className="p-3 sm:p-3.5 rounded-xl bg-white border border-gray-200 dark:bg-surface-raised dark:border-line space-y-2 mt-0.5 shadow-sm">
               <div className="flex items-start gap-2.5">
-                <Clock className="w-3.5 h-3.5 text-amber-700 dark:text-[#eab308] flex-shrink-0 mt-0.5" />
+                <Clock className="w-3.5 h-3.5 text-amber-700 dark:text-brand flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="font-bold text-slate-500 dark:text-white/60 uppercase tracking-wider text-[10px]">
                     Open Daily
@@ -217,7 +217,7 @@ export default function Footer() {
                 </div>
               </div>
 
-              <div className="h-px bg-gray-200 dark:bg-[#283044]" />
+              <div className="h-px bg-gray-200 dark:bg-line" />
 
               {/* Live open/closed status pill */}
               <div className="pt-0.5 flex flex-wrap items-center gap-2">
@@ -255,21 +255,21 @@ export default function Footer() {
           <div className="flex items-center gap-4 sm:gap-6">
             <Link
               to="/?section=menu"
-              className="hover:text-amber-700 dark:hover:text-[#eab308]"
+              className="hover:text-amber-700 dark:hover:text-brand"
             >
               Order Online
             </Link>
             <span className="text-slate-300 dark:text-white/30">&bull;</span>
             <Link
               to="/track"
-              className="hover:text-amber-700 dark:hover:text-[#eab308]"
+              className="hover:text-amber-700 dark:hover:text-brand"
             >
               Track Delivery
             </Link>
             <span className="text-slate-300 dark:text-white/30">&bull;</span>
             <Link
               to="/?section=contact"
-              className="hover:text-amber-700 dark:hover:text-[#eab308]"
+              className="hover:text-amber-700 dark:hover:text-brand"
             >
               Directions
             </Link>

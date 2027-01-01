@@ -30,7 +30,7 @@ const renderRequestIcon = (type: string) => {
       );
     case "BILL_REQUEST":
       return (
-        <Receipt className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
+        <Receipt className="w-5 h-5 text-amber-600 dark:text-brand" />
       );
     case "CANCEL_REQUEST":
       return <Ban className="w-5 h-5 text-rose-600 dark:text-rose-400" />;

@@ -102,7 +102,7 @@ export function ReservationDetailsModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto bg-white dark:bg-surface border-gray-200 dark:border-line">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">Reservation Details</DialogTitle>
         </DialogHeader>
@@ -121,7 +121,7 @@ export function ReservationDetailsModal({
                 {getReservationGuestPhone(reservation) ? (
                   <a
                     href={`tel:${getReservationGuestPhone(reservation)}`}
-                    className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-[#eab308] hover:underline"
+                    className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-brand hover:underline"
                   >
                     <Phone className="w-3.5 h-3.5" />
                     {getReservationGuestPhone(reservation)}
@@ -169,7 +169,7 @@ export function ReservationDetailsModal({
                     </Badge>
                   )}
                   {reservation.source === 'ONLINE' && (
-                    <Badge className="bg-emerald-100 text-emerald-800 dark:bg-[#1e273b] dark:text-emerald-400 text-[10px]">
+                    <Badge className="bg-emerald-100 text-emerald-800 dark:bg-surface-hover dark:text-emerald-400 text-[10px]">
                       ONLINE
                     </Badge>
                   )}
@@ -178,7 +178,7 @@ export function ReservationDetailsModal({
             </div>
 
             {graceInfo && (
-              <div className="p-3 rounded-lg border bg-gray-50 dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] flex flex-wrap items-center justify-between gap-2">
+              <div className="p-3 rounded-lg border bg-gray-50 dark:bg-surface-raised border-gray-200 dark:border-line flex flex-wrap items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-1">
@@ -207,10 +207,10 @@ export function ReservationDetailsModal({
 
             {(Number(reservation.depositAmount || 0) > 0 ||
               (reservation.depositStatus && reservation.depositStatus !== 'NONE')) && (
-              <div className="p-3.5 rounded-lg border bg-amber-50/50 dark:bg-[#141b2b] border-amber-200 dark:border-[#283044] space-y-3">
+              <div className="p-3.5 rounded-lg border bg-amber-50/50 dark:bg-surface-raised border-amber-200 dark:border-line space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-[#eab308]" />
+                    <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-brand" />
                     Table Deposit: {Number(reservation.depositAmount || 0).toFixed(2)} ETB
                     {reservation.depositMethod ? ` (${reservation.depositMethod.replace('_', ' ')})` : ''}
                   </span>
@@ -235,7 +235,7 @@ export function ReservationDetailsModal({
                       href={reservation.depositProofUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-[#eab308] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-brand hover:underline"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       Open Full Proof Receipt
@@ -243,7 +243,7 @@ export function ReservationDetailsModal({
                     <img
                       src={reservation.depositProofUrl}
                       alt="Deposit payment proof"
-                      className="max-h-40 rounded-lg border border-gray-200 dark:border-[#283044] object-contain bg-black/10"
+                      className="max-h-40 rounded-lg border border-gray-200 dark:border-line object-contain bg-black/10"
                     />
                   </div>
                 )}
@@ -251,7 +251,7 @@ export function ReservationDetailsModal({
                 {reservation.depositStatus === 'PENDING_VERIFICATION' &&
                   canConfirm &&
                   onVerifyDeposit && (
-                    <div className="pt-2 border-t border-amber-200/70 dark:border-[#283044] space-y-2.5">
+                    <div className="pt-2 border-t border-amber-200/70 dark:border-line space-y-2.5">
                       {availableTables.length > 0 && (
                         <div>
                           <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
@@ -274,7 +274,7 @@ export function ReservationDetailsModal({
                                   className={`px-2 py-1 rounded text-xs font-semibold border cursor-pointer ${
                                     picked
                                       ? 'bg-amber-600 text-white border-amber-600'
-                                      : 'bg-white dark:bg-[#0d111a] text-gray-700 dark:text-gray-300 border-gray-300 dark:border-[#283044]'
+                                      : 'bg-white dark:bg-surface text-gray-700 dark:text-gray-300 border-gray-300 dark:border-line'
                                   }`}
                                 >
                                   T{t.number} ({t.capacity}p)
@@ -352,8 +352,8 @@ export function ReservationDetailsModal({
                   )}
 
                 {reservation.depositStatus === 'PAID' && !reservation.appliedOrderId && (
-                  <div className="pt-2 border-t border-amber-200/70 dark:border-[#283044] space-y-2">
-                    <p className="text-xs text-amber-800 dark:text-[#eab308] font-medium">
+                  <div className="pt-2 border-t border-amber-200/70 dark:border-line space-y-2">
+                    <p className="text-xs text-amber-800 dark:text-brand font-medium">
                       Auto-credits to the next Dine-In order created for this table.
                     </p>
                     {openDineInOrders.length > 0 && onApplyDepositToOrder && (canSeat || canConfirm) && (
@@ -361,7 +361,7 @@ export function ReservationDetailsModal({
                         <select
                           value={selectedOrderId}
                           onChange={(e) => setSelectedOrderId(e.target.value)}
-                          className="flex-1 min-w-[180px] h-9 px-2.5 rounded-md border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-xs dark:text-white"
+                          className="flex-1 min-w-[180px] h-9 px-2.5 rounded-md border border-gray-300 dark:border-line bg-white dark:bg-surface text-xs dark:text-white"
                         >
                           {openDineInOrders.map((ord) => (
                             <option key={ord.id} value={ord.id}>
@@ -402,13 +402,13 @@ export function ReservationDetailsModal({
             {reservation.notes && (
               <div>
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Notes</p>
-                <p className="text-sm bg-gray-50 dark:bg-[#141b2b] border border-gray-100 dark:border-[#283044] p-3 rounded whitespace-pre-line">
+                <p className="text-sm bg-gray-50 dark:bg-surface-raised border border-gray-100 dark:border-line p-3 rounded whitespace-pre-line">
                   {reservation.notes}
                 </p>
               </div>
             )}
 
-            <div className="flex flex-wrap gap-2 pt-4 border-t border-gray-200 dark:border-[#283044]">
+            <div className="flex flex-wrap gap-2 pt-4 border-t border-gray-200 dark:border-line">
               {canConfirm && reservation.status === ReservationStatus.PENDING && (
                 <Button
                   onClick={() => onUpdateStatus(ReservationStatus.CONFIRMED)}

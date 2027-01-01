@@ -201,7 +201,7 @@ export default function HowItWorksSection({
       <section
         id="how-it-works"
         aria-label="How it works"
-        className="relative py-8 sm:py-10 pb-14 sm:pb-16 overflow-hidden bg-base-100 text-base-content dark:bg-[#0d111a]"
+        className="relative py-8 sm:py-10 pb-14 sm:pb-16 overflow-hidden bg-base-100 text-base-content dark:bg-surface"
       >
         {/* Lightweight Ambient Radial Glows (no GPU blur filter cost) */}
         <div
@@ -219,14 +219,14 @@ export default function HowItWorksSection({
             <div className="flex items-center justify-center gap-3 sm:gap-4">
               <span
                 aria-hidden="true"
-                className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-[#eab308]/75"
+                className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-brand/75"
               />
-              <h2 className="inline-flex items-center px-4 py-1 rounded-full border border-[#eab308]/55 bg-[#eab308]/10 font-bold text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-[#facc15]">
+              <h2 className="inline-flex items-center px-4 py-1 rounded-full border border-brand/55 bg-brand/10 font-bold text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-[#facc15]">
                 How It Works
               </h2>
               <span
                 aria-hidden="true"
-                className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-[#eab308]/75"
+                className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-brand/75"
               />
             </div>
 
@@ -248,15 +248,15 @@ export default function HowItWorksSection({
                     onClick={() => setActiveMode(mode.id)}
                     className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold border transition-all duration-200 cursor-pointer ${
                       isActive
-                        ? "bg-gradient-to-r from-[#facc15] via-[#eab308] to-[#f59e0b] text-[#1a1203] border-[#eab308] shadow-[0_4px_18px_rgba(234,179,8,0.38)]"
-                        : "bg-base-200/80 dark:bg-[#141b2b] text-base-content/85 border-base-300 dark:border-[#283044] hover:border-[#eab308]/60"
+                        ? "bg-gradient-to-r from-[#facc15] via-brand to-[#f59e0b] text-brand-ink border-brand shadow-[0_4px_18px_rgba(234,179,8,0.38)]"
+                        : "bg-base-200/80 dark:bg-surface-raised text-base-content/85 border-base-300 dark:border-line hover:border-brand/60"
                     }`}
                   >
                     <Icon
                       className={`w-4 h-4 ${
                         isActive
-                          ? "text-[#1a1203]"
-                          : "text-amber-700 dark:text-[#eab308]"
+                          ? "text-brand-ink"
+                          : "text-amber-700 dark:text-brand"
                       }`}
                     />
                     <span>{mode.label}</span>
@@ -267,7 +267,7 @@ export default function HowItWorksSection({
           </div>
 
           {/* Main Showcase Panel */}
-          <div className="relative rounded-3xl border border-[#eab308]/35 dark:border-[#eab308]/40 bg-base-200/50 dark:bg-[#0b0f18]/90 shadow-xl dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] overflow-hidden">
+          <div className="relative rounded-3xl border border-brand/35 dark:border-brand/40 bg-base-200/50 dark:bg-[#0b0f18]/90 shadow-xl dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] overflow-hidden">
             {/* Soft Corner Gold Glow behind the Phone (radial-gradient, no blur filter) */}
             <div
               aria-hidden="true"
@@ -285,14 +285,14 @@ export default function HowItWorksSection({
                   {/* Radiant golden ring behind floating dish */}
                   <div
                     aria-hidden="true"
-                    className="absolute right-3 sm:right-6 bottom-6 w-40 h-40 sm:w-48 sm:h-48 rounded-full border border-[#eab308]/35 bg-gradient-to-tr from-[#eab308]/25 via-[#eab308]/10 to-transparent blur-[2px] pointer-events-none"
+                    className="absolute right-3 sm:right-6 bottom-6 w-40 h-40 sm:w-48 sm:h-48 rounded-full border border-brand/35 bg-gradient-to-tr from-brand/25 via-brand/10 to-transparent blur-[2px] pointer-events-none"
                   />
 
                   {/* Subtle decorative gold rays near phone */}
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 60 60"
-                    className="absolute -top-2 left-3 sm:left-6 w-10 h-10 sm:w-12 sm:h-12 text-[#eab308] pointer-events-none"
+                    className="absolute -top-2 left-3 sm:left-6 w-10 h-10 sm:w-12 sm:h-12 text-brand pointer-events-none"
                     fill="none"
                   >
                     <path
@@ -323,7 +323,7 @@ export default function HowItWorksSection({
                           <span className="font-serif font-bold text-xs tracking-wide truncate">
                             {brandPrimary}
                           </span>
-                          <span className="text-[7px] font-bold tracking-[0.12em] text-[#eab308] truncate">
+                          <span className="text-[7px] font-bold tracking-[0.12em] text-brand truncate">
                             {brandSecondary}
                           </span>
                         </div>
@@ -332,7 +332,7 @@ export default function HowItWorksSection({
 
                       {/* Dynamic Featured Dish inside Phone */}
                       <div className="px-2.5 pb-2">
-                        <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-white/10 bg-[#141b2b]">
+                        <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-white/10 bg-surface-raised">
                           <AnimatePresence mode="wait">
                             <motion.img
                               key={currentMode.heroDish}
@@ -354,7 +354,7 @@ export default function HowItWorksSection({
                           <span className="text-[10px] font-serif font-bold text-white">
                             Our Menu
                           </span>
-                          <span className="text-[8px] font-semibold text-[#eab308]">
+                          <span className="text-[8px] font-semibold text-brand">
                             {currentMode.label}
                           </span>
                         </div>
@@ -363,7 +363,7 @@ export default function HowItWorksSection({
                           {MINI_THUMBS.map((thumb) => (
                             <div
                               key={thumb.src}
-                              className="aspect-[4/3] rounded-lg overflow-hidden border border-white/10 bg-[#141b2b]"
+                              className="aspect-[4/3] rounded-lg overflow-hidden border border-white/10 bg-surface-raised"
                             >
                               <img
                                 src={thumb.src}
@@ -379,7 +379,7 @@ export default function HowItWorksSection({
                         <button
                           type="button"
                           onClick={handleStartOrdering}
-                          className="w-full mt-1 py-1.5 rounded-full bg-[#eab308] hover:bg-[#facc15] text-[#1a1203] text-[10px] font-extrabold inline-flex items-center justify-center gap-1 shadow-sm cursor-pointer transition-colors"
+                          className="w-full mt-1 py-1.5 rounded-full bg-brand hover:bg-[#facc15] text-brand-ink text-[10px] font-extrabold inline-flex items-center justify-center gap-1 shadow-sm cursor-pointer transition-colors"
                         >
                           <ShoppingCart className="w-2.5 h-2.5" />
                           <span>{currentMode.ctaLabel}</span>
@@ -397,17 +397,17 @@ export default function HowItWorksSection({
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.9, y: -8 }}
                         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-full p-1 bg-gradient-to-br from-[#facc15] via-[#eab308] to-[#b45309] shadow-[0_16px_38px_rgba(0,0,0,0.65)]"
+                        className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-full p-1 bg-gradient-to-br from-[#facc15] via-brand to-[#b45309] shadow-[0_16px_38px_rgba(0,0,0,0.65)]"
                       >
                         <img
                           src={currentMode.sideDish}
                           alt={currentMode.sideDishAlt}
                           loading="lazy"
-                          className="w-full h-full rounded-full object-cover border-2 border-[#0d111a]"
+                          className="w-full h-full rounded-full object-cover border-2 border-surface"
                         />
                       </motion.div>
                     </AnimatePresence>
-                    <span className="px-3 py-1 rounded-full bg-[#0d111a]/95 border border-[#eab308]/50 text-[#facc15] text-[10px] font-bold shadow-lg">
+                    <span className="px-3 py-1 rounded-full bg-surface/95 border border-brand/50 text-[#facc15] text-[10px] font-bold shadow-lg">
                       Freshly Made
                     </span>
                   </div>
@@ -428,7 +428,7 @@ export default function HowItWorksSection({
                     {/* Gold Vertical Connector Line */}
                     <span
                       aria-hidden="true"
-                      className="absolute left-[19px] sm:left-[21px] top-8 bottom-8 w-[2px] bg-gradient-to-b from-[#eab308]/35 via-[#eab308] to-[#eab308]/35"
+                      className="absolute left-[19px] sm:left-[21px] top-8 bottom-8 w-[2px] bg-gradient-to-b from-brand/35 via-brand to-brand/35"
                     />
 
                     {currentMode.steps.map((step, index) => {
@@ -446,13 +446,13 @@ export default function HowItWorksSection({
                           className="relative flex items-center gap-3 sm:gap-4"
                         >
                           {/* Numbered Node */}
-                          <div className="relative z-10 flex-shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100 dark:bg-[#0d111a] border-2 border-[#eab308] text-amber-700 dark:text-[#facc15] font-extrabold text-xs sm:text-sm flex items-center justify-center shadow-[0_0_14px_rgba(234,179,8,0.28)]">
+                          <div className="relative z-10 flex-shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-base-100 dark:bg-surface border-2 border-brand text-amber-700 dark:text-[#facc15] font-extrabold text-xs sm:text-sm flex items-center justify-center shadow-[0_0_14px_rgba(234,179,8,0.28)]">
                             {step.number}
                           </div>
 
                           {/* Step Card */}
-                          <div className="flex-1 min-w-0 rounded-2xl p-3.5 sm:p-4 bg-base-100 dark:bg-[#141b2b]/95 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/55 transition-colors duration-200 flex items-center gap-3.5 sm:gap-4 shadow-sm">
-                            <div className="flex-shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-amber-500/10 dark:bg-[#0d111a] border border-amber-500/30 dark:border-[#eab308]/35 flex items-center justify-center text-amber-700 dark:text-[#facc15]">
+                          <div className="flex-1 min-w-0 rounded-2xl p-3.5 sm:p-4 bg-base-100 dark:bg-surface-raised/95 border border-base-300 dark:border-line hover:border-brand/55 transition-colors duration-200 flex items-center gap-3.5 sm:gap-4 shadow-sm">
+                            <div className="flex-shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-amber-500/10 dark:bg-surface border border-amber-500/30 dark:border-brand/35 flex items-center justify-center text-amber-700 dark:text-[#facc15]">
                               <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0 flex-1">
@@ -480,7 +480,7 @@ export default function HowItWorksSection({
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.96 }}
               onClick={handleStartOrdering}
-              className="group inline-flex items-center gap-2.5 px-8 sm:px-10 py-3.5 rounded-full bg-gradient-to-r from-[#facc15] via-[#eab308] to-[#f59e0b] text-[#1a1203] font-extrabold text-sm sm:text-base shadow-[0_8px_30px_rgba(234,179,8,0.42)] hover:shadow-[0_10px_38px_rgba(234,179,8,0.6)] transition-shadow cursor-pointer"
+              className="group inline-flex items-center gap-2.5 px-8 sm:px-10 py-3.5 rounded-full bg-gradient-to-r from-[#facc15] via-brand to-[#f59e0b] text-brand-ink font-extrabold text-sm sm:text-base shadow-[0_8px_30px_rgba(234,179,8,0.42)] hover:shadow-[0_10px_38px_rgba(234,179,8,0.6)] transition-shadow cursor-pointer"
             >
               <span>Start Ordering</span>
               <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />

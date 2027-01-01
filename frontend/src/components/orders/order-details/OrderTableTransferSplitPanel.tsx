@@ -69,7 +69,7 @@ export function OrderTableTransferSplitPanel({
   });
 
   return (
-    <div className="p-3 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] space-y-2.5">
+    <div className="p-3 rounded-xl bg-gray-50 dark:bg-surface-raised border border-gray-200 dark:border-line space-y-2.5">
       <div className="flex flex-wrap items-center gap-2">
         {order.type === 'DINE_IN' && !isCashier && (
           <Button
@@ -105,11 +105,11 @@ export function OrderTableTransferSplitPanel({
       </div>
 
       {showTransferPanel && (
-        <div className="pt-2 border-t border-gray-200 dark:border-[#283044] flex flex-wrap items-center gap-2">
+        <div className="pt-2 border-t border-gray-200 dark:border-line flex flex-wrap items-center gap-2">
           <select
             value={targetTableId}
             onChange={(e) => setTargetTableId(e.target.value)}
-            className="flex-1 min-w-[160px] px-2.5 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
+            className="flex-1 min-w-[160px] px-2.5 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-line bg-white dark:bg-surface text-gray-900 dark:text-white"
           >
             <option value="">Select destination table...</option>
             {transferTables.map((t: any) => (
@@ -131,7 +131,7 @@ export function OrderTableTransferSplitPanel({
       )}
 
       {showSplitPanel && (
-        <div className="pt-2 border-t border-gray-200 dark:border-[#283044] space-y-2 text-xs">
+        <div className="pt-2 border-t border-gray-200 dark:border-line space-y-2 text-xs">
           <p className="font-semibold text-gray-700 dark:text-gray-300">
             Select item quantities to move onto a separate printable check (at least 1 item stays here):
           </p>
@@ -141,7 +141,7 @@ export function OrderTableTransferSplitPanel({
               return (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-2 p-2 rounded-lg bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044]"
+                  className="flex items-center justify-between gap-2 p-2 rounded-lg bg-white dark:bg-surface border border-gray-200 dark:border-line"
                 >
                   <span className="font-medium text-gray-900 dark:text-white truncate">
                     {item.quantity}x {item.menuItem?.name || 'Dish'} (Br {Number(item.price).toFixed(2)})
@@ -160,7 +160,7 @@ export function OrderTableTransferSplitPanel({
                         );
                         setSplitSelections((prev) => ({ ...prev, [item.id]: v }));
                       }}
-                      className="w-14 px-2 py-1 text-center rounded border border-gray-300 dark:border-[#283044] bg-gray-50 dark:bg-[#141b2b] text-gray-900 dark:text-white"
+                      className="w-14 px-2 py-1 text-center rounded border border-gray-300 dark:border-line bg-gray-50 dark:bg-surface-raised text-gray-900 dark:text-white"
                     />
                   </div>
                 </div>

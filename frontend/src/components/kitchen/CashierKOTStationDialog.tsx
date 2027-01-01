@@ -194,15 +194,15 @@ export default function CashierKOTStationDialog({
       )}
 
       <Dialog open={open && Boolean(currentJob)} onOpenChange={handleClose}>
-        <DialogContent className="sm:max-w-md bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044]">
+        <DialogContent className="sm:max-w-md bg-white dark:bg-surface border border-gray-200 dark:border-line">
           <DialogHeader className="no-print">
             <div className="flex items-center justify-between pr-6">
               <DialogTitle className="flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
-                <ChefHat className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
+                <ChefHat className="w-5 h-5 text-amber-600 dark:text-brand" />
                 Cashier KOT Print Station
               </DialogTitle>
               {queue.length > 1 && (
-                <Badge className="bg-amber-100 text-amber-800 dark:bg-[#1e273b] dark:text-[#eab308] border-amber-300 dark:border-[#283044]">
+                <Badge className="bg-amber-100 text-amber-800 dark:bg-surface-hover dark:text-brand border-amber-300 dark:border-line">
                   1 of {queue.length} queued
                 </Badge>
               )}
@@ -262,7 +262,7 @@ export default function CashierKOTStationDialog({
               type="button"
               variant="outline"
               onClick={handleDismissCurrent}
-              className="cursor-pointer dark:border-[#283044]"
+              className="cursor-pointer dark:border-line"
             >
               Skip / Close
             </Button>

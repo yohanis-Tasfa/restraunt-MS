@@ -36,7 +36,7 @@ export default function HeroSection({
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 items-center lg:items-end gap-6 lg:gap-4">
           {/* Left Column: Editorial Headline, Copy & Actions */}
           <div className="lg:col-span-6 lg:self-center text-left space-y-5 lg:pb-12">
-            <div className="inline-flex items-center px-4 py-1.5 rounded-full border border-[#eab308]/55 bg-black/40 backdrop-blur-sm shadow-lg">
+            <div className="inline-flex items-center px-4 py-1.5 rounded-full border border-brand/55 bg-black/40 backdrop-blur-sm shadow-lg">
               <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#facc15]">
                 {name} &bull; Ethiopian &amp; Grill
               </span>
@@ -44,7 +44,7 @@ export default function HeroSection({
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl xl:text-[64px] font-serif font-bold tracking-tight leading-[1.06] drop-shadow-[0_6px_24px_rgba(0,0,0,0.92)]">
               <span className="block text-white">{HERO_COPY.headlineTop}</span>
-              <span className="block text-[#eab308] drop-shadow-[0_0_32px_rgba(234,179,8,0.35)]">
+              <span className="block text-brand drop-shadow-[0_0_32px_rgba(234,179,8,0.35)]">
                 {HERO_COPY.headlineAccent}
               </span>
             </h1>
@@ -57,7 +57,7 @@ export default function HeroSection({
               <button
                 type="button"
                 onClick={onViewMenu}
-                className="group px-7 py-3.5 bg-[#eab308] hover:bg-[#facc15] text-[#1a1203] font-bold text-sm sm:text-base rounded-full shadow-[0_6px_26px_rgba(234,179,8,0.45)] hover:shadow-[0_8px_34px_rgba(234,179,8,0.65)] hover:scale-[1.03] active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer"
+                className="group px-7 py-3.5 bg-brand hover:bg-[#facc15] text-brand-ink font-bold text-sm sm:text-base rounded-full shadow-[0_6px_26px_rgba(234,179,8,0.45)] hover:shadow-[0_8px_34px_rgba(234,179,8,0.65)] hover:scale-[1.03] active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer"
               >
                 <span>{HERO_COPY.primaryCta}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -66,9 +66,9 @@ export default function HeroSection({
               <button
                 type="button"
                 onClick={onBookTable}
-                className="px-7 py-3.5 bg-black/55 hover:bg-black/75 text-white font-semibold text-sm sm:text-base border border-[#eab308]/45 hover:border-[#eab308] rounded-full backdrop-blur-md transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-xl"
+                className="px-7 py-3.5 bg-black/55 hover:bg-black/75 text-white font-semibold text-sm sm:text-base border border-brand/45 hover:border-brand rounded-full backdrop-blur-md transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-xl"
               >
-                <Calendar className="w-4 h-4 text-[#eab308]" />
+                <Calendar className="w-4 h-4 text-brand" />
                 <span>{HERO_COPY.secondaryCta}</span>
               </button>
             </div>

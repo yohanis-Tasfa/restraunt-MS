@@ -200,15 +200,15 @@ export default function BillRequestQueuePage() {
     return (
       <div className="p-3 sm:p-5 md:p-6">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-gray-200 dark:bg-[#283044] rounded w-1/4" />
+          <div className="h-8 bg-gray-200 dark:bg-line rounded w-1/4" />
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-20 sm:h-24 bg-gray-200 dark:bg-[#141b2b] rounded-xl" />
+              <div key={i} className="h-20 sm:h-24 bg-gray-200 dark:bg-surface-raised rounded-xl" />
             ))}
           </div>
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-16 bg-gray-200 dark:bg-[#141b2b] rounded-xl" />
+              <div key={i} className="h-16 bg-gray-200 dark:bg-surface-raised rounded-xl" />
             ))}
           </div>
         </div>
@@ -233,7 +233,7 @@ export default function BillRequestQueuePage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             statusFilter === 'pending'
               ? 'bg-amber-50/80 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 ring-2 ring-amber-500/30'
-              : 'bg-white dark:bg-[#0d111a] border-gray-200/80 dark:border-[#283044] hover:border-amber-300/80 hover:bg-amber-50/20'
+              : 'bg-white dark:bg-surface border-gray-200/80 dark:border-line hover:border-amber-300/80 hover:bg-amber-50/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -250,7 +250,7 @@ export default function BillRequestQueuePage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             statusFilter === 'processing'
               ? 'bg-blue-50/80 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800 ring-2 ring-blue-500/30'
-              : 'bg-white dark:bg-[#0d111a] border-gray-200/80 dark:border-[#283044] hover:border-blue-300/80 hover:bg-blue-50/20'
+              : 'bg-white dark:bg-surface border-gray-200/80 dark:border-line hover:border-blue-300/80 hover:bg-blue-50/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -266,8 +266,8 @@ export default function BillRequestQueuePage() {
           onClick={() => setStatusFilter(statusFilter === 'completed' ? 'all' : 'completed')}
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             statusFilter === 'completed'
-              ? 'bg-emerald-50/80 dark:bg-[#141b2b] border-emerald-300 dark:border-emerald-700 ring-2 ring-emerald-500/30'
-              : 'bg-white dark:bg-[#0d111a] border-gray-200/80 dark:border-[#283044] hover:border-emerald-300/80 hover:bg-emerald-50/20'
+              ? 'bg-emerald-50/80 dark:bg-surface-raised border-emerald-300 dark:border-emerald-700 ring-2 ring-emerald-500/30'
+              : 'bg-white dark:bg-surface border-gray-200/80 dark:border-line hover:border-emerald-300/80 hover:bg-emerald-50/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -284,7 +284,7 @@ export default function BillRequestQueuePage() {
           className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer shadow-xs text-left ${
             statusFilter === 'cancelled'
               ? 'bg-rose-50/80 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 ring-2 ring-rose-500/30'
-              : 'bg-white dark:bg-[#0d111a] border-gray-200/80 dark:border-[#283044] hover:border-rose-300/80 hover:bg-rose-50/20'
+              : 'bg-white dark:bg-surface border-gray-200/80 dark:border-line hover:border-rose-300/80 hover:bg-rose-50/20'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -302,10 +302,10 @@ export default function BillRequestQueuePage() {
         {/* Mobile Dropdown */}
         <div className="block sm:hidden">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-full h-10 text-xs font-semibold rounded-xl bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044] shadow-xs">
+            <SelectTrigger className="w-full h-10 text-xs font-semibold rounded-xl bg-white dark:bg-surface border-gray-200 dark:border-line shadow-xs">
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
-            <SelectContent className="bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+            <SelectContent className="bg-white dark:bg-surface border-gray-200 dark:border-line">
               <SelectItem value="all">All Requests ({billRequests.length})</SelectItem>
               <SelectItem value="pending">Pending ({stats.pending})</SelectItem>
               <SelectItem value="processing">Processing ({stats.processing})</SelectItem>
@@ -323,8 +323,8 @@ export default function BillRequestQueuePage() {
             onClick={() => setStatusFilter('all')}
             className={
               statusFilter === 'all'
-                ? 'bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-bold cursor-pointer'
-                : 'bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white border-gray-300 dark:border-[#283044] hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer'
+                ? 'bg-amber-600 hover:bg-amber-700 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-brand-ink font-bold cursor-pointer'
+                : 'bg-white dark:bg-surface text-gray-900 dark:text-white border-gray-300 dark:border-line hover:bg-gray-50 dark:hover:bg-surface-raised cursor-pointer'
             }
           >
             All Requests
@@ -336,7 +336,7 @@ export default function BillRequestQueuePage() {
             className={
               statusFilter === 'pending'
                 ? 'bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer'
-                : 'bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white border-gray-300 dark:border-[#283044] hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer'
+                : 'bg-white dark:bg-surface text-gray-900 dark:text-white border-gray-300 dark:border-line hover:bg-gray-50 dark:hover:bg-surface-raised cursor-pointer'
             }
           >
             <Clock className="w-4 h-4 mr-1.5" />
@@ -349,7 +349,7 @@ export default function BillRequestQueuePage() {
             className={
               statusFilter === 'processing'
                 ? 'bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer'
-                : 'bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white border-gray-300 dark:border-[#283044] hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer'
+                : 'bg-white dark:bg-surface text-gray-900 dark:text-white border-gray-300 dark:border-line hover:bg-gray-50 dark:hover:bg-surface-raised cursor-pointer'
             }
           >
             <Loader2 className="w-4 h-4 mr-1.5" />
@@ -362,7 +362,7 @@ export default function BillRequestQueuePage() {
             className={
               statusFilter === 'completed'
                 ? 'bg-green-600 hover:bg-green-700 text-white font-semibold cursor-pointer'
-                : 'bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white border-gray-300 dark:border-[#283044] hover:bg-gray-50 dark:hover:bg-[#141b2b] cursor-pointer'
+                : 'bg-white dark:bg-surface text-gray-900 dark:text-white border-gray-300 dark:border-line hover:bg-gray-50 dark:hover:bg-surface-raised cursor-pointer'
             }
           >
             <CheckCircle className="w-4 h-4 mr-1.5" />
@@ -372,7 +372,7 @@ export default function BillRequestQueuePage() {
       </div>
 
       {/* Bill Requests Table - Restructured with Action on Far Left (100% Mobile Width) */}
-      <div className="bg-white dark:bg-[#0d111a] rounded-2xl border border-gray-200/80 dark:border-[#283044] shadow-xs overflow-hidden w-full">
+      <div className="bg-white dark:bg-surface rounded-2xl border border-gray-200/80 dark:border-line shadow-xs overflow-hidden w-full">
         {billRequests.length === 0 ? (
           <div className="text-center py-16">
             <FileText className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
@@ -384,7 +384,7 @@ export default function BillRequestQueuePage() {
         ) : (
           <div className="w-full">
             <table className="w-full text-left">
-              <thead className="bg-gray-50/90 dark:bg-[#121622] border-b border-gray-200 dark:border-[#283044] text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+              <thead className="bg-gray-50/90 dark:bg-surface-subtle border-b border-gray-200 dark:border-line text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
                 <tr>
                   {/* Column 1: Action (FAR LEFT for mobile accessibility) */}
                   <th className="py-3 px-3 sm:px-4 w-[120px] sm:w-[150px]">
@@ -414,7 +414,7 @@ export default function BillRequestQueuePage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-[#283044] bg-white dark:bg-[#0d111a] text-xs sm:text-sm">
+              <tbody className="divide-y divide-gray-100 dark:divide-line bg-white dark:bg-surface text-xs sm:text-sm">
                 {billRequests.map((request: BillRequest) => {
                   const tableNumber = request.table?.number || request.order?.table?.number;
                   const waiterName = request.requestedBy
@@ -428,7 +428,7 @@ export default function BillRequestQueuePage() {
                     <tr
                       key={request.id}
                       onClick={() => handleViewDetails(request)}
-                      className="hover:bg-gray-50/80 dark:hover:bg-[#1e273b]/30 transition-colors cursor-pointer"
+                      className="hover:bg-gray-50/80 dark:hover:bg-surface-hover/30 transition-colors cursor-pointer"
                     >
                       {/* 1. Action (FAR LEFT) */}
                       <td
@@ -476,7 +476,7 @@ export default function BillRequestQueuePage() {
                               size="sm"
                               variant="outline"
                               onClick={() => handleGenerateBill(request)}
-                              className="h-7 sm:h-8 px-2 sm:px-2.5 text-[11px] sm:text-xs font-medium border-gray-300 dark:border-[#283044] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#141b2b] gap-1 cursor-pointer"
+                              className="h-7 sm:h-8 px-2 sm:px-2.5 text-[11px] sm:text-xs font-medium border-gray-300 dark:border-line text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-surface-raised gap-1 cursor-pointer"
                             >
                               <Printer className="w-3 h-3 text-gray-500 dark:text-gray-400" />
                               <span>Re-Print</span>
@@ -494,7 +494,7 @@ export default function BillRequestQueuePage() {
 
                       {/* 2. Table & Waiter */}
                       <td className="py-3 px-2 sm:px-4">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-bold bg-amber-50 dark:bg-[#141b2b] text-amber-900 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60 whitespace-nowrap">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-bold bg-amber-50 dark:bg-surface-raised text-amber-900 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60 whitespace-nowrap">
                           {tableNumber ? (tableNumber.toLowerCase().startsWith('t') ? tableNumber : `T-${tableNumber}`) : 'Direct'}
                         </span>
                         <div className="text-[10px] text-gray-400 dark:text-gray-500 md:hidden mt-0.5 truncate max-w-[80px]">
@@ -504,7 +504,7 @@ export default function BillRequestQueuePage() {
 
                       {/* 3. Total */}
                       <td className="py-3 px-2 sm:px-4 whitespace-nowrap">
-                        <div className="text-xs sm:text-sm font-extrabold text-amber-600 dark:text-[#eab308]">
+                        <div className="text-xs sm:text-sm font-extrabold text-amber-600 dark:text-brand">
                           Br {request.order?.total != null ? Number(request.order.total).toFixed(0) : '0'}
                         </div>
                         <div className="text-[10px] text-gray-400 md:hidden">
@@ -522,7 +522,7 @@ export default function BillRequestQueuePage() {
                       {/* Desktop Col: Requested By */}
                       <td className="py-3 px-4 whitespace-nowrap hidden md:table-cell">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-gray-100 dark:bg-[#141b2b] flex items-center justify-center text-xs font-bold text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-[#283044]">
+                          <div className="w-6 h-6 rounded-full bg-gray-100 dark:bg-surface-raised flex items-center justify-center text-xs font-bold text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-line">
                             <User className="w-3 h-3 text-gray-500 dark:text-gray-400" />
                           </div>
                           <div>
@@ -540,7 +540,7 @@ export default function BillRequestQueuePage() {
                               {items.slice(0, 2).map((item: any, idx: number) => (
                                 <span
                                   key={idx}
-                                  className="bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 px-1.5 py-0.5 rounded text-[11px] font-medium border border-gray-200/60 dark:border-[#283044] whitespace-nowrap"
+                                  className="bg-gray-100 dark:bg-surface-raised text-gray-700 dark:text-gray-300 px-1.5 py-0.5 rounded text-[11px] font-medium border border-gray-200/60 dark:border-line whitespace-nowrap"
                                 >
                                   <span className="font-bold text-gray-900 dark:text-white mr-1">{item.quantity}x</span>
                                   {item.menuItem?.name || item.name || 'Item'}

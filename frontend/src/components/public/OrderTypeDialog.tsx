@@ -15,7 +15,7 @@ export default function OrderTypeDialog({
 }: OrderTypeDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+      <DialogContent className="sm:max-w-md bg-white dark:bg-surface border-gray-200 dark:border-line">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-center text-gray-900 dark:text-white">
             Select Order Type
@@ -24,7 +24,7 @@ export default function OrderTypeDialog({
         <div className="grid grid-cols-2 gap-4 py-4">
           <Button
             onClick={() => onSelectType("DINE_IN")}
-            className="h-32 flex flex-col gap-3 bg-gradient-to-br from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-[#1a1203] font-bold"
+            className="h-32 flex flex-col gap-3 bg-gradient-to-br from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-brand-ink font-bold"
           >
             <UtensilsCrossed className="w-12 h-12" />
             <span className="text-lg font-semibold">Dine In</span>

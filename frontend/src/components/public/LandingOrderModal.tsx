@@ -263,7 +263,7 @@ export default function LandingOrderModal({
 
   return (
     <Dialog open={open} onOpenChange={resetAndClose}>
-      <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto bg-white text-gray-900 border border-gray-200 dark:bg-[#0d111a] dark:text-white dark:border-[#283044]">
+      <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto bg-white text-gray-900 border border-gray-200 dark:bg-surface dark:text-white dark:border-line">
         {mode === 'CHOOSE' && (
           <>
             <DialogHeader>
@@ -279,13 +279,13 @@ export default function LandingOrderModal({
               <button
                 type="button"
                 onClick={() => setMode('DINE_IN_PIN')}
-                className="p-4 rounded-2xl border-2 border-gray-200 hover:border-amber-500 bg-gray-50 dark:border-[#283044] dark:hover:border-[#eab308] dark:bg-[#141b2b] text-left transition-all cursor-pointer space-y-2 group"
+                className="p-4 rounded-2xl border-2 border-gray-200 hover:border-amber-500 bg-gray-50 dark:border-line dark:hover:border-brand dark:bg-surface-raised text-left transition-all cursor-pointer space-y-2 group"
               >
-                <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 dark:bg-[#eab308]/15 dark:border-[#eab308]/40 flex items-center justify-center dark:text-[#eab308]">
+                <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 dark:bg-brand/15 dark:border-brand/40 flex items-center justify-center dark:text-brand">
                   <UtensilsCrossed className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-gray-900 group-hover:text-amber-700 dark:text-white dark:group-hover:text-[#eab308]">
+                  <h3 className="font-bold text-sm text-gray-900 group-hover:text-amber-700 dark:text-white dark:group-hover:text-brand">
                     Inside Restaurant (Dine-In)
                   </h3>
                   <p className="text-xs text-gray-600 dark:text-white/65 mt-1 leading-relaxed">
@@ -297,13 +297,13 @@ export default function LandingOrderModal({
               <button
                 type="button"
                 onClick={() => setMode('PREPAID_ONLINE')}
-                className="p-4 rounded-2xl border-2 border-gray-200 hover:border-amber-500 bg-gray-50 dark:border-[#283044] dark:hover:border-[#eab308] dark:bg-[#141b2b] text-left transition-all cursor-pointer space-y-2 group"
+                className="p-4 rounded-2xl border-2 border-gray-200 hover:border-amber-500 bg-gray-50 dark:border-line dark:hover:border-brand dark:bg-surface-raised text-left transition-all cursor-pointer space-y-2 group"
               >
-                <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 dark:bg-[#eab308]/15 dark:border-[#eab308]/40 flex items-center justify-center dark:text-[#eab308]">
+                <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 dark:bg-brand/15 dark:border-brand/40 flex items-center justify-center dark:text-brand">
                   <ShoppingBag className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-gray-900 group-hover:text-amber-700 dark:text-white dark:group-hover:text-[#eab308]">
+                  <h3 className="font-bold text-sm text-gray-900 group-hover:text-amber-700 dark:text-white dark:group-hover:text-brand">
                     Outside (Pre-Paid Pickup / Delivery)
                   </h3>
                   <p className="text-xs text-gray-600 dark:text-white/65 mt-1 leading-relaxed">
@@ -338,8 +338,8 @@ export default function LandingOrderModal({
             </DialogHeader>
 
             <form onSubmit={handleJoinTableByPin} className="space-y-4 pt-2">
-              <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 dark:bg-[#141b2b]/80 dark:border-[#283044] flex items-center gap-3 text-xs dark:text-white/80">
-                <QrCode className="w-5 h-5 text-amber-700 dark:text-[#eab308] shrink-0" />
+              <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 dark:bg-surface-raised/80 dark:border-line flex items-center gap-3 text-xs dark:text-white/80">
+                <QrCode className="w-5 h-5 text-amber-700 dark:text-brand shrink-0" />
                 <span>
                   Tip: You can also point your phone camera at the table QR sticker to skip entering the PIN manually.
                 </span>
@@ -356,7 +356,7 @@ export default function LandingOrderModal({
                     placeholder="e.g. T4 or 4"
                     value={tableNumber}
                     onChange={(e) => setTableNumber(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-[#121622] dark:border-[#283044] dark:focus:border-[#eab308] dark:text-white dark:placeholder:text-white/40 text-sm focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-surface-subtle dark:border-line dark:focus:border-brand dark:text-white dark:placeholder:text-white/40 text-sm focus:outline-none"
                   />
                 </div>
                 <div>
@@ -364,7 +364,7 @@ export default function LandingOrderModal({
                     4-Digit Table PIN
                   </label>
                   <div className="relative">
-                    <KeyRound className="w-4 h-4 text-amber-700 dark:text-[#eab308] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <KeyRound className="w-4 h-4 text-amber-700 dark:text-brand absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       required
@@ -373,7 +373,7 @@ export default function LandingOrderModal({
                       placeholder="1234"
                       value={tablePin}
                       onChange={(e) => setTablePin(e.target.value.replace(/\D/g, ''))}
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-[#121622] dark:border-[#283044] dark:focus:border-[#eab308] dark:text-white dark:placeholder:text-white/40 text-sm font-mono tracking-widest focus:outline-none"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-surface-subtle dark:border-line dark:focus:border-brand dark:text-white dark:placeholder:text-white/40 text-sm font-mono tracking-widest focus:outline-none"
                     />
                   </div>
                 </div>
@@ -389,14 +389,14 @@ export default function LandingOrderModal({
                   max={20}
                   value={guestCount}
                   onChange={(e) => setGuestCount(Math.max(1, parseInt(e.target.value) || 1))}
-                  className="w-full px-3.5 py-2 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 focus:border-amber-500 dark:bg-[#121622] dark:border-[#283044] dark:text-white dark:focus:border-[#eab308] text-sm focus:outline-none"
+                  className="w-full px-3.5 py-2 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 focus:border-amber-500 dark:bg-surface-subtle dark:border-line dark:text-white dark:focus:border-brand text-sm focus:outline-none"
                 />
               </div>
 
               <Button
                 type="submit"
                 disabled={isJoiningTable}
-                className="w-full py-3 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-extrabold rounded-xl cursor-pointer"
+                className="w-full py-3 bg-brand hover:bg-brand-hover text-brand-ink font-extrabold rounded-xl cursor-pointer"
               >
                 {isJoiningTable ? (
                   <>
@@ -441,11 +441,11 @@ export default function LandingOrderModal({
                   onClick={() => setFulfillment('TAKEAWAY')}
                   className={`p-2.5 rounded-xl border-2 flex items-center gap-2 cursor-pointer transition-all ${
                     fulfillment === 'TAKEAWAY'
-                      ? 'border-amber-500 bg-amber-50 text-gray-900 dark:border-[#eab308] dark:bg-[#eab308]/15 dark:text-white'
-                      : 'border-gray-200 bg-gray-50 text-gray-700 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white/75'
+                      ? 'border-amber-500 bg-amber-50 text-gray-900 dark:border-brand dark:bg-brand/15 dark:text-white'
+                      : 'border-gray-200 bg-gray-50 text-gray-700 dark:border-line dark:bg-surface-raised dark:text-white/75'
                   }`}
                 >
-                  <ShoppingBag className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
+                  <ShoppingBag className="w-4 h-4 text-amber-700 dark:text-brand" />
                   <div className="text-left">
                     <p className="font-bold">Self Pickup</p>
                     <p className="text-[10px] text-gray-500 dark:text-white/60">Free counter pickup</p>
@@ -456,11 +456,11 @@ export default function LandingOrderModal({
                   onClick={() => setFulfillment('DELIVERY')}
                   className={`p-2.5 rounded-xl border-2 flex items-center gap-2 cursor-pointer transition-all ${
                     fulfillment === 'DELIVERY'
-                      ? 'border-amber-500 bg-amber-50 text-gray-900 dark:border-[#eab308] dark:bg-[#eab308]/15 dark:text-white'
-                      : 'border-gray-200 bg-gray-50 text-gray-700 dark:border-[#283044] dark:bg-[#141b2b] dark:text-white/75'
+                      ? 'border-amber-500 bg-amber-50 text-gray-900 dark:border-brand dark:bg-brand/15 dark:text-white'
+                      : 'border-gray-200 bg-gray-50 text-gray-700 dark:border-line dark:bg-surface-raised dark:text-white/75'
                   }`}
                 >
-                  <Truck className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
+                  <Truck className="w-4 h-4 text-amber-700 dark:text-brand" />
                   <div className="text-left">
                     <p className="font-bold">Delivery</p>
                     <p className="text-[10px] text-gray-500 dark:text-white/60">+{config?.deliveryFee ?? 100} ETB fee</p>
@@ -480,7 +480,7 @@ export default function LandingOrderModal({
                       placeholder="Your name"
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-[#121622] dark:border-[#283044] dark:text-white dark:placeholder:text-white/40 dark:focus:border-[#eab308] focus:outline-none"
+                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-surface-subtle dark:border-line dark:text-white dark:placeholder:text-white/40 dark:focus:border-brand focus:outline-none"
                     />
                   </div>
                 </div>
@@ -494,7 +494,7 @@ export default function LandingOrderModal({
                       placeholder="+251 911 ..."
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
-                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-[#121622] dark:border-[#283044] dark:text-white dark:placeholder:text-white/40 dark:focus:border-[#eab308] focus:outline-none"
+                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-surface-subtle dark:border-line dark:text-white dark:placeholder:text-white/40 dark:focus:border-brand focus:outline-none"
                     />
                   </div>
                 </div>
@@ -508,7 +508,7 @@ export default function LandingOrderModal({
                     <select
                       value={pickupTime}
                       onChange={(e) => setPickupTime(e.target.value)}
-                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 focus:border-amber-500 dark:bg-[#121622] dark:border-[#283044] dark:text-white dark:focus:border-[#eab308] focus:outline-none"
+                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 focus:border-amber-500 dark:bg-surface-subtle dark:border-line dark:text-white dark:focus:border-brand focus:outline-none"
                     >
                       <option value="ASAP (20-25 mins)">ASAP (Ready in ~20-25 mins)</option>
                       <option value="In 45 Minutes">In 45 Minutes</option>
@@ -530,7 +530,7 @@ export default function LandingOrderModal({
                         placeholder="Bole area, building / street details..."
                         value={deliveryAddress}
                         onChange={(e) => setDeliveryAddress(e.target.value)}
-                        className="w-full pl-8 pr-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-[#121622] dark:border-[#283044] dark:text-white dark:placeholder:text-white/40 dark:focus:border-[#eab308] focus:outline-none resize-none"
+                        className="w-full pl-8 pr-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-surface-subtle dark:border-line dark:text-white dark:placeholder:text-white/40 dark:focus:border-brand focus:outline-none resize-none"
                       />
                     </div>
                   </div>
@@ -549,12 +549,12 @@ export default function LandingOrderModal({
                   placeholder="Extra spicy, cutlery needed, etc."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-[#121622] dark:border-[#283044] dark:text-white dark:placeholder:text-white/40 dark:focus:border-[#eab308] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-surface-subtle dark:border-line dark:text-white dark:placeholder:text-white/40 dark:focus:border-brand focus:outline-none"
                 />
               </div>
 
               {/* Transparent Price Breakdown */}
-              <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 dark:bg-[#141b2b] dark:border-[#283044] space-y-1">
+              <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 dark:bg-surface-raised dark:border-line space-y-1">
                 <div className="flex justify-between text-gray-600 dark:text-white/70">
                   <span>Subtotal ({cart.reduce((s, i) => s + i.quantity, 0)} items)</span>
                   <span>{subtotal.toFixed(2)} ETB</span>
@@ -565,7 +565,7 @@ export default function LandingOrderModal({
                 </div>
                 <div className="flex justify-between text-gray-600 dark:text-white/70">
                   <span>Dine-in Service Charge</span>
-                  <span className="text-amber-700 dark:text-[#eab308]">0.00 ETB (Waived)</span>
+                  <span className="text-amber-700 dark:text-brand">0.00 ETB (Waived)</span>
                 </div>
                 {deliveryFee > 0 && (
                   <div className="flex justify-between text-gray-600 dark:text-white/70">
@@ -573,14 +573,14 @@ export default function LandingOrderModal({
                     <span>{deliveryFee.toFixed(2)} ETB</span>
                   </div>
                 )}
-                <div className="flex justify-between text-sm font-extrabold text-gray-900 dark:text-white pt-1.5 border-t border-gray-200 dark:border-[#283044]">
+                <div className="flex justify-between text-sm font-extrabold text-gray-900 dark:text-white pt-1.5 border-t border-gray-200 dark:border-line">
                   <span>Total to Pre-Pay</span>
-                  <span className="text-amber-700 dark:text-[#eab308]">{onlineTotal.toFixed(2)} ETB</span>
+                  <span className="text-amber-700 dark:text-brand">{onlineTotal.toFixed(2)} ETB</span>
                 </div>
               </div>
 
               {/* Pre-Payment Transfer Box */}
-              <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 dark:bg-[#141b2b] dark:border-[#283044] space-y-2.5">
+              <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 dark:bg-surface-raised dark:border-line space-y-2.5">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="font-bold text-gray-900 dark:text-white uppercase tracking-wider text-[11px]">
                     Transfer Method
@@ -593,8 +593,8 @@ export default function LandingOrderModal({
                         onClick={() => setPaymentMethod(m)}
                         className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer ${
                           paymentMethod === m
-                            ? 'bg-[#eab308] text-[#1a1203]'
-                            : 'bg-white text-gray-700 border border-gray-200 hover:border-gray-300 dark:bg-[#0d111a] dark:text-white/70 dark:border-[#283044]'
+                            ? 'bg-brand text-brand-ink'
+                            : 'bg-white text-gray-700 border border-gray-200 hover:border-gray-300 dark:bg-surface dark:text-white/70 dark:border-line'
                         }`}
                       >
                         {m.replace('_', ' ')}
@@ -603,15 +603,15 @@ export default function LandingOrderModal({
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-white border border-gray-200 text-gray-700 dark:bg-[#121622] dark:border-[#283044] dark:text-white/85">
+                <div className="p-2.5 rounded-lg bg-white border border-gray-200 text-gray-700 dark:bg-surface-subtle dark:border-line dark:text-white/85">
                   {paymentMethod === 'TELEBIRR' && (
-                    <p>Send <strong>{onlineTotal.toFixed(2)} ETB</strong> to Telebirr Merchant: <strong className="text-amber-700 dark:text-[#eab308]">0911-123-456</strong> (Yoni Restaurant)</p>
+                    <p>Send <strong>{onlineTotal.toFixed(2)} ETB</strong> to Telebirr Merchant: <strong className="text-amber-700 dark:text-brand">0911-123-456</strong> (Yoni Restaurant)</p>
                   )}
                   {paymentMethod === 'CBE_BIRR' && (
-                    <p>Send <strong>{onlineTotal.toFixed(2)} ETB</strong> to CBE Birr: <strong className="text-amber-700 dark:text-[#eab308]">0911-123-456</strong> (Yoni Restaurant)</p>
+                    <p>Send <strong>{onlineTotal.toFixed(2)} ETB</strong> to CBE Birr: <strong className="text-amber-700 dark:text-brand">0911-123-456</strong> (Yoni Restaurant)</p>
                   )}
                   {paymentMethod === 'BANK_TRANSFER' && (
-                    <p>Transfer <strong>{onlineTotal.toFixed(2)} ETB</strong> to CBE Account: <strong className="text-amber-700 dark:text-[#eab308]">1000-4829-19204</strong> (Yoni Restaurant)</p>
+                    <p>Transfer <strong>{onlineTotal.toFixed(2)} ETB</strong> to CBE Account: <strong className="text-amber-700 dark:text-brand">1000-4829-19204</strong> (Yoni Restaurant)</p>
                   )}
                 </div>
 
@@ -620,7 +620,7 @@ export default function LandingOrderModal({
                   placeholder="Transaction Reference # (Optional)"
                   value={transactionRef}
                   onChange={(e) => setTransactionRef(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-[#121622] dark:border-[#283044] dark:text-white dark:placeholder:text-white/40 font-mono dark:focus:border-[#eab308] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-amber-500 dark:bg-surface-subtle dark:border-line dark:text-white dark:placeholder:text-white/40 font-mono dark:focus:border-brand focus:outline-none"
                 />
 
                 <div>
@@ -635,14 +635,14 @@ export default function LandingOrderModal({
                   {!proofPreview ? (
                     <label
                       htmlFor="public-proof-file"
-                      className="flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-amber-500/60 hover:border-amber-600 bg-white text-gray-800 dark:border-[#eab308]/60 dark:hover:border-[#eab308] dark:bg-[#121622] cursor-pointer dark:text-white/90"
+                      className="flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-amber-500/60 hover:border-amber-600 bg-white text-gray-800 dark:border-brand/60 dark:hover:border-brand dark:bg-surface-subtle cursor-pointer dark:text-white/90"
                     >
-                      <Upload className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
+                      <Upload className="w-4 h-4 text-amber-700 dark:text-brand" />
                       <span>Upload Payment Receipt Screenshot * (Required)</span>
                     </label>
                   ) : (
                     <div className="relative">
-                      <img src={proofPreview} alt="Proof" className="w-full max-h-36 object-cover rounded-xl border border-[#eab308]" />
+                      <img src={proofPreview} alt="Proof" className="w-full max-h-36 object-cover rounded-xl border border-brand" />
                       <button
                         type="button"
                         onClick={() => {
@@ -661,7 +661,7 @@ export default function LandingOrderModal({
               <Button
                 type="submit"
                 disabled={isSubmittingOnline}
-                className="w-full py-3 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-extrabold rounded-xl cursor-pointer"
+                className="w-full py-3 bg-brand hover:bg-brand-hover text-brand-ink font-extrabold rounded-xl cursor-pointer"
               >
                 {isSubmittingOnline ? (
                   <>
@@ -678,7 +678,7 @@ export default function LandingOrderModal({
 
         {mode === 'SUCCESS' && createdOrder && (
           <div className="text-center py-4 space-y-4">
-            <div className="w-16 h-16 rounded-full bg-amber-50 border border-amber-200 text-amber-700 dark:bg-[#eab308]/20 dark:border-[#eab308]/50 flex items-center justify-center mx-auto dark:text-[#eab308]">
+            <div className="w-16 h-16 rounded-full bg-amber-50 border border-amber-200 text-amber-700 dark:bg-brand/20 dark:border-brand/50 flex items-center justify-center mx-auto dark:text-brand">
               <CheckCircle2 className="w-9 h-9" />
             </div>
             <div>
@@ -688,16 +688,16 @@ export default function LandingOrderModal({
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200 dark:bg-[#141b2b] dark:border-[#283044] space-y-1.5">
+            <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200 dark:bg-surface-raised dark:border-line space-y-1.5">
               <p className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-white/60">Your Tracking Code</p>
-              <p className="text-2xl font-mono font-extrabold text-amber-700 dark:text-[#eab308] tracking-wider">
+              <p className="text-2xl font-mono font-extrabold text-amber-700 dark:text-brand tracking-wider">
                 {createdOrder.trackingToken || createdOrder.orderNumber}
               </p>
               <p className="text-xs text-gray-600 dark:text-white/70">
                 Order #{createdOrder.orderNumber} &bull; {Number(createdOrder.total || 0).toFixed(2)} ETB
               </p>
               {createdOrder.deliveryPin && (
-                <div className="mt-2 pt-2 border-t border-gray-200 dark:border-[#283044]">
+                <div className="mt-2 pt-2 border-t border-gray-200 dark:border-line">
                   <p className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-white/60">
                     Delivery Confirmation PIN (Give to Rider Only on Arrival)
                   </p>
@@ -707,7 +707,7 @@ export default function LandingOrderModal({
                 </div>
               )}
               {createdOrder.deliveryMapUrl && (
-                <p className="text-[11px] text-amber-700 dark:text-[#eab308] pt-1">
+                <p className="text-[11px] text-amber-700 dark:text-brand pt-1">
                   Delivery map pin attached for the rider
                 </p>
               )}
@@ -721,7 +721,7 @@ export default function LandingOrderModal({
                   resetAndClose();
                   navigate(`/track/${code}`);
                 }}
-                className="flex-1 bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold rounded-xl cursor-pointer gap-1.5"
+                className="flex-1 bg-brand hover:bg-brand-hover text-brand-ink font-bold rounded-xl cursor-pointer gap-1.5"
               >
                 <ExternalLink className="w-4 h-4" />
                 Track Live Status
@@ -730,7 +730,7 @@ export default function LandingOrderModal({
                 type="button"
                 variant="outline"
                 onClick={resetAndClose}
-                className="border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-[#283044] dark:text-white dark:hover:bg-white/10 rounded-xl cursor-pointer"
+                className="border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-line dark:text-white dark:hover:bg-white/10 rounded-xl cursor-pointer"
               >
                 Close
               </Button>

@@ -27,7 +27,7 @@ const renderRequestIcon = (type: string) => {
         <ShoppingCart className="w-5 h-5 text-blue-600 dark:text-blue-400" />
       );
     case "BILL_REQUEST":
-      return <Receipt className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />;
+      return <Receipt className="w-5 h-5 text-amber-600 dark:text-brand" />;
     case "CANCEL_REQUEST":
       return <Ban className="w-5 h-5 text-rose-600 dark:text-rose-400" />;
     default:
@@ -134,12 +134,12 @@ export default function ActiveCallsPanel({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl max-h-[85vh] bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044] text-gray-900 dark:text-gray-100">
+        <DialogContent className="max-w-2xl max-h-[85vh] bg-white dark:bg-surface border-gray-200 dark:border-line text-gray-900 dark:text-gray-100">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-gray-900 dark:text-white">
-              <Bell className="w-5 h-5 text-amber-600 dark:text-[#eab308]" />
+              <Bell className="w-5 h-5 text-amber-600 dark:text-brand" />
               Active Calls
-              <Badge className="bg-amber-100 text-amber-800 dark:bg-[#1e273b] dark:text-[#eab308] dark:border dark:border-[#283044]">
+              <Badge className="bg-amber-100 text-amber-800 dark:bg-surface-hover dark:text-brand dark:border dark:border-line">
                 {calls.length}
               </Badge>
             </DialogTitle>

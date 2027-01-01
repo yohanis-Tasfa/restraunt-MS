@@ -376,7 +376,7 @@ export default function UsersPage() {
       case 'Kitchen Staff':
         return 'bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-800';
       default:
-        return 'bg-gray-50 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-[#283044]';
+        return 'bg-gray-50 dark:bg-surface-raised text-gray-700 dark:text-gray-300 border-gray-200 dark:border-line';
     }
   };
 
@@ -420,9 +420,9 @@ export default function UsersPage() {
       </div>
 
       {/* Main Table Container with Integrated Toolbar */}
-      <div className="bg-white dark:bg-[#0d111a] rounded-2xl border border-gray-200 dark:border-[#283044] shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-surface rounded-2xl border border-gray-200 dark:border-line shadow-sm overflow-hidden">
         {/* Integrated Header Toolbar */}
-        <div className="p-4 sm:p-5 border-b border-gray-200 dark:border-[#283044] bg-gray-50/60 dark:bg-[#141b2b] flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div className="p-4 sm:p-5 border-b border-gray-200 dark:border-line bg-gray-50/60 dark:bg-surface-raised flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-gray-900 dark:text-white">System Users ({users.length})</h2>
             <p className="text-xs text-gray-500 dark:text-gray-400">Active accounts authorized to access Habesha RMS</p>
@@ -437,7 +437,7 @@ export default function UsersPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, email, role..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white border border-gray-300 dark:border-[#283044] rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none placeholder-gray-400 dark:placeholder-gray-500"
+                className="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-white dark:bg-surface text-gray-900 dark:text-white border border-gray-300 dark:border-line rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none placeholder-gray-400 dark:placeholder-gray-500"
               />
             </div>
 
@@ -445,7 +445,7 @@ export default function UsersPage() {
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="px-3 py-1.5 text-xs sm:text-sm bg-white dark:bg-[#0d111a] border border-gray-300 dark:border-[#283044] rounded-lg text-gray-700 dark:text-gray-200 outline-none focus:ring-2 focus:ring-amber-500"
+              className="px-3 py-1.5 text-xs sm:text-sm bg-white dark:bg-surface border border-gray-300 dark:border-line rounded-lg text-gray-700 dark:text-gray-200 outline-none focus:ring-2 focus:ring-amber-500"
             >
               <option value="">All Roles</option>
               {roles.map((r) => (
@@ -459,7 +459,7 @@ export default function UsersPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-1.5 text-xs sm:text-sm bg-white dark:bg-[#0d111a] border border-gray-300 dark:border-[#283044] rounded-lg text-gray-700 dark:text-gray-200 outline-none focus:ring-2 focus:ring-amber-500"
+              className="px-3 py-1.5 text-xs sm:text-sm bg-white dark:bg-surface border border-gray-300 dark:border-line rounded-lg text-gray-700 dark:text-gray-200 outline-none focus:ring-2 focus:ring-amber-500"
             >
               <option value="">All Statuses</option>
               <option value="ACTIVE">Active</option>
@@ -470,7 +470,7 @@ export default function UsersPage() {
             <button
               onClick={loadData}
               title="Refresh"
-              className="p-2 border border-gray-300 dark:border-[#283044] rounded-lg bg-white dark:bg-[#0d111a] hover:bg-gray-50 dark:hover:bg-[#141b2b] text-gray-600 dark:text-gray-300 transition cursor-pointer"
+              className="p-2 border border-gray-300 dark:border-line rounded-lg bg-white dark:bg-surface hover:bg-gray-50 dark:hover:bg-surface-raised text-gray-600 dark:text-gray-300 transition cursor-pointer"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -481,7 +481,7 @@ export default function UsersPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-gray-200 dark:border-[#283044] bg-gray-50/40 dark:bg-[#141b2b] text-[11px] font-semibold uppercase text-gray-500 dark:text-gray-400 tracking-wider">
+              <tr className="border-b border-gray-200 dark:border-line bg-gray-50/40 dark:bg-surface-raised text-[11px] font-semibold uppercase text-gray-500 dark:text-gray-400 tracking-wider">
                 <th className="py-3 px-4 sm:px-6">User / Identity</th>
                 <th className="py-3 px-4">Contact</th>
                 <th className="py-3 px-4">Role</th>
@@ -491,11 +491,11 @@ export default function UsersPage() {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-[#283044] text-sm">
+            <tbody className="divide-y divide-gray-100 dark:divide-line text-sm">
               {loading ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-400 dark:text-gray-500">
-                    <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-amber-600 dark:text-[#eab308]" />
+                    <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-amber-600 dark:text-brand" />
                     Loading system users...
                   </td>
                 </tr>
@@ -512,7 +512,7 @@ export default function UsersPage() {
                   const bankAcc = u.employee?.bankAccount;
 
                   return (
-                    <tr key={u.id} className="hover:bg-gray-50/70 dark:hover:bg-[#1e273b]/30 transition group">
+                    <tr key={u.id} className="hover:bg-gray-50/70 dark:hover:bg-surface-hover/30 transition group">
                       {/* Name / Username */}
                       <td className="py-3.5 px-4 sm:px-6">
                         <div className="flex items-center gap-3">
@@ -562,7 +562,7 @@ export default function UsersPage() {
                       {/* Bank / Payout Account */}
                       <td className="py-3.5 px-4">
                         {bankAcc ? (
-                          <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-amber-50 dark:bg-[#141b2b] text-amber-800 dark:text-[#eab308] border border-amber-200 dark:border-amber-800/60">
+                          <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-amber-50 dark:bg-surface-raised text-amber-800 dark:text-brand border border-amber-200 dark:border-amber-800/60">
                             <span className="truncate max-w-[170px]" title={bankAcc}>
                               {bankAcc}
                             </span>
@@ -570,7 +570,7 @@ export default function UsersPage() {
                         ) : (
                           <button
                             onClick={() => handleOpenEdit(u)}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs text-gray-400 dark:text-gray-500 hover:text-amber-700 dark:hover:text-[#eab308] hover:bg-amber-50 dark:hover:bg-[#141b2b] transition border border-dashed border-gray-300 dark:border-[#283044] cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs text-gray-400 dark:text-gray-500 hover:text-amber-700 dark:hover:text-brand hover:bg-amber-50 dark:hover:bg-surface-raised transition border border-dashed border-gray-300 dark:border-line cursor-pointer"
                             title="Click to add payout account"
                           >
                             + Add Account
@@ -589,7 +589,7 @@ export default function UsersPage() {
                             <UserCheck className="w-3 h-3" /> Active
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-gray-100 dark:bg-[#141b2b] text-gray-700 dark:text-gray-300 border border-transparent dark:border-[#283044]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-gray-100 dark:bg-surface-raised text-gray-700 dark:text-gray-300 border border-transparent dark:border-line">
                             Inactive
                           </span>
                         )}
@@ -649,7 +649,7 @@ export default function UsersPage() {
                           <button
                             onClick={() => handleOpenEdit(u)}
                             title="Edit User"
-                            className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-amber-600 dark:hover:text-[#eab308] hover:bg-amber-50 dark:hover:bg-[#141b2b] rounded-lg transition cursor-pointer"
+                            className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-amber-600 dark:hover:text-brand hover:bg-amber-50 dark:hover:bg-surface-raised rounded-lg transition cursor-pointer"
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>

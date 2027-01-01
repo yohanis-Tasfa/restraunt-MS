@@ -51,7 +51,7 @@ export function TableFormModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+      <DialogContent className="bg-white dark:bg-surface border-gray-200 dark:border-line">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
             {isEdit ? 'Edit Table' : 'Add New Table'}
@@ -72,7 +72,7 @@ export function TableFormModal({
               placeholder="e.g., 1, A1, T-101"
               value={formData.number}
               onChange={(e) => setFormData({ ...formData, number: e.target.value })}
-              className="bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
+              className="bg-white dark:bg-surface-raised border-gray-200 dark:border-line dark:text-white"
             />
           </div>
           <div>
@@ -86,7 +86,7 @@ export function TableFormModal({
               placeholder="Number of seats"
               value={formData.capacity}
               onChange={(e) => setFormData({ ...formData, capacity: e.target.value })}
-              className="bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
+              className="bg-white dark:bg-surface-raised border-gray-200 dark:border-line dark:text-white"
             />
           </div>
         </div>
@@ -94,14 +94,14 @@ export function TableFormModal({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
+            className="dark:border-line dark:text-gray-300 dark:hover:bg-surface-raised"
           >
             Cancel
           </Button>
           <Button
             onClick={onSubmit}
             disabled={isPending}
-            className="bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-semibold"
+            className="bg-amber-600 hover:bg-amber-700 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-brand-ink font-semibold"
           >
             {isPending
               ? isEdit
@@ -152,7 +152,7 @@ export function TableQRModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+      <DialogContent className="max-w-sm bg-white dark:bg-surface border-gray-200 dark:border-line">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
             QR Code — {formatTableLabel(table?.number)}
@@ -165,9 +165,9 @@ export function TableQRModal({
         </DialogHeader>
         <div className="space-y-4">
           {table && (
-            <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-50 dark:bg-[#141b2b] border border-amber-200 dark:border-[#283044]">
+            <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-50 dark:bg-surface-raised border border-amber-200 dark:border-line">
               <div>
-                <p className="text-[11px] uppercase tracking-wider font-semibold text-amber-800 dark:text-[#eab308]">
+                <p className="text-[11px] uppercase tracking-wider font-semibold text-amber-800 dark:text-brand">
                   Guest Join PIN
                 </p>
                 <p className="text-2xl font-mono font-extrabold tracking-widest text-gray-900 dark:text-white leading-tight mt-0.5">
@@ -179,7 +179,7 @@ export function TableQRModal({
                 variant="outline"
                 onClick={() => onRotatePin(table.id)}
                 disabled={isRotatingPin}
-                className="h-8 px-2.5 text-xs dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b] cursor-pointer"
+                className="h-8 px-2.5 text-xs dark:border-line dark:text-gray-200 dark:hover:bg-surface-hover cursor-pointer"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 mr-1.5 ${isRotatingPin ? 'animate-spin' : ''}`}
@@ -191,7 +191,7 @@ export function TableQRModal({
 
           {table?.qrCodeUrl ? (
             <div className="space-y-3">
-              <div className="relative flex items-center justify-center p-4 bg-white rounded-xl border border-gray-200 dark:border-[#283044] mx-auto w-fit">
+              <div className="relative flex items-center justify-center p-4 bg-white rounded-xl border border-gray-200 dark:border-line mx-auto w-fit">
                 {imgError ? (
                   <div className="w-52 h-52 flex flex-col items-center justify-center text-center gap-2 text-gray-500">
                     <QrCode className="w-8 h-8 text-gray-400" />
@@ -228,7 +228,7 @@ export function TableQRModal({
                 {isManager && (
                   <Button
                     variant="outline"
-                    className="flex-1 h-9 text-xs dark:border-[#283044] dark:text-gray-200 dark:hover:bg-[#1e273b] cursor-pointer"
+                    className="flex-1 h-9 text-xs dark:border-line dark:text-gray-200 dark:hover:bg-surface-hover cursor-pointer"
                     onClick={() => onRegenerateQR(table.id)}
                     disabled={isRegeneratingQR}
                   >
@@ -239,7 +239,7 @@ export function TableQRModal({
                   </Button>
                 )}
                 <Button
-                  className="flex-1 h-9 text-xs font-semibold bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] cursor-pointer"
+                  className="flex-1 h-9 text-xs font-semibold bg-amber-600 hover:bg-amber-700 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-brand-ink cursor-pointer"
                   onClick={() => onDownloadQR(table.id, table.number)}
                 >
                   <Download className="w-3.5 h-3.5 mr-1.5" />
@@ -248,8 +248,8 @@ export function TableQRModal({
               </div>
             </div>
           ) : (
-            <div className="text-center py-6 rounded-xl border border-dashed border-gray-200 dark:border-[#283044] bg-gray-50/60 dark:bg-[#141b2b]/50">
-              <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-[#1e273b] flex items-center justify-center mx-auto mb-3">
+            <div className="text-center py-6 rounded-xl border border-dashed border-gray-200 dark:border-line bg-gray-50/60 dark:bg-surface-raised/50">
+              <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-surface-hover flex items-center justify-center mx-auto mb-3">
                 <QrCode className="w-6 h-6 text-gray-400 dark:text-gray-500" />
               </div>
               <p className="text-gray-600 dark:text-gray-400 mb-4 text-xs">
@@ -259,7 +259,7 @@ export function TableQRModal({
                 <Button
                   onClick={() => onGenerateQR(table?.id || '')}
                   disabled={isGeneratingQR || !table?.id}
-                  className="h-9 px-4 bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] text-xs font-semibold cursor-pointer"
+                  className="h-9 px-4 bg-amber-600 hover:bg-amber-700 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-brand-ink text-xs font-semibold cursor-pointer"
                 >
                   {isGeneratingQR ? (
                     <RefreshCw className="w-3.5 h-3.5 mr-1.5 animate-spin" />
@@ -280,7 +280,7 @@ export function TableQRModal({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="h-9 text-xs dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#1e273b] cursor-pointer"
+            className="h-9 text-xs dark:border-line dark:text-gray-300 dark:hover:bg-surface-hover cursor-pointer"
           >
             Close
           </Button>
@@ -317,7 +317,7 @@ export function WaiterAssignmentModal({
 }: WaiterAssignmentModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+      <DialogContent className="bg-white dark:bg-surface border-gray-200 dark:border-line">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
             Assign Waiter — {formatTableLabel(table?.number)}
@@ -328,10 +328,10 @@ export function WaiterAssignmentModal({
         </DialogHeader>
         <div className="space-y-4">
           {table?.assignedWaiter && (
-            <div className="p-4 bg-amber-50 dark:bg-[#141b2b] border border-amber-200 dark:border-[#283044] rounded-xl">
+            <div className="p-4 bg-amber-50 dark:bg-surface-raised border border-amber-200 dark:border-line rounded-xl">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-amber-800 dark:text-[#eab308] font-semibold uppercase tracking-wider">
+                  <p className="text-xs text-amber-800 dark:text-brand font-semibold uppercase tracking-wider">
                     Currently Assigned Server
                   </p>
                   <p className="text-sm font-bold text-amber-950 dark:text-white mt-0.5">
@@ -360,11 +360,11 @@ export function WaiterAssignmentModal({
             <Select value={selectedWaiterId} onValueChange={setSelectedWaiterId}>
               <SelectTrigger
                 id="waiter-select"
-                className="mt-1 bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
+                className="mt-1 bg-white dark:bg-surface-raised border-gray-200 dark:border-line dark:text-white"
               >
                 <SelectValue placeholder="Choose a waiter" />
               </SelectTrigger>
-              <SelectContent className="bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+              <SelectContent className="bg-white dark:bg-surface border-gray-200 dark:border-line">
                 {waiters.length === 0 ? (
                   <div className="p-2 text-sm text-gray-500 dark:text-gray-400">
                     No active waiters found
@@ -374,7 +374,7 @@ export function WaiterAssignmentModal({
                     <SelectItem
                       key={waiter.userId}
                       value={waiter.userId}
-                      className="dark:text-gray-200 dark:focus:bg-[#1e273b]"
+                      className="dark:text-gray-200 dark:focus:bg-surface-hover"
                     >
                       {waiter.user.firstName} {waiter.user.lastName} ({waiter.position || 'Waiter'})
                     </SelectItem>
@@ -388,14 +388,14 @@ export function WaiterAssignmentModal({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b]"
+            className="dark:border-line dark:text-gray-300 dark:hover:bg-surface-raised"
           >
             Cancel
           </Button>
           <Button
             onClick={onAssign}
             disabled={isAssigning || !selectedWaiterId}
-            className="bg-amber-600 hover:bg-amber-700 dark:bg-[#eab308] dark:hover:bg-[#ca8a04] text-white dark:text-[#1a1203] font-semibold"
+            className="bg-amber-600 hover:bg-amber-700 dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-brand-ink font-semibold"
           >
             {isAssigning ? 'Assigning...' : 'Assign Waiter'}
           </Button>

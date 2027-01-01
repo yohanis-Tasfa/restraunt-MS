@@ -103,7 +103,7 @@ export default function MenuItemModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 dark:bg-black/80 backdrop-blur-sm">
-      <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white dark:bg-[#0d111a] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#283044]">
+      <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white dark:bg-surface rounded-2xl shadow-2xl border border-gray-200 dark:border-line">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -145,7 +145,7 @@ export default function MenuItemModal({
               {item.description ||
                 "Delicious Ethiopian dish prepared with authentic spices and fresh ingredients."}
             </p>
-            <p className="text-xl sm:text-2xl font-bold text-amber-700 dark:text-[#eab308]">
+            <p className="text-xl sm:text-2xl font-bold text-amber-700 dark:text-brand">
               {formatPrice(item.price)}
             </p>
           </div>
@@ -167,15 +167,15 @@ export default function MenuItemModal({
                       disabled={!available}
                       className={`p-2.5 sm:p-3 rounded-lg border-2 transition-all cursor-pointer ${
                         selectedVariant?.id === variant.id
-                          ? "bg-[#eab308] border-[#eab308] text-[#1a1203]"
-                          : "bg-gray-50 border-gray-200 text-gray-700 hover:border-amber-500 dark:bg-[#141b2b] dark:border-[#283044] dark:text-gray-300 dark:hover:border-[#eab308]"
+                          ? "bg-brand border-brand text-brand-ink"
+                          : "bg-gray-50 border-gray-200 text-gray-700 hover:border-amber-500 dark:bg-surface-raised dark:border-line dark:text-gray-300 dark:hover:border-brand"
                       } ${!available ? "opacity-50 cursor-not-allowed" : ""}`}
                     >
                       <div className="font-semibold text-xs sm:text-sm">
                         {variant.name}
                       </div>
                       <div
-                        className={`text-xs sm:text-sm ${selectedVariant?.id === variant.id ? "text-[#1a1203]/80 font-bold" : "text-amber-700 dark:text-[#eab308]"}`}
+                        className={`text-xs sm:text-sm ${selectedVariant?.id === variant.id ? "text-brand-ink/80 font-bold" : "text-amber-700 dark:text-brand"}`}
                       >
                         {formatPrice(variant.price)}
                       </div>
@@ -203,27 +203,27 @@ export default function MenuItemModal({
                       disabled={!available}
                       className={`w-full p-2.5 sm:p-3 rounded-lg border-2 transition-all flex items-center justify-between cursor-pointer ${
                         selectedAddons.find((a) => a.id === addon.id)
-                          ? "bg-amber-50 border-amber-500 text-gray-900 dark:bg-[#eab308]/15 dark:border-[#eab308] dark:text-white"
-                          : "bg-gray-50 border-gray-200 text-gray-700 hover:border-amber-500 dark:bg-[#141b2b] dark:border-[#283044] dark:text-gray-300 dark:hover:border-[#eab308]"
+                          ? "bg-amber-50 border-amber-500 text-gray-900 dark:bg-brand/15 dark:border-brand dark:text-white"
+                          : "bg-gray-50 border-gray-200 text-gray-700 hover:border-amber-500 dark:bg-surface-raised dark:border-line dark:text-gray-300 dark:hover:border-brand"
                       } ${!available ? "opacity-50 cursor-not-allowed" : ""}`}
                     >
                       <div className="flex items-center gap-2">
                         <div
                           className={`w-4 h-4 sm:w-5 sm:h-5 rounded border-2 flex items-center justify-center ${
                             selectedAddons.find((a) => a.id === addon.id)
-                              ? "bg-[#eab308] border-[#eab308]"
+                              ? "bg-brand border-brand"
                               : "border-gray-300 dark:border-gray-600"
                           }`}
                         >
                           {selectedAddons.find((a) => a.id === addon.id) && (
-                            <Check className="w-3 h-3 text-[#1a1203]" />
+                            <Check className="w-3 h-3 text-brand-ink" />
                           )}
                         </div>
                         <span className="font-medium text-xs sm:text-sm">
                           {addon.name}
                         </span>
                       </div>
-                      <span className="text-amber-700 dark:text-[#eab308] text-xs sm:text-sm font-semibold">
+                      <span className="text-amber-700 dark:text-brand text-xs sm:text-sm font-semibold">
                         +{formatPrice(addon.price)}
                       </span>
                     </button>
@@ -242,7 +242,7 @@ export default function MenuItemModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Any special requests? (e.g., no onions, extra spicy)"
-              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 text-xs sm:text-sm placeholder-gray-400 focus:outline-none focus:border-amber-500 dark:bg-[#141b2b] dark:border-[#283044] dark:text-white dark:placeholder-gray-500 dark:focus:border-[#eab308] resize-none"
+              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 text-xs sm:text-sm placeholder-gray-400 focus:outline-none focus:border-amber-500 dark:bg-surface-raised dark:border-line dark:text-white dark:placeholder-gray-500 dark:focus:border-brand resize-none"
               rows={2}
             />
           </div>
@@ -250,10 +250,10 @@ export default function MenuItemModal({
           {/* Quantity and Add to Cart */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4 pt-1">
             {/* Quantity Selector */}
-            <div className="flex items-center justify-between sm:justify-center gap-2 bg-gray-100 dark:bg-[#141b2b] rounded-xl border border-gray-200 dark:border-[#283044] p-1 sm:p-1.5">
+            <div className="flex items-center justify-between sm:justify-center gap-2 bg-gray-100 dark:bg-surface-raised rounded-xl border border-gray-200 dark:border-line p-1 sm:p-1.5">
               <button
                 onClick={decrementQuantity}
-                className="p-2 hover:bg-gray-200 dark:hover:bg-[#1e273b] rounded-lg transition-colors cursor-pointer"
+                className="p-2 hover:bg-gray-200 dark:hover:bg-surface-hover rounded-lg transition-colors cursor-pointer"
               >
                 <Minus className="w-4 h-4 text-gray-700 dark:text-white" />
               </button>
@@ -262,7 +262,7 @@ export default function MenuItemModal({
               </span>
               <button
                 onClick={incrementQuantity}
-                className="p-2 hover:bg-gray-200 dark:hover:bg-[#1e273b] rounded-lg transition-colors cursor-pointer"
+                className="p-2 hover:bg-gray-200 dark:hover:bg-surface-hover rounded-lg transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4 text-gray-700 dark:text-white" />
               </button>
@@ -271,7 +271,7 @@ export default function MenuItemModal({
             {/* Add to Cart Button */}
             <button
               onClick={handleAddToCart}
-              className="flex-1 py-3 px-4 bg-gradient-to-r from-[#eab308] to-[#ca8a04] text-[#1a1203] font-bold text-sm sm:text-base rounded-xl hover:shadow-xl hover:shadow-[#eab308]/30 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+              className="flex-1 py-3 px-4 bg-gradient-to-r from-brand to-brand-hover text-brand-ink font-bold text-sm sm:text-base rounded-xl hover:shadow-xl hover:shadow-brand/30 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
               <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" />
               <span>Add to Cart · {formatPrice(calculateTotal())}</span>

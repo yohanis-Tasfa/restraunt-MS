@@ -41,7 +41,7 @@ export default function AboutUsSection() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="py-12 sm:py-16 pb-16 sm:pb-20 scroll-mt-20 relative overflow-hidden bg-base-100 text-base-content dark:bg-[#0d111a]"
+      className="py-12 sm:py-16 pb-16 sm:pb-20 scroll-mt-20 relative overflow-hidden bg-base-100 text-base-content dark:bg-surface"
     >
       {/* Lightweight Ambient Radial Glow (no GPU blur filter cost) */}
       <div
@@ -58,17 +58,17 @@ export default function AboutUsSection() {
         <div className="flex items-center justify-center gap-3 sm:gap-4 mb-7 sm:mb-9">
           <span
             aria-hidden="true"
-            className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-[#eab308]/75"
+            className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-brand/75"
           />
           <h2
             id="about-heading"
-            className="inline-flex items-center px-4 py-1 rounded-full border border-[#eab308]/55 bg-[#eab308]/10 font-bold text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-[#facc15]"
+            className="inline-flex items-center px-4 py-1 rounded-full border border-brand/55 bg-brand/10 font-bold text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-[#facc15]"
           >
             About Us
           </h2>
           <span
             aria-hidden="true"
-            className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-[#eab308]/75"
+            className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-brand/75"
           />
         </div>
 
@@ -76,7 +76,7 @@ export default function AboutUsSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left: Restaurant Photo with Live Hours & Dish Stack */}
           <div className="lg:col-span-6 relative pb-4 sm:pb-0">
-            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-xl border border-base-300 dark:border-[#283044] bg-base-200 dark:bg-[#141b2b]">
+            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-xl border border-base-300 dark:border-line bg-base-200 dark:bg-surface-raised">
               <img
                 src={restaurantImage}
                 alt={`${name} dining room`}
@@ -99,7 +99,7 @@ export default function AboutUsSection() {
             </div>
 
             {/* Overlapping Kitchen Variety Card (no fake stats, mobile-safe) */}
-            <div className="absolute bottom-0 right-3 sm:-bottom-5 sm:-right-3 bg-base-100 dark:bg-[#141b2b] border border-amber-500/40 dark:border-[#eab308]/45 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl flex items-center gap-3">
+            <div className="absolute bottom-0 right-3 sm:-bottom-5 sm:-right-3 bg-base-100 dark:bg-surface-raised border border-amber-500/40 dark:border-brand/45 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl flex items-center gap-3">
               <div className="flex items-center -space-x-2.5">
                 {DISH_STACK.map((dish) => (
                   <img
@@ -108,7 +108,7 @@ export default function AboutUsSection() {
                     alt={dish.alt}
                     loading="lazy"
                     decoding="async"
-                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border-2 border-base-100 dark:border-[#141b2b]"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border-2 border-base-100 dark:border-surface-raised"
                   />
                 ))}
               </div>
@@ -116,7 +116,7 @@ export default function AboutUsSection() {
                 <p className="text-xs sm:text-sm font-bold text-base-content">
                   One Kitchen, Every Craving
                 </p>
-                <p className="text-[10px] sm:text-[11px] font-medium text-amber-700 dark:text-[#eab308]">
+                <p className="text-[10px] sm:text-[11px] font-medium text-amber-700 dark:text-brand">
                   Freshly cooked to order
                 </p>
               </div>
@@ -152,9 +152,9 @@ export default function AboutUsSection() {
                 return (
                   <div
                     key={pillar.title}
-                    className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-200/75 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition-colors"
+                    className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-200/75 dark:bg-surface-raised border border-base-300 dark:border-line hover:border-brand/50 transition-colors"
                   >
-                    <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-amber-500/10 dark:bg-[#eab308]/10 border border-amber-500/25 dark:border-[#eab308]/35 flex items-center justify-center text-amber-700 dark:text-[#eab308] mb-1.5 sm:mb-2.5">
+                    <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-amber-500/10 dark:bg-brand/10 border border-amber-500/25 dark:border-brand/35 flex items-center justify-center text-amber-700 dark:text-brand mb-1.5 sm:mb-2.5">
                       <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
                     <h4 className="text-[11px] sm:text-sm font-bold text-base-content leading-tight mb-0.5 sm:mb-1">
@@ -172,16 +172,16 @@ export default function AboutUsSection() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
                 href="#menu"
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#eab308] hover:bg-[#ca8a04] text-[#1a1203] font-bold text-sm transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-brand-ink font-bold text-sm transition-colors shadow-sm"
               >
                 <span>Explore the Menu</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
                 href="#contact"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-base-200/80 dark:bg-[#141b2b] hover:border-[#eab308]/60 text-base-content border border-base-300 dark:border-[#283044] font-semibold text-sm transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-base-200/80 dark:bg-surface-raised hover:border-brand/60 text-base-content border border-base-300 dark:border-line font-semibold text-sm transition-colors"
               >
-                <MapPin className="w-4 h-4 text-amber-700 dark:text-[#eab308]" />
+                <MapPin className="w-4 h-4 text-amber-700 dark:text-brand" />
                 <span>Visit Us in {city}</span>
               </a>
             </div>

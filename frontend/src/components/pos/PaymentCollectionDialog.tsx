@@ -225,9 +225,9 @@ export default function PaymentCollectionDialog({
   if (isSuccess) {
     return (
       <Dialog open={open} onOpenChange={handleClose}>
-        <DialogContent className="sm:max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+        <DialogContent className="sm:max-w-md bg-white dark:bg-surface border-gray-200 dark:border-line">
           <div className="text-center py-6">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-[#141b2b] flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-surface-raised flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
             </div>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
@@ -237,9 +237,9 @@ export default function PaymentCollectionDialog({
               Order #{billRequest.selectedItems.orderNumber} - Table {billRequest.table.number}
             </p>
             
-            <div className="bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-4 mb-4">
+            <div className="bg-gray-50 dark:bg-surface-raised border border-gray-200 dark:border-line rounded-xl p-4 mb-4">
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Amount Collected</p>
-              <p className="text-3xl font-extrabold text-amber-600 dark:text-[#eab308]">{amount} ብር</p>
+              <p className="text-3xl font-extrabold text-amber-600 dark:text-brand">{amount} ብር</p>
               <Badge className="mt-2 bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/60">
                 {paymentMethod}
               </Badge>
@@ -264,7 +264,7 @@ export default function PaymentCollectionDialog({
   // Payment Collection View
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="w-[95vw] sm:max-w-lg max-h-[92vh] overflow-y-auto p-4 sm:p-6 rounded-2xl bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
+      <DialogContent className="w-[95vw] sm:max-w-lg max-h-[92vh] overflow-y-auto p-4 sm:p-6 rounded-2xl bg-white dark:bg-surface border-gray-200 dark:border-line">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white text-base sm:text-lg">Collect Payment - Table {billRequest.table.number}</DialogTitle>
           <DialogDescription className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm">
@@ -274,11 +274,11 @@ export default function PaymentCollectionDialog({
 
         <div className="space-y-4">
           {/* Order Summary */}
-          <div className="bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-4">
+          <div className="bg-gray-50 dark:bg-surface-raised border border-gray-200 dark:border-line rounded-xl p-4">
             <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Bill Amount</h3>
             <div className="flex justify-between text-lg font-bold">
               <span className="text-gray-800 dark:text-gray-200">Total</span>
-              <span className="text-amber-600 dark:text-[#eab308]">{billRequest.selectedItems.total.toFixed(2)} ብር</span>
+              <span className="text-amber-600 dark:text-brand">{billRequest.selectedItems.total.toFixed(2)} ብር</span>
             </div>
           </div>
 
@@ -293,24 +293,24 @@ export default function PaymentCollectionDialog({
                 onClick={() => setPaymentMethod('CASH')}
                 className={`flex flex-col items-center gap-2 px-4 py-3 rounded-xl border-2 transition-colors cursor-pointer ${
                   paymentMethod === 'CASH'
-                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b]'
-                    : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] hover:border-gray-300 dark:hover:border-[#283044]'
+                    ? 'border-amber-600 dark:border-brand bg-amber-50 dark:bg-surface-hover'
+                    : 'border-gray-200 dark:border-line bg-white dark:bg-surface-raised hover:border-gray-300 dark:hover:border-line'
                 }`}
               >
-                <Banknote className={`w-6 h-6 ${paymentMethod === 'CASH' ? 'text-amber-600 dark:text-[#eab308]' : 'text-gray-600 dark:text-gray-400'}`} />
-                <span className={`text-sm font-medium ${paymentMethod === 'CASH' ? 'text-amber-800 dark:text-[#eab308]' : 'text-gray-700 dark:text-gray-300'}`}>Cash</span>
+                <Banknote className={`w-6 h-6 ${paymentMethod === 'CASH' ? 'text-amber-600 dark:text-brand' : 'text-gray-600 dark:text-gray-400'}`} />
+                <span className={`text-sm font-medium ${paymentMethod === 'CASH' ? 'text-amber-800 dark:text-brand' : 'text-gray-700 dark:text-gray-300'}`}>Cash</span>
               </button>
               <button
                 type="button"
                 onClick={() => setPaymentMethod('BANK_TRANSFER')}
                 className={`flex flex-col items-center gap-2 px-4 py-3 rounded-xl border-2 transition-colors cursor-pointer ${
                   paymentMethod === 'BANK_TRANSFER'
-                    ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b]'
-                    : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] hover:border-gray-300 dark:hover:border-[#283044]'
+                    ? 'border-amber-600 dark:border-brand bg-amber-50 dark:bg-surface-hover'
+                    : 'border-gray-200 dark:border-line bg-white dark:bg-surface-raised hover:border-gray-300 dark:hover:border-line'
                 }`}
               >
-                <Upload className={`w-6 h-6 ${paymentMethod === 'BANK_TRANSFER' ? 'text-amber-600 dark:text-[#eab308]' : 'text-gray-600 dark:text-gray-400'}`} />
-                <span className={`text-sm font-medium ${paymentMethod === 'BANK_TRANSFER' ? 'text-amber-800 dark:text-[#eab308]' : 'text-gray-700 dark:text-gray-300'}`}>Transfer</span>
+                <Upload className={`w-6 h-6 ${paymentMethod === 'BANK_TRANSFER' ? 'text-amber-600 dark:text-brand' : 'text-gray-600 dark:text-gray-400'}`} />
+                <span className={`text-sm font-medium ${paymentMethod === 'BANK_TRANSFER' ? 'text-amber-800 dark:text-brand' : 'text-gray-700 dark:text-gray-300'}`}>Transfer</span>
               </button>
             </div>
           </div>
@@ -325,22 +325,22 @@ export default function PaymentCollectionDialog({
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0.00"
-              className="mt-1 bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
+              className="mt-1 bg-white dark:bg-surface-raised border-gray-200 dark:border-line dark:text-white"
             />
           </div>
 
           {/* Live Tip Breakdown & Recipient Selector */}
           {tipPreview > 0 && (
-            <div className="rounded-xl p-3 bg-amber-50/80 dark:bg-[#141b2b] border border-amber-300 dark:border-[#eab308]/45 space-y-2">
+            <div className="rounded-xl p-3 bg-amber-50/80 dark:bg-surface-raised border border-amber-300 dark:border-brand/45 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-gray-600 dark:text-gray-400">Applied to Bill</span>
                 <span className="font-bold text-gray-900 dark:text-white">
                   {appliedToBillPreview.toFixed(2)} ብር
                 </span>
               </div>
-              <div className="flex items-center justify-between text-sm font-extrabold border-t border-amber-200 dark:border-[#283044] pt-1.5">
-                <span className="text-amber-800 dark:text-[#eab308]">Tip to Service Staff</span>
-                <span className="text-amber-800 dark:text-[#eab308]">
+              <div className="flex items-center justify-between text-sm font-extrabold border-t border-amber-200 dark:border-line pt-1.5">
+                <span className="text-amber-800 dark:text-brand">Tip to Service Staff</span>
+                <span className="text-amber-800 dark:text-brand">
                   +{tipPreview.toFixed(2)} ብር
                 </span>
               </div>
@@ -353,7 +353,7 @@ export default function PaymentCollectionDialog({
                     id="collectTipRecipient"
                     value={tipRecipientId}
                     onChange={(e) => setTipRecipientId(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 text-xs rounded-lg border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
+                    className="mt-1 w-full px-3 py-2 text-xs rounded-lg border border-gray-300 dark:border-line bg-white dark:bg-surface text-gray-900 dark:text-white"
                   >
                     <option value="">Select waiter / staff...</option>
                     {tipStaff.map((staff) => (
@@ -380,12 +380,12 @@ export default function PaymentCollectionDialog({
                   value={amountReceived}
                   onChange={(e) => setAmountReceived(e.target.value)}
                   placeholder="0.00"
-                  className="mt-1 bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
+                  className="mt-1 bg-white dark:bg-surface-raised border-gray-200 dark:border-line dark:text-white"
                 />
               </div>
 
               {amountReceived && parseFloat(amountReceived) >= parseFloat(amount) && (
-                <div className="bg-emerald-50 dark:bg-[#141b2b] border border-emerald-200 dark:border-[#283044] rounded-xl p-3">
+                <div className="bg-emerald-50 dark:bg-surface-raised border border-emerald-200 dark:border-line rounded-xl p-3">
                   <p className="text-sm text-emerald-800 dark:text-emerald-300 font-medium mb-1">Change</p>
                   <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">{change.toFixed(2)} ብር</p>
                 </div>
@@ -404,7 +404,7 @@ export default function PaymentCollectionDialog({
                       <img
                         src={proofImagePreview}
                         alt="Payment proof"
-                        className="w-full h-48 object-cover rounded-lg border border-gray-200 dark:border-[#283044]"
+                        className="w-full h-48 object-cover rounded-lg border border-gray-200 dark:border-line"
                       />
                       <button
                         type="button"
@@ -415,7 +415,7 @@ export default function PaymentCollectionDialog({
                       </button>
                     </div>
                   ) : (
-                    <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 dark:border-[#283044] bg-white/50 dark:bg-[#141b2b]/50 rounded-xl cursor-pointer hover:border-amber-500 dark:hover:border-[#eab308] transition-colors">
+                    <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 dark:border-line bg-white/50 dark:bg-surface-raised/50 rounded-xl cursor-pointer hover:border-amber-500 dark:hover:border-brand transition-colors">
                       <Camera className="w-8 h-8 text-gray-400 dark:text-gray-500 mb-2" />
                       <span className="text-sm text-gray-500 dark:text-gray-400">Click to upload photo</span>
                       <input
@@ -438,7 +438,7 @@ export default function PaymentCollectionDialog({
                   value={transactionRef}
                   onChange={(e) => setTransactionRef(e.target.value)}
                   placeholder="e.g., TXN123456789"
-                  className="mt-1 bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
+                  className="mt-1 bg-white dark:bg-surface-raised border-gray-200 dark:border-line dark:text-white"
                 />
               </div>
             </>
@@ -453,7 +453,7 @@ export default function PaymentCollectionDialog({
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Additional notes..."
               rows={2}
-              className="mt-1 bg-white dark:bg-[#141b2b] border-gray-200 dark:border-[#283044] dark:text-white"
+              className="mt-1 bg-white dark:bg-surface-raised border-gray-200 dark:border-line dark:text-white"
             />
           </div>
 
@@ -461,7 +461,7 @@ export default function PaymentCollectionDialog({
           <div className="flex gap-2 pt-2">
             <Button
               variant="outline"
-              className="flex-1 dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
+              className="flex-1 dark:border-line dark:text-gray-300 dark:hover:bg-surface-raised cursor-pointer"
               onClick={handleClose}
               disabled={collectPaymentMutation.isPending || isUploading}
             >
