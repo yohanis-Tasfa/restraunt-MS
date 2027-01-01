@@ -4,6 +4,11 @@ import { CreatePaymentData, RefundPaymentData, PaymentQueryParams } from '../typ
 import { websocketService } from './websocket.service';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination';
 import { buildDateRangeFilter } from '../utils/dateRange';
+import { round2 } from '../utils/units';
+import {
+  resolveTipWaiterId,
+  finalizeOrderSettlement,
+} from './payments/payment-settlement.helpers';
 
 export class PaymentService {
   async getAll(params: PaymentQueryParams = {}) {
@@ -91,141 +96,6 @@ export class PaymentService {
     return payment;
   }
 
-  private async resolveWaiterId(
-    db: any,
-    userId?: string,
-    order?: any,
-    tipRecipientId?: string
-  ): Promise<string | null> {
-    // 1. Explicit recipient selected by collector during payment
-    if (tipRecipientId) {
-      const explicitUser = await db.user.findUnique({
-        where: { id: tipRecipientId },
-        select: { id: true, isActive: true, restaurantId: true },
-      });
-      if (!explicitUser || !explicitUser.isActive) {
-        throw new ApiError(400, 'Selected tip recipient is invalid or inactive');
-      }
-      if (order?.restaurantId && explicitUser.restaurantId && explicitUser.restaurantId !== order.restaurantId) {
-        throw new ApiError(400, 'Selected tip recipient belongs to a different restaurant');
-      }
-      return explicitUser.id;
-    }
-
-    // 2. If collector is a waiter, attribute tip directly to that waiter
-    if (userId) {
-      const user = await db.user.findUnique({
-        where: { id: userId },
-        include: { role: true },
-      });
-      if (user?.role?.name === 'Waiter') {
-        return user.id;
-      }
-    }
-
-    // 3. If table has an assigned waiter, attribute to table's waiter
-    if (order?.table?.assignedWaiterId) {
-      return order.table.assignedWaiterId;
-    }
-
-    // 4. If order creator was a waiter, attribute to order creator
-    if (order?.createdById) {
-      const creator = await db.user.findUnique({
-        where: { id: order.createdById },
-        include: { role: true },
-      });
-      if (creator?.role?.name === 'Waiter') {
-        return creator.id;
-      }
-    }
-
-    // Do NOT silently fall back to Manager/Cashier/Admin
-    return null;
-  }
-
-  /**
-   * Synchronizes order, bill requests, active customer sessions, and table availability once an order is settled.
-   */
-  private async finalizeOrderSettlement(
-    order: any,
-    paymentMethod: string,
-    paymentStatus: 'UNPAID' | 'PAID',
-    db: any = prisma
-  ) {
-    if (paymentStatus !== 'PAID') {
-      await db.order.update({
-        where: { id: order.id },
-        data: { paymentStatus: 'UNPAID' },
-      });
-      return null;
-    }
-
-    const updatedOrder = await db.order.update({
-      where: { id: order.id },
-      data: {
-        paymentStatus: 'PAID',
-        paymentMethod,
-        status: 'COMPLETED',
-        completedAt: new Date(),
-      },
-      include: {
-        table: { select: { id: true, number: true } },
-      },
-    });
-
-    // Complete any open bill requests for this order
-    await db.billRequest.updateMany({
-      where: {
-        orderId: order.id,
-        status: { in: ['PENDING', 'PROCESSING'] },
-      },
-      data: {
-        status: 'COMPLETED',
-      },
-    });
-
-    // Close active waiter calls for this table when settled
-    if (order.tableId) {
-      await db.waiterCall.updateMany({
-        where: {
-          tableId: order.tableId,
-          requestType: { in: ['BILL_REQUEST', 'CANCEL_REQUEST'] },
-          status: { in: ['PENDING', 'ACKNOWLEDGED'] },
-        },
-        data: {
-          status: 'COMPLETED',
-          completedAt: new Date(),
-        },
-      });
-
-      // Only release table & close session if no other active unpaid orders exist for this table
-      const remainingOpenOrders = await db.order.count({
-        where: {
-          tableId: order.tableId,
-          id: { not: order.id },
-          paymentStatus: 'UNPAID',
-          status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'HANDED_OVER', 'SERVED'] },
-        },
-      });
-
-      if (remainingOpenOrders === 0) {
-        await db.customerSession.updateMany({
-          where: {
-            tableId: order.tableId,
-            status: 'ACTIVE',
-          },
-          data: {
-            status: 'COMPLETED',
-            endedAt: new Date(),
-          },
-        });
-        // Keep table status OCCUPIED after payment so staff manually mark it AVAILABLE once guests leave
-      }
-    }
-
-    return updatedOrder;
-  }
-
   async create(data: CreatePaymentData, recordedById?: string) {
     if (!Number.isFinite(data.amount) || data.amount <= 0) {
       throw new ApiError(400, 'Payment amount must be greater than 0');
@@ -254,7 +124,7 @@ export class PaymentService {
         const totalPaid = order.payments
           .filter((p) => p.status === 'completed')
           .reduce((sum, p) => sum + p.amount, 0);
-        const remaining = Math.round((order.total - totalPaid) * 100) / 100;
+        const remaining = round2(order.total - totalPaid);
 
         if (order.paymentStatus === 'PAID' || remaining <= 0.01) {
           throw new ApiError(400, 'This order is already fully paid');
@@ -270,12 +140,12 @@ export class PaymentService {
 
         const tipAmount =
           data.amount > remaining
-            ? Math.round((data.amount - remaining) * 100) / 100
+            ? round2(data.amount - remaining)
             : 0;
 
         let waiterId: string | null = null;
         if (tipAmount > 0) {
-          waiterId = await this.resolveWaiterId(
+          waiterId = await resolveTipWaiterId(
             tx,
             recordedById,
             order,
@@ -291,7 +161,7 @@ export class PaymentService {
 
         // Amount applied to the order balance
         const paymentAmountTowardOrder =
-          Math.round(Math.min(data.amount, remaining) * 100) / 100;
+          round2(Math.min(data.amount, remaining));
 
         // Create payment (store only order-applied amount so overpayment tips don't inflate revenue)
         const createdPayment = await tx.payment.create({
@@ -325,7 +195,7 @@ export class PaymentService {
         const paymentStatus: 'UNPAID' | 'PAID' =
           newTotalPaid >= order.total - 0.01 ? 'PAID' : 'UNPAID';
 
-        const settledOrder = await this.finalizeOrderSettlement(
+        const settledOrder = await finalizeOrderSettlement(
           order,
           data.method,
           paymentStatus,
@@ -400,7 +270,7 @@ export class PaymentService {
       if (data.amountReceived < data.amount) {
         throw new ApiError(400, 'Amount received is less than payment amount');
       }
-      change = Math.round((data.amountReceived - data.amount) * 100) / 100;
+      change = round2(data.amountReceived - data.amount);
     }
 
     // For TRANSFER, require proof image
@@ -445,7 +315,7 @@ export class PaymentService {
       const totalPaid = order.payments
         .filter((p) => p.status === 'completed')
         .reduce((sum, p) => sum + p.amount, 0);
-      const remaining = Math.round((order.total - totalPaid) * 100) / 100;
+      const remaining = round2(order.total - totalPaid);
 
       if (order.paymentStatus === 'PAID' || remaining <= 0.01) {
         throw new ApiError(400, 'This order is already fully paid');
@@ -460,12 +330,12 @@ export class PaymentService {
 
       const calculatedTip =
         data.amount > remaining
-          ? Math.round((data.amount - remaining) * 100) / 100
+          ? round2(data.amount - remaining)
           : 0;
 
       let waiterId: string | null = null;
       if (calculatedTip > 0) {
-        waiterId = await this.resolveWaiterId(
+        waiterId = await resolveTipWaiterId(
           tx,
           collectedById,
           order,
@@ -481,7 +351,7 @@ export class PaymentService {
 
       // Actual payment amount toward order (excluding tip)
       const paymentAmountTowardOrder =
-        Math.round(Math.min(data.amount, remaining) * 100) / 100;
+        round2(Math.min(data.amount, remaining));
 
       const createdPayment = await tx.payment.create({
         data: {
@@ -539,7 +409,7 @@ export class PaymentService {
       const nextStatus: 'UNPAID' | 'PAID' =
         nextPaidTotal >= order.total - 0.01 ? 'PAID' : 'UNPAID';
 
-      const settledOrder = await this.finalizeOrderSettlement(
+      const settledOrder = await finalizeOrderSettlement(
         order,
         data.method,
         nextStatus,
@@ -550,7 +420,7 @@ export class PaymentService {
         payment: createdPayment,
         tipAmount: calculatedTip,
         tipRecord: createdTip,
-        remainingAfter: Math.max(0, Math.round((remaining - paymentAmountTowardOrder) * 100) / 100),
+        remainingAfter: Math.max(0, round2(remaining - paymentAmountTowardOrder)),
         newTotalPaid: nextPaidTotal,
         paymentStatus: nextStatus,
         updatedOrder: settledOrder,
