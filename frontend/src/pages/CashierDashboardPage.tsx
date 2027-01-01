@@ -1,17 +1,22 @@
-import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { format } from 'date-fns';
-import { useAuthStore } from '../store/authStore';
-import { useDemoModeStore } from '../store/demoModeStore';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import { Button } from '../components/ui/button';
+import { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { format } from "date-fns";
+import { useAuthStore } from "../store/authStore";
+import { useDemoModeStore } from "../store/demoModeStore";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card";
+import { Button } from "../components/ui/button";
 import {
   CashHandoverModal,
   CashierPreBillModal,
   CashierReceiptModal,
-} from '../components/dashboard/CashierModals';
-import { CashierQueuesSection } from '../components/dashboard/CashierQueuesSection';
+} from "../components/dashboard/CashierModals";
+import { CashierQueuesSection } from "../components/dashboard/CashierQueuesSection";
 import {
   DollarSign,
   CreditCard,
@@ -23,20 +28,20 @@ import {
   Banknote,
   Coins,
   ArrowDownToLine,
-} from 'lucide-react';
-import { billRequestsApi, BillRequestStatus } from '../api/billRequests';
-import { paymentsApi } from '../api/payments';
-import { ordersApi } from '../api/orders';
+} from "lucide-react";
+import { billRequestsApi, BillRequestStatus } from "../api/billRequests";
+import { paymentsApi } from "../api/payments";
+import { ordersApi } from "../api/orders";
 import {
   CASHIER_DEMO_DRAWER_STATS,
   CASHIER_DEMO_PAYMENT_BREAKDOWN,
   CASHIER_DEMO_BILL_REQUESTS,
   CASHIER_DEMO_WAITER_HANDOVERS,
   CASHIER_DEMO_RECENT_TRANSACTIONS,
-} from '../data/demo/cashierDemoData';
-import { useBillRequestNotifications } from '../hooks/useBillRequestNotifications';
-import { useSmartPollInterval } from '../hooks/useSmartPollInterval';
-import toast from 'react-hot-toast';
+} from "../data/demo/cashierDemoData";
+import { useBillRequestNotifications } from "../hooks/useBillRequestNotifications";
+import { useSmartPollInterval } from "../hooks/useSmartPollInterval";
+import toast from "react-hot-toast";
 
 export default function CashierDashboardPage() {
   const navigate = useNavigate();
@@ -51,14 +56,30 @@ export default function CashierDashboardPage() {
   const todayBounds = useMemo(() => {
     const now = new Date();
     return {
-      startDate: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).toISOString(),
-      endDate: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).toISOString(),
+      startDate: new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        0,
+        0,
+        0,
+        0,
+      ).toISOString(),
+      endDate: new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        23,
+        59,
+        59,
+        999,
+      ).toISOString(),
     };
   }, []);
 
   // Query pending bill requests count
   const { data: pendingCountData } = useQuery({
-    queryKey: ['bill-requests', 'pending-count'],
+    queryKey: ["bill-requests", "pending-count"],
     queryFn: () => billRequestsApi.getPendingCount(),
     enabled: !isDemoMode,
     refetchInterval: queuePollInterval,
@@ -67,7 +88,7 @@ export default function CashierDashboardPage() {
 
   // Query live pending bill requests
   const { data: liveBillRequestsRes, refetch: refetchBills } = useQuery({
-    queryKey: ['cashier-bill-requests'],
+    queryKey: ["cashier-bill-requests"],
     queryFn: () =>
       billRequestsApi.getAll({
         status: BillRequestStatus.PENDING,
@@ -80,7 +101,7 @@ export default function CashierDashboardPage() {
 
   // Query today's payments and paid orders in Live mode
   const { data: livePaymentsRes } = useQuery({
-    queryKey: ['cashier-today-payments', todayBounds.startDate],
+    queryKey: ["cashier-today-payments", todayBounds.startDate],
     queryFn: () =>
       paymentsApi.getPayments({
         startDate: todayBounds.startDate,
@@ -93,12 +114,12 @@ export default function CashierDashboardPage() {
   });
 
   const { data: livePaidOrdersRes } = useQuery({
-    queryKey: ['cashier-today-paid-orders', todayBounds.startDate],
+    queryKey: ["cashier-today-paid-orders", todayBounds.startDate],
     queryFn: () =>
       ordersApi.getOrders({
         startDate: todayBounds.startDate,
         endDate: todayBounds.endDate,
-        paymentStatus: 'PAID',
+        paymentStatus: "PAID",
         limit: 100,
       }),
     enabled: !isDemoMode && !!user,
@@ -107,28 +128,38 @@ export default function CashierDashboardPage() {
   });
 
   // Active Tab for live queues: 'bill_requests' | 'waiter_handovers'
-  const [activeQueueTab, setActiveQueueTab] = useState<'bill_requests' | 'waiter_handovers'>('bill_requests');
+  const [activeQueueTab, setActiveQueueTab] = useState<
+    "bill_requests" | "waiter_handovers"
+  >("bill_requests");
 
   // Modal States
   const [selectedReceipt, setSelectedReceipt] = useState<any | null>(null);
-  const [selectedBillForPrint, setSelectedBillForPrint] = useState<any | null>(null);
+  const [selectedBillForPrint, setSelectedBillForPrint] = useState<any | null>(
+    null,
+  );
   const [isCashDropModalOpen, setIsCashDropModalOpen] = useState(false);
-  const [cashDropAmount, setCashDropAmount] = useState('500');
-  const [cashDropNote, setCashDropNote] = useState('Cash handover to manager / safe');
+  const [cashDropAmount, setCashDropAmount] = useState("500");
+  const [cashDropNote, setCashDropNote] = useState(
+    "Cash handover to manager / safe",
+  );
   const [liveCashDrops, setLiveCashDrops] = useState(0);
-  const [acceptedHandoverIds, setAcceptedHandoverIds] = useState<Record<string, string>>({});
+  const [acceptedHandoverIds, setAcceptedHandoverIds] = useState<
+    Record<string, string>
+  >({});
 
   // ---------------------------------------------------------------------------
   // Demo Dataset vs Live Database Computation
   // ---------------------------------------------------------------------------
   const cashierName = user?.firstName
-    ? `${user.firstName} ${user.lastName || ''}`.trim()
+    ? `${user.firstName} ${user.lastName || ""}`.trim()
     : isDemoMode
-    ? 'Dawit Legesse'
-    : 'Cashier';
+      ? "Dawit Legesse"
+      : "Cashier";
 
   // Demo Cash Drawer / Till Balance Data
-  const [demoDrawerStats, setDemoDrawerStats] = useState(CASHIER_DEMO_DRAWER_STATS);
+  const [demoDrawerStats, setDemoDrawerStats] = useState(
+    CASHIER_DEMO_DRAWER_STATS,
+  );
 
   // Demo Payment Breakdown
   const demoPaymentBreakdown = CASHIER_DEMO_PAYMENT_BREAKDOWN;
@@ -137,7 +168,9 @@ export default function CashierDashboardPage() {
   const demoBillRequests = CASHIER_DEMO_BILL_REQUESTS;
 
   // Demo Floor Waiters Cash Handover Tracker
-  const [demoWaiterHandovers, setDemoWaiterHandovers] = useState(CASHIER_DEMO_WAITER_HANDOVERS);
+  const [demoWaiterHandovers, setDemoWaiterHandovers] = useState(
+    CASHIER_DEMO_WAITER_HANDOVERS,
+  );
 
   // Demo Recent Completed Transactions
   const demoRecentTransactions = CASHIER_DEMO_RECENT_TRANSACTIONS;
@@ -146,21 +179,26 @@ export default function CashierDashboardPage() {
   const liveBillRequests = useMemo(() => {
     const rawList = liveBillRequestsRes?.data || [];
     return rawList.map((br: any) => {
-      const requestedAt = br.requestedAt ? new Date(br.requestedAt) : new Date();
-      const minsAgo = Math.max(0, Math.round((Date.now() - requestedAt.getTime()) / 60000));
+      const requestedAt = br.requestedAt
+        ? new Date(br.requestedAt)
+        : new Date();
+      const minsAgo = Math.max(
+        0,
+        Math.round((Date.now() - requestedAt.getTime()) / 60000),
+      );
       const waiter = br.requestedBy
-        ? `${br.requestedBy.firstName || ''} ${br.requestedBy.lastName || ''}`.trim()
-        : 'Waiter';
+        ? `${br.requestedBy.firstName || ""} ${br.requestedBy.lastName || ""}`.trim()
+        : "Waiter";
       return {
         id: br.id,
         orderId: br.orderId,
-        tableNumber: br.table?.number || br.order?.table?.number || 'Counter',
-        waiterName: waiter || 'Waiter',
+        tableNumber: br.table?.number || br.order?.table?.number || "Counter",
+        waiterName: waiter || "Waiter",
         total: Number(br.order?.total || 0),
-        waitTime: minsAgo < 1 ? 'Just now' : `${minsAgo}m ago`,
+        waitTime: minsAgo < 1 ? "Just now" : `${minsAgo}m ago`,
         guestCount: br.table?.capacity || 2,
         items: (br.order?.items || []).map((it: any) => ({
-          name: it.menuItem?.name || 'Dish',
+          name: it.menuItem?.name || "Dish",
           quantity: Number(it.quantity || 1),
           price: Number(it.price || 0),
         })),
@@ -170,7 +208,9 @@ export default function CashierDashboardPage() {
 
   const livePayments = useMemo(() => {
     const raw = (livePaymentsRes as any)?.data || [];
-    return Array.isArray(raw) ? raw.filter((p: any) => p.status === 'completed') : [];
+    return Array.isArray(raw)
+      ? raw.filter((p: any) => p.status === "completed")
+      : [];
   }, [livePaymentsRes]);
 
   const livePaidOrders = useMemo(() => {
@@ -188,15 +228,15 @@ export default function CashierDashboardPage() {
 
     if (livePayments.length > 0) {
       livePayments.forEach((p: any) => {
-        const m = String(p.method || '').toUpperCase();
+        const m = String(p.method || "").toUpperCase();
         const amt = Number(p.amount || 0);
-        if (m === 'CASH') {
+        if (m === "CASH") {
           cashAmt += amt;
           cashCnt += 1;
-        } else if (m === 'TELEBIRR') {
+        } else if (m === "TELEBIRR") {
           telebirrAmt += amt;
           telebirrCnt += 1;
-        } else if (m.includes('CBE') || m === 'BANK_TRANSFER') {
+        } else if (m.includes("CBE") || m === "BANK_TRANSFER") {
           cbeAmt += amt;
           cbeCnt += 1;
         } else {
@@ -205,15 +245,15 @@ export default function CashierDashboardPage() {
       });
     } else {
       livePaidOrders.forEach((o: any) => {
-        const m = String(o.paymentMethod || 'CASH').toUpperCase();
+        const m = String(o.paymentMethod || "CASH").toUpperCase();
         const amt = Number(o.total || 0);
-        if (m === 'CASH') {
+        if (m === "CASH") {
           cashAmt += amt;
           cashCnt += 1;
-        } else if (m === 'TELEBIRR') {
+        } else if (m === "TELEBIRR") {
           telebirrAmt += amt;
           telebirrCnt += 1;
-        } else if (m.includes('CBE') || m === 'BANK_TRANSFER') {
+        } else if (m.includes("CBE") || m === "BANK_TRANSFER") {
           cbeAmt += amt;
           cbeCnt += 1;
         } else {
@@ -231,18 +271,28 @@ export default function CashierDashboardPage() {
       telebirr: {
         amount: telebirrAmt,
         count: telebirrCnt,
-        percentage: totalSales > 0 ? Number(((telebirrAmt / totalSales) * 100).toFixed(1)) : 0,
+        percentage:
+          totalSales > 0
+            ? Number(((telebirrAmt / totalSales) * 100).toFixed(1))
+            : 0,
       },
       cash: {
         amount: cashAmt,
         count: cashCnt,
-        percentage: totalSales > 0 ? Number(((cashAmt / totalSales) * 100).toFixed(1)) : 0,
+        percentage:
+          totalSales > 0
+            ? Number(((cashAmt / totalSales) * 100).toFixed(1))
+            : 0,
       },
       cbe: {
         amount: cbeAmt + otherDigitalAmt,
         count: cbeCnt,
         percentage:
-          totalSales > 0 ? Number((((cbeAmt + otherDigitalAmt) / totalSales) * 100).toFixed(1)) : 0,
+          totalSales > 0
+            ? Number(
+                (((cbeAmt + otherDigitalAmt) / totalSales) * 100).toFixed(1),
+              )
+            : 0,
       },
       totalDigital,
       totalSales,
@@ -255,20 +305,28 @@ export default function CashierDashboardPage() {
   const liveWaiterHandovers = useMemo(() => {
     const byWaiter: Record<
       string,
-      { id: string; waiterName: string; tables: Set<string>; cashOrdersCount: number; totalCashCollected: number }
+      {
+        id: string;
+        waiterName: string;
+        tables: Set<string>;
+        cashOrdersCount: number;
+        totalCashCollected: number;
+      }
     > = {};
 
     livePaidOrders
-      .filter((o: any) => String(o.paymentMethod || '').toUpperCase() === 'CASH')
+      .filter(
+        (o: any) => String(o.paymentMethod || "").toUpperCase() === "CASH",
+      )
       .forEach((o: any) => {
-        const wId = o.createdBy?.id || o.createdById || 'walkin';
+        const wId = o.createdBy?.id || o.createdById || "walkin";
         const wName = o.createdBy
-          ? `${o.createdBy.firstName || ''} ${o.createdBy.lastName || ''}`.trim()
-          : 'POS Cashier';
+          ? `${o.createdBy.firstName || ""} ${o.createdBy.lastName || ""}`.trim()
+          : "POS Cashier";
         if (!byWaiter[wId]) {
           byWaiter[wId] = {
             id: `wh-${wId}`,
-            waiterName: wName || 'Waiter',
+            waiterName: wName || "Waiter",
             tables: new Set<string>(),
             cashOrdersCount: 0,
             totalCashCollected: 0,
@@ -282,10 +340,13 @@ export default function CashierDashboardPage() {
     return Object.values(byWaiter).map((entry) => ({
       id: entry.id,
       waiterName: entry.waiterName,
-      tablesServed: entry.tables.size > 0 ? `Tables ${Array.from(entry.tables).join(', ')}` : 'Counter / Takeaway',
+      tablesServed:
+        entry.tables.size > 0
+          ? `Tables ${Array.from(entry.tables).join(", ")}`
+          : "Counter / Takeaway",
       cashOrdersCount: entry.cashOrdersCount,
       totalCashCollected: entry.totalCashCollected,
-      status: acceptedHandoverIds[entry.id] ? 'RECEIVED' : 'PENDING',
+      status: acceptedHandoverIds[entry.id] ? "RECEIVED" : "PENDING",
       receivedAt: acceptedHandoverIds[entry.id],
     }));
   }, [livePaidOrders, acceptedHandoverIds]);
@@ -299,17 +360,22 @@ export default function CashierDashboardPage() {
         tableNumber: o.table?.number ? `Table ${o.table.number}` : o.type,
         customerName:
           o.customerName ||
-          (o.customer ? `${o.customer.firstName || ''} ${o.customer.lastName || ''}`.trim() : 'Walk-in Guest'),
+          (o.customer
+            ? `${o.customer.firstName || ""} ${o.customer.lastName || ""}`.trim()
+            : "Walk-in Guest"),
         waiterName: o.createdBy
-          ? `${o.createdBy.firstName || ''} ${o.createdBy.lastName || ''}`.trim()
-          : 'Staff',
+          ? `${o.createdBy.firstName || ""} ${o.createdBy.lastName || ""}`.trim()
+          : "Staff",
         amount: Number(o.total || 0),
-        method: o.paymentMethod || 'CASH',
-        refCode: o.payments?.[0]?.transactionRef || o.payments?.[0]?.reference || o.orderNumber,
-        time: format(dt, 'hh:mm a'),
-        date: format(dt, 'MMM d, yyyy'),
+        method: o.paymentMethod || "CASH",
+        refCode:
+          o.payments?.[0]?.transactionRef ||
+          o.payments?.[0]?.reference ||
+          o.orderNumber,
+        time: format(dt, "hh:mm a"),
+        date: format(dt, "MMM d, yyyy"),
         items: (o.items || []).map((it: any) => ({
-          name: it.menuItem?.name || 'Dish',
+          name: it.menuItem?.name || "Dish",
           qty: Number(it.quantity || 1),
           price: Number(it.price || 0),
         })),
@@ -319,23 +385,32 @@ export default function CashierDashboardPage() {
 
   // Resolved state depending on Live DB vs Demo Mode
   const billRequests = isDemoMode ? demoBillRequests : liveBillRequests;
-  const waiterHandovers = isDemoMode ? demoWaiterHandovers : liveWaiterHandovers;
-  const recentTransactions = isDemoMode ? demoRecentTransactions : liveRecentTransactions;
-  const paymentBreakdown = isDemoMode ? demoPaymentBreakdown : livePaymentBreakdown;
+  const waiterHandovers = isDemoMode
+    ? demoWaiterHandovers
+    : liveWaiterHandovers;
+  const recentTransactions = isDemoMode
+    ? demoRecentTransactions
+    : liveRecentTransactions;
+  const paymentBreakdown = isDemoMode
+    ? demoPaymentBreakdown
+    : livePaymentBreakdown;
   const drawerStats = isDemoMode
     ? demoDrawerStats
     : {
         startingFloat: 0,
         cashSales: livePaymentBreakdown.cash.amount,
         cashDrops: liveCashDrops,
-        expectedInTill: Math.max(0, livePaymentBreakdown.cash.amount - liveCashDrops),
+        expectedInTill: Math.max(
+          0,
+          livePaymentBreakdown.cash.amount - liveCashDrops,
+        ),
       };
 
   const pendingBillsCount = isDemoMode
     ? demoBillRequests.length
-    : typeof pendingCountData === 'number'
-    ? pendingCountData
-    : ((pendingCountData as any)?.count ?? liveBillRequests.length ?? 0);
+    : typeof pendingCountData === "number"
+      ? pendingCountData
+      : ((pendingCountData as any)?.count ?? liveBillRequests.length ?? 0);
 
   // Handler: Accept Waiter Cash Handover into Till
   const handleAcceptHandover = (handoverId: string) => {
@@ -346,19 +421,23 @@ export default function CashierDashboardPage() {
       setDemoWaiterHandovers((prev) =>
         prev.map((w) =>
           w.id === handoverId
-            ? { ...w, status: 'RECEIVED', receivedAt: format(new Date(), 'hh:mm a') }
-            : w
-        )
+            ? {
+                ...w,
+                status: "RECEIVED",
+                receivedAt: format(new Date(), "hh:mm a"),
+              }
+            : w,
+        ),
       );
     } else {
       setAcceptedHandoverIds((prev) => ({
         ...prev,
-        [handoverId]: format(new Date(), 'hh:mm a'),
+        [handoverId]: format(new Date(), "hh:mm a"),
       }));
     }
 
     toast.success(
-      `Accepted Br ${item.totalCashCollected.toFixed(2)} cash from Waiter ${item.waiterName}! Till balance updated.`
+      `Accepted Br ${item.totalCashCollected.toFixed(2)} cash from Waiter ${item.waiterName}! Till balance updated.`,
     );
   };
 
@@ -367,13 +446,15 @@ export default function CashierDashboardPage() {
     window.print();
     if (!isDemoMode && bill?.id) {
       try {
-        await billRequestsApi.process(bill.id, 'Bill printed at cashier desk');
+        await billRequestsApi.process(bill.id, "Bill printed at cashier desk");
         refetchBills();
       } catch {
         // Non-blocking if already processed
       }
     }
-    toast.success(`Bill printed for Table ${bill.tableNumber}! Handing over to Waiter ${bill.waiterName}`);
+    toast.success(
+      `Bill printed for Table ${bill.tableNumber}! Handing over to Waiter ${bill.waiterName}`,
+    );
     setSelectedBillForPrint(null);
   };
 
@@ -381,7 +462,7 @@ export default function CashierDashboardPage() {
   const handleRecordCashDrop = () => {
     const amountNum = parseFloat(cashDropAmount);
     if (isNaN(amountNum) || amountNum <= 0) {
-      toast.error('Please enter a valid cash drop amount');
+      toast.error("Please enter a valid cash drop amount");
       return;
     }
     if (isDemoMode) {
@@ -393,42 +474,54 @@ export default function CashierDashboardPage() {
     } else {
       setLiveCashDrops((prev) => prev + amountNum);
     }
-    toast.success(`Br ${amountNum.toFixed(2)} cash handover to manager / safe recorded successfully.`);
+    toast.success(
+      `Br ${amountNum.toFixed(2)} cash handover to manager / safe recorded successfully.`,
+    );
     setIsCashDropModalOpen(false);
   };
 
   // Helper for Payment Method Badges
   const renderPaymentBadge = (method: string, refCode?: string) => {
     switch (method.toUpperCase()) {
-      case 'TELEBIRR':
+      case "TELEBIRR":
         return (
           <div className="flex flex-col items-start gap-0.5">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200">
               <Smartphone className="w-3 h-3 text-[#00A3E0]" />
               Telebirr
             </span>
-            {refCode && <span className="text-[10px] text-gray-400 font-mono">{refCode}</span>}
+            {refCode && (
+              <span className="text-[10px] text-gray-400 font-mono">
+                {refCode}
+              </span>
+            )}
           </div>
         );
-      case 'CBE_BIRR':
-      case 'CBE BIRR':
+      case "CBE_BIRR":
+      case "CBE BIRR":
         return (
           <div className="flex flex-col items-start gap-0.5">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200">
               <Smartphone className="w-3 h-3 text-purple-600" />
               CBE Birr
             </span>
-            {refCode && <span className="text-[10px] text-gray-400 font-mono">{refCode}</span>}
+            {refCode && (
+              <span className="text-[10px] text-gray-400 font-mono">
+                {refCode}
+              </span>
+            )}
           </div>
         );
-      case 'CASH':
+      case "CASH":
         return (
           <div className="flex flex-col items-start gap-0.5">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
               <Banknote className="w-3 h-3 text-emerald-600" />
               Cash Handover
             </span>
-            <span className="text-[10px] text-emerald-600 font-medium">In Till</span>
+            <span className="text-[10px] text-emerald-600 font-medium">
+              In Till
+            </span>
           </div>
         );
       default:
@@ -452,14 +545,15 @@ export default function CashierDashboardPage() {
             Cashier Dashboard
           </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Real-time bill requests, payment verification, and floor cash management
+            Real-time bill requests, payment verification, and floor cash
+            management
           </p>
         </div>
 
         {/* Primary Cashier Actions Header */}
         <div className="flex items-center gap-2.5 self-start md:self-auto flex-wrap">
           <Button
-            onClick={() => navigate('/admin/bill-requests')}
+            onClick={() => navigate("/admin/bill-requests")}
             className="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs h-9 px-4 gap-1.5 shadow-xs relative"
           >
             <Printer className="w-4 h-4" />
@@ -494,8 +588,8 @@ export default function CashierDashboardPage() {
                 <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 dark:text-[#eab308]" />
               </div>
               <span className="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
-                <TrendingUp className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                +{paymentBreakdown.salesChange}%
+                <TrendingUp className="w-3 h-3 sm:w-3.5 sm:h-3.5" />+
+                {paymentBreakdown.salesChange}%
               </span>
             </div>
             <div className="space-y-0.5">
@@ -503,7 +597,10 @@ export default function CashierDashboardPage() {
                 Today's Revenue
               </p>
               <h3 className="text-base sm:text-2xl font-extrabold text-gray-900 dark:text-white truncate">
-                Br {paymentBreakdown.totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                Br{" "}
+                {paymentBreakdown.totalSales.toLocaleString("en-US", {
+                  minimumFractionDigits: 2,
+                })}
               </h3>
             </div>
           </CardContent>
@@ -525,7 +622,10 @@ export default function CashierDashboardPage() {
                 Cash Collected
               </p>
               <h3 className="text-base sm:text-2xl font-extrabold text-gray-900 dark:text-white truncate">
-                Br {drawerStats.expectedInTill.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                Br{" "}
+                {drawerStats.expectedInTill.toLocaleString("en-US", {
+                  minimumFractionDigits: 2,
+                })}
               </h3>
             </div>
           </CardContent>
@@ -547,7 +647,10 @@ export default function CashierDashboardPage() {
                 Digital Transfers
               </p>
               <h3 className="text-base sm:text-2xl font-extrabold text-gray-900 dark:text-white truncate">
-                Br {paymentBreakdown.totalDigital.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                Br{" "}
+                {paymentBreakdown.totalDigital.toLocaleString("en-US", {
+                  minimumFractionDigits: 2,
+                })}
               </h3>
             </div>
           </CardContent>
@@ -575,7 +678,10 @@ export default function CashierDashboardPage() {
                 Pending Bill Requests
               </p>
               <h3 className="text-2xl font-extrabold text-gray-900 dark:text-white">
-                {pendingBillsCount} <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">requests</span>
+                {pendingBillsCount}{" "}
+                <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">
+                  requests
+                </span>
               </h3>
             </div>
           </CardContent>
@@ -610,7 +716,7 @@ export default function CashierDashboardPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate('/admin/orders')}
+              onClick={() => navigate("/admin/orders")}
               className="text-xs text-blue-600 hover:text-blue-700 h-8 self-start sm:self-auto"
             >
               All Orders Page &rarr;
@@ -646,13 +752,19 @@ export default function CashierDashboardPage() {
               <tbody className="divide-y divide-gray-100 bg-white">
                 {recentTransactions.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-8 text-center text-xs text-gray-500">
+                    <td
+                      colSpan={6}
+                      className="px-5 py-8 text-center text-xs text-gray-500"
+                    >
                       No completed receipts recorded today yet.
                     </td>
                   </tr>
                 ) : (
                   recentTransactions.map((tx: any) => (
-                    <tr key={tx.id} className="hover:bg-gray-50/80 transition-colors">
+                    <tr
+                      key={tx.id}
+                      className="hover:bg-gray-50/80 transition-colors"
+                    >
                       {/* Receipt ID */}
                       <td className="px-5 py-3.5 whitespace-nowrap">
                         <span className="font-mono text-xs font-bold text-gray-900">
@@ -679,14 +791,22 @@ export default function CashierDashboardPage() {
 
                       {/* Time */}
                       <td className="px-5 py-3.5 whitespace-nowrap text-sm text-gray-600">
-                        <div className="font-medium text-gray-900">{tx.time}</div>
-                        <div className="text-[11px] text-gray-400">{tx.date}</div>
+                        <div className="font-medium text-gray-900">
+                          {tx.time}
+                        </div>
+                        <div className="text-[11px] text-gray-400">
+                          {tx.date}
+                        </div>
                       </td>
 
                       {/* Amount */}
                       <td className="px-5 py-3.5 whitespace-nowrap text-right">
                         <span className="text-sm font-extrabold text-gray-900">
-                          Br {tx.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          Br{" "}
+                          {tx.amount.toLocaleString("en-US", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
                         </span>
                       </td>
 

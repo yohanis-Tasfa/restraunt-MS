@@ -145,22 +145,22 @@ export default function AboutUsSection() {
               </p>
             </div>
 
-            {/* 3 Kitchen Pillars */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* 3 Kitchen Pillars (3-across compact row on mobile) */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {KITCHEN_PILLARS.map((pillar) => {
                 const Icon = pillar.icon;
                 return (
                   <div
                     key={pillar.title}
-                    className="rounded-2xl p-4 bg-base-200/75 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition-colors"
+                    className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-200/75 dark:bg-[#141b2b] border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition-colors"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-amber-500/10 dark:bg-[#eab308]/10 border border-amber-500/25 dark:border-[#eab308]/35 flex items-center justify-center text-amber-700 dark:text-[#eab308] mb-2.5">
-                      <Icon className="w-4 h-4" />
+                    <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-amber-500/10 dark:bg-[#eab308]/10 border border-amber-500/25 dark:border-[#eab308]/35 flex items-center justify-center text-amber-700 dark:text-[#eab308] mb-1.5 sm:mb-2.5">
+                      <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
-                    <h4 className="text-sm font-bold text-base-content mb-1">
+                    <h4 className="text-[11px] sm:text-sm font-bold text-base-content leading-tight mb-0.5 sm:mb-1">
                       {pillar.title}
                     </h4>
-                    <p className="text-xs text-base-content/65 leading-relaxed">
+                    <p className="text-[10px] sm:text-xs text-base-content/65 leading-snug sm:leading-relaxed line-clamp-3">
                       {pillar.detail}
                     </p>
                   </div>

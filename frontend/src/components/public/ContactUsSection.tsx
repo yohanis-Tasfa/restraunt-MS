@@ -82,20 +82,20 @@ export default function ContactUsSection() {
           </p>
         </div>
 
-        {/* 4 Sleek Info Cards in a standard grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {/* 4 Info Cards (2x2 compact grid on mobile, 4-across on desktop) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6 sm:mb-8">
           {/* Phone */}
-          <div className="rounded-2xl p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-3.5 shadow-sm hover:shadow-md">
-            <div className="p-2.5 bg-amber-500/15 rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
-              <Phone className="w-5 h-5" />
+          <div className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-2 sm:gap-3.5 shadow-sm hover:shadow-md min-w-0">
+            <div className="p-1.5 sm:p-2.5 bg-amber-500/15 rounded-lg sm:rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
+              <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11px] uppercase tracking-wider font-bold text-base-content/60">
+              <div className="text-[9px] sm:text-[11px] uppercase tracking-wider font-bold text-base-content/60 truncate">
                 Phone & Call
               </div>
               <a
                 href={phoneHref}
-                className="text-sm font-semibold text-base-content hover:text-amber-700 dark:hover:text-[#eab308] transition truncate block"
+                className="text-[11px] sm:text-sm font-semibold text-base-content hover:text-amber-700 dark:hover:text-[#eab308] transition truncate block"
               >
                 {phone}
               </a>
@@ -103,54 +103,55 @@ export default function ContactUsSection() {
           </div>
 
           {/* Email */}
-          <div className="rounded-2xl p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-3.5 shadow-sm hover:shadow-md">
-            <div className="p-2.5 bg-amber-500/15 rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
-              <Mail className="w-5 h-5" />
+          <div className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-2 sm:gap-3.5 shadow-sm hover:shadow-md min-w-0">
+            <div className="p-1.5 sm:p-2.5 bg-amber-500/15 rounded-lg sm:rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
+              <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11px] uppercase tracking-wider font-bold text-base-content/60">
+              <div className="text-[9px] sm:text-[11px] uppercase tracking-wider font-bold text-base-content/60 truncate">
                 Email Support
               </div>
               {email ? (
                 <a
                   href={`mailto:${email}`}
-                  className="text-sm font-semibold text-base-content hover:text-amber-700 dark:hover:text-[#eab308] transition truncate block"
+                  title={email}
+                  className="text-[11px] sm:text-sm font-semibold text-base-content hover:text-amber-700 dark:hover:text-[#eab308] transition truncate block"
                 >
                   {email}
                 </a>
               ) : (
-                <span className="text-xs font-semibold text-base-content/75 truncate block">
-                  Use the message form below
+                <span className="text-[11px] sm:text-xs font-semibold text-base-content/75 truncate block">
+                  Use message form
                 </span>
               )}
             </div>
           </div>
 
           {/* Location */}
-          <div className="rounded-2xl p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-3.5 shadow-sm hover:shadow-md">
-            <div className="p-2.5 bg-amber-500/15 rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
-              <MapPin className="w-5 h-5" />
+          <div className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-2 sm:gap-3.5 shadow-sm hover:shadow-md min-w-0">
+            <div className="p-1.5 sm:p-2.5 bg-amber-500/15 rounded-lg sm:rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
+              <MapPin className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11px] uppercase tracking-wider font-bold text-base-content/60">
+              <div className="text-[9px] sm:text-[11px] uppercase tracking-wider font-bold text-base-content/60 truncate">
                 Dining Hall
               </div>
-              <p className="text-xs font-semibold text-base-content truncate" title={fullLocation}>
+              <p className="text-[11px] sm:text-xs font-semibold text-base-content truncate" title={fullLocation}>
                 {address}
               </p>
             </div>
           </div>
 
           {/* Opening Hours */}
-          <div className="rounded-2xl p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-3.5 shadow-sm hover:shadow-md">
-            <div className="p-2.5 bg-amber-500/15 rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
-              <Clock className="w-5 h-5" />
+          <div className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 bg-base-100 border border-base-300 dark:border-[#283044] hover:border-[#eab308]/50 transition flex items-center gap-2 sm:gap-3.5 shadow-sm hover:shadow-md min-w-0">
+            <div className="p-1.5 sm:p-2.5 bg-amber-500/15 rounded-lg sm:rounded-xl border border-amber-500/30 text-amber-700 dark:text-[#eab308] flex-shrink-0">
+              <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11px] uppercase tracking-wider font-bold text-base-content/60">
+              <div className="text-[9px] sm:text-[11px] uppercase tracking-wider font-bold text-base-content/60 truncate">
                 Service Hours
               </div>
-              <p className="text-xs font-semibold text-base-content truncate">
+              <p className="text-[11px] sm:text-xs font-semibold text-base-content truncate" title={`Daily: ${hoursRange}`}>
                 Daily: {hoursRange}
               </p>
             </div>
