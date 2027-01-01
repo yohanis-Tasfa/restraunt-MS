@@ -9,17 +9,21 @@ import {
 } from '../ui/dialog';
 import { Button } from '../ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Badge } from '../ui/badge';
 import { useCartStore } from '../../store/cartStore';
 import { useAuthStore } from '../../store/authStore';
 import { ordersApi, OrderType, type CreateOrderData } from '../../api/orders';
 import { tablesApi } from '../../api/tables';
 import { waiterCallsApi } from '../../api/waiter-calls';
 import uploadApi from '../../api/upload';
-import { CreditCard, Banknote, Smartphone, Building2, Printer, CheckCircle, Utensils, Receipt, Camera, X, Loader2 } from 'lucide-react';
+import { round2 } from '../../utils/format';
+import { Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { KitchenPrintModal } from '../kitchen/KitchenModals';
-import ThermalReceiptModal from '../orders/ThermalReceiptModal';
+import { CheckoutSuccessView } from './checkout/CheckoutSuccessView';
+import {
+  CheckoutPaymentSection,
+  type PosPaymentMethod,
+} from './checkout/CheckoutPaymentSection';
+import { CheckoutOrderSummary } from './checkout/CheckoutOrderSummary';
 
 interface CheckoutDialogProps {
   open: boolean;
@@ -31,20 +35,6 @@ interface CheckoutDialogProps {
   };
   onSuccess?: () => void; // Callback when order is successfully created
 }
-
-type PaymentMethod = 'CASH' | 'TELEBIRR' | 'CBE_BIRR' | 'BANK_TRANSFER' | 'CARD';
-
-const POS_PAYMENT_METHODS: Array<{
-  id: PaymentMethod;
-  label: string;
-  icon: typeof Banknote;
-}> = [
-  { id: 'CASH', label: 'Cash', icon: Banknote },
-  { id: 'TELEBIRR', label: 'Telebirr', icon: Smartphone },
-  { id: 'CBE_BIRR', label: 'CBE Birr', icon: Smartphone },
-  { id: 'BANK_TRANSFER', label: 'Bank / CBE', icon: Building2 },
-  { id: 'CARD', label: 'Card', icon: CreditCard },
-];
 
 export default function CheckoutDialog({ open, onOpenChange, prefillData, onSuccess }: CheckoutDialogProps) {
   const { user } = useAuthStore();
@@ -61,7 +51,7 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
   
   const [orderType, setOrderType] = useState<OrderType>(prefillData?.orderType || OrderType.DINE_IN);
   const [selectedTable, setSelectedTable] = useState<string>('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH');
+  const [paymentMethod, setPaymentMethod] = useState<PosPaymentMethod>('CASH');
   const [customerName, setCustomerName] = useState<string>('');
   const [customerPhone, setCustomerPhone] = useState<string>('');
   const [deliveryAddress, setDeliveryAddress] = useState<string>('');
@@ -76,8 +66,6 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
   const [createdOrder, setCreatedOrder] = useState<any>(null);
   const [createdTotal, setCreatedTotal] = useState<number>(0);
   const [createdPaidStatus, setCreatedPaidStatus] = useState<'UNPAID' | 'PAID'>('UNPAID');
-  const [showKotPrintModal, setShowKotPrintModal] = useState(false);
-  const [showReceiptPrintModal, setShowReceiptPrintModal] = useState(false);
   const [cashReceivedInput, setCashReceivedInput] = useState<string>('');
   const [transactionRef, setTransactionRef] = useState<string>('');
   const [proofImage, setProofImage] = useState<File | null>(null);
@@ -186,30 +174,6 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
   const isImmediatePayment = orderType !== OrderType.DINE_IN || dineInPaymentTiming === 'PRE_PAID';
   const isDigitalTransfer = ['TELEBIRR', 'CBE_BIRR', 'BANK_TRANSFER'].includes(paymentMethod);
 
-  const handleProofSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please select a valid image file');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Screenshot image size must be less than 5MB');
-      return;
-    }
-    setProofImage(file);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setProofImagePreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const removeProofImage = () => {
-    setProofImage(null);
-    setProofImagePreview('');
-  };
-
   const handlePlaceOrder = async () => {
     if (orderType === OrderType.DINE_IN && !selectedTable) {
       toast.error('Please select a table');
@@ -232,10 +196,10 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
         toast.error('Please enter the cash amount received (at least equal to Total Payable)');
         return;
       }
-      parsedCashReceived = Math.round(cashVal * 100) / 100;
+      parsedCashReceived = round2(cashVal);
       setSettledCashSummary({
         received: parsedCashReceived,
-        change: Math.max(0, Math.round((parsedCashReceived - orderTotalSnapshot) * 100) / 100),
+        change: Math.max(0, round2(parsedCashReceived - orderTotalSnapshot)),
       });
     } else {
       setSettledCashSummary(null);
@@ -312,8 +276,6 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
       setCreatedOrder(null);
       setCreatedTotal(0);
       setCreatedPaidStatus('UNPAID');
-      setShowKotPrintModal(false);
-      setShowReceiptPrintModal(false);
       setSelectedTable('');
       setOrderType(OrderType.DINE_IN);
       setDineInPaymentTiming(publicConfig?.defaultDineInPayment || 'POST_PAID');
@@ -341,113 +303,20 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
 
   // Success View
   if (isSuccess) {
-    const isDineIn = createdOrderType === OrderType.DINE_IN;
-    const isPrePaidOrSettled = createdPaidStatus === 'PAID';
-    const displayOrderTotal = Number(createdOrder?.total ?? createdTotal ?? 0);
-
     return (
-      <>
-        <Dialog
-          open={open && !showKotPrintModal && !showReceiptPrintModal}
-          onOpenChange={handleClose}
-        >
-          <DialogContent className="sm:max-w-md bg-white dark:bg-[#0d111a] border-gray-200 dark:border-[#283044]">
-            <div className="text-center py-6">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-[#141b2b] flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
-              </div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                {isDineIn ? 'Order Sent to Kitchen!' : 'Order Placed!'}
-              </h2>
-              <p className="text-gray-600 dark:text-gray-400 mb-4">Order #{orderNumber}</p>
-
-              {isPrePaidOrSettled ? (
-                <div className="bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] rounded-xl p-4 mb-6 space-y-2">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Total Amount</p>
-                  <p className="text-3xl font-extrabold text-amber-600 dark:text-[#eab308]">
-                    {displayOrderTotal.toFixed(2)} ብር
-                  </p>
-                  <div>
-                    <Badge className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800/60">
-                      {isDineIn ? `PRE-PAID DINE-IN - ${paymentMethod}` : `PAID - ${paymentMethod}`}
-                    </Badge>
-                  </div>
-                  {paymentMethod === 'CASH' && settledCashSummary && (
-                    <div className="pt-2 border-t border-gray-200 dark:border-[#283044] flex justify-center gap-4 text-xs text-gray-600 dark:text-gray-300">
-                      <span>Cash: <strong>{settledCashSummary.received.toFixed(2)} ብር</strong></span>
-                      <span>Change: <strong className="text-emerald-600 dark:text-emerald-400">{settledCashSummary.change.toFixed(2)} ብር</strong></span>
-                    </div>
-                  )}
-                  {paymentMethod !== 'CASH' && transactionRef.trim() && (
-                    <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                      Ref: <span className="font-mono font-semibold text-gray-800 dark:text-gray-200">{transactionRef.trim()}</span>
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 rounded-xl p-4 mb-6">
-                  <p className="text-sm text-blue-800 dark:text-blue-300 font-medium mb-2">
-                    Payment Status
-                  </p>
-                  <Badge className="bg-orange-100 dark:bg-amber-950/60 text-orange-700 dark:text-amber-300 border-orange-300 dark:border-amber-800">
-                    UNPAID - Collect After Service
-                  </Badge>
-                  <p className="text-sm text-blue-700 dark:text-blue-300 mt-3">
-                    Order Total:{' '}
-                    <strong className="text-gray-900 dark:text-white">{displayOrderTotal.toFixed(2)} ብር</strong>
-                  </p>
-                  <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
-                    Payment will be collected when customer requests bill
-                  </p>
-                </div>
-              )}
-
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  className="flex-1 min-w-[130px] dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
-                  onClick={() => setShowKotPrintModal(true)}
-                >
-                  <Printer className="w-4 h-4 mr-1.5" />
-                  Print KOT
-                </Button>
-                {isPrePaidOrSettled && (
-                  <Button
-                    variant="outline"
-                    className="flex-1 min-w-[130px] dark:border-[#283044] dark:text-gray-300 dark:hover:bg-[#141b2b] cursor-pointer"
-                    onClick={() => setShowReceiptPrintModal(true)}
-                  >
-                    <Receipt className="w-4 h-4 mr-1.5" />
-                    Print Receipt
-                  </Button>
-                )}
-                <Button
-                  className="flex-1 min-w-[130px] bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer"
-                  onClick={handleClose}
-                >
-                  New Order
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        <KitchenPrintModal
-          order={showKotPrintModal ? createdOrder : null}
-          restaurantName={user?.restaurant?.name || 'Yoni Restaurant'}
-          onClose={() => setShowKotPrintModal(false)}
-        />
-
-        <ThermalReceiptModal
-          orderToPrint={
-            showReceiptPrintModal && createdOrder
-              ? { order: createdOrder, type: 'RECEIPT' }
-              : null
-          }
-          restaurantName={user?.restaurant?.name || 'Yoni Restaurant'}
-          onClose={() => setShowReceiptPrintModal(false)}
-        />
-      </>
+      <CheckoutSuccessView
+        open={open}
+        orderNumber={orderNumber}
+        createdOrderType={createdOrderType}
+        createdOrder={createdOrder}
+        createdTotal={createdTotal}
+        createdPaidStatus={createdPaidStatus}
+        paymentMethod={paymentMethod}
+        settledCashSummary={settledCashSummary}
+        transactionRef={transactionRef}
+        restaurantName={user?.restaurant?.name || 'Yoni Restaurant'}
+        onClose={handleClose}
+      />
     );
   }
 
@@ -646,162 +515,21 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
 
           {/* Payment Method & Settlement Details - Takeaway/Delivery or Pre-Paid Dine-In */}
           {isImmediatePayment && (
-            <div className="space-y-3">
-              <div>
-                <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">Payment Method</label>
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                  {POS_PAYMENT_METHODS.map((pm) => {
-                    const Icon = pm.icon;
-                    const active = paymentMethod === pm.id;
-                    return (
-                      <button
-                        key={pm.id}
-                        type="button"
-                        onClick={() => setPaymentMethod(pm.id)}
-                        className={`flex flex-col items-center justify-center gap-1.5 px-2 py-2.5 rounded-lg border-2 transition-colors cursor-pointer ${
-                          active
-                            ? 'border-amber-600 dark:border-[#eab308] bg-amber-50 dark:bg-[#1e273b]'
-                            : 'border-gray-200 dark:border-[#283044] bg-white dark:bg-[#141b2b] hover:border-gray-300 dark:hover:border-[#283044]'
-                        }`}
-                      >
-                        <Icon className={`w-5 h-5 ${active ? 'text-amber-600 dark:text-[#eab308]' : 'text-gray-700 dark:text-gray-400'}`} />
-                        <span className={`text-[11px] font-semibold leading-tight text-center ${active ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-300'}`}>
-                          {pm.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Cash Received & Live Change Box */}
-              {paymentMethod === 'CASH' && (
-                <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="pos-cash-received" className="text-xs font-bold uppercase tracking-wide text-gray-700 dark:text-gray-300">
-                      Cash Received (ብር) *
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setCashReceivedInput(total.toFixed(2))}
-                      className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 dark:bg-[#1e273b] dark:hover:bg-[#283044] text-amber-800 dark:text-[#eab308] border border-amber-300 dark:border-[#283044] cursor-pointer transition-colors"
-                    >
-                      Exact ({total.toFixed(2)})
-                    </button>
-                  </div>
-
-                  <input
-                    id="pos-cash-received"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={cashReceivedInput}
-                    onChange={(e) => setCashReceivedInput(e.target.value)}
-                    placeholder={`Enter cash received (min ${total.toFixed(2)})`}
-                    className="w-full px-3 py-2 text-sm font-bold rounded-lg border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  />
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {Array.from(
-                      new Set([
-                        Math.ceil(total),
-                        200,
-                        500,
-                        1000,
-                        2000,
-                      ].filter((v) => v >= Math.floor(total)))
-                    )
-                      .slice(0, 4)
-                      .map((preset) => (
-                        <button
-                          key={preset}
-                          type="button"
-                          onClick={() => setCashReceivedInput(String(preset))}
-                          className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white dark:bg-[#0d111a] border border-gray-200 dark:border-[#283044] hover:border-amber-500 dark:hover:border-[#eab308] text-gray-700 dark:text-gray-300 cursor-pointer"
-                        >
-                          {preset} ብር
-                        </button>
-                      ))}
-                  </div>
-
-                  {cashReceivedInput.trim() !== '' && !Number.isNaN(parseFloat(cashReceivedInput)) && (
-                    parseFloat(cashReceivedInput) >= total - 0.01 ? (
-                      <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50">
-                        <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Change to Return</span>
-                        <span className="text-base font-extrabold text-emerald-700 dark:text-emerald-400">
-                          {Math.max(0, parseFloat(cashReceivedInput) - total).toFixed(2)} ብር
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50">
-                        <span className="text-xs font-semibold text-rose-700 dark:text-rose-300">Remaining Short</span>
-                        <span className="text-sm font-bold text-rose-700 dark:text-rose-400">
-                          {(total - parseFloat(cashReceivedInput)).toFixed(2)} ብር
-                        </span>
-                      </div>
-                    )
-                  )}
-                </div>
-              )}
-
-              {/* Digital Transfer / Card Screenshot Proof & Reference */}
-              {paymentMethod !== 'CASH' && (
-                <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-[#141b2b] border border-gray-200 dark:border-[#283044] space-y-3">
-                  <div>
-                    <label className="text-xs font-bold uppercase tracking-wide text-gray-700 dark:text-gray-300 block mb-1.5">
-                      {isDigitalTransfer
-                        ? `${POS_PAYMENT_METHODS.find((m) => m.id === paymentMethod)?.label} Payment Screenshot *`
-                        : 'Card POS Slip / Screenshot (Optional)'}
-                    </label>
-                    {proofImagePreview ? (
-                      <div className="relative">
-                        <img
-                          src={proofImagePreview}
-                          alt="Payment proof screenshot"
-                          className="w-full h-36 object-cover rounded-lg border border-gray-200 dark:border-[#283044]"
-                        />
-                        <button
-                          type="button"
-                          onClick={removeProofImage}
-                          className="absolute top-2 right-2 p-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white shadow cursor-pointer"
-                          title="Remove screenshot"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 dark:border-[#283044] bg-white/70 dark:bg-[#0d111a]/70 rounded-lg cursor-pointer hover:border-amber-500 dark:hover:border-[#eab308] transition-colors">
-                        <Camera className="w-6 h-6 text-amber-600 dark:text-[#eab308] mb-1" />
-                        <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
-                          Click to upload transfer / payment screenshot
-                        </span>
-                        <span className="text-[10px] text-gray-400">PNG, JPG up to 5MB</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={handleProofSelect}
-                        />
-                      </label>
-                    )}
-                  </div>
-
-                  <div>
-                    <label htmlFor="pos-tx-ref" className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                      Transaction / Reference ID (Optional)
-                    </label>
-                    <input
-                      id="pos-tx-ref"
-                      type="text"
-                      value={transactionRef}
-                      onChange={(e) => setTransactionRef(e.target.value)}
-                      placeholder={isDigitalTransfer ? 'e.g., Telebirr / CBE ref number...' : 'e.g., POS terminal auth code...'}
-                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-[#283044] bg-white dark:bg-[#0d111a] text-gray-900 dark:text-white"
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
+            <CheckoutPaymentSection
+              total={total}
+              paymentMethod={paymentMethod}
+              setPaymentMethod={setPaymentMethod}
+              isDigitalTransfer={isDigitalTransfer}
+              cashReceivedInput={cashReceivedInput}
+              setCashReceivedInput={setCashReceivedInput}
+              transactionRef={transactionRef}
+              setTransactionRef={setTransactionRef}
+              proofImagePreview={proofImagePreview}
+              onProofSelected={(file, previewUrl) => {
+                setProofImage(file);
+                setProofImagePreview(previewUrl);
+              }}
+            />
           )}
 
           {/* Dine-in Notice */}
@@ -822,85 +550,16 @@ export default function CheckoutDialog({ open, onOpenChange, prefillData, onSucc
           )}
 
           {/* Order Summary with Meals List */}
-          <div className="bg-gray-50 dark:bg-[#141b2b] rounded-xl p-4 border border-gray-200/80 dark:border-[#283044] space-y-3">
-            <div className="flex items-center justify-between border-b border-gray-200/80 dark:border-[#283044] pb-2">
-              <h3 className="font-bold text-sm text-gray-900 dark:text-white flex items-center gap-1.5">
-                <Utensils className="w-4 h-4 text-amber-600 dark:text-[#eab308]" />
-                Ordered Meals ({items.reduce((sum, item) => sum + item.quantity, 0)})
-              </h3>
-              <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">{items.length} item{items.length !== 1 ? 's' : ''}</span>
-            </div>
-
-            {/* List of meals being ordered */}
-            <div className="max-h-44 overflow-y-auto space-y-2 pr-1 divide-y divide-gray-100 dark:divide-[#283044]">
-              {items.map((item) => (
-                <div key={item.id} className="pt-2 first:pt-0 flex items-start justify-between text-xs">
-                  <div className="flex-1 pr-2">
-                    <div className="font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
-                      <span className="w-5 h-5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-[#eab308] text-[11px] font-bold flex items-center justify-center shrink-0">
-                        {item.quantity}x
-                      </span>
-                      <span>{item.menuItem?.name || 'Dish'}</span>
-                      {item.variant?.name && (
-                        <span className="text-[10px] text-gray-500 dark:text-gray-400 font-normal">({item.variant.name})</span>
-                      )}
-                    </div>
-                    {item.specialInstructions && (
-                      <p className="text-[11px] text-gray-500 dark:text-gray-400 italic pl-6.5 mt-0.5">
-                        Note: {item.specialInstructions}
-                      </p>
-                    )}
-                  </div>
-                  <div className="text-right shrink-0">
-                    <span className="font-bold text-gray-900 dark:text-[#eab308]">
-                      {item.subtotal.toFixed(2)} ብር
-                    </span>
-                    <p className="text-[10px] text-gray-400 dark:text-gray-500">
-                      {(item.subtotal / item.quantity).toFixed(2)} each
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Pricing breakdown */}
-            <div className="border-t border-gray-200/80 dark:border-[#283044] pt-2.5 space-y-1.5 text-xs">
-              <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400">Subtotal</span>
-                <span className="font-medium text-gray-900 dark:text-white">{subtotal.toFixed(2)} ብር</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400">
-                  Tax & VAT ({rates.taxRate + rates.vatRate}%)
-                </span>
-                <span className="font-medium text-gray-900 dark:text-white">{taxAndVat.toFixed(2)} ብር</span>
-              </div>
-              {serviceCharge > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-gray-500 dark:text-gray-400">
-                    Service Charge ({rates.serviceCharge}% Dine-In)
-                  </span>
-                  <span className="font-medium text-gray-900 dark:text-white">{serviceCharge.toFixed(2)} ብር</span>
-                </div>
-              )}
-              {parsedDeliveryFee > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-gray-500 dark:text-gray-400">Delivery Fee</span>
-                  <span className="font-medium text-gray-900 dark:text-white">{parsedDeliveryFee.toFixed(2)} ብር</span>
-                </div>
-              )}
-              {parsedDiscount > 0 && (
-                <div className="flex justify-between text-rose-600 dark:text-rose-400">
-                  <span>Discount</span>
-                  <span className="font-medium">-{parsedDiscount.toFixed(2)} ብር</span>
-                </div>
-              )}
-              <div className="flex justify-between text-base font-extrabold border-t border-gray-200/90 dark:border-[#283044] pt-2 text-gray-900 dark:text-white">
-                <span>Total Payable</span>
-                <span className="text-amber-700 dark:text-[#eab308]">{total.toFixed(2)} ብር</span>
-              </div>
-            </div>
-          </div>
+          <CheckoutOrderSummary
+            items={items}
+            rates={rates}
+            subtotal={subtotal}
+            taxAndVat={taxAndVat}
+            serviceCharge={serviceCharge}
+            parsedDeliveryFee={parsedDeliveryFee}
+            parsedDiscount={parsedDiscount}
+            total={total}
+          />
 
           {/* Actions */}
           <div className="flex gap-2 pt-2">
